@@ -665,4 +665,6 @@
     <string name="piko_rec_flag_80122_1_desc" formatted="false">"Instagram, bir galeri fotoğrafının geçici bir kopyasını doğrudan mesaj için oluştururken en yüksek webp kalitesini elde etmek için bu değeri 100 olarak ayarlayın. Bu ayar, yalnızca igd_webp_device_gallery etkinleştirildiğinde geçerlidir."</string>
     <string name="piko_rec_flag_55416_1_name" formatted="false">"Heic formatında dosya yükleme sıkıştırması"</string>
     <string name="piko_rec_flag_55416_1_desc" formatted="false">"Normal heic yüklemelerinde en yüksek kaliteyi elde etmek için bu değeri 100 olarak ayarlayın."</string>
+    <string name="piko_glass_navigation_bar">Cam gezinme çubuğu</string>
+    <string name="piko_glass_navigation_bar_desc">Alt sekme çubuğunu, akışın arkasında kaydığı yüzen bir cam kapsüle dönüştürür. Android 12 ve üstünde bulanıklaştırılır. Reels ana akışınız olduğunda kullanılamaz</string>
 </resources>

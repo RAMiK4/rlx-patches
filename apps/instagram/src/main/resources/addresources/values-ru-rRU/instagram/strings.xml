@@ -335,4 +335,6 @@
     <string name="piko_media_link">ссылка</string>
     <string name="piko_media_activity">активность</string>
     <!-- Recommended flags -->
+    <string name="piko_glass_navigation_bar">Стеклянная панель навигации</string>
+    <string name="piko_glass_navigation_bar_desc">Превращает нижнюю панель вкладок в плавающую стеклянную капсулу, под которой прокручивается лента. Размытие на Android 12 и выше. Недоступно, если Reels — ваша главная лента</string>
 </resources>
