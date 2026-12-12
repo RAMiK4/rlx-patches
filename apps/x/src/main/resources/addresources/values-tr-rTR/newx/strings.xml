@@ -568,4 +568,8 @@
     <string name="piko_newx_bookmark_folders_sort_oldest">Önce en eski</string>
     <string name="piko_newx_bookmark_folders_move_up">Yukarı taşı</string>
     <string name="piko_newx_bookmark_folders_move_down">Aşağı taşı</string>
+    <string name="piko_newx_glass_navigation_bar_title">Cam gezinme çubuğu</string>
+    <string name="piko_newx_glass_navigation_bar_summary">Kompakt, yarı saydam cam bir alt gezinme çubuğu kullanır</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_title">Cam gezinme çubuğunu genişletilmiş tut</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_summary">Kaydırırken cam gezinme çubuğunun ana sayfa butonuna küçülmesini engeller</string>
 </resources>
