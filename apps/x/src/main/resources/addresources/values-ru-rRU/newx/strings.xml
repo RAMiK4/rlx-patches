@@ -1,2 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="piko_newx_glass_navigation_bar_title">Стеклянная панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_summary">Использует компактную полупрозрачную стеклянную нижнюю панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_title">Не сворачивать стеклянную панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_summary">Не даёт стеклянной панели навигации сворачиваться до кнопки «Главная» при прокрутке</string>
+</resources>
