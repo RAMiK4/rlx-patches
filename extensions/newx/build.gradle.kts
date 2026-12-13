@@ -29,6 +29,7 @@ dependencies {
     compileOnly(project(path = ":extensions:piko-shared:media3", configuration = "shadowedMedia3"))
 
     testImplementation(project(":extensions:newx:stub"))
+    testImplementation(project(":extensions:piko-shared:library"))
     testImplementation(project(":extensions:piko-shared:extension-library"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
