@@ -61,6 +61,39 @@ tasks.named<ProcessResources>("processResources") {
     }
 }
 
+// Strings that Piko's translations do not have yet: rlx/piko-translations/<values-xx>/<app>/strings.xml.
+// They are added to the copies of Piko's files when the patches are built, only for keys the file
+// lacks, so Piko's own translations win as soon as they come with a sync and its files stay unchanged.
+val pikoTranslations = rootProject.file("rlx/piko-translations")
+val stringEntry = Regex("""<string name="([^"]+)"[^>]*>.*?</string>""", RegexOption.DOT_MATCHES_ALL)
+
+tasks.named<ProcessResources>("processResources") {
+    inputs.files(fileTree(pikoTranslations)).withPropertyName("pikoTranslations")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        val strings = destinationDir.resolve("addresources")
+        pikoTranslations.listFiles().orEmpty().sorted().forEach { locale ->
+            locale.listFiles().orEmpty().sorted().forEach { app ->
+                val overlay = app.resolve("strings.xml")
+                // Only the project that builds this app's strings.
+                if (!overlay.isFile || !strings.resolve("values/${app.name}/strings.xml").isFile) return@forEach
+                val target = strings.resolve("${locale.name}/${app.name}/strings.xml")
+                val text = (if (target.isFile) target.readText()
+                else "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n</resources>\n")
+                    .replace(Regex("""<resources\s*/>"""), "<resources>\n</resources>")
+                val present = stringEntry.findAll(text).map { it.groupValues[1] }.toSet()
+                val added = stringEntry.findAll(overlay.readText())
+                    .filter { it.groupValues[1] !in present }
+                    .joinToString("") { "    ${it.value}\n" }
+                if (added.isEmpty()) return@forEach
+                val end = text.lastIndexOf("</resources>")
+                target.parentFile.mkdirs()
+                target.writeText(text.substring(0, end).trimEnd() + "\n" + added + text.substring(end))
+            }
+        }
+    }
+}
+
 // Patch code is checked against Android APIs before it is bundled.
 tasks.named("jar") {
     dependsOn("animalsnifferMain")

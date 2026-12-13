@@ -389,6 +389,11 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
   strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
   version, such as *Patch version: Piko 3.12.0 · RLX 2.6.6*, in every language.
+- Strings that Piko's translations do not have yet (Instagram in Russian and Turkish, X in Russian): in
+  [`piko-translations/<values-xx>/<app>/strings.xml`](piko-translations), added to Piko's files when the
+  strings are bundled (`apps.gradle.kts`), only for keys a file lacks. Piko's own translations win as
+  soon as a sync brings them, and its files stay as imported. Drop the strings Piko has translated
+  when convenient.
 - The ProGuard rules of Piko's extensions: [`sources/piko/proguard-rules.pro`](sources/piko/proguard-rules.pro).
 - Only the Instagram and NewX patches of Piko are imported, not those of the old X versions.
 
