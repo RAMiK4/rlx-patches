@@ -31,8 +31,8 @@ Morphe Manager shows the supported version of each app.
 
 ### 🧩 Our patches in Morphe
 
-These patches were made for RLX and added to [Morphe Patches](https://github.com/MorpheApp/morphe-patches)
-by the RLX developer, so every Morphe user has them too.
+These patches were first made by the RLX developer ([@RAMiK4](https://github.com/RAMiK4)) and
+contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe-patches) project:
 
 - **Glass menus** (YouTube and YouTube Music): menus as frosted glass, with the content behind
   them blurred (Android 12 and newer).
@@ -124,7 +124,7 @@ was published.
 | [sashade8](https://github.com/sashade8-ship-it) | Voice over translation (Yandex) |
 | [lavinhoque33](https://github.com/lavinhoque33) | Save to device |
 | [Piko](https://github.com/crimera/piko) by [crimera](https://github.com/crimera), [swakwork](https://github.com/swakwork) and contributors | Instagram and X patches, with piko-patches-library and morphe-bytecode |
-| [RAMiK4](https://github.com/RAMiK4) | RLX Patches development, design and extra features |
+| [RAMiK4](https://github.com/RAMiK4) (Ramik ☆) | RLX Patches development, design and extra features |
 
 More about the code of the RLX patches is in [rlx/README.md](rlx/README.md#rlx-patches), and
 about the imported sources in [rlx/README.md](rlx/README.md#imported-sources).
