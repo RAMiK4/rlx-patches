@@ -4,8 +4,8 @@
 
 # RLX Patches
 
-Morphe patches + voice over translation + extra features for YouTube and YouTube Music,
-and Piko patches for Instagram and X.
+One patch bundle for **YouTube**, **YouTube Music**, **Instagram** and **X**:
+Morphe and Piko patches, plus features only RLX has.
 
 [![Latest release](https://img.shields.io/github/v/release/Ramik4/rlx-patches?label=Release&sort=semver&style=for-the-badge&color=FF0040)](https://github.com/Ramik4/rlx-patches/releases/latest)
 
@@ -15,9 +15,21 @@ and Piko patches for Instagram and X.
 
 ## About
 
-RLX Patches is one patch bundle for **YouTube**, **YouTube Music**, **Instagram** and **X**. For
-YouTube and YouTube Music it contains every patch of
-[Morphe Patches](https://github.com/MorpheApp/morphe-patches), plus:
+RLX Patches brings the patches of [Morphe](https://github.com/MorpheApp/morphe-patches) and
+[Piko](https://github.com/crimera/piko) together in one source for Morphe Manager, and adds its own
+patches and features on top. RLX follows the Morphe and Piko releases, so their new patches and
+fixes come to RLX too.
+
+| App | Based on | Added by RLX |
+| --- | --- | --- |
+| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding, settings and defaults |
+| **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding, settings and defaults |
+| **Instagram** | Every Piko patch | Glass navigation bar, missing settings translations |
+| **X** | Piko patches of the current X app | Glass navigation bar, missing settings translations |
+
+Morphe Manager shows the supported version of each app.
+
+### Only in RLX: YouTube and YouTube Music
 
 - **Voice over translation (Yandex)**, built in: a player button that plays a Yandex voice-over
   translation of the video (YouTube). Settings are in *Video → Audio → Voice over translation*, next to
@@ -44,15 +56,21 @@ YouTube and YouTube Music it contains every patch of
   new RLX releases, release notes, links and credits.
 - No notice on the first start of an app version newer than the recommended one.
 
-For **Instagram** and **X**, it contains the patches of [Piko](https://github.com/crimera/piko):
+### Only in RLX: Instagram and X
+
+- **Glass navigation bar** (Instagram and X, off by default): turns the bottom navigation bar into
+  a floating, translucent glass bar that the feed scrolls behind, blurred on Android 12 and newer.
+- **Missing settings translations**: the Piko settings that Piko has not translated yet are added
+  in Russian and Turkish. Piko's own translations are used as soon as Piko has them.
+- The patch version in the settings shows the Piko version and the RLX version, such as
+  *Piko 3.12.0 · RLX 2.6.6*.
+
+### Included from Piko
 
 - **Instagram**: all Piko patches, selected by default as in Piko.
-- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko (and *Hide
-  post dividers*), except *Restore Twitter branding*. The patches of the old X versions are not included.
-- Settings are in the app's settings under **Piko settings** (Piko's own settings screens); the patch
-  version there shows the Piko version and the RLX version, such as *Piko 3.12.0 · RLX 2.6.6*.
-
-Morphe Manager shows the supported version of each app.
+- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko, except
+  *Restore Twitter branding*. The patches of the old X versions are not included.
+- Settings are in the app's settings under **Piko settings** (Piko's own settings screens).
 
 RLX is an independent project. It is not affiliated with, or endorsed by, Morphe, Piko, Google,
 YouTube, Instagram, Meta or X.
