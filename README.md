@@ -5,7 +5,7 @@
 # RLX Patches
 
 One patch bundle for **YouTube**, **YouTube Music**, **Instagram** and **X**:
-Morphe and Piko patches, plus features only RLX has.
+Morphe and Piko patches, ready-made professional settings and features only RLX has.
 
 [![Latest release](https://img.shields.io/github/v/release/Ramik4/rlx-patches?label=Release&sort=semver&style=for-the-badge&color=FF0040)](https://github.com/Ramik4/rlx-patches/releases/latest)
 
@@ -13,23 +13,50 @@ Morphe and Piko patches, plus features only RLX has.
 
 </div>
 
-## About
+## ℹ️ About
 
 RLX Patches brings the patches of [Morphe](https://github.com/MorpheApp/morphe-patches) and
 [Piko](https://github.com/crimera/piko) together in one source for Morphe Manager, and adds its own
-patches and features on top. RLX follows the Morphe and Piko releases, so their new patches and
+patches, features and ready-made professional settings on top. RLX follows the Morphe and Piko releases, so their new patches and
 fixes come to RLX too.
 
 | App | Based on | Added by RLX |
 | --- | --- | --- |
-| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding, settings and defaults |
-| **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding, settings and defaults |
+| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
+| **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
 | **Instagram** | Every Piko patch | Glass navigation bar, missing settings translations |
-| **X** | Piko patches of the current X app | Glass navigation bar, missing settings translations |
+| **X** | Every Piko patch of New X | Glass navigation bar, missing settings translations |
 
 Morphe Manager shows the supported version of each app.
 
-### Only in RLX: YouTube and YouTube Music
+### 🧩 Our patches in Morphe
+
+These patches were made for RLX and added to [Morphe Patches](https://github.com/MorpheApp/morphe-patches)
+by the RLX developer, so every Morphe user has them too.
+
+- **Glass menus** (YouTube and YouTube Music): menus as frosted glass, with the content behind
+  them blurred (Android 12 and newer).
+- **Glass navigation bar** (YouTube and YouTube Music): a floating glass capsule as the bottom
+  navigation bar, with edge and bottom margin settings, and a **glass minimal miniplayer**.
+- **Feed video actions**: a *Watch later* button on the thumbnails of the feed (tap and hold it to
+  save to a playlist), and the video menu by tapping and holding anywhere on a video.
+- **Feed view count** and **feed like count**: the view count and the likes (Return YouTube
+  Dislike) as badges on the thumbnails of the feed.
+- **Interface ambient colors** and **Shorts ambient mode** (Ambient mode): the colors of the video
+  in the interface around it, and in the Shorts player.
+- **Search comments**: search the comments of a video.
+- **Search posts of a channel**: the channel search finds the channel's posts too.
+- **Download post images**: a button and a menu item to download the images and GIFs of posts, in
+  the quality they were uploaded in.
+- **Translate posts**: a menu item to translate the text of posts.
+- **Select text** of video descriptions and posts (Copy text).
+- **Shorts**: playback speed and *Download* in the Shorts player menu, and *Clear Screen* and
+  *Download* buttons in the Shorts player (Shorts action buttons).
+- **Quick download on tap** for the external downloader, without picture-in-picture when it opens.
+- **Patch update notice**: an in-app notice when new patches are out.
+- Many fixes of these and other patches.
+
+### ⭐ Only in RLX: YouTube and YouTube Music
 
 - **Voice over translation (Yandex)**, built in: a player button that plays a Yandex voice-over
   translation of the video (YouTube). Settings are in *Video → Audio → Voice over translation*, next to
@@ -47,35 +74,36 @@ Morphe Manager shows the supported version of each app.
   logo, font, theme colors, settings name, language, import/export) as its first screen, and all
   download settings in *Downloads* (YouTube). Every Morphe setting is still there, with the same
   keys, so exported settings work in both.
-- **RLX default settings**, applied once, which you can change; your settings are kept on updates.
-  *Restore RLX default settings* sets all settings back to them (channel whitelists, Spoof video
-  streams and the PoToken provider are kept).
+- **Ready-made professional settings**: RLX's recommended settings are applied on the first
+  start, for a clean experience right away, and you can change them; your settings are kept on
+  updates. *Restore RLX default settings* sets all settings back to them (channel whitelists,
+  Spoof video streams and the PoToken provider are kept).
 - **Theme colors**: dark `#0F0F0F` and light `#F0F0F0` by default (YouTube Music: dark `#0F0F0F`),
   from the startup screen on; any other color, pure black too, can be selected in the app.
 - **About page** with the RLX, Morphe and app versions, update check and in-app update notice of
   new RLX releases, release notes, links and credits.
 - No notice on the first start of an app version newer than the recommended one.
 
-### Only in RLX: Instagram and X
+### ⭐ Only in RLX: Instagram and X
 
 - **Glass navigation bar** (Instagram and X, off by default): turns the bottom navigation bar into
   a floating, translucent glass bar that the feed scrolls behind, blurred on Android 12 and newer.
 - **Missing settings translations**: the Piko settings that Piko has not translated yet are added
   in Russian and Turkish. Piko's own translations are used as soon as Piko has them.
 - The patch version in the settings shows the Piko version and the RLX version, such as
-  *Piko 3.12.0 · RLX 2.6.6*.
+  *Piko 3.12.0 · RLX 2.6.0*.
 
-### Included from Piko
+### 📦 Included from Piko
 
 - **Instagram**: all Piko patches, selected by default as in Piko.
-- **X**: all Piko patches of the current X app (NewX), selected by default as in Piko, except
+- **X**: all Piko patches of New X, selected by default as in Piko, except
   *Restore Twitter branding*. The patches of the old X versions are not included.
 - Settings are in the app's settings under **Piko settings** (Piko's own settings screens).
 
 RLX is an independent project. It is not affiliated with, or endorsed by, Morphe, Piko, Google,
 YouTube, Instagram, Meta or X.
 
-## Install
+## 📥 Install
 
 1. <a href="https://morphe.software/add-source?github=Ramik4/rlx-patches&name=RLX%20Patches">Add this RLX Patches</a> repository as a patch source with the link above, or add
    `https://github.com/Ramik4/rlx-patches` under **Sources → + → Remote**.
@@ -85,24 +113,23 @@ YouTube, Instagram, Meta or X.
 Releases are signed with the RLX key; Morphe Manager refuses a file that was changed after it
 was published.
 
-## Credits
+## 🙏 Credits
 
 | | |
 | --- | --- |
-| [Morphe](https://github.com/MorpheApp/morphe-patches) | Morphe Patches, which RLX is based on |
-| [ReVanced](https://github.com/ReVanced) and [ReVanced Extended](https://github.com/inotia00/revanced-patches) | Prior work Morphe Patches are based on |
+| [Morphe](https://github.com/MorpheApp/morphe-patches) by [0xrxL](https://github.com/0xrxL), [LisoUseInAIKyrios](https://github.com/LisoUseInAIKyrios), [ILoveOpenSourceApplications](https://github.com/ILoveOpenSourceApplications) and contributors | Morphe Patches, which RLX is based on |
 | [MicroG RE](https://github.com/MorpheApp/MicroG-RE) | Google services for the patched apps |
-| [inotia00](https://github.com/inotia00) | Spoof video streams, [PotHelper](https://github.com/MorpheApp/PotHelper) |
-| [MarcaDian](https://github.com/MarcaDian) | Voice over translation |
-| [sashade8](https://github.com/sashade8-ship-it) | Voice over translation (Yandex), [YaVoT](https://github.com/sashade8-ship-it/morphe-patches-yavot) |
+| [MarcaDian](https://github.com/MarcaDian) | Morphe design, voice over translation |
+| [inotia00](https://github.com/inotia00) | Spoof video streams, PotHelper |
+| [sashade8](https://github.com/sashade8-ship-it) | Voice over translation (Yandex) |
 | [lavinhoque33](https://github.com/lavinhoque33) | Save to device |
-| [Piko](https://github.com/crimera/piko) by [crimera](https://github.com/crimera), [swakwork](https://github.com/swakwork) and contributors | Instagram and X patches, with [piko-patches-library](https://github.com/crimera/piko-patches-library) and [morphe-bytecode](https://github.com/crimera/morphe-bytecode) |
-| [Ramik4](https://github.com/Ramik4) | RLX Patches development, design and extra features |
+| [Piko](https://github.com/crimera/piko) by [crimera](https://github.com/crimera), [swakwork](https://github.com/swakwork) and contributors | Instagram and X patches, with piko-patches-library and morphe-bytecode |
+| [RAMiK4](https://github.com/RAMiK4) | RLX Patches development, design and extra features |
 
 More about the code of the RLX patches is in [rlx/README.md](rlx/README.md#rlx-patches), and
 about the imported sources in [rlx/README.md](rlx/README.md#imported-sources).
 
-## License
+## 📄 License
 
 RLX Patches is licensed under the [GNU General Public License v3.0](LICENSE), with the
 additional terms of GPLv3 section 7 in [NOTICE](NOTICE). Portions are provided by the Morphe
