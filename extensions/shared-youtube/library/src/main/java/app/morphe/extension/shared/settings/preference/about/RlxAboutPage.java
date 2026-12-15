@@ -67,13 +67,6 @@ public final class RlxAboutPage {
             // Morphe's list of its contributors (and the licenses), opened over the page, as on the Morphe about page.
             {"rlx_about_credit_morphe_contributors", "rlx_about_credit_morphe_contributors_summary",
                     MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL},
-            {"ReVanced, ReVanced Extended", "rlx_about_credit_revanced", "https://github.com/ReVanced"},
-            {"MicroG RE", "rlx_about_credit_microg", "https://github.com/MorpheApp/MicroG-RE"},
-            {"inotia00", "rlx_about_credit_inotia00", "https://github.com/inotia00"},
-            {"MarcaDian", "rlx_about_credit_marcadian", "https://github.com/MarcaDian"},
-            {"sashade8", "rlx_about_credit_sashade8", "https://github.com/sashade8-ship-it"},
-            {"lavinhoque33", "rlx_about_credit_lavinhoque33", "https://github.com/lavinhoque33"},
-            {"Ramik4", "rlx_about_credit_ramik4", "https://github.com/Ramik4"},
     };
 
     /**

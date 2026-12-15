@@ -178,9 +178,9 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   while patching) and name, the version and the Morphe base version (with a *Test build* badge for test
   builds), the patched app and its version, whether a newer RLX release is out (GitHub API,
   once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir), *Updates* with the
-  switch of the in-app update notice, the credits (Morphe links to Morphe Patches, the only link to Morphe on the
-  page; *Morphe contributors* opens Morphe's own list of its contributors, by period, with the licenses, as on the
-  Morphe about page) and the license notice. A tap on the version shows the notes of the latest release (its
+  switch of the in-app update notice, the credits (only two rows: *Morphe* links to Morphe Patches, the only link
+  to Morphe on the page, and *Morphe contributors* opens Morphe's own list of its contributors, by period, with
+  the licenses, as on the Morphe about page; the other credits are in the README) and the license notice. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in
@@ -396,7 +396,9 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
   strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
-  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.0*, in every language.
+  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.0*, in every language. A tap on it opens RLX
+  Patches (`app.rlx.extension.piko.RlxLinks`, called from Piko's version row of Instagram and the version
+  footer of the X settings).
 - Strings that Piko's translations do not have yet (Instagram in Russian and Turkish, X in Russian): in
   [`piko-translations/<values-xx>/<app>/strings.xml`](piko-translations), added to Piko's files when the
   strings are bundled (`apps.gradle.kts`), only for keys a file lacks. Piko's own translations win as

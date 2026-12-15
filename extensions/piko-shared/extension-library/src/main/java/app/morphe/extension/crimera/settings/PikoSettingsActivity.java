@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.crimera.theme.PikoTheme;
 import app.morphe.extension.shared.Utils;
+import app.rlx.extension.piko.RlxLinks;
 
 /**
  * Hosts the settings fragments. Apps declare a subclass in their manifest (so the component name
@@ -184,6 +185,8 @@ public class PikoSettingsActivity extends Activity {
         patchVersionFooter.setGravity(Gravity.CENTER);
         patchVersionFooter.setSingleLine(true);
         patchVersionFooter.setTypeface(PikoTheme.typeface(this, patchVersionFooter.getTypeface()));
+        // RLX: the line with the Piko and RLX versions opens RLX Patches.
+        patchVersionFooter.setOnClickListener(ignored -> RlxLinks.openRepository(this));
         patchVersionFooter.setPadding(
                 0,
                 PikoTheme.dpToPx(this, 12f),

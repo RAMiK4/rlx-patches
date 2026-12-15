@@ -25,13 +25,6 @@
     <string name="rlx_about_credits">Credits</string>
     <string name="rlx_about_credit_morphe_contributors">Morphe contributors</string>
     <string name="rlx_about_credit_morphe_contributors_summary">Everyone who builds Morphe Patches, and the licenses</string>
-    <string name="rlx_about_credit_revanced">Earlier work Morphe Patches builds on</string>
-    <string name="rlx_about_credit_microg">Google services</string>
-    <string name="rlx_about_credit_inotia00">Spoof video streams, PotHelper</string>
-    <string name="rlx_about_credit_marcadian">Voice over translation</string>
-    <string name="rlx_about_credit_sashade8">Voice over translation (Yandex)</string>
-    <string name="rlx_about_credit_lavinhoque33">Save to device</string>
-    <string name="rlx_about_credit_ramik4">RLX Patches development, design and extra features</string>
     <string name="rlx_about_notice">RLX Patches is a modified version of Morphe Patches, made independently. It is not affiliated with or endorsed by Morphe, Google or YouTube. Licensed under the GNU General Public License v3.0, with the additional terms of GPLv3 section 7 in the NOTICE of Morphe Patches.</string>
 
     <!-- Default settings. -->
