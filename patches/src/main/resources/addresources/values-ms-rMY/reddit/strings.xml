@@ -53,7 +53,7 @@ Second \"item\" text"</string>
   <string name="morphe_automoderator_comments_entry_hide">Sembunyikan</string>
   <!-- layout.autoscroll.feedAutoScrollPatch -->
   <string name="morphe_feed_auto_scroll_title">Skrol auto suapan</string>
-  <string name="morphe_feed_auto_scroll_summary_on">Suapan memaparkan butang main yang menskrol suapan secara perlahan. Menyentuh suapan akan menghentikan skrol</string>
+  <string name="morphe_feed_auto_scroll_summary_on">Feed menunjukkan butang main yang menatal feed secara perlahan. Dengan Sembunyikan butang navigasi, telefon menunjukkan butang tersebut dalam bar navigasi. Menyentuh feed akan memberhentikan tatalan</string>
   <string name="morphe_feed_auto_scroll_summary_off">Suapan tidak memaparkan butang main</string>
   <string name="morphe_feed_auto_scroll_speed_title">Kelajuan skrol auto</string>
   <string name="morphe_feed_auto_scroll_speed_entry_slow">Perlahan</string>
@@ -61,11 +61,29 @@ Second \"item\" text"</string>
   <string name="morphe_feed_auto_scroll_speed_entry_fast">Laju</string>
   <string name="morphe_feed_auto_scroll_speed_entry_very_fast">Sangat laju</string>
   <string name="morphe_feed_auto_scroll_start">Mula skrol automatik</string>
-  <string name="morphe_feed_auto_scroll_stop">Henti skrol automatik</string>
+  <string name="morphe_feed_auto_scroll_pause">Hentikan tatalan automatik</string>
   <!-- layout.snapscroll.snapFeedScrollPatch -->
   <string name="morphe_snap_feed_scroll_title">Skrol suapan snap</string>
   <string name="morphe_snap_feed_scroll_summary_on">Setiap sentuhan pantas meluncur ke bahagian atas hantaran seterusnya atau sebelumnya. Seretan perlahan skrol seperti biasa</string>
   <string name="morphe_snap_feed_scroll_summary_off">Sentuhan pantas skrol suapan secara bebas</string>
+  <!-- layout.feedcards.roundedPostCardsPatch -->
+  <string name="morphe_feed_cards_title">Kad pos bulat</string>
+  <string name="morphe_feed_cards_summary_on">Hantaran feed dipaparkan sebagai kad bulat dengan ruang di sekelilingnya</string>
+  <string name="morphe_feed_cards_summary_off">Hantaran feed dipaparkan sebagai senarai rata dengan garis pembahagi</string>
+  <string name="morphe_feed_cards_ai_hint">Tukarkan hantaran feed menjadi kad bulat berasingan dan bukannya senarai rata dengan garis pembahagi</string>
+  <string name="morphe_feed_cards_corner_title">Kebulatan bucu</string>
+  <string name="morphe_feed_cards_corner_summary">Tahap kebulatan bucu kad. 0 memberikan kad berbentuk segi empat</string>
+  <string name="morphe_feed_cards_spacing_title">Jarak kad</string>
+  <string name="morphe_feed_cards_spacing_summary">Ruang di sekeliling setiap kad</string>
+  <string name="morphe_feed_cards_stacked_title">Kad bertumpuk</string>
+  <string name="morphe_feed_cards_stacked_summary_on">Pada feed utama, hantaran akan datang bertumpuk di atas bar bawah sebagai satu dek kad dengan bayang lembut</string>
+  <string name="morphe_feed_cards_stacked_summary_off">Hantaran akan datang tatal sebagai senarai biasa</string>
+  <string name="morphe_feed_cards_stack_count_title">Kad dalam tumpukan</string>
+  <string name="morphe_feed_cards_stack_count_summary">Berapa banyak hantaran akan datang yang bertumpuk di atas bar bawah</string>
+  <string name="morphe_feed_cards_stack_dim_amount_title">Pemudaran tumpukan</string>
+  <string name="morphe_feed_cards_stack_dim_amount_summary">Sejauh mana kad dalam tumpukan pudar ke latar belakang. 0 untuk menutupnya</string>
+  <string name="morphe_feed_cards_stack_blur_amount_title">Kabur timbunan</string>
+  <string name="morphe_feed_cards_stack_blur_amount_summary">Berapa banyak kad dalam timbunan yang dikaburkan. 0 untuk mematikannya</string>
   <!-- layout.avatars.highQualityAvatarsPatch -->
   <string name="morphe_high_quality_avatars_title">Avatar berkualiti tinggi</string>
   <string name="morphe_high_quality_avatars_summary">Menunjukkan avatar pengguna dalam resolusi penuh</string>
@@ -85,6 +103,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Butang kontras tinggi</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Menunjukkan butang bar navigasi dan tab atas yang tidak dipilih dalam warna hitam dalam mod terang dan putih dalam mod gelap, menggantikan warna kelabu</string>
+  <!-- layout.bottombar.navigationLabelSizePatch -->
+  <string name="morphe_navigation_label_size_title">Saiz label</string>
+  <string name="morphe_navigation_label_size_summary">Saiz teks bagi nama butang dalam bar navigasi. Nama yang tidak muat akan berakhir dengan \"…\"</string>
   <!-- layout.collapseall.collapseAllCommentsPatch -->
   <string name="morphe_collapse_all_comments_title">Butang kempiskan semua komen</string>
   <string name="morphe_collapse_all_comments_summary">Menunjukkan butang bersebelahan jumlah komen hantaran yang mengempiskan atau mengembangkan semua komen</string>
@@ -94,6 +115,8 @@ Second \"item\" text"</string>
   <string name="morphe_collapse_all_comments_scope_entry_replies">Balasan (komen teratas kekal terbuka)</string>
   <string name="morphe_collapse_all_comments_scope_entry_nested_replies">Balasan kepada balasan (balasan terus kekal terbuka)</string>
   <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->
+  <string name="morphe_hide_comment_avatars_title">Sembunyikan avatar pengguna dalam komen</string>
+  <string name="morphe_hide_comment_avatars_summary">Menyembunyikan avatar bersebelahan nama penulis komen</string>
   <string name="morphe_hide_comment_community_badges_title">Sorokkan lencana komuniti dalam komen</string>
   <string name="morphe_hide_comment_community_badges_summary">Menyembunyikan lencana pencapaian komuniti di sebelah nama pengarang komen</string>
   <string name="morphe_hide_comment_user_flairs_title">Sorokkan flair pengguna dalam komen</string>
@@ -254,6 +277,12 @@ Second \"item\" text"</string>
   <string name="morphe_keyword_filters_hint">Ungkapan nalar</string>
   <string name="morphe_keyword_filters_empty">Tiada penapis kata kunci</string>
   <string name="morphe_keyword_filters_invalid">Ungkapan nalar tidak sah: %s</string>
+  <!-- layout.subredditfilter.subredditFiltersPatch -->
+  <string name="morphe_subreddit_filters_title">Penapis subreddit</string>
+  <string name="morphe_subreddit_filters_summary">Sembunyikan hantaran suapan daripada subreddit dengan nama yang sepadan dengan ungkapan nalar. Padanan mengabaikan huruf besar/kecil. Hantaran tidak disembunyikan di dalam subreddit itu sendiri</string>
+  <string name="morphe_subreddit_filters_hint">Ungkapan nalar</string>
+  <string name="morphe_subreddit_filters_empty">Tiada penapis subreddit</string>
+  <string name="morphe_subreddit_filters_invalid">Ungkapan nalar tidak sah: %s</string>
   <!-- layout.mediaheight.feedMediaMaxHeightPatch -->
   <string name="morphe_feed_media_max_height_title">Tinggi maksimum media suapan</string>
   <string name="morphe_feed_media_max_height_summary">Tinggi maksimum imej, video dan galeri dalam suapan, sebagai gandaan lebarnya. Media yang lebih tinggi akan dipotong. 1.33 adalah lalai Reddit</string>
@@ -285,6 +314,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_for_you_tab_summary">Menyembunyikan tab Untuk Anda pada feed utama, yang juga boleh dinamakan Discover atau Explore</string>
   <string name="morphe_hide_popular_tab_title">Sorokkan tab Popular</string>
   <string name="morphe_hide_popular_tab_summary">Menyembunyikan tab Popular pada suapan utama</string>
+  <!-- layout.modern.savedHomeTabPatch -->
+  <string name="morphe_home_saved_tab_title">Tunjukkan tab Disimpan</string>
+  <string name="morphe_home_saved_tab_summary">Menunjukkan tab Disimpan dalam bar tab feed utama yang membuka hantaran yang anda simpan, apabila log masuk</string>
   <!-- layout.modern.homeFeedTabsPatch -->
   <string name="morphe_disable_home_feed_swipe_title">Nyahaktifkan leretan suapan utama</string>
   <string name="morphe_disable_home_feed_swipe_summary">Tukar tab suapan utama hanya dengan mengetik tab tersebut, bukan dengan leretan ke sisi</string>
@@ -294,6 +326,8 @@ Second \"item\" text"</string>
   <string name="morphe_navigation_bar_profile_button_title">Butang Profil dalam bar atas</string>
   <string name="morphe_navigation_bar_profile_button_summary_on">Anda telah dikeluarkan daripada bar pandu arah. Ketik ikon profil dalam bar atas untuk membukanya</string>
   <string name="morphe_navigation_bar_profile_button_summary_off">Keluarkan Anda daripada bar pandu arah dan paparkannya sebagai ikon dalam bar atas</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll">Tatal</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll_editor">Tatalan automatik feed (main/hentikan)</string>
   <string name="morphe_navigation_bar_shortcut_chat">Sembang</string>
   <string name="morphe_navigation_bar_shortcut_chat_editor">Sembang (pintasan)</string>
   <string name="morphe_navigation_bar_shortcut_custom_feed_hint">Atau tampal pautan suapan tersuai</string>
@@ -374,6 +408,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_post_vote_buttons_summary">Menyembunyikan butang Undi Atas dan Undi Bawah</string>
   <string name="morphe_hide_post_vote_count_title">Sembunyikan jumlah undian</string>
   <string name="morphe_hide_post_vote_count_summary">Menyembunyikan skor antara butang Undi Atas dan Undi Bawah pada hantaran dan komen</string>
+  <!-- layout.notifications.disableNotificationSwipeDeletePatch -->
+  <string name="morphe_disable_notification_swipe_delete_title">Nyahaktifkan leret untuk padam pemberitahuan</string>
+  <string name="morphe_disable_notification_swipe_delete_summary">Mengelakkan pemadaman tidak sengaja apabila meleret ke kiri. Pemberitahuan masih boleh dipadamkan daripada menu Lagi</string>
   <!-- layout.postswipe.disablePostDetailSwipePatch -->
   <string name="morphe_disable_post_detail_swipe_title">Nyahaktifkan leretan terperinci kiriman</string>
   <string name="morphe_disable_post_detail_swipe_summary">Meleret ke sisi dalam kiriman tidak lagi membuka kiriman seterusnya atau sebelumnya</string>
@@ -469,6 +506,9 @@ Ini tidak boleh dimatikan dalam apl. Hanya pembersihan data apl yang boleh memba
   <string name="morphe_nsfw_blocked_message">Kandungan ini tidak tersedia kerana kandungan NSFW dinyahaktifkan secara kekal.</string>
   <string name="morphe_remove_nsfw_dialog_title">Alih keluar dialog amaran NSFW</string>
   <string name="morphe_remove_nsfw_dialog_summary">Menerima amaran kandungan NSFW secara automatik apabila melawat subreddit</string>
+  <!-- layout.toasts.hideInAppToastsPatch -->
+  <string name="morphe_hide_in_app_toasts_title">Sembunyikan notifikasi dalam aplikasi</string>
+  <string name="morphe_hide_in_app_toasts_summary">Menyembunyikan mesej Reddit seperti pengesahan untuk menyimpan hantaran atau memuat turun imej</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">Sembunyikan sepanduk penggantungan</string>
   <string name="morphe_hide_suspension_banner_summary">Menyembunyikan sepanduk pada Laman Utama dan Peti Masuk semasa akaun anda digantung atau disekat. Penggantungan itu sendiri masih terpakai</string>
@@ -559,6 +599,15 @@ Ini tidak boleh dimatikan dalam apl. Hanya pembersihan data apl yang boleh memba
   <!-- misc.autorefresh.disableHomeFeedAutoRefreshPatch -->
   <string name="morphe_disable_home_feed_auto_refresh_title">Nyahaktifkan segar semula automatik feed utama</string>
   <string name="morphe_disable_home_feed_auto_refresh_summary">Kembali ke aplikasi selepas sekian lama tidak lagi memuat semula feed utama dan mengalihkannya ke bahagian atas. Tarik untuk segar semula masih berfungsi</string>
+  <!-- misc.chatbubbles.chatBubblesPatch -->
+  <string name="morphe_chat_bubbles_title">Buka sembang sebagai gelembung</string>
+  <string name="morphe_chat_bubbles_summary">Tekan lama sembang dalam Inbox $\rightarrow$ Sembang dan ketik Buka sebagai gelembung untuk mengekalkannya dalam tetingkap terapung di atas aplikasi lain. Kali pertama, pilih Semua perbualan boleh menjadi gelembung dalam halaman Android yang dibuka</string>
+  <string name="morphe_chat_bubbles_action">Buka sebagai gelembung</string>
+  <string name="morphe_chat_bubbles_allow">Pilih Semua perbualan boleh menjadi gelembung, kemudian ketik Buka sebagai gelembung sekali lagi</string>
+  <string name="morphe_chat_bubbles_notifications">Hidupkan pemberitahuan Reddit untuk menggunakan gelembung sembang</string>
+  <string name="morphe_chat_bubbles_failed">Tidak dapat membuka sembang ini sebagai gelembung</string>
+  <string name="morphe_chat_bubbles_conversation_title">Sembang Reddit</string>
+  <string name="morphe_chat_bubbles_channel">Gelembung sembang</string>
   <!-- misc.collapsedcomments.rememberCollapsedCommentsPatch -->
   <string name="morphe_remember_collapsed_comments_title">Ingat komen yang dikecilkan</string>
   <string name="morphe_remember_collapsed_comments_summary">Komen yang anda kecilkan akan kekal dikecilkan apabila anda membuka semula hantaran</string>
@@ -659,9 +708,11 @@ Untuk menggunakan versi yang lebih lama, anda mesti &lt;b&gt;nyahpasang&lt;/b&gt
   <string name="morphe_media_section_downloads_title">Muat turun</string>
   <string name="morphe_media_section_video_title">Video</string>
   <string name="morphe_misc_screen_summary">Import/eksport, bahasa, pautan, perkongsian, privasi dan penyahpepijatan</string>
+  <string name="morphe_misc_section_inbox_title">Peti masuk</string>
   <string name="morphe_misc_section_links_title">Pautan</string>
   <string name="morphe_misc_section_privacy_title">Privasi</string>
   <string name="morphe_misc_section_sharing_title">Perkongsian</string>
+  <string name="morphe_misc_section_chat_title">Sembang</string>
   <string name="morphe_navigation_screen_title">Pandu arah</string>
   <string name="morphe_navigation_screen_summary">Bar pandu arah, bar atas dan bar sisi</string>
   <string name="morphe_navigation_bar_category_behavior">Tingkah laku</string>
@@ -682,7 +733,7 @@ Untuk menggunakan versi yang lebih lama, anda mesti &lt;b&gt;nyahpasang&lt;/b&gt
   <string name="morphe_filters_saved">Segarkan suapan untuk menerapkan perubahan</string>
   <!-- misc.assistant.settingsAssistantPatch -->
   <string name="morphe_settings_assistant_hint">cth. jadikan bar bawah lutsinar, hentikan putaran automatik video</string>
-  <string name="morphe_settings_assistant_offtopic_note">Saya hanya menemui tetapan untuk menyesuaikan dan mod aplikasi %1$s. Cuba sesuatu seperti \"sembunyikan hantaran dipromosikan\" atau \"jadikan bar lut sinar\".</string>
+  <string name="morphe_settings_assistant_offtopic_note">Saya hanya menemui tetapan untuk menyesuaikan dan mengubah suai aplikasi %s. Cuba sesuatu seperti \"sembunyikan hantaran dipromosikan\" atau \"jadikan bar lut sinar\".</string>
   <string name="morphe_navigation_bar_tabs_ai_hint">Membuka editor: seret butang untuk menyusun semula, ketik Alih Keluar untuk menyembunyikan satu, gunakan Tambah untuk mengembalikan Carian, Sembang, Cipta atau Peti Masuk, atau tambah pintasan komuniti. Mulakan semula Reddit selepas menyimpan.</string>
   <string name="morphe_finer_text_size_ai_hint">Membuka gelongsor saiz teks Reddit dengan langkah lebih terperinci daripada 85% hingga 200%.</string>
   <string name="morphe_reddit_builtin_dark_mode_title">Mod gelap</string>

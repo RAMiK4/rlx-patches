@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/5082
  * https://github.com/MorpheApp/morphe-patches/pull/5858
  * https://github.com/MorpheApp/morphe-patches/pull/6001
+ * https://github.com/MorpheApp/morphe-patches/pull/6024
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  */
@@ -11,9 +12,12 @@ package app.morphe.extension.music.patches.animatedartwork;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.media.MediaMetadata;
 import android.media.session.PlaybackState;
+import android.os.SystemClock;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -85,6 +89,13 @@ public final class AnimatedArtworkPatch {
     private static final boolean ENABLED = Settings.SPOTIFY_CANVAS.get() || Settings.APPLE_MUSIC_ARTWORK.get()
             || Settings.YANDEX_MUSIC_VIDEO_SHOT.get();
 
+    /**
+     * Shows all artwork as the player background, and hides the player controls while it plays.
+     */
+    static final boolean FULLSCREEN_PLAYER = ENABLED && Settings.FULLSCREEN_ANIMATED_PLAYER.get();
+
+    private static final boolean GLASS_ACTION_BUTTONS = Settings.GLASS_ACTION_BUTTONS.get();
+
     private static final String CACHE_FOLDER_NAME = "apple_music_artwork";
     private static final int MAX_CACHED_ARTWORKS = 40;
 
@@ -113,16 +124,22 @@ public final class AnimatedArtworkPatch {
          */
         final String key;
         /**
+         * Duration of the played song in milliseconds, or 0 if the metadata has none.
+         * A podcast episode and a song can share title and artist, but not duration.
+         */
+        final long durationMs;
+        /**
          * If Apple Music was searched before the album was set and had no artwork.
          * The album makes the search more exact, so it is searched again once the album is set.
          */
         volatile boolean appleSearchedWithoutAlbum;
 
-        Song(String title, String artist, @Nullable String album) {
+        Song(String title, String artist, @Nullable String album, long durationMs) {
             this.title = title;
             this.artist = artist;
             this.album = album;
             this.key = title + '|' + artist;
+            this.durationMs = durationMs;
         }
 
         @NonNull
@@ -139,6 +156,17 @@ public final class AnimatedArtworkPatch {
     private static volatile Song currentSong;
 
     private static volatile boolean musicPlaying;
+
+    // Full-screen player only.
+
+    /**
+     * Cover of the current song, or null if the metadata has none.
+     */
+    @Nullable
+    private static volatile Bitmap currentCover;
+    private static volatile long currentDurationMs;
+    @Nullable
+    private static volatile PlaybackState currentPlaybackState;
 
     // Main thread only.
 
@@ -200,6 +228,7 @@ public final class AnimatedArtworkPatch {
      * @param thumbnail Artwork of the player.
      */
     public static void setPlayerThumbnail(ImageView thumbnail) {
+        if (GLASS_ACTION_BUTTONS) GlassActionButtons.setPlayerThumbnail(thumbnail);
         if (!ENABLED) return;
 
         try {
@@ -215,13 +244,46 @@ public final class AnimatedArtworkPatch {
         return ENABLED ? artworkFile : null;
     }
 
+    /**
+     * @return The file of the current artwork if it is a square artwork shown over the
+     * player artwork, and not a video shown as the player background.
+     */
+    @Nullable
+    public static File currentSquareArtworkFile() {
+        return ENABLED && !FULLSCREEN_PLAYER && !artworkSource.isPlayerBackground() ? artworkFile : null;
+    }
+
+    /**
+     * @return If the player background video is on screen. False while it is still loading.
+     */
+    public static boolean isPlayerBackgroundShown() {
+        AnimatedArtworkView view = artworkViewRef.get();
+        return view != null && view.isShownAsPlayerBackground();
+    }
+
+    /**
+     * Plays a square artwork inside a container, which sets its size.
+     */
+    public static View attachSquareArtwork(ImageView thumbnail, ViewGroup container, File file,
+                                           int width, int height) {
+        AnimatedArtworkView view = AnimatedArtworkView.addInto(thumbnail, container, file, width, height);
+        extraArtworkViews.add(new WeakReference<>(view));
+        return view;
+    }
+
     @Nullable
     public static View attachAnimatedArtwork(ImageView thumbnail) {
+        return attachAnimatedArtwork(thumbnail, null);
+    }
+
+    @Nullable
+    public static View attachAnimatedArtwork(ImageView thumbnail, @Nullable Runnable onPlaybackError) {
         File file = currentArtworkFile();
         if (file == null) return null;
         try {
             Utils.verifyOnMainThread();
             AnimatedArtworkView view = AnimatedArtworkView.addAbove(thumbnail, file);
+            view.setPlaybackErrorListener(onPlaybackError);
             extraArtworkViews.add(new WeakReference<>(view));
             view.updatePlayback();
             return view;
@@ -250,7 +312,21 @@ public final class AnimatedArtworkPatch {
             // The app also sets the metadata without the artist while a song plays.
             if (title == null || artist == null) return;
 
-            Song song = new Song(title, artist, getMetadataString(metadata, MediaMetadata.METADATA_KEY_ALBUM));
+            final long durationMs = Math.max(0, metadata.getLong(MediaMetadata.METADATA_KEY_DURATION));
+            Song song = new Song(title, artist,
+                    getMetadataString(metadata, MediaMetadata.METADATA_KEY_ALBUM), durationMs);
+            if (FULLSCREEN_PLAYER) {
+                if (durationMs > 0) {
+                    currentDurationMs = durationMs;
+                }
+                Bitmap cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+                if (cover == null) cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
+                // Keep the cover of the song if the app sets its metadata again without it.
+                Song previous = currentSong;
+                if (cover != null || previous == null || !previous.key.equals(song.key)) {
+                    currentCover = cover;
+                }
+            }
             Utils.runOnMainThreadNowOrLater(() -> setCurrentSong(song));
         } catch (Exception ex) {
             Logger.printException(() -> "onSetMetadata failure", ex);
@@ -266,6 +342,9 @@ public final class AnimatedArtworkPatch {
         final int playbackState = state.getState();
         musicPlaying = playbackState == PlaybackState.STATE_PLAYING
                 || playbackState == PlaybackState.STATE_BUFFERING;
+        if (FULLSCREEN_PLAYER) {
+            currentPlaybackState = state;
+        }
 
         Utils.runOnMainThreadNowOrLater(() -> {
             AnimatedArtworkView artworkView = artworkViewRef.get();
@@ -284,6 +363,41 @@ public final class AnimatedArtworkPatch {
 
     static boolean isMusicPlaying() {
         return musicPlaying;
+    }
+
+    @Nullable
+    static String getCurrentTitle() {
+        Song song = currentSong;
+        return song != null ? song.title : null;
+    }
+
+    @Nullable
+    static String getCurrentArtist() {
+        Song song = currentSong;
+        return song != null ? song.artist : null;
+    }
+
+    @Nullable
+    static Bitmap getCurrentCover() {
+        return currentCover;
+    }
+
+    static long getCurrentDurationMs() {
+        return currentDurationMs;
+    }
+
+    static long getCurrentPositionMs() {
+        PlaybackState state = currentPlaybackState;
+        if (state == null) return 0;
+
+        long position = state.getPosition();
+        if (state.getState() == PlaybackState.STATE_PLAYING) {
+            position += (long) ((SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime())
+                    * state.getPlaybackSpeed());
+        }
+        final long duration = currentDurationMs;
+        if (duration > 0) position = Math.min(position, duration);
+        return Math.max(0, position);
     }
 
     @Nullable
@@ -326,7 +440,7 @@ public final class AnimatedArtworkPatch {
         Utils.verifyOnMainThread();
         ImageView thumbnail = thumbnailRef.get();
         File file = artworkFile;
-        final boolean playerBackground = artworkSource.isPlayerBackground();
+        final boolean playerBackground = FULLSCREEN_PLAYER || artworkSource.isPlayerBackground();
 
         AnimatedArtworkView artworkView = artworkViewRef.get();
         if (artworkView != null && !artworkView.shows(thumbnail, file, playerBackground)) {
@@ -347,9 +461,13 @@ public final class AnimatedArtworkPatch {
      * Called when the artwork view could not play its file.
      */
     static void onArtworkPlaybackError(AnimatedArtworkView artworkView) {
-        if (artworkView != artworkViewRef.get()) return;
+        AnimatedArtworkView mainView = artworkViewRef.get();
+        // An embedded view of a previous artwork is ignored, like a previous main view.
+        if (artworkView != mainView && !(artworkView.embedded && artworkView.playsFile(artworkFile))) return;
 
         artworkView.remove();
+        // The embedded view plays the same file, so the main view is replaced as well.
+        if (mainView != null && mainView != artworkView) mainView.remove();
         artworkViewRef = new WeakReference<>(null);
 
         File missingFile = artworkFile;
@@ -463,21 +581,21 @@ public final class AnimatedArtworkPatch {
 
         List<String> variantUrls;
         if (source == ArtworkSource.SPOTIFY_CANVAS) {
-            String url = new SpotifyProvider().findCanvasUrl(song.title, song.artist);
+            String url = new SpotifyProvider().findCanvasUrl(song.title, song.artist, song.durationMs);
             variantUrls = url == null ? List.of() : List.of(url);
         } else if (source == ArtworkSource.YANDEX_MUSIC) {
-            String url = YandexMusicCatalog.findVideoShot(song.title, song.artist, song.album);
+            String url = YandexMusicCatalog.findVideoShot(song.title, song.artist, song.album, song.durationMs);
             variantUrls = url == null ? List.of() : List.of(url);
         } else {
             String album = song.album;
-            String playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album);
+            String playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album, song.durationMs);
             if (playlistUrl == null && album == null) {
                 album = song.album;
                 if (album == null) {
                     song.appleSearchedWithoutAlbum = true;
                 } else if (song == currentSong) {
                     // The album was set during the search.
-                    playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album);
+                    playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album, song.durationMs);
                 }
             }
             variantUrls = playlistUrl == null ? List.of() : HlsDownloader.getVariantUrls(playlistUrl);
@@ -505,7 +623,10 @@ public final class AnimatedArtworkPatch {
     }
 
     private static String getSongId(Song song) throws NoSuchAlgorithmException {
-        byte[] digest = MessageDigest.getInstance("MD5").digest(song.key.getBytes(StandardCharsets.UTF_8));
+        // The duration is part of the id, so the artwork cached for a song is never
+        // served for a podcast episode with the same title and artist.
+        String idInput = song.key + '|' + song.durationMs / 1000;
+        byte[] digest = MessageDigest.getInstance("MD5").digest(idInput.getBytes(StandardCharsets.UTF_8));
         StringBuilder builder = new StringBuilder(digest.length * 2);
         for (byte b : digest) {
             builder.append(Character.forDigit((b >> 4) & 0xF, 16));

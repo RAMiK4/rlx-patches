@@ -12,9 +12,7 @@ import static app.morphe.extension.youtube.patches.voiceovertranslation.Transcri
 import static app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator.TRANSLATION_SERVICE_OPENROUTER;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.media.AudioAttributes;
-import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
@@ -57,29 +55,6 @@ import app.morphe.extension.youtube.shared.VideoState;
  */
 @SuppressWarnings("unused")
 public class VoiceOverTranslationPatch {
-
-    public static final Setting.ImportExportCallback VOT_IMPORT_EXPORT_CALLBACK = new Setting.ImportExportCallback() {
-        @Override
-        public void settingsImported(@Nullable Activity context) {}
-
-        @Override
-        public void settingsExported(@Nullable Activity context) {
-            showExportWarningIfNeeded(context);
-        }
-    };
-
-    private static void showExportWarningIfNeeded(@Nullable Activity activity) {
-        Utils.verifyOnMainThread();
-        if (activity == null) return;
-        if (Settings.VOT_OPENROUTER_API_KEY.get().trim().isEmpty()) return;
-        if (Settings.VOT_HIDE_EXPORT_WARNING.get()) return;
-        CustomDialog customDialog = new CustomDialog.Builder(activity)
-                .setMessage(str("morphe_vot_export_api_key_warning"))
-                .setOkButton()
-                .setNeutralButton(str("morphe_do_not_show_again"), () -> Settings.VOT_HIDE_EXPORT_WARNING.save(true))
-                .build();
-        Utils.showDialog(activity, customDialog.getDialog(), false, null);
-    }
 
     public static class MyMemoryServiceAvailability implements Setting.Availability {
         @Override
@@ -922,15 +897,8 @@ public class VoiceOverTranslationPatch {
                     .setTitle(str("morphe_vot_openrouter_credits_title"))
                     .setMessage(str("morphe_vot_openrouter_credits_message"))
                     .setOkButton()
-                    .setNeutralButton(str("morphe_vot_openrouter_open_website"), () -> {
-                        try {
-                            activity.startActivity(
-                                    new Intent(Intent.ACTION_VIEW, Uri.parse("https://openrouter.ai/credits"))
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                        } catch (Exception ex) {
-                            logError(() -> "Failed to open openrouter.ai", ex);
-                        }
-                    })
+                    .setNeutralButton(str("morphe_vot_openrouter_open_website"),
+                            () -> Utils.openLink("https://openrouter.ai/credits"))
                     .show();
         } catch (Exception ex) {
             logError(() -> "showOpenRouterCreditsDialog failure", ex);

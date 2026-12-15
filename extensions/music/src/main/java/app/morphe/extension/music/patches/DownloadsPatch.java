@@ -8,6 +8,8 @@
 
 package app.morphe.extension.music.patches;
 
+import static app.morphe.extension.shared.StringRef.str;
+
 import android.app.Activity;
 import android.net.Uri;
 import android.util.Base64;
@@ -46,6 +48,7 @@ import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.VideoDetai
 import app.morphe.extension.shared.innertube.queue.PlaylistQueueRenderer;
 import app.morphe.extension.shared.patches.BaseInAppDownloadsPatch;
 import app.morphe.extension.shared.patches.DownloadMode;
+import app.morphe.extension.shared.patches.ExportVideoDownloader;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.settings.preference.ExternalDownloaderPreference;
@@ -260,6 +263,10 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
                 || Settings.EXTERNAL_DOWNLOADER_MENU.get();
     }
 
+    private static boolean isExportDownloadMode() {
+        return Settings.DOWNLOAD_MODE.get() == DownloadMode.EXPORT;
+    }
+
     private static boolean flyoutMenuUsesExternalDownloader() {
         return Settings.DOWNLOAD_MODE.get() == DownloadMode.EXTERNAL
                 || Settings.EXTERNAL_DOWNLOADER_MENU.get();
@@ -469,6 +476,9 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
                     if (useExternalDownloader(insideDialog)) {
                         return videoDownload(videoId, true);
                     }
+                    if (isExportDownloadMode()) {
+                        return videoDownload(videoId, false);
+                    }
                     // Commands the app resolves itself have no sender view.
                     if (map != null && map.get(ELEMENTS_SENDER_VIEW) instanceof View) {
                         InAppDownloadState.onDownloadTapped(videoId);
@@ -510,12 +520,16 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
 
     /**
      * @return A command that saves the song in-app, an empty command if the external downloader
-     *         was opened, or null if the download mode is the default.
+     *         was opened or the song is downloaded to documents, or null if the download mode is the default.
      */
     @Nullable
     private static byte[] videoDownload(String videoId, boolean externalDownloader) {
         if (externalDownloader) {
             Utils.runOnMainThreadNowOrLater(() -> launchVideoDownloader(videoId)); // RLX
+            return EMPTY_COMMAND;
+        }
+        if (isExportDownloadMode()) {
+            Utils.runOnMainThreadNowOrLater(() -> ExportVideoDownloader.download(videoId));
             return EMPTY_COMMAND;
         }
         if (isInAppDownloadMode()) {
@@ -599,6 +613,10 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
         if (isInAppDownloadMode()) {
             return savePlaylistCommand(playlistId, List.of())
                     .toByteArray();
+        }
+        if (isExportDownloadMode()) {
+            Utils.showToastShort(str("morphe_export_video_download_playlist_unsupported"));
+            return EMPTY_COMMAND;
         }
         return null;
     }

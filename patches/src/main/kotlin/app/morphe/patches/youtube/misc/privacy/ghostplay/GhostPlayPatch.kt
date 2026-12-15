@@ -10,14 +10,15 @@ package app.morphe.patches.youtube.misc.privacy.ghostplay
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.p0Register
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.registersUsed
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.proto.hookElement
 import app.morphe.patches.shared.misc.request.buildRequestPatch
 import app.morphe.patches.shared.misc.request.hookBuildRequest
 import app.morphe.patches.shared.misc.request.hookMediaRequest
-import app.morphe.patches.shared.misc.request.mediaRequestPatch
 import app.morphe.patches.shared.misc.settings.preference.ListPreference
 import app.morphe.patches.shared.misc.settings.preference.NonInteractivePreference
 import app.morphe.patches.shared.misc.settings.preference.PreferenceCategory
@@ -25,6 +26,7 @@ import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPrefer
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 import app.morphe.patches.youtube.layout.buttons.overlay.playerOverlayButtonsSettingsPatch
+import app.morphe.patches.youtube.layout.captions.replaceInstructionsAtControlFlowLabel
 import app.morphe.patches.youtube.layout.flyout.flyoutPatch
 import app.morphe.patches.youtube.layout.player.buttons.addPlayerBottomButton
 import app.morphe.patches.youtube.layout.player.buttons.playerOverlayButtonsHookPatch
@@ -33,10 +35,8 @@ import app.morphe.patches.youtube.misc.auth.authHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.misc.loadvideo.loadVideoHookPatch
 import app.morphe.patches.youtube.misc.navigation.navigationBarHookPatch
-import app.morphe.patches.youtube.misc.playercontrols.addLegacyBottomControl
-import app.morphe.patches.youtube.misc.playercontrols.initializeLegacyBottomControl
-import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
 import app.morphe.patches.youtube.misc.proto.elementProtoParserHookPatch
+import app.morphe.patches.youtube.misc.request.mediaRequestPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
 import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
@@ -50,6 +50,7 @@ import app.morphe.util.ResourceGroup
 import app.morphe.util.copyResources
 import app.morphe.util.setExtensionIsPatchIncluded
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val EXTENSION_CLASS =
     "Lapp/morphe/extension/youtube/patches/ghostplay/GhostPlayPatch;"
@@ -112,7 +113,6 @@ val ghostPlayPatch = patch(
         navigationBarHookPatch,
         playerOverlayButtonsSettingsPatch,
         playerOverlayButtonsHookPatch,
-        legacyPlayerControlsPatch,
         fixProtoLibraryPatch,
         elementProtoParserHookPatch,
     )
@@ -201,11 +201,8 @@ val ghostPlayPatch = patch(
                 "drawable",
                 "morphe_ghost_play_flyout.xml",
                 "morphe_ghost_play_timer.xml",
-                "morphe_ghost_play_power.xml",
                 "morphe_ghost_play_channels.xml",
                 "morphe_ghost_play_open_normally.xml",
-                "morphe_ghost_play_save_history.xml",
-                "morphe_ghost_play_saved.xml",
                 "morphe_ghost_play_history.xml",
                 "morphe_ghost_play_chevron.xml",
                 "morphe_ghost_play_thumb_placeholder.xml"
@@ -260,6 +257,14 @@ val ghostPlayPatch = patch(
             )
         }
 
+        // Removes the account from the body of requests sent without it. Both hooks are added
+        // first, so this one is added before the headers hook to run after it.
+        hookBuildRequest(
+            "$EXTENSION_CLASS->overrideRequestBody",
+            hookBody = true,
+            first = true
+        )
+
         // Before the other hooks, so they also use the headers without the account.
         hookBuildRequest(
             "$EXTENSION_CLASS->overrideRequestHeaders",
@@ -283,6 +288,39 @@ val ghostPlayPatch = patch(
         // The watch page loaded without the account has a Save button that signs in.
         hookElement("$EXTENSION_CLASS->restoreSaveButton")
 
+        // Anonymized /next and /get_watch responses return the signed-out default autoplay state (on).
+        // Ignore the server autoplay state for those responses so the user's autoplay setting stays intact.
+        val autoplayRendererType = AutoplaySwitchButtonExtensionFingerprint.instructionMatches[0]
+            .instruction.getReference<TypeReference>()!!.type
+        val autoplayExtensionField = AutoplaySwitchButtonExtensionFingerprint.instructionMatches[2].fieldReference
+        val autoplayExtractMethod = autoplaySwitchButtonExtractFingerprint(autoplayExtensionField).method
+        val watchNextVideoIdField = watchNextResponseModelVideoIdFingerprint(
+            autoplayExtractMethod.parameterTypes.single().toString()
+        ).instructionMatches[1].fieldReference
+
+        autoplayServerStateFingerprint(
+            autoplayExtractMethod,
+            autoplayRendererType
+        ).matchAll().forEach { match ->
+            val extractIndex = match.instructionMatches[0].index
+            val modelRegister = match.instructionMatches[0].instruction.registersUsed[0]
+            match.method.replaceInstructionsAtControlFlowLabel(
+                extractIndex,
+                1,
+                """
+                    move-object/from16 t0, v$modelRegister
+                    if-eqz t0, :call_extract
+                    iget-object t1, t0, $watchNextVideoIdField
+                    invoke-static { t1 }, $EXTENSION_CLASS->shouldIgnoreServerAutoplayState(Ljava/lang/String;)Z
+                    move-result t1
+                    if-eqz t1, :call_extract
+                    const/4 t0, 0x0
+                    :call_extract
+                    invoke-static { t0 }, $autoplayExtractMethod
+                """
+            )
+        }
+
         // Block the playback, watchtime and delayplay pings and their log events.
         val videoStats2VideoIdField = VideoStats2DocIdFingerprint.instructionMatches[3].fieldReference
         VideoStats2SendPingFingerprint.method.addStatsGuard(videoStats2VideoIdField)
@@ -296,10 +334,7 @@ val ghostPlayPatch = patch(
         // Block the playback tracking pings.
         PtrackingSendFingerprint.method.addStatsGuard()
 
-        // Player overlay button (modern + legacy).
+        // Player overlay button.
         addPlayerBottomButton(EXTENSION_BUTTON)
-        initializeLegacyBottomControl(EXTENSION_BUTTON)
-
-        addLegacyBottomControl("ghostplay")
     }
 }

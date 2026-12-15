@@ -35,6 +35,7 @@ import app.morphe.patches.shared.misc.checks.experimentalAppNoticePatch
 import app.morphe.patches.shared.misc.initialization.initializationPatch
 import app.morphe.patches.shared.misc.settings.MORPHE_SETTINGS_INTENT
 import app.morphe.patches.shared.misc.settings.SETTINGS_NAME_PREFERENCE_KEY
+import app.morphe.patches.shared.misc.settings.autoExportPatch
 import app.morphe.patches.shared.misc.settings.customSettingsNameInstructions
 import app.morphe.patches.shared.misc.settings.customSettingsNamePreference
 import app.morphe.patches.shared.misc.settings.overrideThemeColors
@@ -241,6 +242,7 @@ val settingsPatch = patch(
             mainActivityFingerprint = YouTubeActivityOnCreateFingerprint,
             changelogScope = "YouTube"
         ),
+        autoExportPatch(YouTubeActivityOnCreateFingerprint),
         initializationPatch(
             extensionPatch = sharedExtensionPatch
         )
@@ -281,6 +283,13 @@ val settingsPatch = patch(
                 summaryKey = "morphe_pref_import_export_summary",
                 inputType = InputType.TEXT_MULTI_LINE,
                 tag = "app.morphe.extension.shared.settings.preference.ImportExportPreference"
+            ),
+            NonInteractivePreference(
+                key = "morphe_auto_export",
+                titleKey = "morphe_auto_export_title",
+                summaryKey = null,
+                tag = "app.morphe.extension.shared.settings.autoexport.AutoExportPreference",
+                selectable = true
             ),
             ListPreference(
                 key = "morphe_language",
@@ -520,6 +529,13 @@ object PreferenceScreen : BasePreferenceScreen(
         key = "morphe_comments_screen",
         appIcon = "@drawable/yt_outline_message_bubble_left_vd_theme_24",
         appIconBold = "@drawable/yt_outline_experimental_text_bubble_vd_theme_24",
+        group = CONTENT
+    )
+    val DOWNLOADS = rootScreen(
+        key = "morphe_external_downloader_screen",
+        appIcon = "@drawable/yt_outline_download_vd_theme_24",
+        appIconBold = "@drawable/yt_outline_experimental_download_vd_theme_24",
+        sorting = Sorting.UNSORTED,
         group = CONTENT
     )
     val PLAYER = rootScreen(

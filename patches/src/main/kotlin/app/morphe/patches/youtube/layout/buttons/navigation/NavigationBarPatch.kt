@@ -58,6 +58,7 @@ import app.morphe.patches.youtube.misc.navigation.addBrowseResponseTabsHook
 import app.morphe.patches.youtube.misc.navigation.hookNavigationButtonCreated
 import app.morphe.patches.youtube.misc.navigation.navigationBarHookPatch
 import app.morphe.patches.youtube.misc.playservice.is_20_31_or_greater
+import app.morphe.patches.youtube.misc.playservice.is_21_07_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_20_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_23_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_30_or_greater
@@ -245,6 +246,7 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_hide_create_button"),
             SwitchPreference("morphe_hide_subscriptions_button"),
             SwitchPreference("morphe_hide_notifications_button"),
+            SwitchPreference("morphe_hide_you_button"),
             SwitchPreference("morphe_show_search_button"),
             SwitchPreference("morphe_show_watch_later_button"),
             SwitchPreference("morphe_show_settings_button"),
@@ -503,17 +505,19 @@ val navigationBarPatch = patch(
         // below the bar fixed at the bottom of some pages, such as the reply bar of the comment
         // replies, so an empty band is left between them. The read is followed to its result,
         // as the method reuses the register of the flag for another flag right after.
-        CommentReplyPaddingFeatureFlagFingerprint.matchAllMethodIndicesForEach(requireMatches = false) { index ->
-            val moveResultIndex = indexOfFirstInstructionOrThrow(index, Opcode.MOVE_RESULT)
-            val register = getInstruction<OneRegisterInstruction>(moveResultIndex).registerA
+        if (is_21_07_or_greater) {
+            CommentReplyPaddingFeatureFlagFingerprint.matchAllMethodIndicesForEach { index ->
+                val moveResultIndex = indexOfFirstInstructionOrThrow(index, Opcode.MOVE_RESULT)
+                val register = getInstruction<OneRegisterInstruction>(moveResultIndex).registerA
 
-            addInstructions(
-                moveResultIndex + 1,
-                """
-                    invoke-static { v$register }, $EXTENSION_CLASS->useFixedBottomBarRoom(Z)Z
-                    move-result v$register
-                """
-            )
+                addInstructions(
+                    moveResultIndex + 1,
+                    """
+                        invoke-static { v$register }, $EXTENSION_CLASS->useFixedBottomBarRoom(Z)Z
+                        move-result v$register
+                    """
+                )
+            }
         }
 
         // The live chat hides its scroll to bottom button by moving it below its container. With the bar covering
@@ -626,7 +630,7 @@ val navigationBarPatch = patch(
             addInstructions(
                 reserveRoomIndex,
                 """
-                    invoke-static/range { v$heightRegister .. v$heightRegister }, $EXTENSION_CLASS->getShortsPlayerBottomRoom(I)I
+                    invoke-static { v$heightRegister }, $EXTENSION_CLASS->getShortsPlayerBottomRoom(I)I
                     move-result v$heightRegister
                 """
             )
@@ -802,7 +806,7 @@ val navigationBarPatch = patch(
 
                 addInstruction(
                     pivotBarRendererConstructorIndex + 1,
-                    "invoke-static/range { v$messageLiteRegister .. v$messageLiteRegister }, " +
+                    "invoke-static { v$messageLiteRegister }, " +
                             "$EXTENSION_CLASS->$extensionMethod(Lcom/google/protobuf/MessageLite;)V"
                 )
             }
@@ -882,8 +886,7 @@ val navigationBarPatch = patch(
             addInstructions(
                 0,
                 """
-                    # The parameter register can be higher than 15.
-                    invoke-static/range { p0 .. p0 }, $EXTENSION_SUBSCRIPTIONS_CLASS->convertIconOnlyPivotBarItem(Lcom/google/protobuf/MessageLite;)[B
+                    invoke-static { p0 }, $EXTENSION_SUBSCRIPTIONS_CLASS->convertIconOnlyPivotBarItem(Lcom/google/protobuf/MessageLite;)[B
                     move-result-object v0
                     if-eqz v0, :not_icon_only
 
@@ -1123,7 +1126,7 @@ val navigationBarPatch = patch(
 
             ToolbarMenuCreateFingerprint.method.addInstruction(
                 0,
-                "invoke-static/range { p3 .. p3 }, $EXTENSION_CLASS->addToolbarCompanionButton(Landroid/util/SparseArray;)V"
+                "invoke-static { p3 }, $EXTENSION_CLASS->addToolbarCompanionButton(Landroid/util/SparseArray;)V"
             )
         }
 
@@ -1133,7 +1136,7 @@ val navigationBarPatch = patch(
             it.method.addInstructions(
                 0,
                 """
-                    invoke-static/range { p0 .. p1 }, $EXTENSION_CLASS->getToolbarCastButtonVisibility(Landroid/view/View;I)I
+                    invoke-static { p0, p1 }, $EXTENSION_CLASS->getToolbarCastButtonVisibility(Landroid/view/View;I)I
                     move-result p1
                 """
             )

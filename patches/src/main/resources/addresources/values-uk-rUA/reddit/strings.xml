@@ -53,7 +53,7 @@ Second \"item\" text"</string>
   <string name="morphe_automoderator_comments_entry_hide">Приховати</string>
   <!-- layout.autoscroll.feedAutoScrollPatch -->
   <string name="morphe_feed_auto_scroll_title">Автопрокручування стрічки</string>
-  <string name="morphe_feed_auto_scroll_summary_on">У стрічках показується кнопка відтворення, яка повільно прокручує стрічку. Натискання на стрічку зупиняє прокручування</string>
+  <string name="morphe_feed_auto_scroll_summary_on">У стрічках показується кнопка відтворення, яка повільно прокручує стрічку. При увімкненні параметра \"Приховати кнопки навігації\" на телефонах кнопка показується на панелі навігації. Натискання стрічки призупиняє прокручування</string>
   <string name="morphe_feed_auto_scroll_summary_off">У стрічках не показується кнопка відтворення</string>
   <string name="morphe_feed_auto_scroll_speed_title">Швидкість автопрокручування</string>
   <string name="morphe_feed_auto_scroll_speed_entry_slow">Повільно</string>
@@ -61,11 +61,29 @@ Second \"item\" text"</string>
   <string name="morphe_feed_auto_scroll_speed_entry_fast">Швидко</string>
   <string name="morphe_feed_auto_scroll_speed_entry_very_fast">Дуже швидко</string>
   <string name="morphe_feed_auto_scroll_start">Почати автопрокручування</string>
-  <string name="morphe_feed_auto_scroll_stop">Зупинити автопрокручування</string>
+  <string name="morphe_feed_auto_scroll_pause">Призупинити автопрокручування</string>
   <!-- layout.snapscroll.snapFeedScrollPatch -->
   <string name="morphe_snap_feed_scroll_title">Покрокова прокрутка стрічки</string>
   <string name="morphe_snap_feed_scroll_summary_on">Кожен швидкий жест переміщує до верхньої частини наступного або попереднього допису. Повільне перетягування працює як зазвичай</string>
   <string name="morphe_snap_feed_scroll_summary_off">Швидкі жести дозволяють вільно прокручувати стрічку</string>
+  <!-- layout.feedcards.roundedPostCardsPatch -->
+  <string name="morphe_feed_cards_title">Заокруглені картки дописів</string>
+  <string name="morphe_feed_cards_summary_on">Дописи стрічки показуються як заокруглені картки з відступами навколо них</string>
+  <string name="morphe_feed_cards_summary_off">Дописи стрічки показуються як плоский список із роздільними лініями</string>
+  <string name="morphe_feed_cards_ai_hint">Перетворити дописи стрічки на окремі заокруглені картки замість плоского списку з роздільними лініями</string>
+  <string name="morphe_feed_cards_corner_title">Радіус кутів</string>
+  <string name="morphe_feed_cards_corner_summary">Ступінь заокруглення кутів картки. 0 створює квадратні картки</string>
+  <string name="morphe_feed_cards_spacing_title">Відстань між картками</string>
+  <string name="morphe_feed_cards_spacing_summary">Відступ навколо кожної картки</string>
+  <string name="morphe_feed_cards_stacked_title">Стопка карток</string>
+  <string name="morphe_feed_cards_stacked_summary_on">У стрічках на головній сторінці наступні дописи накопичуються над нижньою панеллю як колода карток із м\'якими тінями</string>
+  <string name="morphe_feed_cards_stacked_summary_off">Наступні дописи прокручуються як звичайний список</string>
+  <string name="morphe_feed_cards_stack_count_title">Кількість карток у стопці</string>
+  <string name="morphe_feed_cards_stack_count_summary">Скільки наступних дописів накопичується над нижньою панеллю</string>
+  <string name="morphe_feed_cards_stack_dim_amount_title">Затемнення стопки</string>
+  <string name="morphe_feed_cards_stack_dim_amount_summary">Наскільки картки в стопці зникають на фоні. 0 вимикає цю функцію</string>
+  <string name="morphe_feed_cards_stack_blur_amount_title">Розмиття стопки</string>
+  <string name="morphe_feed_cards_stack_blur_amount_summary">Наскільки картки в стопці розмиті. 0 вимикає цю функцію</string>
   <!-- layout.avatars.highQualityAvatarsPatch -->
   <string name="morphe_high_quality_avatars_title">Аватари високої якості</string>
   <string name="morphe_high_quality_avatars_summary">Показує аватари користувачів у повній роздільній здатності</string>
@@ -85,6 +103,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Контрастні кнопки</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Показує невибрані кнопки панелі навігації та верхні вкладки чорним кольором у світлому режимі та білим у темному замість сірого</string>
+  <!-- layout.bottombar.navigationLabelSizePatch -->
+  <string name="morphe_navigation_label_size_title">Розмір підпису</string>
+  <string name="morphe_navigation_label_size_summary">Розмір тексту назв кнопок на панелі навігації. Назви, що не поміщаються, закінчуються на \"…\"</string>
   <!-- layout.collapseall.collapseAllCommentsPatch -->
   <string name="morphe_collapse_all_comments_title">Кнопка згортання всіх коментарів</string>
   <string name="morphe_collapse_all_comments_summary">Показує поруч із кількістю коментарів до допису кнопку, яка згортає або розгортає всі коментарі</string>
@@ -94,6 +115,8 @@ Second \"item\" text"</string>
   <string name="morphe_collapse_all_comments_scope_entry_replies">Відповіді (головні коментарі залишаються відкритими)</string>
   <string name="morphe_collapse_all_comments_scope_entry_nested_replies">Відповіді на відповіді (прямі відповіді залишаються відкритими)</string>
   <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->
+  <string name="morphe_hide_comment_avatars_title">Приховати аватари користувачів у коментарях</string>
+  <string name="morphe_hide_comment_avatars_summary">Приховує аватар поруч із іменами авторів коментарів</string>
   <string name="morphe_hide_comment_community_badges_title">Приховати значки спільноти в коментарях</string>
   <string name="morphe_hide_comment_community_badges_summary">Приховує значок досягнень спільноти поруч з іменами авторів коментарів</string>
   <string name="morphe_hide_comment_user_flairs_title">Приховати флейри користувачів у коментарях</string>
@@ -254,6 +277,12 @@ Second \"item\" text"</string>
   <string name="morphe_keyword_filters_hint">Регулярний вираз</string>
   <string name="morphe_keyword_filters_empty">Немає фільтрів за ключовими словами</string>
   <string name="morphe_keyword_filters_invalid">Недійсний регулярний вираз: %s</string>
+  <!-- layout.subredditfilter.subredditFiltersPatch -->
+  <string name="morphe_subreddit_filters_title">Фільтри сабреддітів</string>
+  <string name="morphe_subreddit_filters_summary">Приховати дописи у стрічці з сабреддітів, назва яких відповідає регулярному виразу. Регістр ігнорується. Дописи не приховуються всередині самого сабреддіту</string>
+  <string name="morphe_subreddit_filters_hint">Регулярний вираз</string>
+  <string name="morphe_subreddit_filters_empty">Немає фільтрів сабреддітів</string>
+  <string name="morphe_subreddit_filters_invalid">Недійсний регулярний вираз: %s</string>
   <!-- layout.mediaheight.feedMediaMaxHeightPatch -->
   <string name="morphe_feed_media_max_height_title">Максимальна висота медіа в стрічці</string>
   <string name="morphe_feed_media_max_height_summary">Максимальна висота зображень, відео та галерей у стрічці, як кратне їхньої ширини. Вищі медіа обрізаються. Типове значення Reddit: 1.33</string>
@@ -285,6 +314,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_for_you_tab_summary">Приховує вкладку \"Для вас\" на головній стрічці, яка також може називатися \"Відкриття\" або \"Огляд\"</string>
   <string name="morphe_hide_popular_tab_title">Приховати вкладку \"Популярне\"</string>
   <string name="morphe_hide_popular_tab_summary">Приховує вкладку \"Популярне\" на головній стрічці</string>
+  <!-- layout.modern.savedHomeTabPatch -->
+  <string name="morphe_home_saved_tab_title">Показувати вкладку \"Збережене\"</string>
+  <string name="morphe_home_saved_tab_summary">Показує вкладку \"Збережене\" в панелі вкладок стрічки головної сторінки, яка відкриває ваші збережені дописи, якщо ви авторизовані</string>
   <!-- layout.modern.homeFeedTabsPatch -->
   <string name="morphe_disable_home_feed_swipe_title">Вимкнути жест гортання головної стрічки</string>
   <string name="morphe_disable_home_feed_swipe_summary">Перемикайте вкладки головної стрічки лише натисканням, а не жестом убік</string>
@@ -294,6 +326,8 @@ Second \"item\" text"</string>
   <string name="morphe_navigation_bar_profile_button_title">Кнопка профілю у верхній панелі</string>
   <string name="morphe_navigation_bar_profile_button_summary_on">Розділ \"Ви\" видалено з панелі навігації. Натисніть значок профілю у верхній панелі, щоб відкрити його</string>
   <string name="morphe_navigation_bar_profile_button_summary_off">Видаляє розділ \"Ви\" з панелі навігації та показує його як значок у верхній панелі</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll">Прокрутка</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll_editor">Автопрокручування стрічки (відтворення/пауза)</string>
   <string name="morphe_navigation_bar_shortcut_chat">Чат</string>
   <string name="morphe_navigation_bar_shortcut_chat_editor">Чат (ярлик)</string>
   <string name="morphe_navigation_bar_shortcut_custom_feed_hint">Або вставте посилання на власну стрічку</string>
@@ -374,6 +408,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_post_vote_buttons_summary">Приховує кнопки голосування за та проти</string>
   <string name="morphe_hide_post_vote_count_title">Приховати кількість голосів</string>
   <string name="morphe_hide_post_vote_count_summary">Приховує рахунок між кнопками голосування за та проти в дописах і коментарях</string>
+  <!-- layout.notifications.disableNotificationSwipeDeletePatch -->
+  <string name="morphe_disable_notification_swipe_delete_title">Вимкнути видалення сповіщень свайпом</string>
+  <string name="morphe_disable_notification_swipe_delete_summary">Запобігає випадковому видаленню під час свайпа вліво. Сповіщення все ще можна видалити через меню «Більше»</string>
   <!-- layout.postswipe.disablePostDetailSwipePatch -->
   <string name="morphe_disable_post_detail_swipe_title">Вимкнути жест у деталях допису</string>
   <string name="morphe_disable_post_detail_swipe_summary">Жест убік у дописі більше не відкриває наступний або попередній допис</string>
@@ -381,7 +418,7 @@ Second \"item\" text"</string>
   <string name="morphe_show_post_text_in_feed_title">Показувати текст допису в стрічці</string>
   <string name="morphe_show_post_text_in_feed_summary">Показує текст дописів із зображеннями, галереями та відео під медіафайлами у стрічках</string>
   <string name="morphe_post_text_in_feed_max_lines_title">Рядки тексту допису</string>
-  <string name="morphe_post_text_in_feed_max_lines_summary">Максимальна кількість рядків тексту допису, що відображаються під медіафайлом</string>
+  <string name="morphe_post_text_in_feed_max_lines_summary">Максимальна кількість рядків тексту допису, що показуються під медіафайлом</string>
   <!-- layout.profile.searchHiddenProfilesPatch -->
   <string name="morphe_search_hidden_profiles_title">Пошук прихованих профілів</string>
   <string name="morphe_search_hidden_profiles_summary">Змушує пошук профілів знаходити дописи профілів, які приховують свої дописи або коментарі</string>
@@ -469,6 +506,9 @@ Second \"item\" text"</string>
   <string name="morphe_nsfw_blocked_message">Цей контент недоступний, оскільки контент NSFW вимкнено назавжди.</string>
   <string name="morphe_remove_nsfw_dialog_title">Видалити діалог попередження NSFW</string>
   <string name="morphe_remove_nsfw_dialog_summary">Автоматично підтверджує попередження про контент для дорослих під час відвідування сабреддіту</string>
+  <!-- layout.toasts.hideInAppToastsPatch -->
+  <string name="morphe_hide_in_app_toasts_title">Приховати сповіщення в застосунку</string>
+  <string name="morphe_hide_in_app_toasts_summary">Приховує повідомлення Reddit, як-от підтвердження збереження дописів або завантаження зображень</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">Приховати банер про блокування облікового запису</string>
   <string name="morphe_hide_suspension_banner_summary">Приховує банер на головному екрані та у \"Вхідних\", поки ваш обліковий запис заблоковано або забанено. Саме блокування все одно діє</string>
@@ -559,6 +599,15 @@ Second \"item\" text"</string>
   <!-- misc.autorefresh.disableHomeFeedAutoRefreshPatch -->
   <string name="morphe_disable_home_feed_auto_refresh_title">Вимкнути автоматичне оновлення головної стрічки</string>
   <string name="morphe_disable_home_feed_auto_refresh_summary">Повернення до застосунку через деякий час більше не перезавантажує головну стрічку й не прокручує її вгору. Оновлення потягуванням вниз і далі працює</string>
+  <!-- misc.chatbubbles.chatBubblesPatch -->
+  <string name="morphe_chat_bubbles_title">Відкривати чати як бульбашки</string>
+  <string name="morphe_chat_bubbles_summary">Утримуйте чат у розділі Вхідні $\rightarrow$ Чати та натисніть \"Відкрити як бульбашку\", щоб він залишався у плаваючому вікні поверх інших застосунків. Під час першого використання виберіть \"Усі розмови можуть бути бульбашками\" на сторінці Android, що відкриється</string>
+  <string name="morphe_chat_bubbles_action">Відкрити як бульбашку</string>
+  <string name="morphe_chat_bubbles_allow">Виберіть \"Усі розмови можуть бути бульбашками\", потім знову натисніть \"Відкрити як бульбашку\"</string>
+  <string name="morphe_chat_bubbles_notifications">Увімкніть сповіщення Reddit, щоб використовувати бульбашки чату</string>
+  <string name="morphe_chat_bubbles_failed">Не вдалося відкрити цей чат як бульбашку</string>
+  <string name="morphe_chat_bubbles_conversation_title">Чат Reddit</string>
+  <string name="morphe_chat_bubbles_channel">Бульбашки чату</string>
   <!-- misc.collapsedcomments.rememberCollapsedCommentsPatch -->
   <string name="morphe_remember_collapsed_comments_title">Запам\'ятовувати згорнуті коментарі</string>
   <string name="morphe_remember_collapsed_comments_summary">Коментарі, які ви згорнули, залишаються згорнутими під час повторного відкриття допису</string>
@@ -659,9 +708,11 @@ Second \"item\" text"</string>
   <string name="morphe_media_section_downloads_title">Завантаження</string>
   <string name="morphe_media_section_video_title">Відео</string>
   <string name="morphe_misc_screen_summary">Імпорт/експорт, мова, посилання, поширення, конфіденційність та налагодження</string>
+  <string name="morphe_misc_section_inbox_title">Вхідні</string>
   <string name="morphe_misc_section_links_title">Посилання</string>
   <string name="morphe_misc_section_privacy_title">Конфіденційність</string>
   <string name="morphe_misc_section_sharing_title">Поширення</string>
+  <string name="morphe_misc_section_chat_title">Чат</string>
   <string name="morphe_navigation_screen_title">Навігація</string>
   <string name="morphe_navigation_screen_summary">Панель навігації, верхня панель та бічна панель</string>
   <string name="morphe_navigation_bar_category_behavior">Поведінка</string>
@@ -682,7 +733,7 @@ Second \"item\" text"</string>
   <string name="morphe_filters_saved">Оновіть стрічку, щоб застосувати зміни</string>
   <!-- misc.assistant.settingsAssistantPatch -->
   <string name="morphe_settings_assistant_hint">наприклад, зробити нижню панель прозорою, вимкнути автовідтворення відео</string>
-  <string name="morphe_settings_assistant_offtopic_note">Я знаходжу лише налаштування для зміни вигляду та роботи застосунку %1$s. Спробуйте щось на кшталт \"приховати рекламні дописи\" або \"зробити панель прозорою\".</string>
+  <string name="morphe_settings_assistant_offtopic_note">Я знаходжу лише налаштування для зміни вигляду та роботи застосунку %s. Спробуйте щось на кшталт \"приховати рекламні дописи\" або \"зробити панель прозорою\".</string>
   <string name="morphe_navigation_bar_tabs_ai_hint">Відкриває редактор: перетягуйте кнопки, щоб змінити їхній порядок, натисніть \"Видалити\", щоб приховати одну, використовуйте \"Додати\", щоб повернути \"Пошук\", \"Чат\", \"Створити\" або \"Вхідні\", або додайте ярлик спільноти. Перезапустіть Reddit після збереження.</string>
   <string name="morphe_finer_text_size_ai_hint">Відкриває повзунок розміру тексту Reddit із точнішими кроками від 85% до 200%.</string>
   <string name="morphe_reddit_builtin_dark_mode_title">Темний режим</string>

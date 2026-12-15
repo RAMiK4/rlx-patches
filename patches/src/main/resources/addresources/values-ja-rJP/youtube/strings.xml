@@ -144,7 +144,6 @@ Second \"item\" text"</string>
   <string name="morphe_disable_chapter_skip_double_tap_summary">チャプターをスキップする、二本指でのダブルタップ ジェスチャーを無効にします。このジェスチャーが有効の場合、一本指でのダブルタップ ジェスチャーが二本指だと誤認識され、意図せずチャプターをスキップしてしまう場合があります</string>
   <!-- interaction.doubletap.doubleTapLengthPatch -->
   <!-- interaction.downloads.downloadsPatch -->
-  <string name="morphe_external_downloader_screen_summary">サードパーティ製ダウンロード アプリで、動画、ポッドキャスト、楽曲をダウンロードします</string>
   <string name="morphe_download_force_4k_summary">YouTubeがこのデバイスで再生できないと判断した場合でも、1440pおよび4Kでのダウンロードを可能にします</string>
   <string name="morphe_download_audio_language_title">優先ダウンロード音声言語</string>
   <string name="morphe_download_audio_language_summary">この言語の音声トラックがないビデオは、デフォルトのトラックが保存されます</string>
@@ -152,6 +151,13 @@ Second \"item\" text"</string>
   <string name="morphe_download_audio_language_entry_default">デフォルト音声トラック</string>
   <string name="morphe_download_quality_about_title">1080p が利用不可な場合</string>
   <string name="morphe_download_quality_about_summary">アプリ内ダウンロードで 1080p が提供されない場合は、「詳細」設定で「デバイスの画面サイズを偽装」を有効にしてください</string>
+  <string name="morphe_export_video_download_load_failed">ビデオ形式を読み込めませんでした</string>
+  <string name="morphe_export_video_download_in_progress">ビデオはすでにダウンロード中です</string>
+  <string name="morphe_export_video_download_started">ビデオをダウンロード中</string>
+  <string name="morphe_export_video_download_playlist_unsupported">プレイリストをドキュメントにエクスポートすることはできません。代わりに各ビデオを個別にダウンロードしてください</string>
+  <string name="morphe_export_video_download_progress">ビデオをダウンロード中: %s%%</string>
+  <string name="morphe_export_video_download_canceled">ダウンロードがキャンセルされました</string>
+  <string name="morphe_export_video_download_failed">ビデオのダウンロードに失敗しました</string>
   <string name="morphe_export_download_failed">ビデオをエクスポートできませんでした</string>
   <string name="morphe_export_download_folder_title">保存済みビデオをエクスポート</string>
   <string name="morphe_export_download_folder_summary">"アプリ内のダウンロードフライアウトメニューを使用して、アプリ内で保存したビデオをデバイスのストレージにエクスポートします。エクスポートフォルダーを変更するには、ここをタップしてください。
@@ -471,6 +477,12 @@ Second \"item\" text"</string>
   <!-- interaction.seekbar.disablePreciseSeekingGesturePatch -->
   <string name="morphe_disable_precise_seeking_gesture_title">精密シーク ジェスチャーを無効化</string>
   <string name="morphe_disable_precise_seeking_gesture_summary">シークバーを上にスワイプすると有効になる「再生位置の細かい調整」モードを無効にします</string>
+  <!-- interaction.seekbar.feedThumbnailScrubPatch -->
+  <string name="morphe_feed_thumbnail_scrub_title">サムネイルをスクラブしてプレビュー</string>
+  <string name="morphe_feed_thumbnail_scrub_summary">フィードの動画サムネイルを短く押し、横にドラッグして動画をプレビューし、選択した時間から開きます。サムネイルの外側を上下にスライドするとキャンセルされます</string>
+  <string name="morphe_feed_thumbnail_scrub_open_on_release_title">スクラブで動画を開く</string>
+  <string name="morphe_feed_thumbnail_scrub_open_on_release_summary">サムネイルのスクラブを離したときに、選択した時間の動画を開く。プレビューのみにする場合はオフにする</string>
+  <string name="morphe_feed_thumbnail_scrub_release_to_cancel">離してキャンセル</string>
   <!-- interaction.seekbar.enableSlideToSeekPatch -->
   <string name="morphe_slide_to_seek_title">スライドによるシークを有効化</string>
   <string name="morphe_slide_to_seek_summary">動画を長押しすると、2 倍速で再生する代わりに、スライドして再生位置を移動できます</string>
@@ -500,9 +512,9 @@ Second \"item\" text"</string>
   <string name="morphe_seekbar_thumbnail_heatmap_peak_point">リプレイ回数が最も多い部分</string>
   <string name="morphe_seekbar_thumbnail_preview_title">シーク位置の映像を縮小表示</string>
   <string name="morphe_seekbar_thumbnail_preview_summary">シークバーをドラッグしてシークしているときに、シーク位置の映像を縮小した画像をシークバーの上に表示します</string>
-  <!-- interaction.seekbar.smoothSeekbarPatch -->
-  <string name="morphe_smooth_seekbar_title">スムーズなシークバーを有効にする</string>
-  <string name="morphe_smooth_seekbar_summary">ビデオの再生中、シークバーの進行状況が1秒ごとにジャンプするのではなく、連続的に移動します</string>
+  <!-- interaction.sleeptimer.sleepTimerButtonPatch -->
+  <string name="morphe_sleep_timer_button_not_available_toast">この動画ではスリープタイマーを利用できません</string>
+  <string name="morphe_sleep_timer_button_title">スリープタイマーボタンを表示</string>
   <!-- interaction.swipecontrols.swipeControlsPatch -->
   <string name="morphe_swipe_zones_category_title">ゾーン</string>
   <string name="morphe_swipe_seek_category_title">シーク</string>
@@ -643,6 +655,13 @@ Second \"item\" text"</string>
   <string name="morphe_disable_toolbar_navigation_tabs_summary">YouTube が「登録チャンネル」ボタンをホームの最上部に移動するレイアウトを有効にした場合に、このレイアウトを無効にし、最下部のナビゲーション バーに戻します</string>
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_home_button_title">ホームボタンを非表示</string>
+  <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+  <string name="morphe_hide_you_button_title">「あなた」ボタンを非表示</string>
+  <string name="morphe_hide_you_button_user_dialog_message">"これにより、設定にアクセスするために使用される「あなた」ボタンが非表示になります。
+
+設定にアクセスするには、以下から設定ボタンを有効にしてください：
+• ナビゲーション → ナビゲーションバー → 設定ボタンを表示
+• ナビゲーション → ツールバー → 設定ボタンを表示"</string>
   <string name="morphe_hide_navigation_bar_user_dialog_message">"これにより、「あなた」タブを含むナビゲーションバーが完全に非表示になります
 
 設定にアクセスするには、「ナビゲーション」→「ツールバー」→「設定ボタンを表示」から設定ボタンを有効にしてください"</string>
@@ -676,8 +695,6 @@ Second \"item\" text"</string>
   <string name="morphe_navigation_bar_style_entry_3">透明</string>
   <string name="morphe_navigation_bar_style_entry_4">全く透けない</string>
   <string name="morphe_navigation_bar_style_user_dialog_message">このスタイルは、デバイスや YouTube のバージョンによってはサポートされていない場合があり、レイアウトの問題やクラッシュを引き起こす可能性があります</string>
-  <string name="morphe_navigation_buttons_order_title">ナビゲーション ボタンの順序</string>
-  <string name="morphe_navigation_buttons_order_summary">ボタンをドラッグして、ナビゲーション バー内の順序を変更します</string>
   <string name="morphe_show_search_button_title">検索ボタンを表示</string>
   <string name="morphe_show_settings_button_type_summary">この設定がオンの場合、タップすると Morphe の設定を、長押しすると YouTube の設定を開きます。オフの場合は動作が入れ替わります</string>
   <!-- 'Watch later' should be translated using the same localized wording YouTube displays for the playlist. -->
@@ -692,6 +709,12 @@ Second \"item\" text"</string>
   <!-- layout.buttons.overlay.hidePlayerOverlayButtonsPatch -->
   <string name="morphe_overlay_buttons_screen_title">オーバーレイ ボタン</string>
   <string name="morphe_overlay_buttons_screen_summary">動画プレーヤーの画面を覆うプレーヤー オーバーレイに表示するボタンを設定します</string>
+  <string name="morphe_player_buttons_layout_title">ボタンの位置</string>
+  <string name="morphe_player_buttons_layout_summary">ボタンをドラッグして、プレイヤーの上部または下部に移動します</string>
+  <string name="morphe_player_buttons_layout_empty">ボタンをオンにして位置を選択してください</string>
+  <string name="morphe_player_buttons_layout_overlapping">1行にボタンが多すぎるため、一部が重なっています</string>
+  <string name="morphe_player_buttons_layout_move_left">左に移動</string>
+  <string name="morphe_player_buttons_layout_move_right">右に移動</string>
   <string name="morphe_hide_autoplay_button_title">自動再生ボタンを非表示</string>
   <!-- This button does not display any text, but 'Captions' should match the language used in 'morphe_hide_player_flyout_captions_title'. -->
   <string name="morphe_hide_captions_button_title">字幕ボタンを非表示</string>
@@ -757,8 +780,8 @@ Second \"item\" text"</string>
   <string name="morphe_community_captions_unknown_author">不明な翻訳者</string>
   <string name="morphe_community_captions_verified">検証済み</string>
   <string name="morphe_community_captions_unverified">未検証</string>
-  <string name="morphe_community_captions_active">NekoCap · %1$s</string>
-  <string name="morphe_community_captions_selected">選択済み · %1$s</string>
+  <string name="morphe_community_captions_active">NekoCap · %s</string>
+  <string name="morphe_community_captions_selected">選択済み · %s</string>
   <string name="morphe_community_captions_no_video">コミュニティ字幕を有効にして、ウォッチプレイヤーでビデオを開いてください。</string>
   <string name="morphe_community_captions_no_tracks">利用可能なNekoCapトラックがまだありません。検出されるまで待ってから、もう一度お試しください。</string>
   <string name="morphe_community_captions_off">NekoCapをオフにする</string>
@@ -848,7 +871,6 @@ Androidのユーザー補助設定や、配信者が意図的に配置した設�
   <string name="morphe_caption_appearance_shared_layout">共有レイアウト</string>
   <string name="morphe_caption_appearance_bottom">下</string>
   <string name="morphe_caption_appearance_top">上</string>
-  <string name="morphe_caption_appearance_accessibility_override">Androidの字幕設定によって上書きされます。</string>
   <string name="morphe_caption_appearance_auto_save">変更は自動的に保存されます</string>
   <string name="morphe_caption_appearance_reset_primary">プライマリスタイルをリセット</string>
   <string name="morphe_caption_appearance_reset_secondary">セカンダリスタイルをリセット</string>
@@ -919,7 +941,7 @@ Androidのユーザー補助設定や、配信者が意図的に配置した設�
   <string name="morphe_copy_transcript_timestamps_summary">コピーされた文字起こしの各行には、タイムスタンプが付加されます</string>
   <string name="morphe_copy_transcript_chapters_title">チャプターを含める</string>
   <string name="morphe_copy_transcript_chapters_summary">コピーされた文字起こしには、各行の前にチャプターのタイトルが表示されます</string>
-  <string name="morphe_copy_transcript_chapter_number">第%1$d章</string>
+  <string name="morphe_copy_transcript_chapter_number">チャプター %s</string>
   <string name="morphe_copy_transcript_language_title">言語</string>
   <string name="morphe_copy_transcript_auto_generated">%s (自動生成)</string>
   <!-- layout.captions.preferredCaptionLanguagePatch -->
@@ -977,13 +999,20 @@ Androidのユーザー補助設定や、配信者が意図的に配置した設�
   <!-- layout.dearrow.deArrowPatch -->
   <string name="morphe_dearrow_about_summary">"DeArrow は、クリックベイト的なタイトルやサムネイルを、より正確でセンセーショナルさが抑えられた、クラウド ソーシングによるものに置き換えます。タイトルはコミュニティによって作成・投票され、サムネイルは動画から切り出されたフレームが使用されます
 
-動画は、ハッシュ化された動画 ID の短いプレフィックスでリクエストされるため、サーバーはユーザーがどの動画を閲覧しているかを正確に把握することはできません。動画に DeArrow のサムネイルがない場合は、元の画像または静止画が表示されます"</string>
+動画に DeArrow のサムネイルがない場合は、元の画像または静止画が表示されます"</string>
   <string name="morphe_dearrow_account_connection_failure">アカウントの詳細情報は一時的にご利用いただけません</string>
   <string name="morphe_dearrow_account_thumbnails_summary">作成したサムネイルを表示するには、ここをタップしてください</string>
   <string name="morphe_dearrow_account_thumbnails">合計で &lt;b&gt;%s&lt;/b&gt; 個のサムネイルを送信しました</string>
   <string name="morphe_dearrow_account_titles_summary">作成したタイトルを表示するには、ここをタップしてください</string>
   <string name="morphe_dearrow_account_titles">合計で &lt;b&gt;%s&lt;/b&gt; 個のタイトルを送信しました</string>
   <string name="morphe_dearrow_account_username_change">ここをタップしてユーザー名を変更してください。ユーザー名は SponsorBlock と同じです</string>
+  <string name="morphe_dearrow_anonymize_title">DeArrow利用の匿名化</string>
+  <string name="morphe_dearrow_anonymize_summary">リクエストに他の動画が含まれるため、DeArrowサーバーはどの動画を視聴しているか判別できなくなります。タイトルとサムネイルの読み込みが遅くなる場合があります</string>
+  <string name="morphe_dearrow_anonymize_user_dialog_message">"DeArrowはすでにプライベートです。タイトルやサムネイルを取得するために、トラッキング、クッキー、アカウントは使用しません。
+
+この設定をオンにすると、各リクエストで他の多くの動画も同時に要求されるため、リクエスト自体からどの動画を視聴しているかがわからなくなります。
+
+その結果、各レスポンスが保持するデータ量が増えるため、タイトルとサムネイルの読み込みが遅くなる場合があります。"</string>
   <string name="morphe_dearrow_api_url_title">API エンドポイント</string>
   <string name="morphe_dearrow_api_url_summary">DeArrow がサムネイルのキャッシュを取得するエンドポイントの URL</string>
   <string name="morphe_dearrow_casual_mode_title">カジュアル モード</string>
@@ -1030,6 +1059,8 @@ Androidのユーザー補助設定や、配信者が意図的に配置した設�
   <string name="morphe_dearrow_titles_search_title">検索結果</string>
   <!-- 'Subscriptions' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_dearrow_titles_subscription_title">登録チャンネルタブ</string>
+  <string name="morphe_dearrow_unblur_thumbnails_title">ぼかしのないサムネイルを表示</string>
+  <string name="morphe_dearrow_unblur_thumbnails_summary">YouTubeがセンシティブなコンテンツとしてぼかしたサムネイルも置換し、ぼかしを解除します</string>
   <string name="morphe_dearrow_vote_title">DeArrow</string>
   <string name="morphe_dearrow_vote_button_title">DeArrow ボタンを表示</string>
   <string name="morphe_dearrow_vote_button_summary">ビデオプレーヤーの上部に、DeArrow のタイトルやサムネイルに投票したり、新しいものを送信したりするためのボタンを追加します</string>
@@ -1093,6 +1124,9 @@ Androidのユーザー補助設定や、配信者が意図的に配置した設�
   <!-- layout.feedviews.feedViewCountPatch -->
   <string name="morphe_feed_view_count_title">サムネイルに再生回数を表示</string>
   <string name="morphe_feed_view_count_summary">フィード動画の再生回数は、タイトルの下ではなく、サムネイルの左下に表示されます。シェルフ内の動画など、一部の動画は再生回数が表示されない場合があります</string>
+  <!-- layout.feedviews.glassThumbnailBadgesPatch -->
+  <string name="morphe_feed_glass_badges_title">グラスサムネイルバッジ</string>
+  <string name="morphe_feed_glass_badges_summary">再生時間、視聴回数、高評価数、「後で見る」ボタンなど、フィード動画のサムネイル上のバッジをすりガラス状に表示します。Android 12以降が必要です</string>
   <!-- layout.flyout.addToQueuePatch -->
   <string name="morphe_local_queue_empty">キューが空です</string>
   <string name="morphe_local_queue_empty_hint">動画のメニューの「キューの最初に追加」をタップして動画を追加してください</string>
@@ -1604,6 +1638,7 @@ Automotive レイアウト
   <!-- layout.hide.shorts.hideShortsComponentsPatch -->
   <string name="morphe_disable_shorts_double_tap_to_like_title">ダブルタップによる高評価を無効化</string>
   <string name="morphe_disable_shorts_horizontal_swiping_title">横方向のスワイプを無効化</string>
+  <string name="morphe_disable_shorts_vertical_swiping_title">垂直方向のスワイプを無効にする</string>
   <string name="morphe_hide_shorts_action_button_labels_title">アクションボタンのラベルを非表示</string>
   <string name="morphe_hide_shorts_ai_button_title">AI ボタンを非表示</string>
   <string name="morphe_hide_shorts_auto_dubbed_label_title">「オートダビング」ラベルを非表示</string>
@@ -1727,6 +1762,12 @@ Automotive レイアウト
   <string name="morphe_niconico_comments_display_area_summary">プレーヤーの上端からどの程度の範囲までコメントを使用するかを指定します。値を小さくすると、ビデオの下部をクリアに保つことができます</string>
   <string name="morphe_niconico_comments_ended_premieres_title">終了したプレミア公開で表示</string>
   <string name="morphe_niconico_comments_ended_premieres_summary">終了したプレミア公開のチャットリプレイ</string>
+  <string name="morphe_niconico_comments_filter_title">コメント フィルタ</string>
+  <string name="morphe_niconico_comments_filter_all">すべてのコメント</string>
+  <string name="morphe_niconico_comments_filter_emoji_only">絵文字のみ</string>
+  <string name="morphe_niconico_comments_filter_text_only">テキストのみ</string>
+  <string name="morphe_niconico_comments_font_color_title">コメントのフォント色</string>
+  <string name="morphe_niconico_comments_font_color_summary">通常コメントの16進数カラーを設定します</string>
   <string name="morphe_niconico_comments_font_size_title">コメントの大きさ</string>
   <string name="morphe_niconico_comments_font_size_summary">ニコニコ風コメントのフォントサイズ (12-40 sp)</string>
   <string name="morphe_niconico_comments_hide_crowded_title">重なり合うコメントを非表示</string>
@@ -1758,6 +1799,9 @@ Automotive レイアウト
   <string name="morphe_niconico_comments_timed_comments_summary">チャットのない動画では、「1:23」のように時間が含まれている上位コメントが、その時間に表示されます</string>
   <string name="morphe_niconico_comments_timed_comments_with_replay_title">チャットのリプレイでタイムスタンプ付きコメントを表示</string>
   <string name="morphe_niconico_comments_timed_comments_with_replay_summary">ライブ配信やプレミア公開のリプレイでは、タイムスタンプ付きコメントもチャットと共に表示されます</string>
+  <string name="morphe_niconico_comments_translate_title">コメントを翻訳</string>
+  <string name="morphe_niconico_comments_translate_summary">画面に表示する前に外国語のコメントを翻訳します</string>
+  <string name="morphe_niconico_comments_translation_title">翻訳</string>
   <string name="morphe_niconico_comments_travel_duration_title">表示時間</string>
   <string name="morphe_niconico_comments_travel_duration_summary">ニコニコ風コメントが表示されてから画面を横切って消えるまでの時間 (秒)。この値を小さくすると、コメントの移動速度が速くなります</string>
   <string name="morphe_niconico_comments_video_types_title">ビデオタイプ</string>
@@ -1912,14 +1956,15 @@ Automotive レイアウト
   <string name="morphe_change_start_page_entry_music">音楽</string>
   <string name="morphe_change_start_page_entry_news">ニュース</string>
   <string name="morphe_change_start_page_entry_notifications">通知</string>
+  <string name="morphe_change_start_page_entry_premium_member_hub">Premiumメンバーハブ</string>
+  <string name="morphe_change_start_page_entry_purchases">購入済み</string>
   <string name="morphe_change_start_page_entry_shopping">ショッピング</string>
   <string name="morphe_change_start_page_entry_sports">スポーツ</string>
   <string name="morphe_change_start_page_entry_trending">急上昇</string>
   <string name="morphe_change_start_page_entry_virtual_reality">バーチャル リアリティ</string>
   <string name="morphe_change_start_page_entry_your_clips">クリップ</string>
+  <string name="morphe_change_start_page_entry_your_videos">自分の動画</string>
   <!-- layout.statusbar.hideStatusBarPatch -->
-  <string name="morphe_fix_status_bar_layout_title">ステータスバーが上部のバーを覆っている問題を修正</string>
-  <string name="morphe_fix_status_bar_layout_summary">ステータスバーのレイアウトを統一し、上部のバーが覆われないようにして、プレイヤーの上に空白ができないようにします。アプリがクラッシュしたり、上部のバーの表示がおかしい場合は、これをオフにしてください</string>
   <string name="morphe_hide_status_bar_title">ステータスバーを非表示</string>
   <string name="morphe_hide_status_bar_ai_hint">時計、バッテリー、通知が表示される上部のシステムバーを非表示にします</string>
   <string name="morphe_hide_status_bar_summary">システムのステータスバーを非表示にします。上端から下にスワイプすると、一時的に表示できます</string>
@@ -1983,7 +2028,7 @@ AI について扱っているだけのチャンネルや、動画の一部に A
   <string name="morphe_aislist_submit_already_blocklisted">このチャンネルは、すでに AiSList のブロックリストに登録されています</string>
   <string name="morphe_aislist_submit_already_warnlisted">このチャンネルは、すでに AiSList の要注意リストに登録されています</string>
   <string name="morphe_aislist_submit_category_title">AI チャンネルを報告</string>
-  <string name="morphe_aislist_submit_failed">報告に失敗しました。接続を確認してください</string>
+  <string name="morphe_aislist_submit_failed">AiSListを利用できません。後でもう一度お試しください</string>
   <string name="morphe_aislist_submit_failed_channel">この動画のチャンネルが見つかりませんでした</string>
   <string name="morphe_aislist_submit_failed_conflict">AiSListは報告を保存できませんでした。後でもう一度お試しください</string>
   <string name="morphe_aislist_submit_failed_rate_limit">短時間に送信された報告が多すぎます。後でもう一度お試しください</string>
@@ -2031,6 +2076,9 @@ AI について扱っているだけのチャンネルや、動画の一部に A
   <string name="morphe_daily_video_limit_max_summary">フィードを非表示にする前に1日に視聴できるユニークな動画の最大数です。深夜に自動的にリセットされます</string>
   <string name="morphe_daily_video_limit_reached_message">1日の動画制限に達しました (%1$s / %2$s)</string>
   <!-- misc.debugging.enableDebuggingPatch -->
+  <string name="morphe_debug_render_next_title">RenderNext ログ出力</string>
+  <string name="morphe_debug_render_next_summary">RenderNext が各レイアウトコンポーネントに描画するビュー、テキスト、画像をログに記録します。これにより、Litho のログには表示されないコンポーネントの内部パーツを特定するのに役立ちます</string>
+  <string name="morphe_debug_render_next_user_dialog_message">"画面上に描画されたテキストをログに記録します。これには、チャンネル名やコメントなどのユーザーデータが含まれる場合があります"</string>
   <string name="morphe_debug_save_push_notifications_title">プッシュ通知を保存</string>
   <string name="morphe_debug_save_push_notifications_summary">受信したプッシュ通知をアプリデータのファイルに保存します。このファイルには、通知テキストやチャネル名などの個人情報が含まれる場合があります</string>
   <string name="morphe_debug_saved_push_notifications_title">保存済みプッシュ通知をエクスポート</string>
@@ -2126,7 +2174,7 @@ AI について扱っているだけのチャンネルや、動画の一部に A
   <string name="morphe_ghost_play_history_limit_title">ローカル ゴースト履歴の上限</string>
   <string name="morphe_ghost_play_history_limit_summary">デバイスに履歴を保存する動画数の上限 (超過した場合は古い履歴から自動的に削除されます)</string>
   <string name="morphe_ghost_play_history_limit_summary_active">%1$s · %2$s 本の動画が履歴に保存されています (%3$s)</string>
-  <string name="morphe_ghost_play_history_limit_summary_empty">%1$s · 履歴に保存されている動画はありません</string>
+  <string name="morphe_ghost_play_history_limit_summary_empty">%s · 履歴に保存されている動画はありません</string>
   <string name="morphe_ghost_play_history_limit_100">動画 100 本</string>
   <string name="morphe_ghost_play_history_limit_500">動画 500 本</string>
   <string name="morphe_ghost_play_history_limit_2000">動画 2,000 本</string>
@@ -2536,9 +2584,6 @@ AVC (H.264)
   <!-- %s is dollar cost, e.g., $0.10 per 100 hours -->
   <string name="morphe_vot_cost_per_hour">100ビデオ時間あたり%s</string>
   <string name="morphe_vot_enabled_summary">プレーヤー オーバーレイにボタンを表示します。タップするとオン / オフを切り替えます。長押しすると簡易設定メニューを表示します</string>
-  <string name="morphe_vot_export_api_key_warning">"設定にOpenRouter APIキーが含まれています。
-
-APIキーは決して共有しないでください。アクセス権を持つ人は誰でもOpenRouterのクレジットを使用できます"</string>
   <string name="morphe_vot_http_error_title">翻訳できません</string>
   <string name="morphe_vot_http_error_message">"翻訳サービスはHTTPエラー%sを返しました。あなたのIPアドレスは最大24時間レート制限されている可能性があります。
 

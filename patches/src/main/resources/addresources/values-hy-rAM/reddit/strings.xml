@@ -53,7 +53,7 @@ Second \"item\" text"</string>
   <string name="morphe_automoderator_comments_entry_hide">Թաքցնել</string>
   <!-- layout.autoscroll.feedAutoScrollPatch -->
   <string name="morphe_feed_auto_scroll_title">Լրահոսի ավտոմատ թողարկում</string>
-  <string name="morphe_feed_auto_scroll_summary_on">Լրահոսերում ցուցադրվում է նվագարկման կոճակ, որը դանդաղ թողարկում է լրահոսը: Լրահոսին հպվելը կդադարեցնի թողարկումը</string>
+  <string name="morphe_feed_auto_scroll_summary_on">Լիգաները ցույց են տալիս նվագարկման կոճակ, որը դանդաղ թերթում է լիգան: «Թաքցնել նավիգացիայի կոճակները» կարգավորման դեպքում հեռախոսները ցույց են տալիս կոճակը նավիգացիայի վահանակում: Լիգային հպվելը դադարեցնում է թերթումը</string>
   <string name="morphe_feed_auto_scroll_summary_off">Լրահոսերում նվագարկման կոճակը չի ցուցադրվում</string>
   <string name="morphe_feed_auto_scroll_speed_title">Ավտոմատ թողարկման արագություն</string>
   <string name="morphe_feed_auto_scroll_speed_entry_slow">Դանդաղ</string>
@@ -61,11 +61,29 @@ Second \"item\" text"</string>
   <string name="morphe_feed_auto_scroll_speed_entry_fast">Արագ</string>
   <string name="morphe_feed_auto_scroll_speed_entry_very_fast">Շատ արագ</string>
   <string name="morphe_feed_auto_scroll_start">Սկսել ավտոմատ թերթումը</string>
-  <string name="morphe_feed_auto_scroll_stop">Կանգնեցնել ավտոմատ թերթումը</string>
+  <string name="morphe_feed_auto_scroll_pause">Դադարեցնել ավտոմատ թերթումը</string>
   <!-- layout.snapscroll.snapFeedScrollPatch -->
   <string name="morphe_snap_feed_scroll_title">Լրահոսի snap-թողարկում</string>
   <string name="morphe_snap_feed_scroll_summary_on">Յուրաքանչյուր արագ շարժումը սահում է դեպի հաջորդ կամ նախորդ հրապարակման վերևը: Դանդաղ քաշելը թողարկում է ինչպես սովորաբար</string>
   <string name="morphe_snap_feed_scroll_summary_off">Արագ շարժումները ազատ թողարկում են լրահոսը</string>
+  <!-- layout.feedcards.roundedPostCardsPatch -->
+  <string name="morphe_feed_cards_title">Կլորացված սեղմնակարտեր</string>
+  <string name="morphe_feed_cards_summary_on">Ֆիդի հրապարակումները ցուցադրվում են որպես կլորացված քարտեր՝ շուրջը ազատ տարածքով</string>
+  <string name="morphe_feed_cards_summary_off">Ֆիդի հրապարակումները ցուցադրվում են որպես հարթ ցուցակ՝ բաժանիչ գծերով</string>
+  <string name="morphe_feed_cards_ai_hint">Ֆիդի հրապարակումները դարձրեք առանձին կլորացված քարտեր՝ բաժանիչ գծերով հարթ ցուցակի փոխարեն</string>
+  <string name="morphe_feed_cards_corner_title">Անկյունների կլորացում</string>
+  <string name="morphe_feed_cards_corner_summary">Քարտի անկյունների կլորացման աստիճանը: 0-ն տալիս է քառակուսի քարտեր</string>
+  <string name="morphe_feed_cards_spacing_title">Քարտերի միջև տարածություն</string>
+  <string name="morphe_feed_cards_spacing_summary">Տարածությունը յուրաքանչյուր քարտի շուրջ</string>
+  <string name="morphe_feed_cards_stacked_title">Շերտավորված քարտեր</string>
+  <string name="morphe_feed_cards_stacked_summary_on">Գլխավոր էջի ленտաներում հաջորդող գրառումները կուտակվում են ներքևի սահմանի վերևում՝ որպես փափուկ ստվերներով քարտերի տուփ</string>
+  <string name="morphe_feed_cards_stacked_summary_off">Հաջորդող գրառումները թողնվում են որպես սովորական ցուցակ</string>
+  <string name="morphe_feed_cards_stack_count_title">Քարտերը շերտում</string>
+  <string name="morphe_feed_cards_stack_count_summary">Թե քանի հաջորդող գրառում կուտակվի ներքևի սահմանի վերևում</string>
+  <string name="morphe_feed_cards_stack_dim_amount_title">Շերտի մգացում</string>
+  <string name="morphe_feed_cards_stack_dim_amount_summary">Թե որքանով են շերտի քարտերը մգնում ու միախառնվում ֆոնին: 0-ն անջատում է այս ֆունկցիան</string>
+  <string name="morphe_feed_cards_stack_blur_amount_title">Շերտավոր լղոզում</string>
+  <string name="morphe_feed_cards_stack_blur_amount_summary">Թե որքանով են լղոզված շերտի քարտերը: 0-ն անջատում է այն</string>
   <!-- layout.avatars.highQualityAvatarsPatch -->
   <string name="morphe_high_quality_avatars_title">Բարձրորակ ավատարներ</string>
   <string name="morphe_high_quality_avatars_summary">Ցուցադրում է օգտատերերի ավատարները լիարժեք роздіլ resolution-ով</string>
@@ -85,6 +103,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Բարձր կոնտրաստային կոճակներ</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Ցուցադրում է կողմնորոշման վահանակի չընտրված կոճirները և վերին ներդիրները սև գույնով լուսավոր ռեժիմում և սպիտակ գույնով մութ ռեժիմում՝ մոխրագույնի փոխարեն</string>
+  <!-- layout.bottombar.navigationLabelSizePatch -->
+  <string name="morphe_navigation_label_size_title">Պիտակի չափը</string>
+  <string name="morphe_navigation_label_size_summary">Նավիգացիայի վահանակի կոճակների անվանումների տեքստի չափը: Անվանումները, որոնք չեն տեղավորվում, ավարտվում են \"…\" նշանով</string>
   <!-- layout.collapseall.collapseAllCommentsPatch -->
   <string name="morphe_collapse_all_comments_title">Բոլոր մեկնաբանությունները փակել կոճակը</string>
   <string name="morphe_collapse_all_comments_summary">Ցուցադրում է կոճակ հրապարակման մեկնաբանությունների քանակի կողքին, որը փակում կամ բացում է բոլոր մեկնաբանությունները</string>
@@ -94,6 +115,8 @@ Second \"item\" text"</string>
   <string name="morphe_collapse_all_comments_scope_entry_replies">Պատասխաններ (գլխավոր մեկնաբանությունները մնում են բաց)</string>
   <string name="morphe_collapse_all_comments_scope_entry_nested_replies">Պատասխանների պատասխաններ (ուղղակի պատասխանները մնում են բաց)</string>
   <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->
+  <string name="morphe_hide_comment_avatars_title">Թաքցնել օգտատերերի ավատարները մեկնաբանություններում</string>
+  <string name="morphe_hide_comment_avatars_summary">Թաքցնում է ավատարը մեկնաբանությունների հեղինակների անունների կողքին</string>
   <string name="morphe_hide_comment_community_badges_title">Թաքցնել համայնքի կնիքները մեկնաբանություններում</string>
   <string name="morphe_hide_comment_community_badges_summary">Թաքցնում է համայնքի ձեռքբերումների կնիքը մեկնաբանությունների հեղինակների անունների կողքին</string>
   <string name="morphe_hide_comment_user_flairs_title">Թաքցնել օգտատերերի նշանները մեկնաբանություններում</string>
@@ -254,6 +277,12 @@ Second \"item\" text"</string>
   <string name="morphe_keyword_filters_hint">Կանոնավոր արտահայտություն</string>
   <string name="morphe_keyword_filters_empty">Բանալի բառերի զտիչներ չկան</string>
   <string name="morphe_keyword_filters_invalid">Անվալիդ կանոնավոր արտահայտություն. %s</string>
+  <!-- layout.subredditfilter.subredditFiltersPatch -->
+  <string name="morphe_subreddit_filters_title">Subreddit-ի զտիչներ</string>
+  <string name="morphe_subreddit_filters_summary">Թաքցրեք լրահոսի հրապարակումները այն subreddit-ներից, որոնց անվանումը համապատասխանում է կանոնավոր արտահայտությանը: Համապատասխանությունը չի կախվի մեծատառ-փոքրատառից: Հրապարակումները չեն թաքցվում հենց subreddit-ի ներսում</string>
+  <string name="morphe_subreddit_filters_hint">Կանոնավոր արտահայտություն</string>
+  <string name="morphe_subreddit_filters_empty">Չկան subreddit-ի զտիչներ</string>
+  <string name="morphe_subreddit_filters_invalid">Անվալիդ կանոնավոր արտահայտություն. %s</string>
   <!-- layout.mediaheight.feedMediaMaxHeightPatch -->
   <string name="morphe_feed_media_max_height_title">Հոսքի մեդիայի առավելագույն բարձրությունը</string>
   <string name="morphe_feed_media_max_height_summary">Հոսքում նկարների, տեսանյութերի և պատկերասրահների առավելագույն բարձրությունը՝ որպես դրանց լայնության բազմապատիկ: Ավելի բարձր մեդիան կտրվում է: 1.33-ը Reddit-ի լռելյայն արժեքն է</string>
@@ -285,6 +314,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_for_you_tab_summary">Թաքցնում է գլխավոր ленտայի \"Ձեզ համար\" բաժինը, որը կարող է կոչվել նաև «Բացահայտել» կամ «Ուսումնասիրել»</string>
   <string name="morphe_hide_popular_tab_title">Թաքցնել «Հայտնի» ներդիրը</string>
   <string name="morphe_hide_popular_tab_summary">Թաքցնում է գլխավոր ленտայի «Հայտնի» ներդիրը</string>
+  <!-- layout.modern.savedHomeTabPatch -->
+  <string name="morphe_home_saved_tab_title">Ցուցադրել «Պահված» ներդիրը</string>
+  <string name="morphe_home_saved_tab_summary">Մուտք գործած ժամանակ գլխավոր ленտայի ներդիրների տողում ցուցադրում է «Պահված» ներդիրը, որը բացում է ձեր պահպանված գրառումները</string>
   <!-- layout.modern.homeFeedTabsPatch -->
   <string name="morphe_disable_home_feed_swipe_title">Անջատել գլխավոր հոսքի սլայդը</string>
   <string name="morphe_disable_home_feed_swipe_summary">Փոխեք գլխավոր հոսքի ներդիրները միայն դրանց վրա սեղմելով, այլ ոչ թե կողքի սլայդով</string>
@@ -294,6 +326,8 @@ Second \"item\" text"</string>
   <string name="morphe_navigation_bar_profile_button_title">Պրոֆիլի կոճակը վերին շերտում</string>
   <string name="morphe_navigation_bar_profile_button_summary_on">«Դուք»-ը հեռացված է նավիգացիայի շերտից: Բացելու համար սեղմեք պրոֆիլի սիմվոլի վրա վերին շերտում</string>
   <string name="morphe_navigation_bar_profile_button_summary_off">Հեռացնում է «Դուք»-ը նավիգացիայի շերտից և ցուցադրում այն որպես սիմվոլ վերին շերտում</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll">Թերթել</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll_editor">Լիգայի ավտոմատ թերթում (նվագարկել/դադարեցնել)</string>
   <string name="morphe_navigation_bar_shortcut_chat">Չատ</string>
   <string name="morphe_navigation_bar_shortcut_chat_editor">Չատ (կարճուղի)</string>
   <string name="morphe_navigation_bar_shortcut_custom_feed_hint">Կամ տեղադրեք արտաքին ֆիդի հղումը</string>
@@ -374,6 +408,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_post_vote_buttons_summary">Թաքցնում է Դրական և Բացասական քվեարկության կոճակները</string>
   <string name="morphe_hide_post_vote_count_title">Թաքցնել քվեների քանակը</string>
   <string name="morphe_hide_post_vote_count_summary">Թաքցնում է միավորները հրապարակումների և մեկնաբանությունների Upvote և Downvote կոճակների միջև</string>
+  <!-- layout.notifications.disableNotificationSwipeDeletePatch -->
+  <string name="morphe_disable_notification_swipe_delete_title">Անջատել ծանուցումների ջնջումը սվայպի միջոցով</string>
+  <string name="morphe_disable_notification_swipe_delete_summary">Կանխում է պատահական ջնջումը ձախ սվայպի ժամանակ: Ծանուցումները դեռ կարելի է ջնջել «Ավելին» մենյուից</string>
   <!-- layout.postswipe.disablePostDetailSwipePatch -->
   <string name="morphe_disable_post_detail_swipe_title">Անջատել հրապարակման մանրամասների սահումը</string>
   <string name="morphe_disable_post_detail_swipe_summary">Հրապարակման մեջ կողմնակի սահումն այլևս չի բացի հաջորդ կամ նախորդ հրապարակումը</string>
@@ -469,6 +506,9 @@ Second \"item\" text"</string>
   <string name="morphe_nsfw_blocked_message">Այս բովանդակությունը հասանելի չէ, քանի որ NSFW բովանդակությունը մշտապես անջատված է:</string>
   <string name="morphe_remove_nsfw_dialog_title">Հեռացնել NSFW զգուշացման երկխոսությունը</string>
   <string name="morphe_remove_nsfw_dialog_summary">Ավտոմատ կերպով ընդունում է NSFW բովանդակության զգուշացումը subreddit այցելելիս</string>
+  <!-- layout.toasts.hideInAppToastsPatch -->
+  <string name="morphe_hide_in_app_toasts_title">Թաքցնել հավելվածի ծանուցումները</string>
+  <string name="morphe_hide_in_app_toasts_summary">Թաքցնում է Reddit-ի հաղորդագրությունները, օրինակ՝ հրապարակումների պահպանման կամ պատկերների ներբեռնման հաստատումները</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">Թաքցնել կասեցման բաները</string>
   <string name="morphe_hide_suspension_banner_summary">Թաքցնում է բաները «Գլխավոր» և «Մուտք» էկրաններում, քանի դեռ ձեր հաշիվը կասեցված է կամ արգելված: Կասեցումն ինքնին դեռևս գործում է</string>
@@ -559,6 +599,15 @@ Second \"item\" text"</string>
   <!-- misc.autorefresh.disableHomeFeedAutoRefreshPatch -->
   <string name="morphe_disable_home_feed_auto_refresh_title">Անջատել գլխավոր հոսքի ավտոմատ թարմացումը</string>
   <string name="morphe_disable_home_feed_auto_refresh_summary">Որոշ ժամանակ անց հավելված վերադառնալիս այլևս չի թարմացնի գլխավոր լիգան և չի տեղափոխի այն վերև։ Թարմացնելու համար քաշելու ֆունկցիան դեռևս աշխատում է</string>
+  <!-- misc.chatbubbles.chatBubblesPatch -->
+  <string name="morphe_chat_bubbles_title">Բացել չատերը որպես պղպջակներ</string>
+  <string name="morphe_chat_bubbles_summary">Սեղմեք և պահեք չատը «Մուտք» → «Չատեր» բաժնում, ապա սեղմեք «Բացել որպես պղպջակ», որպեսզի այն մնա լողացող պատուհանի մեջ՝ այլ հավելվածների վրայով: Առաջին անգամ, բացվող Android էջում ընտրեք «Բոլոր զրույցները կարող են լինել պղպջակներ» տարբերակը</string>
+  <string name="morphe_chat_bubbles_action">Բացել որպես պղպջակ</string>
+  <string name="morphe_chat_bubbles_allow">Ընտրեք «Բոլոր զրույցները կարող են լինել պղպջակներ», ապա նորից սեղմեք «Բացել որպես պղպջակ»</string>
+  <string name="morphe_chat_bubbles_notifications">Միացրեք Reddit-ի ծանուցումները՝ չատի պղպջակներն օգտագործելու համար</string>
+  <string name="morphe_chat_bubbles_failed">Չհաջողվեց բացել այս չաթը որպես պղպջակ</string>
+  <string name="morphe_chat_bubbles_conversation_title">Reddit-ի չաթ</string>
+  <string name="morphe_chat_bubbles_channel">Չաթի պղպջակներ</string>
   <!-- misc.collapsedcomments.rememberCollapsedCommentsPatch -->
   <string name="morphe_remember_collapsed_comments_title">Հիշել փակված մեկնաբանությունները</string>
   <string name="morphe_remember_collapsed_comments_summary">Ձեր փակած մեկնաբանությունները կմնան փակ, երբ նորից բացեք հրապարակումը</string>
@@ -659,9 +708,11 @@ Second \"item\" text"</string>
   <string name="morphe_media_section_downloads_title">Ներբեռնումներ</string>
   <string name="morphe_media_section_video_title">Տեսանյութ</string>
   <string name="morphe_misc_screen_summary">Ներմուծում/արտահանում, լեզու, հղումներ, կիսում, գաղտնիություն և 디բագինգ</string>
+  <string name="morphe_misc_section_inbox_title">Մուտքային զամբյուղ</string>
   <string name="morphe_misc_section_links_title">Հղումներ</string>
   <string name="morphe_misc_section_privacy_title">Գաղտնիություն</string>
   <string name="morphe_misc_section_sharing_title">Կիսում</string>
+  <string name="morphe_misc_section_chat_title">Չաթ</string>
   <string name="morphe_navigation_screen_title">Նավիգացիա</string>
   <string name="morphe_navigation_screen_summary">Նավիգացիայի վահանակ, վերևի վահանակ և կողային վահանակ</string>
   <string name="morphe_navigation_bar_category_behavior">Պատկերագործություն</string>
@@ -682,7 +733,7 @@ Second \"item\" text"</string>
   <string name="morphe_filters_saved">Թարմացրեք ленտան՝ փոփոխությունները կիրառելու համար</string>
   <!-- misc.assistant.settingsAssistantPatch -->
   <string name="morphe_settings_assistant_hint">օր. դարձրեք ներքևի զուգնիշը թափանցիկ, կանգնեցրեք տեսանյութերի ավտոմատ միացումը</string>
-  <string name="morphe_settings_assistant_offtopic_note">Ես գտնում եմ միայն %1$s հավելվածի հարմարեցման և մոդիֆիկացման կարգավորումներ: Փորձեք օրինակ \"թաքցնել գովազդային գրառումները\" կամ \"դարձնել զողովը թափանցիկ\":</string>
+  <string name="morphe_settings_assistant_offtopic_note">Ես գտնում եմ միայն կարգավորումներ %s հավելվածը հարմարեցնելու և մոդիֆիկացնելու համար: Փորձեք նման բան, ինչպես \"թաքցնել գովազդային գրառումները\" կամ \"դարձնել զուգնիշը թափանցիկ\":</string>
   <string name="morphe_navigation_bar_tabs_ai_hint">Բացում է խմբագրիչը. քաշեք կոճ botãoները՝ հերթականությունը փոխելու համար, սեղմեք «Հեռացնել»՝ մեկը թաքցնելու, օգտագործեք «Ավելացնել»՝ Search, Chat, Create կամ Inbox-ը վերադարձնելու կամ համայնքի կապի հապարակում ավելացնելու համար: Պահպանելուց հետո վերագործարկեք Reddit-ը:</string>
   <string name="morphe_finer_text_size_ai_hint">Բացում է Reddit-ի տեքստի չափսի սահիչը՝ ավելի մանր քայլերով՝ 85%-ից մինչև 200%:</string>
   <string name="morphe_reddit_builtin_dark_mode_title">Մութ ռեժիմ</string>

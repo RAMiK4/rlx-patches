@@ -8,7 +8,6 @@
 
 package app.morphe.extension.music.patches;
 
-import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -18,7 +17,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
@@ -210,12 +208,6 @@ public final class MusicGlassNavigationBar {
     public static final int MARGIN_HORIZONTAL = Dim.dp(16);
 
     /**
-     * The color of the touch feedback of the buttons, with the dark and the light theme.
-     */
-    private static final int RIPPLE_COLOR_DARK = 0x33FFFFFF;
-    private static final int RIPPLE_COLOR_LIGHT = 0x1F000000;
-
-    /**
      * The button the app shows as selected, with its filled icon. The tab layout of the app selects a tab
      * only when it is tapped, so no tab is selected after the app starts.
      */
@@ -230,6 +222,10 @@ public final class MusicGlassNavigationBar {
      * The capsule the touch feedback of the buttons was made for.
      */
     private static final Rect rippleCapsule = new Rect();
+    /**
+     * The capsule the touch feedback of a button is drawn in, as it is drawn.
+     */
+    private static final RectF rippleIndicatorCapsule = new RectF();
     private static float rippleCornerRadiusFraction;
 
     /**
@@ -943,7 +939,7 @@ public final class MusicGlassNavigationBar {
                         final int[] layout = GlassNavigationBarLayout.getButtonsLayout(layoutWidth,
                                 buttons.views.size(), buttons.contentWidth, buttons.minWidth,
                                 mergedEnabled ? 100 : widthPercent, buttonSpacing, MARGIN_HORIZONTAL,
-                                mergedEnabled || fullWidth);
+                                fullWidth);
                         final int shown = layout[0];
                         if (GlassNavigationBarLayout.fitButtons(buttons.views, shown, selected, hiddenButtons)) {
                             layoutChanged = true;
@@ -957,9 +953,11 @@ public final class MusicGlassNavigationBar {
                         // The buttons share the width between the padding of their parent, so the capsule
                         // is as wide as the buttons, and the indicator of the first and the last button
                         // has the same room from the ends of the capsule as from its top and bottom.
-                        final int horizontalPadding = mergedEnabled
+                        final int minHorizontalPadding = mergedEnabled
                                 ? (pivotBar.getWidth() - layoutWidth) / 2 + MARGIN_HORIZONTAL
-                                : Math.max(MARGIN_HORIZONTAL, (pivotBar.getWidth() - shown * layout[1]) / 2);
+                                : MARGIN_HORIZONTAL;
+                        final int horizontalPadding = Math.max(minHorizontalPadding,
+                                (pivotBar.getWidth() - shown * layout[1]) / 2);
                         if (tabs.getPaddingLeft() != horizontalPadding || tabs.getPaddingRight() != horizontalPadding) {
                             if (appTabsPadding[0] < 0 || tabs.getPaddingLeft() != horizontalPadding) {
                                 appTabsPadding[0] = tabs.getPaddingLeft();
@@ -992,8 +990,11 @@ public final class MusicGlassNavigationBar {
                         final int roomBelowBar = getRoomBelow(pivotBar);
                         final int paddingBottom = Math.max(0, neededRoom - roomBelowButtons - roomBelowBar);
 
-                        final int capsuleLeft = tabs.getLeft() + horizontalPadding;
-                        final int capsuleRight = tabs.getRight() - horizontalPadding;
+                        // In merged mode, keep the capsule width aligned with the miniplayer card even when
+                        // the buttons inside are spaced closer together.
+                        final int capsuleHorizontalPadding = mergedEnabled ? minHorizontalPadding : horizontalPadding;
+                        final int capsuleLeft = tabs.getLeft() + capsuleHorizontalPadding;
+                        final int capsuleRight = tabs.getRight() - capsuleHorizontalPadding;
                         capsuleHost.set(capsuleLeft, capsuleTop, capsuleRight, capsuleBottom);
                         mergedNavCapsuleInBar.set(capsuleLeft, capsuleTop, capsuleRight, capsuleBottom);
 
@@ -1078,19 +1079,29 @@ public final class MusicGlassNavigationBar {
 
         for (View button : buttons) {
             Drawable background = button.getBackground();
-            if (background instanceof ButtonRipple ripple) {
+            if (background instanceof GlassCapsuleDrawable.ButtonRipple ripple) {
                 if (ripple.dark == dark && !capsuleChanged) continue;
             } else {
                 appButtonBackgrounds.put(button, background);
             }
-            button.setBackground(new ButtonRipple(button, pivotBar, dark));
+            button.setBackground(new GlassCapsuleDrawable.ButtonRipple(button, (view, out) -> {
+                final float buttonLeft = GlassNavigationBarLayout.getLeftIn(view, pivotBar);
+                if (mergedNavCapsuleInBar.isEmpty() || Float.isNaN(buttonLeft)) return Float.NaN;
+
+                rippleIndicatorCapsule.set(mergedNavCapsuleInBar);
+                GlassCapsuleDrawable.getIndicatorBounds(buttonLeft, view.getWidth(), rippleIndicatorCapsule,
+                        rippleIndicatorCapsule.top, out);
+                out.offset(-buttonLeft, -(getBottomIn(view, pivotBar) - view.getHeight()));
+                return GlassCapsuleDrawable.getIndicatorRadius(
+                        getNavCornerRadius(rippleIndicatorCapsule.height()), out.height());
+            }, dark));
         }
     }
 
     private static void restoreButtonBackgrounds() {
         for (Map.Entry<View, Drawable> entry : appButtonBackgrounds.entrySet()) {
             View button = entry.getKey();
-            if (button.getBackground() instanceof ButtonRipple) {
+            if (button.getBackground() instanceof GlassCapsuleDrawable.ButtonRipple) {
                 button.setBackground(entry.getValue());
             }
         }
@@ -1105,65 +1116,6 @@ public final class MusicGlassNavigationBar {
         return MusicGlassMiniplayer.isMergedDockEnabled()
                 ? MusicGlassMiniplayer.getMergedCornerRadius(capsuleHeight)
                 : capsuleHeight * cornerRadiusFraction;
-    }
-
-    private static final class ButtonRipple extends RippleDrawable {
-        final boolean dark;
-
-        ButtonRipple(View button, ViewGroup pivotBar, boolean dark) {
-            super(ColorStateList.valueOf(dark ? RIPPLE_COLOR_DARK : RIPPLE_COLOR_LIGHT),
-                    null, new IndicatorMask(button, pivotBar));
-            this.dark = dark;
-        }
-    }
-
-    /**
-     * The selected button indicator of a button, where its touch feedback is drawn.
-     */
-    private static final class IndicatorMask extends Drawable {
-        private final View button;
-        private final ViewGroup pivotBar;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF capsule = new RectF();
-        private final RectF indicator = new RectF();
-
-        IndicatorMask(View button, ViewGroup pivotBar) {
-            this.button = button;
-            this.pivotBar = pivotBar;
-            paint.setColor(Color.WHITE);
-        }
-
-        @Override
-        public void draw(@NonNull Canvas canvas) {
-            Rect bounds = getBounds();
-            final float buttonLeft = GlassNavigationBarLayout.getLeftIn(button, pivotBar);
-            if (mergedNavCapsuleInBar.isEmpty() || Float.isNaN(buttonLeft)) {
-                canvas.drawRect(bounds, paint);
-                return;
-            }
-
-            final int buttonTop = getBottomIn(button, pivotBar) - button.getHeight();
-            capsule.set(mergedNavCapsuleInBar);
-            GlassCapsuleDrawable.getIndicatorBounds(buttonLeft, button.getWidth(), capsule, capsule.top, indicator);
-            indicator.offset(bounds.left - buttonLeft, bounds.top - buttonTop);
-            final float radius = GlassCapsuleDrawable.getIndicatorRadius(
-                    getNavCornerRadius(capsule.height()), indicator.height());
-            canvas.drawRoundRect(indicator, radius, radius, paint);
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-        }
-
-        @Deprecated
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
-        }
     }
 
     /**

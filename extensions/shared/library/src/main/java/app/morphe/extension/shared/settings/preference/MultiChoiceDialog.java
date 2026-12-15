@@ -24,7 +24,6 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -254,7 +253,7 @@ public final class MultiChoiceDialog {
         view.setPadding(0, Dim.dp4, 0, Dim.dp4);
         view.setClipToPadding(false);
         view.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        view.setBackground(CustomDialog.createRoundedBackground(10, ThemeUtils.getEditTextBackground()));
+        view.setBackground(CustomDialog.createCardBackground());
         view.setAdapter(adapter);
         view.setOnItemClickListener((parent, item, position, id) -> {
             if (rows.get(position) instanceof Row row) toggle(row);
@@ -416,12 +415,7 @@ public final class MultiChoiceDialog {
     }
 
     private LinearLayout createRowView() {
-        LinearLayout row = CustomDialogListPreference.createCheckedListItem(context);
-        TextView text = row.findViewById(CustomDialogListPreference.ID_MORPHE_ITEM_TEXT);
-        text.setTextColor(ThemeUtils.getDialogTextColor());
-        text.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageView check = row.findViewById(CustomDialogListPreference.ID_MORPHE_CHECK_ICON);
-        check.setColorFilter(ThemeUtils.getDialogTextColor());
+        LinearLayout row = CustomDialogListPreference.createCheckedListItem(context, ThemeUtils.getDialogTextColor());
         if (builder.ordered) row.addView(createGrip(row));
         return row;
     }
@@ -446,10 +440,7 @@ public final class MultiChoiceDialog {
         view.setTag(row);
         TextView text = view.findViewById(CustomDialogListPreference.ID_MORPHE_ITEM_TEXT);
         text.setText(row.choice().label());
-        view.findViewById(CustomDialogListPreference.ID_MORPHE_CHECK_ICON)
-                .setVisibility(row.picked() ? View.VISIBLE : View.GONE);
-        view.findViewById(CustomDialogListPreference.ID_MORPHE_CHECK_ICON_PLACEHOLDER)
-                .setVisibility(row.picked() ? View.GONE : View.VISIBLE);
+        CustomDialogListPreference.setItemChecked(view, row.picked());
         if (builder.ordered) {
             view.getChildAt(view.getChildCount() - 1).setVisibility(row.picked() ? View.VISIBLE : View.GONE);
         }

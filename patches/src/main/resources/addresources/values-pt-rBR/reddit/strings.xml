@@ -53,7 +53,7 @@ Second \"item\" text"</string>
   <string name="morphe_automoderator_comments_entry_hide">Ocultar</string>
   <!-- layout.autoscroll.feedAutoScrollPatch -->
   <string name="morphe_feed_auto_scroll_title">Rolagem automática do feed</string>
-  <string name="morphe_feed_auto_scroll_summary_on">Os feeds exibem um botão de reprodução que rola o feed lentamente. Tocar no feed interrompe a rolagem</string>
+  <string name="morphe_feed_auto_scroll_summary_on">Os feeds mostram um botão de reprodução que rola o feed lentamente. Com a opção Ocultar botões de navegação, os celulares mostram o botão na barra de navegação. Tocar no feed pausa a rolagem</string>
   <string name="morphe_feed_auto_scroll_summary_off">Os feeds não exibem um botão de reprodução</string>
   <string name="morphe_feed_auto_scroll_speed_title">Velocidade da rolagem automática</string>
   <string name="morphe_feed_auto_scroll_speed_entry_slow">Lento</string>
@@ -61,11 +61,29 @@ Second \"item\" text"</string>
   <string name="morphe_feed_auto_scroll_speed_entry_fast">Rápido</string>
   <string name="morphe_feed_auto_scroll_speed_entry_very_fast">Muito rápido</string>
   <string name="morphe_feed_auto_scroll_start">Iniciar rolagem automática</string>
-  <string name="morphe_feed_auto_scroll_stop">Parar rolagem automática</string>
+  <string name="morphe_feed_auto_scroll_pause">Pausar rolagem automática</string>
   <!-- layout.snapscroll.snapFeedScrollPatch -->
   <string name="morphe_snap_feed_scroll_title">Encaixe de rolagem no feed</string>
   <string name="morphe_snap_feed_scroll_summary_on">Cada deslize rápido vai para o topo do post seguinte ou anterior. Arrastes lentos rolam como de costume.</string>
   <string name="morphe_snap_feed_scroll_summary_off">Movimentos rápidos rolam o feed livremente</string>
+  <!-- layout.feedcards.roundedPostCardsPatch -->
+  <string name="morphe_feed_cards_title">Posts arredondados</string>
+  <string name="morphe_feed_cards_summary_on">As publicações do feed aparecem como cartões arredondados com espaço ao redor deles</string>
+  <string name="morphe_feed_cards_summary_off">As publicações do feed aparecem como uma lista simples com linhas divisórias</string>
+  <string name="morphe_feed_cards_ai_hint">Transforme as publicações do feed em cartões arredondados separados em vez de uma lista simples com linhas divisórias</string>
+  <string name="morphe_feed_cards_corner_title">Arredondamento dos cantos</string>
+  <string name="morphe_feed_cards_corner_summary">O quão arredondados são os cantos do cartão. 0 gera cartões quadrados</string>
+  <string name="morphe_feed_cards_spacing_title">Espaçamento dos cartões</string>
+  <string name="morphe_feed_cards_spacing_summary">Espaço ao redor de cada cartão</string>
+  <string name="morphe_feed_cards_stacked_title">Cartões empilhados</string>
+  <string name="morphe_feed_cards_stacked_summary_on">Nos feeds iniciais, as próximas postagens se acumulam acima da barra inferior como um baralho de cartas com sombras suaves</string>
+  <string name="morphe_feed_cards_stacked_summary_off">As próximas postagens rolam como uma lista normal</string>
+  <string name="morphe_feed_cards_stack_count_title">Cartões na pilha</string>
+  <string name="morphe_feed_cards_stack_count_summary">Quantas próximas postagens se acumulam acima da barra inferior</string>
+  <string name="morphe_feed_cards_stack_dim_amount_title">Escurecimento da pilha</string>
+  <string name="morphe_feed_cards_stack_dim_amount_summary">O quanto os cartões na pilha desaparecem no fundo. 0 desativa a função</string>
+  <string name="morphe_feed_cards_stack_blur_amount_title">Desfoque da pilha</string>
+  <string name="morphe_feed_cards_stack_blur_amount_summary">Quantos cartões na pilha ficam desfocados. 0 desativa a função</string>
   <!-- layout.avatars.highQualityAvatarsPatch -->
   <string name="morphe_high_quality_avatars_title">Avatares de alta qualidade</string>
   <string name="morphe_high_quality_avatars_summary">Exibe avatares de usuário em resolução total</string>
@@ -85,6 +103,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Botões em alto contraste</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Exibe os botões não selecionados da barra de navegação e as guias superiores em preto no modo claro e em branco no modo escuro, em vez de cinza</string>
+  <!-- layout.bottombar.navigationLabelSizePatch -->
+  <string name="morphe_navigation_label_size_title">Tamanho do rótulo</string>
+  <string name="morphe_navigation_label_size_summary">Tamanho do texto dos nomes dos botões na barra de navegação. Nomes que não couberem terminarão em \"…\"</string>
   <!-- layout.collapseall.collapseAllCommentsPatch -->
   <string name="morphe_collapse_all_comments_title">Botão recolher todos os comentários</string>
   <string name="morphe_collapse_all_comments_summary">Exibe um botão ao lado da contagem de comentários de uma publicação que recolhe ou expande todos os comentários</string>
@@ -94,6 +115,8 @@ Second \"item\" text"</string>
   <string name="morphe_collapse_all_comments_scope_entry_replies">Respostas (comentários principais permanecem abertos)</string>
   <string name="morphe_collapse_all_comments_scope_entry_nested_replies">Respostas de respostas (respostas diretas permanecem abertas)</string>
   <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->
+  <string name="morphe_hide_comment_avatars_title">Ocultar avatares de usuário nos comentários</string>
+  <string name="morphe_hide_comment_avatars_summary">Oculta o avatar ao lado dos nomes dos autores dos comentários</string>
   <string name="morphe_hide_comment_community_badges_title">Ocultar emblemas da comunidade nos comentários</string>
   <string name="morphe_hide_comment_community_badges_summary">Oculta o emblema de conquista da comunidade ao lado dos nomes dos autores dos comentários</string>
   <string name="morphe_hide_comment_user_flairs_title">Ocultar flairs de usuário nos comentários</string>
@@ -254,6 +277,12 @@ Second \"item\" text"</string>
   <string name="morphe_keyword_filters_hint">Expressão regular</string>
   <string name="morphe_keyword_filters_empty">Sem filtro de palavra-chave</string>
   <string name="morphe_keyword_filters_invalid">Expressão regular inválida: %s</string>
+  <!-- layout.subredditfilter.subredditFiltersPatch -->
+  <string name="morphe_subreddit_filters_title">Filtros de subreddit</string>
+  <string name="morphe_subreddit_filters_summary">Oculte posts do feed de subreddits com um nome que corresponda a uma expressão regular. A correspondência ignora maiúsculas e minúsculas. Os posts não são ocultados dentro do próprio subreddit</string>
+  <string name="morphe_subreddit_filters_hint">Expressão regular</string>
+  <string name="morphe_subreddit_filters_empty">Sem filtros de subreddit</string>
+  <string name="morphe_subreddit_filters_invalid">Expressão regular inválida: %s</string>
   <!-- layout.mediaheight.feedMediaMaxHeightPatch -->
   <string name="morphe_feed_media_max_height_title">Altura máxima da mídia do feed</string>
   <string name="morphe_feed_media_max_height_summary">Altura máxima de imagens, vídeos e galerias no feed, como um múltiplo da própria largura. Mídias mais altas são cortadas. 1,33 é o padrão do Reddit</string>
@@ -285,6 +314,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_for_you_tab_summary">Oculta a aba Para Você no feed principal, que também pode ser chamado de Descobrir ou Explorar</string>
   <string name="morphe_hide_popular_tab_title">Ocultar aba Popular </string>
   <string name="morphe_hide_popular_tab_summary">Oculta a aba Popular no feed principal</string>
+  <!-- layout.modern.savedHomeTabPatch -->
+  <string name="morphe_home_saved_tab_title">Mostrar aba Salvos</string>
+  <string name="morphe_home_saved_tab_summary">Mostra uma aba Salvos na barra de abas do feed inicial que abre seus posts salvos, quando você estiver conectado</string>
   <!-- layout.modern.homeFeedTabsPatch -->
   <string name="morphe_disable_home_feed_swipe_title">Desativar deslize do feed inicial</string>
   <string name="morphe_disable_home_feed_swipe_summary">Alterne as abas do feed inicial apenas tocando nelas, não deslizando lateralmente</string>
@@ -294,6 +326,8 @@ Second \"item\" text"</string>
   <string name="morphe_navigation_bar_profile_button_title">Botão de perfil na barra superior</string>
   <string name="morphe_navigation_bar_profile_button_summary_on">Você foi removido da barra de navegação. Toque no ícone de perfil na barra superior para abri-lo</string>
   <string name="morphe_navigation_bar_profile_button_summary_off">Remove Você da barra de navegação e o exibe como um ícone na barra superior</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll">Rolar</string>
+  <string name="morphe_navigation_bar_shortcut_auto_scroll_editor">Rolagem automática do feed (reproduzir/pausar)</string>
   <string name="morphe_navigation_bar_shortcut_chat">Chat</string>
   <string name="morphe_navigation_bar_shortcut_chat_editor">Chat (atalho)</string>
   <string name="morphe_navigation_bar_shortcut_custom_feed_hint">Ou cole um link personalizado do feed</string>
@@ -374,6 +408,9 @@ Second \"item\" text"</string>
   <string name="morphe_hide_post_vote_buttons_summary">Ocultar os botões de Upvote de Downvote</string>
   <string name="morphe_hide_post_vote_count_title">Ocultar contagem de votos</string>
   <string name="morphe_hide_post_vote_count_summary">Oculta a pontuação entre os botões de Upvote e Downvote de posts e comentários</string>
+  <!-- layout.notifications.disableNotificationSwipeDeletePatch -->
+  <string name="morphe_disable_notification_swipe_delete_title">Desativar deslizar para excluir notificações</string>
+  <string name="morphe_disable_notification_swipe_delete_summary">Evita a exclusão acidental ao deslizar para a esquerda. As notificações ainda podem ser excluídas pelo menu Mais</string>
   <!-- layout.postswipe.disablePostDetailSwipePatch -->
   <string name="morphe_disable_post_detail_swipe_title">Desativar deslize nos detalhes da publicação</string>
   <string name="morphe_disable_post_detail_swipe_summary">Deslizar lateralmente em uma publicação não abrirá mais a próxima ou a anterior</string>
@@ -469,6 +506,9 @@ Isso não pode ser desativado no aplicativo. Somente a limpeza dos dados do apli
   <string name="morphe_nsfw_blocked_message">Este conteúdo está indisponível porque o conteúdo NSFW está desativado permanentemente.</string>
   <string name="morphe_remove_nsfw_dialog_title">Remover diálogo de aviso NSFW</string>
   <string name="morphe_remove_nsfw_dialog_summary">Aceita automaticamente o aviso de conteúdo NSFW ao visitar um subreddit</string>
+  <!-- layout.toasts.hideInAppToastsPatch -->
+  <string name="morphe_hide_in_app_toasts_title">Ocultar notificações toast no aplicativo</string>
+  <string name="morphe_hide_in_app_toasts_summary">Oculta mensagens do Reddit, como confirmações de salvamento de posts ou download de imagens</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">Ocultar banner de suspensão</string>
   <string name="morphe_hide_suspension_banner_summary">Oculta o banner na Página Inicial e na Caixa de Entrada enquanto sua conta estiver suspensa ou banida. A suspensão ainda se aplica</string>
@@ -559,6 +599,15 @@ Isso não pode ser desativado no aplicativo. Somente a limpeza dos dados do apli
   <!-- misc.autorefresh.disableHomeFeedAutoRefreshPatch -->
   <string name="morphe_disable_home_feed_auto_refresh_title">Desativar atualização automática do feed inicial</string>
   <string name="morphe_disable_home_feed_auto_refresh_summary">Ao retornar ao aplicativo após algum tempo, o feed inicial não será mais recarregado nem movido para o topo. O \"puxar para atualizar\" continua funcionando</string>
+  <!-- misc.chatbubbles.chatBubblesPatch -->
+  <string name="morphe_chat_bubbles_title">Abrir chats como bolhas</string>
+  <string name="morphe_chat_bubbles_summary">Pressione e segure um chat em Caixa de Entrada $\rightarrow$ Chats e toque em Abrir como bolha para mantê-lo em uma janela flutuante sobre outros apps. Na primeira vez, escolha Todas as conversas podem ser bolhas na página do Android que for aberta</string>
+  <string name="morphe_chat_bubbles_action">Abrir como bolha</string>
+  <string name="morphe_chat_bubbles_allow">Escolha Todas as conversas podem ser bolhas e, em seguida, toque em Abrir como bolha novamente</string>
+  <string name="morphe_chat_bubbles_notifications">Ative as notificações do Reddit para usar bolhas de chat</string>
+  <string name="morphe_chat_bubbles_failed">Não foi possível abrir este chat como um balão</string>
+  <string name="morphe_chat_bubbles_conversation_title">Chat do Reddit</string>
+  <string name="morphe_chat_bubbles_channel">Balões de chat</string>
   <!-- misc.collapsedcomments.rememberCollapsedCommentsPatch -->
   <string name="morphe_remember_collapsed_comments_title">Lembrar comentários recolhidos</string>
   <string name="morphe_remember_collapsed_comments_summary">Comentários que você recolhe permanecem recolhidos ao reabrir a publicação</string>
@@ -659,9 +708,11 @@ Para usar uma versão mais antiga, você deve &lt;b&gt;desinstalar&lt;/b&gt; o R
   <string name="morphe_media_section_downloads_title">Downloads</string>
   <string name="morphe_media_section_video_title">Vídeo</string>
   <string name="morphe_misc_screen_summary">Importar/Exportar, Idioma, links, compartilhamento, privacidade e depuração</string>
+  <string name="morphe_misc_section_inbox_title">Caixa de entrada</string>
   <string name="morphe_misc_section_links_title">Links</string>
   <string name="morphe_misc_section_privacy_title">Privacidade</string>
   <string name="morphe_misc_section_sharing_title">Compartilhamento</string>
+  <string name="morphe_misc_section_chat_title">Chat</string>
   <string name="morphe_navigation_screen_title">Navegação</string>
   <string name="morphe_navigation_screen_summary">Barra de navegação, barra superior e barra lateral</string>
   <string name="morphe_navigation_bar_category_behavior">Comportamento</string>
@@ -682,7 +733,7 @@ Para usar uma versão mais antiga, você deve &lt;b&gt;desinstalar&lt;/b&gt; o R
   <string name="morphe_filters_saved">Atualize o feed para aplicar as alterações</string>
   <!-- misc.assistant.settingsAssistantPatch -->
   <string name="morphe_settings_assistant_hint">ex: deixar a barra inferior transparente, impedir a reprodução automática de vídeos</string>
-  <string name="morphe_settings_assistant_offtopic_note">Eu só encontro configurações para personalizar e modificar o app %1$s. Tente algo como \"ocultar posts promovidos\" ou \"tornar a barra transparente\".</string>
+  <string name="morphe_settings_assistant_offtopic_note">Eu só encontro configurações para personalizar e moddar o app %s. Tente algo como \"ocultar posts promovidos\" ou \"tornar a barra transparente\".</string>
   <string name="morphe_navigation_bar_tabs_ai_hint">Abre um editor: arraste os botões para reordenar, toque em Remover para ocultar um, use Adicionar para trazer de volta a Busca, Chat, Criar ou Caixa de Entrada, ou adicione um atalho de comunidade. Reinicie o Reddit após salvar.</string>
   <string name="morphe_finer_text_size_ai_hint">Abre o controle deslizante de tamanho de texto do Reddit com etapas mais precisas de 85% a 200%.</string>
   <string name="morphe_reddit_builtin_dark_mode_title">Modo escuro</string>
