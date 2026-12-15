@@ -13,6 +13,8 @@
     <string name="rlx_update_notice_off">Выкл.</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (установлено: %2$s)</string>
     <string name="rlx_about_credits">Благодарности</string>
+    <string name="rlx_about_credit_morphe_contributors">Участники Morphe</string>
+    <string name="rlx_about_credit_morphe_contributors_summary">Все, кто создаёт Morphe Patches, и лицензии</string>
     <string name="rlx_about_credit_revanced">Предыдущая работа, на которой основаны Morphe Patches</string>
     <string name="rlx_about_credit_microg">Сервисы Google</string>
     <string name="rlx_about_credit_inotia00">Подмена видеопотоков, PotHelper</string>

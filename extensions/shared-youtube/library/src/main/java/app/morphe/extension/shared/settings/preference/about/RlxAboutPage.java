@@ -59,11 +59,14 @@ public final class RlxAboutPage {
     private static final String UPDATE_NOTICE_STATE_ID = "rlx-update-notice-state";
 
     /**
-     * Name, role (string key, or the text itself if it is not a key) and page of each credit (null: no link).
+     * Name, role (string keys, or the text itself if it is not a key) and page of each credit (null: no link).
      */
     private static final String[][] CREDITS = {
             // The one link to Morphe on the page (GPLv3 section 7b attribution).
             {"Morphe", "Morphe Patches", MORPHE_PATCHES_URL},
+            // Morphe's list of its contributors (and the licenses), opened over the page, as on the Morphe about page.
+            {"rlx_about_credit_morphe_contributors", "rlx_about_credit_morphe_contributors_summary",
+                    MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL},
             {"ReVanced, ReVanced Extended", "rlx_about_credit_revanced", "https://github.com/ReVanced"},
             {"MicroG RE", "rlx_about_credit_microg", "https://github.com/MorpheApp/MicroG-RE"},
             {"inotia00", "rlx_about_credit_inotia00", "https://github.com/inotia00"},
@@ -202,6 +205,13 @@ public final class RlxAboutPage {
         }
     }
 
+    /**
+     * @return The string of an RLX string key, or the text itself.
+     */
+    private static String textOf(String keyOrText) {
+        return keyOrText.startsWith("rlx_") ? str(keyOrText) : keyOrText;
+    }
+
     private static String nonBreaking(String text) {
         return text.replace("-", "&#8209;");
     }
@@ -276,6 +286,7 @@ public final class RlxAboutPage {
                         .append("</div></div><a href=\"").append(MorpheAboutPreference.MANAGER_LINK_PLACEHOLDER_URL)
                         // The card opens the notes; the button only opens Morphe Manager.
                         .append("\" onclick=\"event.stopPropagation()\" class=\"update-button\">")
+                        .append(AboutDialogStyle.downloadIcon())
                         .append(str("morphe_settings_update"))
                         .append("</a></div>");
             }
@@ -306,13 +317,12 @@ public final class RlxAboutPage {
                 .append(AboutDialogStyle.sectionTitle(str("rlx_about_credits")))
                 .append("<div class=\"settings-group\">");
         for (String[] credit : CREDITS) {
-            final String role = credit[1].startsWith("rlx_") ? str(credit[1]) : credit[1];
             final boolean linked = credit[2] != null;
             html.append(linked ? "<a href=\"" + AboutDialogStyle.escapeHtml(credit[2]) + "\" class=\"settings-item\">"
                             : "<div class=\"settings-item\">")
                     .append("<div class=\"item-text\"><div class=\"item-title\">")
-                    .append(AboutDialogStyle.escapeHtml(credit[0]))
-                    .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(role))
+                    .append(AboutDialogStyle.escapeHtml(textOf(credit[0])))
+                    .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(textOf(credit[1])))
                     .append("</div></div>");
             html.append(linked ? AboutDialogStyle.chevron() + "</a>" : "</div>");
         }

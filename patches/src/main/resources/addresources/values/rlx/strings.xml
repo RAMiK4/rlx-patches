@@ -23,6 +23,8 @@
     <string name="rlx_update_notice_off">Off</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (installed: %2$s)</string>
     <string name="rlx_about_credits">Credits</string>
+    <string name="rlx_about_credit_morphe_contributors">Morphe contributors</string>
+    <string name="rlx_about_credit_morphe_contributors_summary">Everyone who builds Morphe Patches, and the licenses</string>
     <string name="rlx_about_credit_revanced">Earlier work Morphe Patches builds on</string>
     <string name="rlx_about_credit_microg">Google services</string>
     <string name="rlx_about_credit_inotia00">Spoof video streams, PotHelper</string>

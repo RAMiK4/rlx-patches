@@ -141,8 +141,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   *App*, *Miscellaneous*), each with its screens in the order they are declared. RLX keeps them and changes only
   this (`RlxSettingsGroups.kt`, YouTube also `youtube/settings/RlxSettingsLayout.kt`):
   1. *App* is the first section, and *RLX Customizations* its first screen (YouTube and YouTube Music).
-  2. *Downloads* (YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen
-     (from *General*), *Download post images* (from *Feed*), then *Save to device*.
+  2. *Downloads* (YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen (which is
+     then left out), *Download post images* (from *Feed*), then *Save to device*.
   3. Screens in no section (such as *Updates* of the YT Morphe builds, which Morphe would show above all sections)
      go to the end of *App*, after *Privacy & links*.
   4. *Video → Audio → Voice over translation* (YouTube): *Voice over translation
@@ -179,7 +179,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   builds), the patched app and its version, whether a newer RLX release is out (GitHub API,
   once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir), *Updates* with the
   switch of the in-app update notice, the credits (Morphe links to Morphe Patches, the only link to Morphe on the
-  page) and the license notice. A tap on the version shows the notes of the latest release (its
+  page; *Morphe contributors* opens Morphe's own list of its contributors, by period, with the licenses, as on the
+  Morphe about page) and the license notice. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in
@@ -377,6 +378,9 @@ The renames keep the sources out of the names Morphe and RLX use:
   (where RLX has Morphe's) to `app.crimera.patches.resources`.
 - piko-extension-library is built from source (`:extensions:piko-shared:extension-library`) instead
   of the package of GitHub Packages.
+- Morphe's libraries moved from GitHub Packages (`app.morphe`) to Maven Central (`io.github.morpheapp`): the old
+  names the sources ask for are resolved to the new ones (`settings.gradle.kts`), so their build files stay as
+  imported.
 
 The upstream build files of the patches are not imported: `apps/*/build.gradle.kts` and
 [`apps.gradle.kts`](apps.gradle.kts) build them, [`settings.gradle.kts`](settings.gradle.kts) includes
@@ -409,6 +413,13 @@ A patches file is built with one Morphe patcher. Before the patches are compiled
 library the same major version and not a newer one. Otherwise the build stops with the list; sync the
 source or merge the Morphe release first. `-PrlxSkipSourcesCheck=true` only warns, for trying out a
 new patcher.
+
+When Morphe moves to a new patcher before a source does, the source can stay if it builds with it and its
+apps patch with it (`validateRlxApk`, the Apps check): `testedWith` in its entry of the lock holds the versions
+RLX tested it with, which the check takes when the versions of the source do not match. Remove it once the
+source builds with them itself. Piko's extensions bundle the Morphe extensions library into Instagram and X
+themselves: they are built with the newest version that has the API Piko is written for
+(`pikoMorpheExtensionsLibrary` in [`settings.gradle.kts`](settings.gradle.kts)), not the version of RLX.
 
 ### Adding a source
 
@@ -496,9 +507,8 @@ python3 -m unittest discover -s rlx/scripts
 
 ## Building
 
-Morphe's Gradle plugin and libraries are on GitHub Packages, which needs a GitHub token with
-`read:packages`, as `gpr.user`/`gpr.key` in `~/.gradle/gradle.properties` or as
-`GITHUB_ACTOR`/`GITHUB_TOKEN`. In GitHub Actions the workflow token is used.
+Morphe's Gradle plugin and libraries are on the Gradle Plugin Portal and Maven Central, so no token is
+needed. The Android SDK (platforms 34, 36 and 37) and a JDK 17 for the Gradle toolchain are.
 
 ```sh
 ./gradlew :patches:buildAndroid    # patches/build/libs/rlx-patches-<version>.mpp

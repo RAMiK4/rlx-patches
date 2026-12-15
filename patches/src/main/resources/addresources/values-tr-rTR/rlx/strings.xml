@@ -13,6 +13,8 @@
     <string name="rlx_update_notice_off">Kapalı</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (yüklü: %2$s)</string>
     <string name="rlx_about_credits">Teşekkürler</string>
+    <string name="rlx_about_credit_morphe_contributors">Morphe\'ye katkıda bulunanlar</string>
+    <string name="rlx_about_credit_morphe_contributors_summary">Morphe Patches\'i geliştiren herkes ve lisanslar</string>
     <string name="rlx_about_credit_revanced">Morphe Patches\'in temel aldığı önceki çalışma</string>
     <string name="rlx_about_credit_microg">Google hizmetleri</string>
     <string name="rlx_about_credit_inotia00">Video akışlarını taklit et, PotHelper</string>

@@ -177,7 +177,7 @@ public final class RlxDefaults {
 
         Map<Setting<?>, Object> before = new HashMap<>();
         for (Setting<?> setting : Setting.allLoadedSettings()) {
-            if (setting.includeWithImportExport) before.put(setting, setting.get());
+            if (setting.importExport != Setting.ImportExport.EXCLUDE) before.put(setting, setting.get());
         }
 
         // Morphe defaults first, then the RLX defaults over them.

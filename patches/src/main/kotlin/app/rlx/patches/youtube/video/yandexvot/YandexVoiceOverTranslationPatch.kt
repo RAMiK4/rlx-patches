@@ -57,7 +57,6 @@ import app.morphe.patches.shared.misc.settings.preference.TextPreference
 import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import app.morphe.patches.youtube.layout.player.buttons.playerOverlayButtonsHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
-import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
@@ -135,7 +134,6 @@ val yandexVoiceOverTranslationPatch = patch(
         addResourcesPatch,
         // Patches that call the player hooks of AddOnApi, which the translation subscribes to.
         playerOverlayButtonsHookPatch,
-        legacyPlayerControlsPatch,
         videoInformationPatch,
         videoIdPatch,
         playerTypeHookPatch,

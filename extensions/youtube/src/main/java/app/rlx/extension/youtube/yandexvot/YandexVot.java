@@ -40,7 +40,6 @@ public final class YandexVot {
 
             YandexVotCoordinator.register();
             AddOnApi.addPlayerOverlayButtonsListener(YandexVotButton::initializeButton);
-            AddOnApi.addLegacyPlayerControlsListener(YandexVotButton::initializeLegacyButton);
             AddOnApi.addNewVideoStartedListener(YandexVoiceOverTranslationPatch::onNewVideoStarted);
             AddOnApi.addVideoIdListener(YandexVoiceOverTranslationPatch::onVideoIdChanged);
             AddOnApi.addVideoTimeListener(YandexVoiceOverTranslationPatch::setVideoTime);
