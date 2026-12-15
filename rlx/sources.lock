@@ -36,14 +36,14 @@
         "instagram",
         "x"
       ],
-      "ref": "v3.12.0",
+      "ref": "v3.13.0-dev.2",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
-      "version": "3.12.0",
+      "commit": "4fa7bf222368241896781e23aec3280385d9fd5d",
+      "version": "3.13.0-dev.2",
       "morphePatcher": "2.8.2",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "50b3339821e61e8233cbd891b58af77e41a08c9d",
-      "importedAt": "2026-12-08"
+      "imported": "be52e73f692fe27078c083d14f2760b661140a06",
+      "importedAt": "2026-12-15"
     }
   }
 }
