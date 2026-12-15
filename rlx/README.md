@@ -394,6 +394,8 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
   stay as imported. All other patches are bundled with Piko's default selection.
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
+- *Glass navigation bar* (Instagram) and *NewX: Glass navigation bar* are selected by default (Piko leaves
+  them unselected), in their patch files, and the Instagram setting is on by default (X's toggles already are).
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
   strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
   version, such as *Patch version: Piko 3.12.0 · RLX 2.6.0*, in every language. A tap on it opens RLX
