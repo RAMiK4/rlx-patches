@@ -19,6 +19,7 @@ import static app.morphe.extension.shared.settings.Setting.parent;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.IntegerSetting;
+import app.morphe.extension.shared.settings.Setting.ImportExport;
 import app.morphe.extension.shared.settings.StringSetting;
 
 /**
@@ -33,30 +34,30 @@ public final class SaveToDeviceSettings {
             new BooleanSetting("morphe_offline_replace_downloads_page", FALSE, parent(ENABLED));
 
     public static final StringSetting LIBRARY_SORT =
-            new StringSetting("morphe_offline_library_sort", "NEWEST", false, false);
+            new StringSetting("morphe_offline_library_sort", "NEWEST", false, ImportExport.EXCLUDE);
 
     public static final StringSetting ASPECT_MODE =
-            new StringSetting("morphe_offline_aspect_mode", "FIT", false, false);
+            new StringSetting("morphe_offline_aspect_mode", "FIT", false, ImportExport.EXCLUDE);
 
     // Subtitles: the choices of the quality picker and the look in the offline player are remembered.
     public static final BooleanSetting SUBTITLES_INCLUDE =
-            new BooleanSetting("morphe_offline_subtitles_include", FALSE, false, false);
+            new BooleanSetting("morphe_offline_subtitles_include", FALSE, false, ImportExport.EXCLUDE);
     // SponsorBlock segments saved with a download, skipped by the offline player.
     public static final BooleanSetting SPONSORBLOCK_INCLUDE =
-            new BooleanSetting("morphe_offline_sponsorblock_include", FALSE, false, false);
+            new BooleanSetting("morphe_offline_sponsorblock_include", FALSE, false, ImportExport.EXCLUDE);
 
     // RLX: the two choices above are offered in the quality picker only with this setting.
     public static final BooleanSetting PICKER_EXTRAS =
             new BooleanSetting("morphe_offline_picker_extras", FALSE, parent(ENABLED));
 
     public static final StringSetting SUBTITLES_LANGUAGES =
-            new StringSetting("morphe_offline_subtitles_languages", "", false, false);
+            new StringSetting("morphe_offline_subtitles_languages", "", false, ImportExport.EXCLUDE);
 
     public static final StringSetting SUBTITLES_FORMAT =
-            new StringSetting("morphe_offline_subtitles_format", "srt", false, false);
+            new StringSetting("morphe_offline_subtitles_format", "srt", false, ImportExport.EXCLUDE);
 
     public static final StringSetting SUBTITLES_STYLE =
-            new StringSetting("morphe_offline_subtitles_style", "1,0,0,60,1,,v2,50,0,#FFFFFF", false, false);
+            new StringSetting("morphe_offline_subtitles_style", "1,0,0,60,1,,v2,50,0,#FFFFFF", false, ImportExport.EXCLUDE);
 
     // Download options.
     public static final BooleanSetting CODEC_H264 =

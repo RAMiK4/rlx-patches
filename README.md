@@ -86,12 +86,12 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 
 ### ⭐ Only in RLX: Instagram and X
 
-- **Glass navigation bar** (Instagram and X, off by default): turns the bottom navigation bar into
+- **Glass navigation bar** (Instagram and X, on by default): turns the bottom navigation bar into
   a floating, translucent glass bar that the feed scrolls behind, blurred on Android 12 and newer.
 - **Missing settings translations**: the Piko settings that Piko has not translated yet are added
   in Russian and Turkish. Piko's own translations are used as soon as Piko has them.
 - The patch version in the settings shows the Piko version and the RLX version, such as
-  *Piko 3.12.0 · RLX 2.6.0*.
+  *Piko 3.12.0 · RLX 2.6.0*, and opens RLX Patches when tapped.
 
 ### 📦 Included from Piko
 

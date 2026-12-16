@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="morphe_settings_name_title">RLX ayarları adı</string>
+    <string name="morphe_language_title">Ayarlar dili</string>
 </resources>

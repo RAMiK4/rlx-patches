@@ -12,7 +12,8 @@ The sources are listed in rlx/sources.lock. For a source, the script
 3. fetches the rewritten history into refs/rlx-sources/<name> and merges it into the current
    branch (the first import merges unrelated histories),
 4. writes the commit, version and the Morphe patcher and library versions of the source into
-   the lock, in the merge commit.
+   the lock, and the changelog of an app source into rlx/sources/<name>/CHANGELOG.md (for the
+   release notes), in the merge commit.
 
 git filter-repo gives the same commits for the same upstream history and the same rules, so a
 sync merges only the new upstream commits. Changing paths.txt or the replace file rewrites the
@@ -120,6 +121,9 @@ def main():
             source["repository"], str(checkout))
         commit = git("rev-parse", "HEAD", cwd=checkout, capture=True)
         versions = upstream_versions(checkout)
+        # The changelog of an app, for its new features in the release notes (rlx/scripts/release_notes.py).
+        changelog = checkout / "CHANGELOG.md"
+        changelog = changelog.read_text(encoding="utf-8") if source.get("kind") == "app" and changelog.exists() else None
         git("checkout", "--quiet", "-B", "rlx-import", cwd=checkout)
 
         selection = Path(temp) / "selection.txt"
@@ -159,6 +163,9 @@ def main():
     })
     write_lock(lock)
     git("add", str(LOCK))
+    if changelog is not None:
+        (rules_dir / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+        git("add", str(rules_dir / "CHANGELOG.md"))
     action = "Import" if first_import else "Sync"
     trailers = [f"--trailer={trailer}" for trailer in args.trailer]
     git("commit", "--quiet", *trailers, "-m",

@@ -4,22 +4,27 @@ Release notes of an RLX Patches release, written to stdout. Run from the root of
 commit that is released (with its patches-list.json).
 
 Environment: VERSION (RLX version), MORPHE (the Morphe base version), PREVIOUS_TAG (the last RLX release,
-empty for the first one), EXTRA_NOTES (optional Markdown, after the new features).
+empty for the first one), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("false" keeps
+the last three sections open on GitHub too).
 
 With --manager: the notes for Morphe Manager (the "description" of patches-bundle.json): the sections as
-"###", without a version line (the Manager shows the version) and without the install section (the source
-is already added there).
+"###", without a version line (the Manager shows the version), without the install section (the source
+is already added there) and without collapsed sections (the Manager shows Markdown, not HTML).
 
 Layout (see rlx/README.md, "Release notes"):
 
-    Based on **Morphe Patches X.Y.Z**
-    ## ✨ New features         the Morphe features since the base of the last RLX release, so also of the
-                              Morphe versions RLX did not release; YouTube, YouTube Music, then every app;
-                              only those of a patch (a "**scope:**" entry), not Morphe's own screens
+    Based on **Morphe Patches X.Y.Z** and **Piko A.B.C**
+    ## ✨ New features         YouTube and YouTube Music: the Morphe features since the base of the last RLX
+                              release, so also of the Morphe versions RLX did not release. Instagram and X:
+                              the Piko features since the Piko version of the last RLX release (the first
+                              release with Piko: since the Piko release before its last stable one).
+                              The changes of one patch in one line.
     ## 🔧 Other improvements   the heading alone: fixes are not listed, neither Morphe's nor RLX's
     ## 🌟 RLX extras          what RLX adds to Morphe Patches (rlx/extras.md), in every release
     ## 📥 Install
-    ## 📱 Supported versions   from patches-list.json
+    ## 📱 Supported versions   from patches-list.json: the recommended version up to the newest one
+    The last three are collapsed on GitHub (<details>), so the release fits on the page without "Show more";
+    the About page of RLX 2.7.1 and later shows them as headings (RlxAboutPage.markdownToHtml).
 """
 import json
 import os
@@ -28,6 +33,18 @@ import subprocess
 import sys
 
 ROOT = os.getcwd()
+
+# Piko's changelog, copied with each Piko sync (rlx/scripts/import_source.py).
+PIKO_CHANGELOG = os.path.join("rlx", "sources", "piko", "CHANGELOG.md")
+# The apps of Piko that RLX imports, as Piko's changelog names them, and as RLX names them.
+PIKO_APPS = {"Instagram": "Instagram", "Twitter": "X"}
+# Piko entries that are not features of RLX: the old X app (not imported), app versions (listed under
+# "Supported versions") and changes of Piko's own build.
+PIKO_SKIP = re.compile(r"(?i)\bold (x|patches)\b|support for|compatibility list|crimera library")
+
+# First words that are names: they keep their capital letter inside a line ("...; Morphe Search hint").
+NAMES = {"Android", "Apple", "Canvas", "Discord", "Gemini", "Ghost", "Google", "Instagram", "Morphe",
+         "Premium", "Reels", "Shorts", "Spotify", "Yandex"}
 
 
 def git(*args):
@@ -49,47 +66,155 @@ def clean(entry):
     return re.sub(r"\s{2,}", " ", entry).strip()
 
 
-def order(entry):
-    scope = re.match(r"\*\*([^:*]+):\*\*", entry)
-    app = scope.group(1) if scope else ""
-    if app.startswith("YouTube Music"):
+def split(entry):
+    """("YouTube - Ghost mode", "Allow commenting") of "**YouTube - Ghost mode:** Allow commenting"."""
+    scope = re.match(r"\*\*([^*]+):\*\* (.*)", entry)
+    return (scope.group(1), scope.group(2)) if scope else ("", entry)
+
+
+def app_order(scope):
+    if scope.startswith("YouTube Music") or scope.startswith("YT Music"):
         return 1
-    if app.startswith("YouTube"):
+    if scope.startswith("YouTube"):
         return 0
+    if scope.startswith("Instagram"):
+        return 3
+    if scope == "X" or scope.startswith("X "):
+        return 4
     return 2
+
+
+def app_only(scope):
+    # "YouTube", "YouTube / YT Music": each entry is a patch of its own (or a change of the whole app).
+    return re.fullmatch(r"(YouTube|YouTube Music|YT Music|Instagram|X)( / .*)?", scope) is not None
+
+
+def changelog(path):
+    """(version, text) of each "## " section of a changelog."""
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        sections = re.split(r"(?m)^## ", f.read())[1:]
+    return [(re.match(r"\[?([0-9][^\]\s]*)", s).group(1), s) for s in sections]
+
+
+def feature_entries(section):
+    for part in re.split(r"(?m)^### ", section)[1:]:
+        title, _, items = part.partition("\n")
+        if "Features" in title:
+            for line in items.splitlines():
+                if line.startswith("* "):
+                    yield clean(line[2:])
 
 
 def features(morphe, previous):
     """New features of the Morphe releases after `previous` (the first release: of every release of this
-    Morphe version, X.Y.0-dev.N) up to `morphe`, from Morphe's CHANGELOG.md. Reddit is not in RLX.
-
-    Only the features of a patch ("* **YouTube - Navigation bar:** ...", "* **Spoof video streams:** ...").
-    An entry without a scope is about Morphe's own screens, such as its About dialog and its contributor
-    list. When one also changes RLX (the RLX About page uses Morphe's About style), it is given with
-    EXTRA_NOTES."""
+    Morphe version, X.Y.0-dev.N) up to `morphe`, from Morphe's CHANGELOG.md. Reddit is not in RLX."""
     base = morphe.split("-")[0]
     found = []
-    for section in re.split(r"(?m)^## ", open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read())[1:]:
-        release = re.match(r"\[?([0-9][^\]\s]*)", section).group(1)
+    for release, section in changelog("CHANGELOG.md"):
         if key(release) > key(morphe):
             continue
         if previous and key(release) <= key(previous) or not previous and not release.startswith(base):
             continue
-        for part in re.split(r"(?m)^### ", section)[1:]:
-            title, _, items = part.partition("\n")
-            if "Features" in title:
-                for line in items.splitlines():
-                    if line.startswith("* **") and not line.startswith("* **Reddit"):
-                        entry = clean(line[2:])
-                        if entry not in found:  # A change listed again in a later version
-                            found.append(entry)
-    return sorted(found, key=order)
+        for entry in feature_entries(section):
+            scope, text = split(entry)
+            if scope.startswith("Reddit"):
+                continue
+            # "YouTube / YT Music / Reddit" is "YouTube / YT Music" in RLX.
+            scope = re.sub(r"\s*/\s*Reddit\b", "", scope)
+            entry = f"**{scope}:** {text}" if scope else text
+            if entry not in found:  # A change listed again in a later version
+                found.append(entry)
+    return found
+
+
+def piko_version(ref=None):
+    """The Piko version RLX imported (at the commit `ref`), or None."""
+    try:
+        if ref:
+            text = git("show", f"{ref}:rlx/sources.lock")
+        else:
+            with open(os.path.join(ROOT, "rlx", "sources.lock"), encoding="utf-8") as f:
+                text = f.read()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return json.loads(text).get("sources", {}).get("piko", {}).get("version")
+
+
+def piko_features(piko, previous):
+    """New features of the Piko releases after `previous` up to `piko`, for the Instagram and X patches of
+    RLX. Without `previous` (the first release with Piko): since the release before Piko's last stable one,
+    so the features of that stable release and of the development versions after it."""
+    if not piko or not os.path.exists(os.path.join(ROOT, PIKO_CHANGELOG)):
+        return []
+    releases = changelog(PIKO_CHANGELOG)
+    if not previous:
+        stable = sorted((v for v, _ in releases if "-" not in v and key(v) <= key(piko)), key=key)
+        previous = stable[-2] if len(stable) > 1 else None
+    found = []
+    for release, section in releases:
+        if key(release) > key(piko) or previous and key(release) <= key(previous):
+            continue
+        for entry in feature_entries(section):
+            scope, text = split(entry)
+            if scope not in PIKO_APPS or PIKO_SKIP.search(text):
+                continue
+            # The X patches of RLX are Piko's patches for the current X app, NewX.
+            text = re.sub(r"\bNewX ", "", re.sub(r" (for|in) NewX$", "", text))
+            entry = f"**{PIKO_APPS[scope]}:** {text}"
+            if entry not in found:
+                found.append(entry)
+    return found
+
+
+def continued(text):
+    """`text` after "; " in a line: "Allow commenting" -> "allow commenting", names stay as they are."""
+    word = re.match(r"[A-Z][a-z]+\b", text)
+    return text[0].lower() + text[1:] if word and word.group() not in NAMES else text
+
+
+def merge_similar(texts):
+    """Changes of a patch that start alike, as one: "Fade the menus when on" and "Fade the menus also when
+    default" -> "Fade the menus when on, also when default"."""
+    merged = []
+    for text in texts:
+        words = text.split()
+        for i, other in enumerate(merged):
+            others = other.split()
+            same = 0
+            while same < min(len(words), len(others)) and words[same].lower() == others[same].lower():
+                same += 1
+            if same >= 5 and same < len(words) and same < len(others):
+                rests = sorted([" ".join(others[same:]), " ".join(words[same:])],
+                               key=lambda rest: rest.startswith("also "))
+                merged[i] = " ".join(others[:same]) + " " + ", ".join(rests)
+                break
+        else:
+            merged.append(text)
+    return merged
+
+
+def condense(entries):
+    """One line per patch ("**YouTube - Ghost mode:** A; b; c"), the patches of an app alphabetically after
+    its new patches ("**YouTube:** Add `X` patch", one per line)."""
+    lines = {}
+    for entry in entries:
+        scope, text = split(entry)
+        group = (scope, len(lines)) if app_only(scope) else (scope,)
+        lines.setdefault(group, []).append(text)
+    order = sorted(lines, key=lambda g: (app_order(g[0]), not app_only(g[0]), g[0].lower() if len(g) == 1 else ""))
+    result = []
+    for group in order:
+        texts = merge_similar(lines[group])
+        text = "; ".join([texts[0], *[continued(t) for t in texts[1:]]])
+        result.append(f"**{group[0]}:** {text}" if group[0] else text)
+    return result
 
 
 def supported_versions():
-    """The newest recommended version of each app, and the newest one at all (experimental)."""
+    """Each app from its newest recommended version up to the newest one."""
     supported = []
-    patches = json.load(open(os.path.join(ROOT, "patches-list.json"), encoding="utf-8"))["patches"]
+    with open(os.path.join(ROOT, "patches-list.json"), encoding="utf-8") as f:
+        patches = json.load(f)["patches"]
     # The app name of the patches list, and the name shown (Piko names the current X app NewX).
     for app, shown in (("YouTube", "YouTube"), ("YouTube Music", "YouTube Music"),
                        ("Instagram", "Instagram"), ("NewX", "X")):
@@ -104,27 +229,46 @@ def supported_versions():
                         stable.add(target["version"])
         if not every:
             continue
-        text = f"* **{shown}** {max(stable, key=key)}" if stable else f"* **{shown}**"
         newest = max(every, key=key)
-        if not stable or key(newest) > key(max(stable, key=key)):
-            text += f" (up to {newest}, experimental)"
-        supported.append(text)
+        recommended = max(stable, key=key) if stable else None
+        if recommended and key(newest) > key(recommended):
+            supported.append(f"* **{shown}** {recommended} - {newest}")
+        else:
+            supported.append(f"* **{shown}** {newest}")
     return supported
+
+
+def section(title, body, collapsed):
+    if not collapsed:
+        return [f"## {title}", "", body, ""]
+    # A blank line after <summary> and before </details>, or GitHub does not read the Markdown in between.
+    return ["<details>", f"<summary><b>{title}</b></summary>", "", body, "", "</details>", ""]
 
 
 def main():
     manager = "--manager" in sys.argv[1:]
+    collapsed = not manager and os.environ.get("COLLAPSE", "true").strip().lower() != "false"
     morphe = os.environ["MORPHE"]
     start = os.environ.get("PREVIOUS_TAG")
     previous = None
     if start:
         previous = re.search(r"(?m)^version\s*=\s*(\S+)", git("show", f"{start}:gradle.properties")).group(1)
+    piko = piko_version()
 
-    lines = [f"Based on **Morphe Patches {morphe}**", ""]
+    based = f"Based on **Morphe Patches {morphe}**"
+    if piko:
+        based += f" and **Piko {piko}**"
+    lines = [based, ""]
 
-    new = features(morphe, previous)
-    if new:
-        lines += ["## ✨ New features", "", *[f"* {e}" for e in new], ""]
+    youtube = condense(features(morphe, previous))
+    instagram = condense(piko_features(piko, piko_version(start) if start else None))
+    if youtube or instagram:
+        lines += ["## ✨ New features", ""]
+        for title, new in (("YouTube and YouTube Music", youtube), ("Instagram and X", instagram)):
+            if new and instagram:  # Without Piko features, the list needs no title.
+                lines += [f"**{title}**", ""]
+            if new:
+                lines += [*[f"* {e}" for e in new], ""]
 
     extra = os.environ.get("EXTRA_NOTES", "").strip()
     if extra:
@@ -133,23 +277,20 @@ def main():
     # Fixes are not listed one by one, neither Morphe's nor RLX's.
     lines += ["## 🔧 Other improvements", ""]
 
-    extras = open(os.path.join(ROOT, "rlx", "extras.md"), encoding="utf-8").read()
+    with open(os.path.join(ROOT, "rlx", "extras.md"), encoding="utf-8") as f:
+        extras = f.read()
     extras = re.sub(r"(?s)<!--.*?-->", "", extras).strip()
-    lines += ["## 🌟 RLX extras", "", extras, ""]
+    lines += section("🌟 RLX extras", extras, collapsed)
 
     if not manager:
-        lines += [
-            "## 📥 Install",
-            "",
+        lines += section("📥 Install", (
             "[Add RLX Patches to Morphe Manager](https://morphe.software/add-source?github=Ramik4/rlx-patches&name=RLX%20Patches),"
-            " or add `https://github.com/Ramik4/rlx-patches` under *Sources → + → Remote*, then patch YouTube or"
-            " YouTube Music with the RLX Patches source.",
-            "",
-        ]
+            " or add `https://github.com/Ramik4/rlx-patches` under *Sources → + → Remote*, then patch YouTube,"
+            " YouTube Music, Instagram or X with the RLX Patches source."), collapsed)
 
     supported = supported_versions()
     if supported:
-        lines += ["## 📱 Supported versions", "", *supported, ""]
+        lines += section("📱 Supported versions", "\n".join(supported), collapsed)
 
     if manager:
         # No "## [version](link) (date)" line: Morphe Manager shows it as it is, as a section of its own,

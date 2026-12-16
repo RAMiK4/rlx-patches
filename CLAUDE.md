@@ -38,11 +38,12 @@
 ## Release notes
 
 - Written by `rlx/scripts/release_notes.py` (layout in `rlx/README.md`, "GitHub Actions"): *Based on Morphe
-  Patches X*, `## ✨ New features` (also of the Morphe versions RLX did not release), `## 🔧 Other improvements`
-  (the heading alone), `## 🌟 RLX extras` (`rlx/extras.md`, in every release), `## 📥 Install`,
-  `## 📱 Supported versions`.
+  Patches X and Piko Y*, `## ✨ New features` (YouTube and YouTube Music from Morphe, also of the Morphe
+  versions RLX did not release; Instagram and X from Piko; the changes of one patch in one line),
+  `## 🔧 Other improvements` (the heading alone), then collapsed on GitHub (`<details>`): 🌟 RLX extras
+  (`rlx/extras.md`, in every release), 📥 Install, 📱 Supported versions (*recommended - newest*).
 - Morphe Manager shows the `description` of `patches-bundle.json` as the notes of the update: the release
-  workflow writes the same notes there with `--manager` (`###` sections, no version line: the Manager
-  shows the version and would show the line as it is; no install section).
+  workflow writes the same notes there with `--manager` (`###` sections, none collapsed, no version line:
+  the Manager shows the version and would show the line as it is; no install section).
 - No fix lists, no count of Morphe's fixes, no pull request titles and no line on the signature.
 - This session type cannot edit a published release: give the owner the notes to paste.

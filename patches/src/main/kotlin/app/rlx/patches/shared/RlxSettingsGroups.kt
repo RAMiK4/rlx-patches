@@ -61,6 +61,11 @@ internal fun BasePreferenceScreen.putIntoGroup(screen: BasePreferenceScreen.Scre
     if (first) screens.add(0, screen) else screens.add(screen)
 }
 
+/** Leaves [screen] out of the settings, after its settings were moved to another screen. */
+internal fun BasePreferenceScreen.removeScreen(screen: BasePreferenceScreen.Screen) {
+    screens()?.remove(screen)
+}
+
 /** Shows the section [groupKey] first in the settings root. */
 internal fun BasePreferenceScreen.showGroupFirst(groupKey: String) {
     val groups = groups() ?: return

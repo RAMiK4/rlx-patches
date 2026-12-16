@@ -23,7 +23,7 @@ val glassNavigationBarPatch =
     patch(
         name = "Glass navigation bar",
         description = "Adds an option to turn the bottom navigation bar into a floating, blurred glass bar",
-        default = false,
+        default = true, // RLX: selected by default (Piko: false)
     ) {
         compatibleWith(COMPATIBILITY_INSTAGRAM)
         dependsOn(settingsPatch, hookFlagsPatch)

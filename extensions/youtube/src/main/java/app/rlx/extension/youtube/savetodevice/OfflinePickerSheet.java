@@ -62,7 +62,6 @@ import app.morphe.extension.shared.theme.ThemeUtils;
  */
 final class OfflinePickerSheet {
     private static final String THUMBNAIL_URL = "https://i.ytimg.com/vi/%s/mqdefault.jpg";
-    private static final int ANIMATION_DURATION_MS = 180;
     /** RLX: lowest quality that is shown for videos that have this quality or a higher one. */
     static final int MIN_SHOWN_HEIGHT = 480;
 
@@ -88,12 +87,12 @@ final class OfflinePickerSheet {
     OfflinePickerSheet(Activity activity, @Nullable String videoId, Runnable onDismiss) {
         this.activity = activity;
         sponsorPicker = new OfflineSponsorBlock.Picker(this::isActive);
-        foreground = ThemeUtils.getAppForegroundColor();
+        foreground = ThemeUtils.getDialogTextColor();
         secondary = withAlpha(foreground, 0xAA);
         divider = withAlpha(foreground, 0x1F);
         ripple = withAlpha(foreground, 0x33);
 
-        root = SheetBottomDialog.createMainLayout(activity, ThemeUtils.getDialogBackgroundColor());
+        root = SheetBottomDialog.createMainLayout(activity);
         root.setPadding(0, 0, 0, Dim.dp8);
 
         LinearLayout header = new LinearLayout(activity);
@@ -140,7 +139,7 @@ final class OfflinePickerSheet {
         loadingParams.setMargins(Dim.dp16, 0, Dim.dp16, Dim.dp16);
         root.addView(loading, loadingParams);
 
-        dialog = SheetBottomDialog.createSlideDialog(activity, root, ANIMATION_DURATION_MS);
+        dialog = SheetBottomDialog.createSlideDialog(activity, root);
         // The helper owns the dismiss listener, so the callback is passed to it.
         PipDismissHelper.dismissOnPip(dialog, () -> {
             dismissed = true;

@@ -21,6 +21,10 @@ on:
         description: "Extra release notes (optional, Markdown)"
         type: string
         default: ""
+      collapse:
+        description: "Collapse RLX extras, Install and Supported versions in the GitHub notes"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -113,6 +117,7 @@ jobs:
           MORPHE: ${{ steps.version.outputs.morphe }}
           PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
           EXTRA_NOTES: ${{ inputs.notes }}
+          COLLAPSE: ${{ inputs.collapse }}
         run: |
           python3 rlx/scripts/release_notes.py > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"

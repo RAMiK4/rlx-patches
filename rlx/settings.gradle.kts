@@ -32,6 +32,39 @@ gradle.rootProject {
     }
 }
 
+// Morphe's libraries moved from GitHub Packages (group app.morphe) to Maven Central (io.github.morpheapp).
+// The imported sources still ask for the old names (piko-patches-library: morphe-extensions-library), which
+// are resolved to the versions RLX builds with (gradle/libs.versions.toml), so their build files stay as imported.
+//
+// Piko's extensions bundle the Morphe extensions library (Setting and its helpers) into Instagram and X themselves,
+// apart from the YouTube extensions. They are built with the newest version that has the API Piko is written for:
+// 2.5.0-dev.3 changed the constructors of the settings (Setting.ImportExport). Raise it once Piko uses the new API.
+val pikoMorpheExtensionsLibrary = "2.5.0-dev.2"
+
+gradle.beforeProject {
+    val catalog = rootDir.resolve("gradle/libs.versions.toml").readText()
+    fun catalogVersion(alias: String) =
+        Regex("""(?m)^$alias\s*=\s*"([^"]+)"""").find(catalog)!!.groupValues[1]
+    val piko = path == ":extensions:instagram" || path.startsWith(":extensions:instagram:") ||
+        path == ":extensions:newx" || path.startsWith(":extensions:newx:") ||
+        path == ":extensions:piko-shared" || path.startsWith(":extensions:piko-shared:")
+    val versions = mapOf(
+        "morphe-patcher" to catalogVersion("morphe-patcher"),
+        "morphe-patches-library" to catalogVersion("morphe-patches-library"),
+        "morphe-extensions-library" to
+            if (piko) pikoMorpheExtensionsLibrary else catalogVersion("morphe-patches-library"),
+    )
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            val version = versions[requested.name]
+            if (version != null && requested.group in setOf("app.morphe", "io.github.morpheapp")) {
+                useTarget("io.github.morpheapp:${requested.name}:$version")
+                because("Morphe publishes its libraries on Maven Central")
+            }
+        }
+    }
+}
+
 // Piko's extensions need these keep and dontwarn rules besides Morphe's (extensions/proguard-rules.pro).
 gradle.beforeProject {
     if (path in listOf(":extensions:instagram", ":extensions:newx", ":extensions:piko-shared")) {
