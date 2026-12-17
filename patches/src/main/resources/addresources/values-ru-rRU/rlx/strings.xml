@@ -9,12 +9,12 @@
     <string name="rlx_about_links">Ссылки</string>
     <string name="rlx_about_updates">Обновления</string>
     <string name="rlx_update_notice_title">Уведомлять о новых версиях RLX</string>
-    <string name="rlx_update_notice_on">Вкл.: при запуске приложения</string>
-    <string name="rlx_update_notice_off">Выкл.</string>
+    <string name="rlx_update_notice_summary">При запуске, когда выходит новая версия</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (установлено: %2$s)</string>
     <string name="rlx_about_credits">Благодарности</string>
-    <string name="rlx_about_credit_morphe_contributors">Участники Morphe</string>
-    <string name="rlx_about_credit_morphe_contributors_summary">Все, кто создаёт Morphe Patches, и лицензии</string>
+    <string name="rlx_about_contributors">Участники</string>
+    <string name="rlx_about_external_downloader">Внешний загрузчик</string>
+    <string name="rlx_about_ytindir_summary">Рекомендуемый загрузчик аудио и видео</string>
     <string name="rlx_about_notice">RLX Patches — независимо созданная изменённая версия Morphe Patches. Проект не связан с Morphe, Google или YouTube и не одобрен ими. Распространяется по лицензии GNU General Public License v3.0 с дополнительными условиями раздела 7 GPLv3 из файла NOTICE Morphe Patches.</string>
     <string name="rlx_reset_defaults_title">Восстановить настройки RLX по умолчанию</string>
     <string name="rlx_reset_defaults_summary">Возвращает все настройки к значениям RLX по умолчанию. Белые списки каналов, подмена видеопотоков и внешний провайдер PoToken сохраняются</string>

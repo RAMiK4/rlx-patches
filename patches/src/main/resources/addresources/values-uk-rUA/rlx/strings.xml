@@ -92,7 +92,9 @@
     <string name="morphe_settings_name_entry_6">Налаштування Morphe</string>
     <string name="rlx_about_updates">Оновлення</string>
     <string name="rlx_update_notice_title">Сповіщати про нові версії RLX</string>
-    <string name="rlx_update_notice_on">Увімк.: під час запуску застосунку</string>
-    <string name="rlx_update_notice_off">Вимк.</string>
+    <string name="rlx_update_notice_summary">Під час запуску, коли виходить нова версія</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (встановлено: %2$s)</string>
+    <string name="rlx_about_contributors">Учасники</string>
+    <string name="rlx_about_external_downloader">Зовнішній завантажувач</string>
+    <string name="rlx_about_ytindir_summary">Рекомендований завантажувач аудіо та відео</string>
 </resources>

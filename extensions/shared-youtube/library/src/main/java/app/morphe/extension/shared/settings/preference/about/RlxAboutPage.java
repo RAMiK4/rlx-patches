@@ -36,8 +36,9 @@ import app.rlx.extension.shared.RlxInfo;
 
 /**
  * The RLX about page, in the style of the Morphe about page: the RLX Patches icon, version and
- * Morphe Patches base version (GPLv3 section 7b), whether a newer RLX release is out, links and
- * credits. A tap on the version shows the notes of the latest release.
+ * Morphe Patches base version (GPLv3 section 7b), whether a newer RLX release is out, the switch of the
+ * update notice, the link to RLX Patches, the credits and the recommended downloader, all on one screen.
+ * A tap on the version shows the notes of the latest release.
  * <p>
  * The page is HTML written here and shown in a WebView with Morphe's page style
  * ({@link AboutStylesheet}); only the latest release is fetched (GitHub API).
@@ -59,15 +60,121 @@ public final class RlxAboutPage {
     private static final String UPDATE_NOTICE_STATE_ID = "rlx-update-notice-state";
 
     /**
-     * Name, role (string keys, or the text itself if it is not a key) and page of each credit (null: no link).
+     * Name (a string key, or the text itself if it is not a key) and page of each credit, one line each.
      */
     private static final String[][] CREDITS = {
             // The one link to Morphe on the page (GPLv3 section 7b attribution).
-            {"Morphe", "Morphe Patches", MORPHE_PATCHES_URL},
+            {"Morphe Patches", MORPHE_PATCHES_URL},
             // Morphe's list of its contributors (and the licenses), opened over the page, as on the Morphe about page.
-            {"rlx_about_credit_morphe_contributors", "rlx_about_credit_morphe_contributors_summary",
-                    MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL},
+            {"rlx_about_contributors", MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL},
     };
+
+    /**
+     * The accent color in the stylesheet of the page (the color of the link icons), for the switch.
+     */
+    private static final Pattern STYLESHEET_ACCENT = Pattern.compile("\\.tile svg \\{[^}]*?fill: (#[0-9A-Fa-f]{6})");
+
+    /**
+     * What the RLX page adds to the stylesheet: a tighter layout, so the whole page fits on one screen
+     * with its notice and Close button, the update notice switch and the trailing text of a row.
+     */
+    private static final String RLX_STYLESHEET = """
+            .dialog-header {
+                padding-top: 12px;
+            }
+            .app-logo {
+                width: 48px;
+                height: 48px;
+                border-radius: 16px;
+            }
+            .app-name {
+                font-size: 22px;
+            }
+            .version-card {
+                margin-top: 10px;
+                padding: 10px 14px;
+                border-radius: 18px;
+            }
+            .version-status {
+                margin-top: 6px;
+                padding-top: 6px;
+            }
+            .section {
+                padding: 8px 16px 0;
+            }
+            .section + .section {
+                padding-top: 8px;
+            }
+            .section-title {
+                margin-bottom: 4px;
+            }
+            .settings-group {
+                border-radius: 16px;
+            }
+            .settings-item {
+                min-height: 44px;
+                padding: 8px 16px;
+            }
+            .rlx-notice {
+                font-size: 10.5px;
+                line-height: 1.4;
+                opacity: 0.55;
+                padding: 0 4px;
+            }
+            .footer, .screen.centered .footer {
+                padding: 10px 16px 12px;
+            }
+            .close {
+                height: 44px;
+            }
+            .rlx-trailing {
+                flex-shrink: 0;
+                font-size: 13px;
+                opacity: 0.6;
+            }
+            /* The switch of Material 3: an outlined track with a small thumb when off,
+               the accent with a large thumb when on. */
+            .rlx-switch {
+                position: relative;
+                flex-shrink: 0;
+                width: 52px;
+                height: 32px;
+                border-radius: 16px;
+                border: 2px solid rgba(128, 128, 128, 0.65);
+                background: rgba(128, 128, 128, 0.16);
+                transition: background 150ms ease-out, border-color 150ms ease-out;
+            }
+            .rlx-switch::after {
+                content: '';
+                position: absolute;
+                top: 6px;
+                left: 6px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: rgba(128, 128, 128, 0.9);
+                transition: all 150ms ease-out;
+            }
+            [aria-checked="true"] .rlx-switch {
+                border-color: {accent};
+                background: {accent};
+            }
+            [aria-checked="true"] .rlx-switch::after {
+                top: 2px;
+                left: 22px;
+                width: 24px;
+                height: 24px;
+                background: {on-accent};
+            }
+            html[dir="rtl"] .rlx-switch::after {
+                left: auto;
+                right: 6px;
+            }
+            html[dir="rtl"] [aria-checked="true"] .rlx-switch::after {
+                left: auto;
+                right: 22px;
+            }
+            """;
 
     /**
      * Latest RLX release, such as "2.4.5", once fetched. Fetched once per app start.
@@ -209,12 +316,40 @@ public final class RlxAboutPage {
         return text.replace("-", "&#8209;");
     }
 
-    private static void appendTile(StringBuilder html, String url, String title, String icon, boolean wide) {
-        html.append("<a href=\"").append(AboutDialogStyle.escapeHtml(url))
-                .append(wide ? "\" class=\"tile wide\">" : "\" class=\"tile\">")
-                .append(icon)
-                .append("<span class=\"tile-title\">").append(AboutDialogStyle.escapeHtml(title)).append("</span>")
-                .append("</a>");
+    /**
+     * A row that opens a link: its title, an optional second line and an optional text before the chevron.
+     */
+    private static void appendLinkRow(StringBuilder html, String url, String title,
+                                      @Nullable String subtitle, @Nullable String trailing) {
+        html.append("<a href=\"").append(AboutDialogStyle.escapeHtml(url)).append("\" class=\"settings-item\">")
+                .append("<div class=\"item-text\"><div class=\"item-title\">")
+                .append(AboutDialogStyle.escapeHtml(title)).append("</div>");
+        if (subtitle != null) {
+            html.append("<div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(subtitle)).append("</div>");
+        }
+        html.append("</div>");
+        if (trailing != null) {
+            html.append("<span class=\"rlx-trailing\">").append(AboutDialogStyle.escapeHtml(trailing)).append("</span>");
+        }
+        html.append(AboutDialogStyle.chevron()).append("</a>");
+    }
+
+    /**
+     * @return The start of the document with the RLX additions to the stylesheet, in the colors of the page.
+     */
+    private static String documentStart(Context context) {
+        final String start = AboutDialogStyle.documentStart(context);
+        Matcher matcher = STYLESHEET_ACCENT.matcher(start);
+        // Morphe's teal, if the stylesheet no longer has the accent where it is looked for.
+        final String accent = matcher.find() ? matcher.group(1) : "#00AFAE";
+        final int color = Integer.parseInt(accent.substring(1), 16);
+        final int luma = (299 * ((color >> 16) & 0xFF) + 587 * ((color >> 8) & 0xFF) + 114 * (color & 0xFF)) / 1000;
+        final String css = RLX_STYLESHEET
+                .replace("{accent}", accent)
+                // Whichever of black and white stands out of the accent, as Morphe picks it.
+                .replace("{on-accent}", luma >= 128 ? "#101010" : "#FFFFFF");
+        final int end = start.lastIndexOf("</style>");
+        return end < 0 ? start : start.substring(0, end) + css + start.substring(end);
     }
 
     private static String createHtml(Context context) {
@@ -222,7 +357,7 @@ public final class RlxAboutPage {
         final String release = releaseOf(version);
         final boolean testBuild = !release.equals(version);
 
-        StringBuilder html = new StringBuilder(AboutDialogStyle.documentStart(context))
+        StringBuilder html = new StringBuilder(documentStart(context))
                 .append(AboutDialogStyle.pageStart(true));
 
         // Icon and name of RLX Patches (the icon of the source in Morphe Manager).
@@ -237,6 +372,8 @@ public final class RlxAboutPage {
         final String latest = latestVersion;
         final String notes = latestNotes;
         final boolean hasNotes = latest != null && notes != null && !notes.isEmpty();
+        // Newer (positive), the same (zero) or older (negative) than the installed release; -1 while not known.
+        final int comparison = latest == null ? -1 : compareVersions(latest, release);
         html.append("<div class=\"version-card\"");
         if (hasNotes) {
             html.append(" style=\"cursor:pointer\" onclick=\"location.href='")
@@ -244,12 +381,19 @@ public final class RlxAboutPage {
         }
         html.append("><div class=\"version-label-row\"><span class=\"version-label\">")
                 .append(str("morphe_settings_about_version")).append("</span>");
+        // Up to date beside the label rather than on a line of its own, so the page fits on one screen.
+        html.append("<span style=\"display:flex;align-items:center;gap:4px\">");
         if (testBuild) {
             html.append("<span class=\"badge\">").append(str("rlx_about_test_build")).append("</span>");
-        } else if (hasNotes) {
+        } else if (comparison == 0) {
+            html.append("<span class=\"badge\">")
+                    .append(str("morphe_settings_about_links_dev_header_up_to_date")).append("</span>");
+        }
+        if (hasNotes && !testBuild) {
             html.append(AboutDialogStyle.chevron());
         }
-        html.append("</div><div class=\"version\" style=\"font-size:20px;line-height:26px;margin-top:4px\">")
+        html.append("</span>");
+        html.append("</div><div class=\"version\" style=\"font-size:20px;line-height:24px;margin-top:2px\">")
                 .append(nonBreaking(AboutDialogStyle.isolateLtr(version))).append("</div>")
                 .append("<div class=\"version-hint\" style=\"margin-top:2px\">")
                 .append(nonBreaking(str("rlx_about_component",
@@ -265,12 +409,7 @@ public final class RlxAboutPage {
         }
 
         if (latest != null) {
-            final int comparison = compareVersions(latest, release);
-            if (comparison == 0) {
-                html.append("<div class=\"version-status\">")
-                        .append(str("morphe_settings_about_links_dev_header_up_to_date"))
-                        .append("</div>");
-            } else if (comparison > 0) {
+            if (comparison > 0) {
                 html.append("<div class=\"version-status update\"><div class=\"version-status-text\">")
                         .append(nonBreaking(str("morphe_settings_about_update_available",
                                 AboutDialogStyle.isolateLtr(latest))))
@@ -286,43 +425,45 @@ public final class RlxAboutPage {
         }
         html.append("</div></div>"); // End of .version-card and .dialog-header.
 
-        // Links.
-        html.append("<div class=\"section\"><div class=\"group-label\">")
-                .append(str("rlx_about_links")).append("</div><div class=\"tiles\">");
-        appendTile(html, RlxInfo.REPOSITORY_URL, "RLX Patches", AboutDialogStyle.linkIcon(RlxInfo.REPOSITORY_URL), false);
-        appendTile(html, YTINDIR_URL, "YTindir", AboutDialogStyle.linkIcon(YTINDIR_URL), false);
-        html.append("</div></div>");
-
-        // Updates: the in-app notice of a new RLX release (Morphe's setting, which RLX shows here).
+        // Updates: the in-app notice of a new RLX release (Morphe's setting, which RLX shows here), with a switch.
         if (offersUpdateNotice()) {
             html.append("<div class=\"section\">")
                     .append(AboutDialogStyle.sectionTitle(str("rlx_about_updates")))
                     .append("<div class=\"settings-group\"><a href=\"").append(UPDATE_NOTICE_PLACEHOLDER_URL)
-                    .append("\" class=\"settings-item\"><div class=\"item-text\"><div class=\"item-title\">")
+                    .append("\" class=\"settings-item\" role=\"switch\" id=\"").append(UPDATE_NOTICE_STATE_ID)
+                    .append("\" aria-checked=\"").append(isUpdateNoticeOn()).append("\">")
+                    .append("<div class=\"item-text\"><div class=\"item-title\">")
                     .append(AboutDialogStyle.escapeHtml(str("rlx_update_notice_title")))
-                    .append("</div><div class=\"item-subtitle\" id=\"").append(UPDATE_NOTICE_STATE_ID).append("\">")
-                    .append(AboutDialogStyle.escapeHtml(updateNoticeSummary()))
-                    .append("</div></div></a></div></div>");
+                    .append("</div><div class=\"item-subtitle\">")
+                    .append(AboutDialogStyle.escapeHtml(str("rlx_update_notice_summary")))
+                    .append("</div></div><span class=\"rlx-switch\"></span></a></div></div>");
         }
+
+        // Links: the repository of RLX Patches.
+        html.append("<div class=\"section\">")
+                .append(AboutDialogStyle.sectionTitle(str("rlx_about_links")))
+                .append("<div class=\"settings-group\">");
+        appendLinkRow(html, RlxInfo.REPOSITORY_URL, "RLX Patches", null, "GitHub");
+        html.append("</div></div>");
 
         // Credits.
         html.append("<div class=\"section\">")
                 .append(AboutDialogStyle.sectionTitle(str("rlx_about_credits")))
                 .append("<div class=\"settings-group\">");
         for (String[] credit : CREDITS) {
-            final boolean linked = credit[2] != null;
-            html.append(linked ? "<a href=\"" + AboutDialogStyle.escapeHtml(credit[2]) + "\" class=\"settings-item\">"
-                            : "<div class=\"settings-item\">")
-                    .append("<div class=\"item-text\"><div class=\"item-title\">")
-                    .append(AboutDialogStyle.escapeHtml(textOf(credit[0])))
-                    .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(textOf(credit[1])))
-                    .append("</div></div>");
-            html.append(linked ? AboutDialogStyle.chevron() + "</a>" : "</div>");
+            appendLinkRow(html, credit[1], textOf(credit[0]), null, null);
         }
         html.append("</div></div>");
 
+        // The downloader the quick download menu opens.
+        html.append("<div class=\"section\">")
+                .append(AboutDialogStyle.sectionTitle(str("rlx_about_external_downloader")))
+                .append("<div class=\"settings-group\">");
+        appendLinkRow(html, YTINDIR_URL, "YTindir", str("rlx_about_ytindir_summary"), null);
+        html.append("</div></div>");
+
         // Not affiliated, and the license.
-        html.append("<div class=\"section\"><div class=\"item-subtitle\" style=\"padding:0 4px;line-height:1.5\">")
+        html.append("<div class=\"section\"><div class=\"rlx-notice\">")
                 .append(AboutDialogStyle.escapeHtml(str("rlx_about_notice")))
                 .append("</div></div>");
 
@@ -332,11 +473,10 @@ public final class RlxAboutPage {
     }
 
     /**
-     * @return "On" or "Off" for the in-app notice of a new RLX release.
+     * @return If the in-app notice of a new RLX release is on.
      */
-    private static String updateNoticeSummary() {
-        return str(SharedSettings.PATCHES_UPDATE_NOTICE.get() == PatchesUpdateNoticePatch.UpdateNoticeType.OFF
-                ? "rlx_update_notice_off" : "rlx_update_notice_on");
+    private static boolean isUpdateNoticeOn() {
+        return SharedSettings.PATCHES_UPDATE_NOTICE.get() != PatchesUpdateNoticePatch.UpdateNoticeType.OFF;
     }
 
     private static void toggleUpdateNotice() {
@@ -456,7 +596,7 @@ public final class RlxAboutPage {
                     if (UPDATE_NOTICE_PLACEHOLDER_URL.equals(request.getUrl().toString())) {
                         toggleUpdateNotice();
                         view.evaluateJavascript("document.getElementById('" + UPDATE_NOTICE_STATE_ID
-                                + "').textContent=" + JSONObject.quote(updateNoticeSummary()), null);
+                                + "').setAttribute('aria-checked','" + isUpdateNoticeOn() + "')", null);
                         return true;
                     }
                     if (NOTES_LINK_PLACEHOLDER_URL.equals(request.getUrl().toString())) {
