@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # RLX Patches
-# https://github.com/Ramik4/rlx-patches
+# https://github.com/RAMiK4/rlx-patches
 #
 # The icon of RLX Patches (patches-bundle.png, the icon of the source in Morphe Manager and of the
 # about page) and the banner of the README (images/social-preview.png), as SVG with every letter

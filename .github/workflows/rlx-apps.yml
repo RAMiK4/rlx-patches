@@ -4,7 +4,7 @@ name: Apps check
 # validation, and reports the patches that fail (broken fingerprints) in the summary of the run.
 #
 # The stock APKs are assets of the draft release `source` of the repository that builds the app
-# (Ramik4/insta-piko, Ramik4/x-piko, Ramik4/yt-morphe, Ramik4/yt-music-morphe; drafts are not public), any file name: the .apkm
+# (RAMiK4/insta-piko, RAMiK4/x-piko, RAMiK4/yt-morphe, RAMiK4/yt-music-morphe; drafts are not public), any file name: the .apkm
 # bundle (Morphe CLI merges it) or .apk of the recommended version is found by its version. Apps without a repository there use the draft
 # release `apks` of this repository. An app without the APK of its version is reported as skipped.
 #
@@ -97,10 +97,10 @@ jobs:
             if [ -n "$APPS" ] && ! echo ",$APPS," | grep -q ",$package,"; then continue; fi
             # Repository and draft release with the stock APK of the app
             case "$package" in
-              com.instagram.android) repo=Ramik4/insta-piko release=source ;;
-              com.twitter.android) repo=Ramik4/x-piko release=source ;;
-              com.google.android.youtube) repo=Ramik4/yt-morphe release=source ;;
-              com.google.android.apps.youtube.music) repo=Ramik4/yt-music-morphe release=source ;;
+              com.instagram.android) repo=RAMiK4/insta-piko release=source ;;
+              com.twitter.android) repo=RAMiK4/x-piko release=source ;;
+              com.google.android.youtube) repo=RAMiK4/yt-morphe release=source ;;
+              com.google.android.apps.youtube.music) repo=RAMiK4/yt-music-morphe release=source ;;
               *) repo="$GITHUB_REPOSITORY" release=apks ;;
             esac
             token="$GH_TOKEN"

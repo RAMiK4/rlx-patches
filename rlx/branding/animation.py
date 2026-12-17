@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # RLX Patches
-# https://github.com/Ramik4/rlx-patches
+# https://github.com/RAMiK4/rlx-patches
 #
 # Generates the RLX startup animations (Lottie JSON): the RLX red (and green) icon of the app, the square (YouTube)
 # or circle (YouTube Music) popping in and the play symbol turning into place.

@@ -21,6 +21,10 @@ on:
         description: "Extra release notes (optional, Markdown)"
         type: string
         default: ""
+      collapse:
+        description: "Collapse RLX extras, Install and Supported versions in the GitHub notes"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -113,6 +117,7 @@ jobs:
           MORPHE: ${{ steps.version.outputs.morphe }}
           PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
           EXTRA_NOTES: ${{ inputs.notes }}
+          COLLAPSE: ${{ inputs.collapse }}
         run: |
           python3 rlx/scripts/release_notes.py > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
@@ -170,7 +175,7 @@ jobs:
               "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
               # Shown by Morphe Manager as the notes of the update (Markdown, like Morphe's own bundle).
               "description": pathlib.Path(os.environ["RUNNER_TEMP"], "manager-notes.md").read_text().strip(),
-              "download_url": f"https://github.com/Ramik4/rlx-patches/releases/download/v{version}/rlx-patches-{version}.mpp",
+              "download_url": f"https://github.com/RAMiK4/rlx-patches/releases/download/v{version}/rlx-patches-{version}.mpp",
               "signature_download_url": "",
               "version": version,
               # The RLX public key: Morphe Manager refuses a file that was not signed with the RLX key.

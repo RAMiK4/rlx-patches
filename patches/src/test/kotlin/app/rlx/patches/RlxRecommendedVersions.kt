@@ -1,6 +1,6 @@
 /*
  * Copyright 2026 RLX Patches.
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  */

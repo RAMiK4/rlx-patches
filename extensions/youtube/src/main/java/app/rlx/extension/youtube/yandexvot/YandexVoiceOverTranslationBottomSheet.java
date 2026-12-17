@@ -9,7 +9,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  *
- * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
+ * Modified by RLX Patches (https://github.com/RAMiK4/rlx-patches), 2026:
  * moved to app.rlx.extension.youtube.yandexvot and built into the RLX bundle.
  */
 
@@ -17,8 +17,6 @@
 package app.rlx.extension.youtube.yandexvot;
 
 import static app.morphe.extension.shared.StringRef.str;
-import static app.morphe.extension.youtube.videoplayer.LegacyPlayerControlButton.fadeInDuration;
-import static app.morphe.extension.youtube.videoplayer.LegacyPlayerControlButton.getDialogBackgroundColor;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -31,7 +29,6 @@ import android.graphics.drawable.shapes.RoundRectShape;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -71,36 +68,17 @@ public class YandexVoiceOverTranslationBottomSheet {
                 existing.dismiss();
             }
 
-            final int bgColor = getDialogBackgroundColor();
-            final int fgColor = ThemeUtils.getAppForegroundColor();
+            final int fgColor = ThemeUtils.getDialogTextColor();
 
-            // Create main layout.
-            SheetBottomDialog.DraggableLinearLayout mainLayout =
-                    SheetBottomDialog.createMainLayout(context, bgColor);
-
-            // --- Title ---
-            TextView titleText = new TextView(context);
-            titleText.setText(str("morphe_yandex_vot_screen_title"));
-            titleText.setTextColor(fgColor);
-            titleText.setTextSize(16);
-            titleText.setTypeface(Typeface.DEFAULT_BOLD);
-            titleText.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            titleParams.setMargins(0, Dim.dp20, 0, Dim.dp12);
-            titleText.setLayoutParams(titleParams);
-            mainLayout.addView(titleText);
+            // RLX: the sheet and title of Morphe's shared design. The rows keep their own margins.
+            LinearLayout mainLayout = SheetBottomDialog.createMainLayout(context);
+            mainLayout.addView(SheetBottomDialog.createTitle(context, str("morphe_yandex_vot_screen_title")));
 
             // Keep the title and drag handle visible while allowing all controls to remain
             // reachable on short landscape screens. This mirrors the official VoT sheet.
-            ScrollView scroll = new ScrollView(context);
-            scroll.setFillViewport(true);
-            scroll.setClipToPadding(false);
-
             LinearLayout contentLayout = new LinearLayout(context);
             contentLayout.setOrientation(LinearLayout.VERTICAL);
             contentLayout.setPadding(0, 0, 0, Dim.dp16);
-            scroll.addView(contentLayout);
 
             // --- Status indicator ---
             TextView statusText = new TextView(context);
@@ -140,11 +118,10 @@ public class YandexVoiceOverTranslationBottomSheet {
                     YandexVotSettings.YANDEX_VOT_AUDIO_PROXY_ENABLED,
                     YandexVoiceOverTranslationPatch::restartTranslationIfActive);
             contentLayout.addView(proxyRow);
-            mainLayout.addView(scroll);
+            SheetBottomDialog.addScrollableContent(mainLayout, contentLayout);
 
             // Create dialog.
-            SheetBottomDialog.SlideDialog dialog = SheetBottomDialog.createSlideDialog(
-                    context, mainLayout, fadeInDuration);
+            SheetBottomDialog.SlideDialog dialog = SheetBottomDialog.createSlideDialog(context, mainLayout);
             currentDialog = new WeakReference<>(dialog);
 
             // Dismiss when entering PiP mode.
@@ -187,7 +164,7 @@ public class YandexVoiceOverTranslationBottomSheet {
             statusText.setTextColor(Color.parseColor("#4CAF50"));
         } else {
             statusText.setText(str("morphe_yandex_vot_stopped"));
-            statusText.setTextColor(ThemeUtils.getAppForegroundColor());
+            statusText.setTextColor(ThemeUtils.getDialogTextColor());
         }
     }
 
@@ -229,7 +206,7 @@ public class YandexVoiceOverTranslationBottomSheet {
                                          String label,
                                          IntegerSetting setting,
                                          java.util.function.Consumer<Integer> onChanged) {
-        final int fgColor = ThemeUtils.getAppForegroundColor();
+        final int fgColor = ThemeUtils.getDialogTextColor();
         final int initialValue = setting.get();
         final SeekBarConfig config = SeekBarPreference.configFor(setting);
         if (config == null) {
@@ -327,7 +304,7 @@ public class YandexVoiceOverTranslationBottomSheet {
     private static Button createMinusPlusButton(Context context, boolean isPlus) {
         Button button = new Button(context, null, 0);
         button.setText(isPlus ? "+" : "−");
-        button.setTextColor(ThemeUtils.getAppForegroundColor());
+        button.setTextColor(ThemeUtils.getDialogTextColor());
         button.setTextSize(18);
         button.setAllCaps(false);
         button.setGravity(Gravity.CENTER);
@@ -353,7 +330,7 @@ public class YandexVoiceOverTranslationBottomSheet {
         // Label
         TextView labelText = new TextView(context);
         labelText.setText(str("morphe_yandex_vot_voice_style_title"));
-        labelText.setTextColor(ThemeUtils.getAppForegroundColor());
+        labelText.setTextColor(ThemeUtils.getDialogTextColor());
         labelText.setTextSize(14);
         labelText.setTypeface(Typeface.DEFAULT_BOLD);
         labelText.setGravity(Gravity.START);
@@ -420,7 +397,7 @@ public class YandexVoiceOverTranslationBottomSheet {
     private static Button createSegmentedButton(Context context, String text) {
         Button button = new Button(context, null, 0);
         button.setText(text);
-        button.setTextColor(ThemeUtils.getAppForegroundColor());
+        button.setTextColor(ThemeUtils.getDialogTextColor());
         button.setTextSize(13);
         button.setAllCaps(false);
         button.setGravity(Gravity.CENTER);
@@ -458,7 +435,7 @@ public class YandexVoiceOverTranslationBottomSheet {
         TextView titleView = new TextView(context);
         titleView.setText(title);
         titleView.setTextSize(14);
-        titleView.setTextColor(ThemeUtils.getAppForegroundColor());
+        titleView.setTextColor(ThemeUtils.getDialogTextColor());
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         row.addView(titleView, titleParams);
@@ -466,9 +443,9 @@ public class YandexVoiceOverTranslationBottomSheet {
         Switch switchView = new Switch(context);
         switchView.setChecked(setting.get());
         switchView.getThumbDrawable().setColorFilter(
-                new PorterDuffColorFilter(ThemeUtils.getAppForegroundColor(), PorterDuff.Mode.SRC_ATOP));
+                new PorterDuffColorFilter(ThemeUtils.getDialogTextColor(), PorterDuff.Mode.SRC_ATOP));
         switchView.getTrackDrawable().setColorFilter(
-                new PorterDuffColorFilter(ThemeUtils.getAppForegroundColor(), PorterDuff.Mode.SRC_ATOP));
+                new PorterDuffColorFilter(ThemeUtils.getDialogTextColor(), PorterDuff.Mode.SRC_ATOP));
         switchView.setOnCheckedChangeListener((v, isChecked) -> {
             setting.save(isChecked);
             if (onChanged != null) onChanged.run();
@@ -486,7 +463,7 @@ public class YandexVoiceOverTranslationBottomSheet {
      * more so for the handle bar and the selected item.
      */
     private static int getAdjustedBackgroundColor(boolean isHandleBar) {
-        return Utils.adjustColorBrightness(getDialogBackgroundColor(),
+        return Utils.adjustColorBrightness(ThemeUtils.getDialogBackgroundColor(),
                 isHandleBar ? 0.9f : 0.95f, isHandleBar ? 1.25f : 1.115f);
     }
 }

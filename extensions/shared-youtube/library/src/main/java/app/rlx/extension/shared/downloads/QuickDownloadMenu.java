@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
+ * Modified by RLX Patches (https://github.com/RAMiK4/rlx-patches), 2026:
  * moved to app.rlx.extension.shared.downloads and built into the RLX bundle.
  */
 
@@ -37,7 +37,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -166,7 +165,7 @@ public final class QuickDownloadMenu {
 
     private QuickDownloadMenu(Context context) {
         this.context = context;
-        this.foregroundColor = ThemeUtils.getAppForegroundColor();
+        this.foregroundColor = ThemeUtils.getDialogTextColor();
         this.secondaryColor = withAlpha(foregroundColor, SECONDARY_TEXT_ALPHA);
     }
 
@@ -174,29 +173,22 @@ public final class QuickDownloadMenu {
      * Creates the menu of a video, and starts reading its streams.
      * The caller shows the dialog.
      *
-     * @param backgroundColor   Background of the menu, null for the default.
-     * @param animationDuration Duration of the slide in animation.
      * @param clients           Clients that answer with stream urls.
      * @param preferredClient   Client tried first.
      * @param choice            The choice marked when the menu opens.
      * @param launcher          Opens the downloader for a choice.
      */
     public static SheetBottomDialog.SlideDialog create(Context context, String videoId,
-                                                       @Nullable Integer backgroundColor,
-                                                       int animationDuration,
                                                        List<ClientType> clients,
                                                        ClientType preferredClient,
                                                        Choice choice, Launcher launcher) {
-        return new QuickDownloadMenu(context).build(videoId, backgroundColor, animationDuration,
-                clients, preferredClient, choice, launcher);
+        return new QuickDownloadMenu(context).build(videoId, clients, preferredClient, choice, launcher);
     }
 
-    private SheetBottomDialog.SlideDialog build(String videoId, @Nullable Integer backgroundColor,
-                                                int animationDuration, List<ClientType> clients,
+    private SheetBottomDialog.SlideDialog build(String videoId, List<ClientType> clients,
                                                 ClientType preferredClient, Choice choice,
                                                 Launcher launcher) {
-        SheetBottomDialog.DraggableLinearLayout mainLayout =
-                SheetBottomDialog.createMainLayout(context, backgroundColor);
+        LinearLayout mainLayout = SheetBottomDialog.createMainLayout(context);
         mainLayout.setPadding(0, 0, 0, Dim.dp8);
 
         Header header = createHeader();
@@ -206,15 +198,11 @@ public final class QuickDownloadMenu {
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, 0, 0, Dim.dp4);
-        ScrollView scrollView = SheetBottomDialog.createCappedScrollView(context);
-        scrollView.addView(list);
-        // The weight shrinks the list when the sheet does not fit on screen, such as in landscape,
+        // The list shrinks when the sheet does not fit on screen, such as in landscape,
         // so the buttons below it stay visible.
-        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
+        SheetBottomDialog.addScrollableContent(mainLayout, list);
 
-        SheetBottomDialog.SlideDialog dialog =
-                SheetBottomDialog.createSlideDialog(context, mainLayout, animationDuration);
+        SheetBottomDialog.SlideDialog dialog = SheetBottomDialog.createSlideDialog(context, mainLayout);
 
         // Video qualities. The qualities below HD are shown only for videos without HD.
         list.addView(createSectionHeader(str("morphe_external_downloader_quick_quality")));
@@ -255,7 +243,7 @@ public final class QuickDownloadMenu {
         list.addView(thumbnailRow.view);
 
         mainLayout.addView(createButtons(
-                backgroundColor != null ? backgroundColor : ThemeUtils.getDialogBackgroundColor(),
+                ThemeUtils.getDialogBackgroundColor(),
                 () -> {
                     dialog.dismiss();
                     // YTindir opens its download window itself instead of its own quick list.

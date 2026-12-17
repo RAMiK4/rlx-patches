@@ -13,13 +13,8 @@
     <string name="rlx_update_notice_off">Kapalı</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (yüklü: %2$s)</string>
     <string name="rlx_about_credits">Teşekkürler</string>
-    <string name="rlx_about_credit_revanced">Morphe Patches\'in temel aldığı önceki çalışma</string>
-    <string name="rlx_about_credit_microg">Google hizmetleri</string>
-    <string name="rlx_about_credit_inotia00">Video akışlarını taklit et, PotHelper</string>
-    <string name="rlx_about_credit_marcadian">Seslendirme çevirisi</string>
-    <string name="rlx_about_credit_sashade8">Sesli çeviri (Yandex)</string>
-    <string name="rlx_about_credit_lavinhoque33">Cihaza kaydet</string>
-    <string name="rlx_about_credit_ramik4">RLX Patches geliştirme, tasarım ve ek özellikler</string>
+    <string name="rlx_about_credit_morphe_contributors">Morphe\'ye katkıda bulunanlar</string>
+    <string name="rlx_about_credit_morphe_contributors_summary">Morphe Patches\'i geliştiren herkes ve lisanslar</string>
     <string name="rlx_about_notice">RLX Patches, Morphe Patches\'in bağımsız olarak geliştirilen değiştirilmiş bir sürümüdür. Morphe, Google veya YouTube ile bağlantılı değildir ve onlar tarafından desteklenmez. GNU Genel Kamu Lisansı v3.0 ve Morphe Patches NOTICE dosyasındaki GPLv3 7. bölüm ek koşulları ile lisanslanmıştır.</string>
     <string name="rlx_reset_defaults_title">RLX varsayılan ayarlarını geri yükle</string>
     <string name="rlx_reset_defaults_summary">"Tüm ayarları RLX varsayılanlarına döndürür. Kanal beyaz listeleri, Video akışlarını taklit et ve Harici PoToken sağlayıcı korunur"</string>
@@ -96,7 +91,7 @@
     <string name="morphe_yandex_vot_server_error">Yandex bu videonun çeviri isteğini reddetti</string>
     <string name="morphe_yandex_vot_response_error">Yandex ses parçası olmadan bir çeviri döndürdü</string>
     <string name="morphe_yandex_vot_session_error">Yandex çeviri oturumu oluşturulamadı</string>
-    <string name="morphe_yandex_vot_rlx_attribution">sashade8\'in YaVoT\'una dayanır; Jav1x, anddea, MarcaDian ve Ramik4\'ün katkılarıyla. Zamanlama ve eşgüdüm Dual VoT\'tan; Yandex API istemcisi FOSWLY\'nin vot.js\'ini izler</string>
+    <string name="morphe_yandex_vot_rlx_attribution">sashade8\'in YaVoT\'una dayanır; Jav1x, anddea, MarcaDian ve RAMiK4\'ün katkılarıyla. Zamanlama ve eşgüdüm Dual VoT\'tan; Yandex API istemcisi FOSWLY\'nin vot.js\'ini izler</string>
 
     <!-- Save to device. Based on the downloader of lavinhoque33 (anddea/revanced-patches#1883).
          Keys are those of YT Morphe, so its settings carry over. -->

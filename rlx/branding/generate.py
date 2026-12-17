@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # RLX Patches
-# https://github.com/Ramik4/rlx-patches
+# https://github.com/RAMiK4/rlx-patches
 #
 # Generates the RLX app icons and header logos as Android vector drawables and SVG previews.
 #

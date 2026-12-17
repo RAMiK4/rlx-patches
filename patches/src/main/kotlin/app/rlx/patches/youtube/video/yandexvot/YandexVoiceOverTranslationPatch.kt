@@ -14,7 +14,7 @@
  * Substantially modified by: YaVoT maintainers (sashade8-ship-it),
  * https://github.com/sashade8-ship-it/morphe-patches-yavot
  *
- * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
+ * Modified by RLX Patches (https://github.com/RAMiK4/rlx-patches), 2026:
  * built into the RLX bundle instead of loaded as an add-on bundle, settings in Video > Voice over translation.
  *
  * Licensed under the GNU General Public License v3.0.
@@ -57,7 +57,6 @@ import app.morphe.patches.shared.misc.settings.preference.TextPreference
 import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import app.morphe.patches.youtube.layout.player.buttons.playerOverlayButtonsHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
-import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
@@ -135,7 +134,6 @@ val yandexVoiceOverTranslationPatch = patch(
         addResourcesPatch,
         // Patches that call the player hooks of AddOnApi, which the translation subscribes to.
         playerOverlayButtonsHookPatch,
-        legacyPlayerControlsPatch,
         videoInformationPatch,
         videoIdPatch,
         playerTypeHookPatch,

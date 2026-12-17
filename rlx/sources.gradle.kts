@@ -6,6 +6,8 @@
 // may compile and fail while patching. Rules:
 // - app sources (their patches are bundled): the same major and minor version as RLX,
 // - libraries (built by RLX for an app source): the same major version, not newer than RLX.
+// A source that upstream still builds with older versions passes if its "testedWith" in the lock (the versions RLX
+// built it with and patched the apps with, in the Apps check) meets the same rule.
 // -PrlxSkipSourcesCheck=true skips the check, for trying out a new patcher version.
 
 import groovy.json.JsonSlurper
@@ -38,14 +40,18 @@ val rlxSourcesCheck = tasks.register("rlxSourcesCheck") {
         val problems = mutableListOf<String>()
         sources.forEach { (name, source) ->
             val kind = source["kind"] as String
+            @Suppress("UNCHECKED_CAST")
+            val tested = source["testedWith"] as Map<String, Any?>? ?: emptyMap()
             rlxVersions.forEach { (key, rlxVersion) ->
                 val version = source[key] as String? ?: return@forEach
-                val (sourceParts, rlxParts) = parts(version) to parts(rlxVersion)
-                val compatible = when (kind) {
-                    "app" -> sourceParts.take(2) == rlxParts.take(2)
-                    else -> sourceParts.first() == rlxParts.first() && compare(sourceParts, rlxParts) <= 0
+                fun compatible(version: String): Boolean {
+                    val (sourceParts, rlxParts) = parts(version) to parts(rlxVersion)
+                    return when (kind) {
+                        "app" -> sourceParts.take(2) == rlxParts.take(2)
+                        else -> sourceParts.first() == rlxParts.first() && compare(sourceParts, rlxParts) <= 0
+                    }
                 }
-                if (!compatible) {
+                if (!compatible(version) && (tested[key] as String?)?.let(::compatible) != true) {
                     problems += "$name ${source["version"]} ($kind) is built with $key $version, RLX with $rlxVersion"
                 }
             }
@@ -55,7 +61,8 @@ val rlxSourcesCheck = tasks.register("rlxSourcesCheck") {
         } else {
             val message = "The imported sources do not match the Morphe versions of RLX:\n" +
                 problems.joinToString("\n") { "  - $it" } +
-                "\nSync the source (rlx/scripts/import_source.py) or update Morphe first, see rlx/README.md."
+                "\nSync the source (rlx/scripts/import_source.py) or update Morphe first, or record the versions RLX " +
+                "tested the source with (testedWith in the lock), see rlx/README.md."
             if (skip) logger.warn("$message\nIgnored (-PrlxSkipSourcesCheck=true).") else throw GradleException(message)
         }
     }

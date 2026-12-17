@@ -13,13 +13,8 @@
     <string name="rlx_update_notice_off">Выкл.</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (установлено: %2$s)</string>
     <string name="rlx_about_credits">Благодарности</string>
-    <string name="rlx_about_credit_revanced">Предыдущая работа, на которой основаны Morphe Patches</string>
-    <string name="rlx_about_credit_microg">Сервисы Google</string>
-    <string name="rlx_about_credit_inotia00">Подмена видеопотоков, PotHelper</string>
-    <string name="rlx_about_credit_marcadian">Перевод озвучивания</string>
-    <string name="rlx_about_credit_sashade8">Перевод озвучивания (Яндекс)</string>
-    <string name="rlx_about_credit_lavinhoque33">Сохранение на устройство</string>
-    <string name="rlx_about_credit_ramik4">Разработка, дизайн и дополнительные функции RLX Patches</string>
+    <string name="rlx_about_credit_morphe_contributors">Участники Morphe</string>
+    <string name="rlx_about_credit_morphe_contributors_summary">Все, кто создаёт Morphe Patches, и лицензии</string>
     <string name="rlx_about_notice">RLX Patches — независимо созданная изменённая версия Morphe Patches. Проект не связан с Morphe, Google или YouTube и не одобрен ими. Распространяется по лицензии GNU General Public License v3.0 с дополнительными условиями раздела 7 GPLv3 из файла NOTICE Morphe Patches.</string>
     <string name="rlx_reset_defaults_title">Восстановить настройки RLX по умолчанию</string>
     <string name="rlx_reset_defaults_summary">Возвращает все настройки к значениям RLX по умолчанию. Белые списки каналов, подмена видеопотоков и внешний провайдер PoToken сохраняются</string>
@@ -28,7 +23,7 @@
     <string name="rlx_defaults_restart_message">Перезапустите, чтобы применить настройки RLX по умолчанию</string>
 
     <!-- Voice over translation (Yandex). Based on YaVoT (github.com/sashade8-ship-it/morphe-patches-yavot)
-         by sashade8, with work of Jav1x, anddea, MarcaDian and Ramik4. Keys are kept, so the settings of
+         by sashade8, with work of Jav1x, anddea, MarcaDian and RAMiK4. Keys are kept, so the settings of
          YaVoT and YT Morphe carry over. -->
     <string name="morphe_yandex_vot_screen_title">Перевод озвучивания (Яндекс)</string>
     <string name="morphe_yandex_vot_enabled_title">Включить закадровый перевод</string>
@@ -100,7 +95,7 @@
     <string name="morphe_yandex_vot_server_error">Яндекс отклонил запрос на перевод этого видео</string>
     <string name="morphe_yandex_vot_response_error">Яндекс вернул перевод без аудиодорожки</string>
     <string name="morphe_yandex_vot_session_error">Не удалось создать сессию Яндекс-перевода</string>
-    <string name="morphe_yandex_vot_rlx_attribution">Основано на YaVoT от sashade8, с работой Jav1x, anddea, MarcaDian и Ramik4. Тайминги и координация из Dual VoT; клиент Yandex API следует vot.js от FOSWLY</string>
+    <string name="morphe_yandex_vot_rlx_attribution">Основано на YaVoT от sashade8, с работой Jav1x, anddea, MarcaDian и RAMiK4. Тайминги и координация из Dual VoT; клиент Yandex API следует vot.js от FOSWLY</string>
 
     <!-- Save to device. Based on the downloader of lavinhoque33 (anddea/revanced-patches#1883).
          Keys are those of YT Morphe, so its settings carry over. -->

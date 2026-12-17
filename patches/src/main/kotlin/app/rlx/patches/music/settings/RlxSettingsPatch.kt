@@ -1,6 +1,6 @@
 /*
  * RLX Patches
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
  */
@@ -11,6 +11,7 @@ import app.morphe.patches.music.misc.extension.sharedExtensionPatch
 import app.morphe.patches.music.misc.settings.PreferenceScreen
 import app.morphe.patches.music.shared.MusicActivityOnCreateFingerprint
 import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
+import app.rlx.patches.music.layout.rlxMusicHeaderLogoPatch
 import app.rlx.patches.shared.moveToRlxCustomizations
 import app.rlx.patches.shared.RLX_APP_GROUP_KEY
 import app.rlx.patches.shared.putOrphanScreensIntoAppGroup
@@ -41,6 +42,8 @@ val rlxSettingsPatch = rlxCorePatch(
     sharedExtensionPatch = sharedExtensionPatch,
     mainActivityOnCreateFingerprint = MusicActivityOnCreateFingerprint,
     customizationsScreen = RLX_CUSTOMIZATIONS_SCREEN,
+    // The header logo with the name also where YouTube Music 9.50 shows the icon alone.
+    appPatches = listOf(rlxMusicHeaderLogoPatch),
 )
 
 /**

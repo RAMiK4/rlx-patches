@@ -5,6 +5,7 @@
 -->
 <resources>
     <string name="morphe_settings_name_title">RLX settings name</string>
+    <string name="morphe_language_title">Settings language</string>
     <!--
         Name of the launch aliases of the custom app name (the last, RLX_APP_NAME_COUNT) when no custom name
         was given while patching. Never shown (RlxBranding.checkAppName), but each alias needs a name.

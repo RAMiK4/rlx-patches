@@ -43,7 +43,12 @@
       "morphePatcher": "2.8.2",
       "morphePatchesLibrary": "2.3.3",
       "imported": "be52e73f692fe27078c083d14f2760b661140a06",
-      "importedAt": "2026-12-15"
+      "importedAt": "2026-12-15",
+      "testedWith": {
+        "morphePatcher": "2.9.0",
+        "morphePatchesLibrary": "2.5.0-dev.3",
+        "note": "Piko still builds with Morphe Patcher 2.8: RLX builds it with these versions and patches Instagram and X with them (Apps check). Its extensions use the Morphe extensions library 2.5.0-dev.2 (rlx/settings.gradle.kts)."
+      }
     }
   }
 }

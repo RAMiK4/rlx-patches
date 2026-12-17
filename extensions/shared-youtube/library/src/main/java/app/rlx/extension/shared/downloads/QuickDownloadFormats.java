@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
+ * Modified by RLX Patches (https://github.com/RAMiK4/rlx-patches), 2026:
  * moved to app.rlx.extension.shared.downloads and built into the RLX bundle.
  */
 

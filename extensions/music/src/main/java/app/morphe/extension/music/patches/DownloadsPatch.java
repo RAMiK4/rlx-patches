@@ -68,10 +68,6 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
 
     private static volatile String downloadButtonLabel = "";
 
-    // RLX: quick download menu with qualities and file sizes (QuickDownloadMenu).
-    private static final int QUICK_DOWNLOAD_MENU_DARK_COLOR = 0xFF0F0F0F;
-    private static final int QUICK_DOWNLOAD_MENU_ANIMATION_DURATION = 200;
-
     /**
      * Fields of the encoded parameters of the offline upsell. The parameters of a song hold its video ID,
      * and the parameters of an album or a playlist hold its id in a nested message.
@@ -560,9 +556,6 @@ public final class DownloadsPatch extends BaseInAppDownloadsPatch {
     private static void showQuickDownloadMenu(Activity activity, String videoId, String url) {
         try {
             QuickDownloadMenu.create(activity, videoId,
-                    // The app draws its sheets lighter than its background.
-                    Utils.isDarkModeEnabled() ? QUICK_DOWNLOAD_MENU_DARK_COLOR : null,
-                    QUICK_DOWNLOAD_MENU_ANIMATION_DURATION,
                     SpoofVideoStreamsPatch.getAvailableClients(),
                     Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.get(),
                     QuickDownloadMenu.Choice.MP3,

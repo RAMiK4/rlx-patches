@@ -1,5 +1,5 @@
 // RLX Patches
-// https://github.com/Ramik4/rlx-patches
+// https://github.com/RAMiK4/rlx-patches
 //
 // Renders an SVG to a PNG of the given size with Playwright's Chromium:
 //   node rlx/branding/render.js in.svg out.png WIDTH HEIGHT
