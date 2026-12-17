@@ -23,6 +23,7 @@ import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.patch.validate
 import app.morphe.patcher.util.addFreeRegisters
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addMethod
@@ -32,6 +33,7 @@ import app.morphe.patcher.util.findInstructionIndicesReversedOrThrow
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.registersUsed
+import app.morphe.patches.shared.MdxMediaRouteButtonPerformClickFingerprint
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.fix.proto.immutableMethodRef
 import app.morphe.patches.shared.misc.fix.proto.mutableCopyMethodRef
@@ -49,9 +51,8 @@ import app.morphe.patches.youtube.misc.contexthook.Endpoint
 import app.morphe.patches.youtube.misc.contexthook.addOSNameHook
 import app.morphe.patches.youtube.misc.contexthook.clientContextHookPatch
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
-import app.morphe.patches.youtube.misc.fix.padding.SearchResultsListBottomPaddingFingerprint
+import app.morphe.patches.youtube.misc.fix.padding.searchResultsListBottomPaddingFingerprint
 import app.morphe.patches.youtube.misc.navigation.PivotBarDispatchTouchEventFingerprint
-import app.morphe.patches.youtube.misc.navigation.SearchResultsFragmentOnCreateViewFingerprint
 import app.morphe.patches.youtube.misc.navigation.SetEnumMapFingerprint
 import app.morphe.patches.youtube.misc.navigation.addBottomBarContainerHook
 import app.morphe.patches.youtube.misc.navigation.addBrowseResponseTabsHook
@@ -364,6 +365,29 @@ val navigationBarPatch = patch(
         // and 13 the view behind the bar is drawn into the blur without the player surface, which
         // crashes the app while the player moves.
         NavigationBarBlurDrawFingerprint.let {
+            // Depending on the account, 21.45+ keeps the recorded blur until the size of the view behind the bar or
+            // the place of the bar in the layout changes. The extension also records it again when the bar slides
+            // on scroll, or on Android 12 and 13 when the views copied into it change.
+            if (is_21_45_or_greater) {
+                val recordedField = navigationBarBlurRecordedSetFingerprint(it.originalClassDef)
+                    .instructionMatches.last().fieldReference.name
+
+                navigationBarBlurRecordedGetFingerprint(it.originalClassDef, recordedField).let { recorded ->
+                    recorded.method.apply {
+                        val index = recorded.instructionMatches.first().index
+                        val instruction = getInstruction<TwoRegisterInstruction>(index)
+
+                        addInstructions(
+                            index + 1,
+                            """
+                                invoke-static { v${instruction.registerB}, v${instruction.registerA} }, $EXTENSION_CLASS->useRecordedNavigationBarBlur(Landroid/graphics/drawable/Drawable;Z)Z
+                                move-result v${instruction.registerA}
+                            """
+                        )
+                    }
+                }
+            }
+
             navigationBarBlurSourceDrawFingerprint(it.originalClassDef).matchAllMethodIndicesForEach { index ->
                 val instruction = getInstruction(index)
                 val (viewRegister, canvasRegister) = instruction.registersUsed
@@ -548,7 +572,7 @@ val navigationBarPatch = patch(
         // is refreshed in between, as when coming back from the Shorts player, it's set to clip to
         // its padding again, so the bottom padding is left as an empty band between the feed and
         // the navigation bar. The list is set to draw into its padding again with the padding.
-        SearchResultsListBottomPaddingFingerprint(SearchResultsFragmentOnCreateViewFingerprint.originalClassDef.type).apply {
+        searchResultsListBottomPaddingFingerprint().apply {
             method.apply {
                 val index = instructionMatches.last().index
                 val listRegister = getInstruction<FiveRegisterInstruction>(index).registerC
@@ -755,17 +779,19 @@ val navigationBarPatch = patch(
             }
 
             if (is_21_23_or_greater) {
-                AutoHideNavigationBarOnDismissMiniplayerFingerprint.method.addInstructions(
-                    0,
-                    """
-                        invoke-static { }, $EXTENSION_CLASS->disableAutoHidingNavigationBar()Z
-                        move-result v0
-                        if-eqz v0, :show
-                        return-void
-                        :show
-                        nop
-                    """
-                )
+                AutoHideNavigationBarOnDismissMiniplayerFingerprint.matchAll().forEach { match ->
+                    match.method.addInstructions(
+                        0,
+                        """
+                            invoke-static { }, $EXTENSION_CLASS->disableAutoHidingNavigationBar()Z
+                            move-result v0
+                            if-eqz v0, :show
+                            return-void
+                            :show
+                            nop
+                        """
+                    )
+                }
             }
         }
 
@@ -971,8 +997,10 @@ val navigationBarPatch = patch(
                 val rendererRegister = parameterTypes.indexOfFirst { type -> type.toString() == rendererType } + 1
                 // The ids of the pages whose new content count the button shows, such as of the notifications.
                 val countIdsRegister = rendererRegister + 1
-                check(parameterTypes[countIdsRegister - 1].toString() == "Ljava/util/List;") {
-                    "Unknown parameters of the toolbar button"
+                if (validate) {
+                    check(parameterTypes[countIdsRegister - 1].toString() == "Ljava/util/List;") {
+                        "Unknown parameters of the toolbar button"
+                    }
                 }
                 addInstructions(
                     0,
@@ -1067,9 +1095,9 @@ val navigationBarPatch = patch(
             }
 
             // The media route button opens the cast devices, and not the companion.
-            MediaRouteButtonClickFingerprint.method.insertLiteralOverride(45673420L, castCompanionOverride)
+            MdxMediaRouteButtonPerformClickFingerprint.method.insertLiteralOverride(45673420L, castCompanionOverride)
             if (is_21_45_or_greater) {
-                MediaRouteButtonClickFingerprint.method.insertLiteralOverride(45823676L, castCompanionOverride)
+                MdxMediaRouteButtonPerformClickFingerprint.method.insertLiteralOverride(45823676L, castCompanionOverride)
             }
         }
 

@@ -27,10 +27,8 @@ import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addMethod
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.returnLate
-import app.morphe.patches.shared.misc.fix.proto.GET_GENERATED_REGISTRY
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
-import app.morphe.patches.shared.misc.fix.proto.parseByteArrayWithRegistryMethodRef
-import app.morphe.patches.shared.misc.fix.proto.protoDefaultInstance
+import app.morphe.patches.shared.misc.fix.proto.parseProtoWithRegistry
 import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
 import app.morphe.patches.shared.misc.settings.preference.PreferenceCategory
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
@@ -49,6 +47,7 @@ import app.morphe.patches.youtube.misc.playservice.is_21_05_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_17_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_23_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_49_or_greater
+import app.morphe.patches.youtube.misc.playservice.is_21_51_or_greater
 import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
@@ -382,18 +381,38 @@ val hideShortsComponentsPatch = patch(
 
         // region Disable double-tap to like.
 
-        DoubleTapToLikeLogicFingerprint.let {
-            it.method.apply {
-                val index = it.instructionMatches.last().index
-                val register = getInstruction<OneRegisterInstruction>(index).registerA
-
-                addInstructionsAtControlFlowLabel(
-                    index,
+        if (is_21_51_or_greater) {
+            // Forget the first tap, so the second tap is the first tap of another double tap.
+            DoubleTapToLikeLogicFingerprint.let {
+                it.method.addInstructions(
+                    it.instructionMatches[3].index,
                     """
-                        invoke-static { v$register }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
-                        move-result v$register
+                        const/4 t0, 0x1
+                        invoke-static { t0 }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
+                        move-result t0
+                        if-nez t0, :allow_double_tap
+                        const/4 t0, 0x0
+                        iput-object t0, p0, ${it.instructionMatches[4].fieldReference}
+                        iput-boolean t0, p0, ${it.instructionMatches[6].fieldReference}
+                        :allow_double_tap
+                        nop
                     """
                 )
+            }
+        } else {
+            DoubleTapToLikeLogicLegacyFingerprint.let {
+                it.method.apply {
+                    val index = it.instructionMatches.last().index
+                    val register = getInstruction<OneRegisterInstruction>(index).registerA
+
+                    addInstructionsAtControlFlowLabel(
+                        index,
+                        """
+                            invoke-static { v$register }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
+                            move-result v$register
+                        """
+                    )
+                }
             }
         }
 
@@ -475,11 +494,7 @@ val hideShortsComponentsPatch = patch(
                     invoke-static { p0 }, $EXTENSION_FILTER->filterSequenceResponse(Lcom/google/protobuf/MessageLite;)[B
                     move-result-object v0
                     if-eqz v0, :keep_response
-                    sget-object v1, ${protoDefaultInstance(responseType)}
-                    invoke-static { }, $GET_GENERATED_REGISTRY
-                    move-result-object v2
-                    invoke-static { v1, v0, v2 }, ${parseByteArrayWithRegistryMethodRef.get()!!}
-                    move-result-object v0
+                    ${parseProtoWithRegistry(responseType, "v0", "v1", "v2")}
                     check-cast v0, $responseType
                     return-object v0
                     :keep_response

@@ -62,6 +62,7 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupMod
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModelHolder;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.QuickActionButton;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.QuickActionsModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ReelActionBarItem;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ReelActionBarViewModel;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ReelChannelBarViewModel;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ReelMetapanelItem;
@@ -987,6 +988,14 @@ public final class GhostPlayPatch {
             }
 
             Element element = Element.parseFrom(bytes);
+            if (element.getType().hasContainer() && element.getChildrenCount() == 1) {
+                // The buttons of the layout with two rows, in the container of RestoreOldVideoActionBarPatch.
+                return element.toBuilder()
+                        .setChildren(0, Element.parseFrom(restoreActionButtons(element.getChildren(0).toByteArray(), elementText)))
+                        .build()
+                        .toByteArray();
+            }
+
             ComponentType componentType = element.getType().getComponentType();
             ElementModel newModel = withActionCommands(componentType.getModel());
             if (newModel == null) {
@@ -1302,8 +1311,14 @@ public final class GhostPlayPatch {
     @Nullable
     private static ReelActionBarViewModel withStandaloneShortsActionBarCommands(ReelActionBarViewModel actionBar)
             throws InvalidProtocolBufferException {
-        for (VideoActionBarItemContent button : actionBar.getButtonsList()) {
-            String entityKey = button.getLikeButton().getLikeStatusEntityKey();
+        for (VideoActionBarItemContent item : actionBar.getButtonsList()) {
+            VideoActionBarItemContent button = item.hasReelActionBarItem()
+                    ? item.getReelActionBarItem().getButton()
+                    : item;
+            LikeButtonViewModel likeButton = button.hasLikeDislikeButtons()
+                    ? button.getLikeDislikeButtons().getLikeButton().getLikeButton()
+                    : button.getLikeButton();
+            String entityKey = likeButton.getLikeStatusEntityKey();
             if (entityKey.isEmpty()) {
                 continue;
             }
@@ -1323,18 +1338,62 @@ public final class GhostPlayPatch {
         ReelActionBarViewModel.Builder builder = null;
         for (int i = 0, count = actionBar.getButtonsCount(); i < count; i++) {
             VideoActionBarItemContent button = actionBar.getButtons(i);
-            ToggleButtonViewModel toggleButton = toggleButtonOf(button);
-            if (toggleButton == null || signInEndpoint(
-                    toggleButton.getDefaultButtonViewModel().getButtonViewModel().getOnTap()) == null) {
-                continue;
-            }
-            if (!claimAnonymousShort(videoId)) {
+            VideoActionBarItemContent newButton = withShortsButtonCommand(button, videoId);
+            if (newButton == null) {
                 return null;
             }
+            if (newButton == button) {
+                continue;
+            }
             if (builder == null) builder = actionBar.toBuilder();
-            builder.setButtons(i, withAccountCommand(button, toggleButton, videoId));
+            builder.setButtons(i, newButton);
         }
         return builder == null ? null : builder.build();
+    }
+
+    /**
+     * @return The button of a Short that does its action on the video instead of signing in, the same button
+     *         if it does not sign in, or null if the Short was not loaded without the account.
+     */
+    @Nullable
+    private static VideoActionBarItemContent withShortsButtonCommand(VideoActionBarItemContent button,
+                                                                     String videoId) {
+        if (button.hasReelActionBarItem()) {
+            // A button in an item of its own, such as in the action bar of a Short of older app versions.
+            ReelActionBarItem item = button.getReelActionBarItem();
+            VideoActionBarItemContent itemButton = withShortsButtonCommand(item.getButton(), videoId);
+            if (itemButton == null) {
+                return null;
+            }
+            if (itemButton == item.getButton()) {
+                return button;
+            }
+            return button.toBuilder().setReelActionBarItem(item.toBuilder().setButton(itemButton)).build();
+        }
+        if (button.hasLikeDislikeButtons()) {
+            // The Like and Dislike buttons in one item, such as of a Short with a heart as its Like button.
+            VideoActionBarLikeDislike pair = button.getLikeDislikeButtons();
+            VideoActionBarItemContent like = withShortsButtonCommand(pair.getLikeButton(), videoId);
+            VideoActionBarItemContent dislike = withShortsButtonCommand(pair.getDislikeButton(), videoId);
+            if (like == null || dislike == null) {
+                return null;
+            }
+            if (like == pair.getLikeButton() && dislike == pair.getDislikeButton()) {
+                return button;
+            }
+            return button.toBuilder()
+                    .setLikeDislikeButtons(pair.toBuilder().setLikeButton(like).setDislikeButton(dislike))
+                    .build();
+        }
+        ToggleButtonViewModel toggleButton = toggleButtonOf(button);
+        if (toggleButton == null || signInEndpoint(
+                toggleButton.getDefaultButtonViewModel().getButtonViewModel().getOnTap()) == null) {
+            return button;
+        }
+        if (!claimAnonymousShort(videoId)) {
+            return null;
+        }
+        return withAccountCommand(button, toggleButton, videoId);
     }
 
     /**

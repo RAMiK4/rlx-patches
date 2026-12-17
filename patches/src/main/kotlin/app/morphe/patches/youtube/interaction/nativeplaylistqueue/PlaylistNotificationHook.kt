@@ -9,11 +9,13 @@ package app.morphe.patches.youtube.interaction.nativeplaylistqueue
 
 import app.morphe.patcher.Match
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.validate
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addPatchInterface
 import app.morphe.patcher.util.getReference
 import app.morphe.patches.youtube.misc.playservice.is_21_42_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_49_or_greater
+import app.morphe.patches.youtube.misc.playservice.is_21_51_or_greater
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -85,9 +87,11 @@ internal fun installPlaylistNotification(
         videoId = service.instructionMatches[4].methodReference
     }
     val navigatorType = service.originalClassDef.type
-    check(playerFields.first().definingClass == navigatorType &&
-            playerFields.zipWithNext().all { (parent, child) -> parent.type == child.definingClass }) {
-        "Native playlist queue: current player must belong to the playback service"
+    if (validate) {
+        check(playerFields.first().definingClass == navigatorType &&
+                playerFields.zipWithNext().all { (parent, child) -> parent.type == child.definingClass }) {
+            "Native playlist queue: current player must belong to the playback service"
+        }
     }
 
     val playbackType = installNativeQueueEngine(navigatorType, enumType)
@@ -149,7 +153,8 @@ internal fun installPlaylistNotification(
     // Earlier versions expose the service directly. Since 21.42 the watch navigator
     // wraps it while forwarding navigation and capability checks unchanged.
     // Discover it through its exact native request delegation.
-    val delegates = if (is_21_42_or_greater) {
+    // 21.51 removed this navigator, and only the direct navigator below remains.
+    val delegates = if (is_21_42_or_greater && !is_21_51_or_greater) {
         listOf(playlistServiceDelegateFingerprint(service.originalMethod).match())
     } else {
         emptyList()

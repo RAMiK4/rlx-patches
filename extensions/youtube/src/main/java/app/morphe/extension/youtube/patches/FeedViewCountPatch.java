@@ -8,7 +8,6 @@
 
 package app.morphe.extension.youtube.patches;
 
-import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -18,7 +17,6 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -1792,7 +1790,7 @@ public final class FeedViewCountPatch {
     /**
      * Dark rounded badge with a play icon and the view count, drawn on the overlay of the card.
      */
-    private static final class ViewCountBadge extends Drawable implements View.OnAttachStateChangeListener {
+    private static final class ViewCountBadge extends FeedVideoCardsPatch.FadeInBadge implements View.OnAttachStateChangeListener {
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1823,8 +1821,6 @@ public final class FeedViewCountPatch {
         private String videoId;
         private boolean added;
         private int alpha = 255;
-        @Nullable
-        private ValueAnimator fadeIn;
 
         ViewCountBadge(View host) {
             hostRef = new WeakReference<>(host);
@@ -1888,6 +1884,17 @@ public final class FeedViewCountPatch {
             final int height = bottom - top;
 
             textPaint.setTextSize(Math.min(maxTextSize, height * TEXT_SIZE_OF_HEIGHT));
+            if (duration != null) {
+                // The badge can reach below the duration badge with its padding, but its content ends before it,
+                // so neither badge covers the other's text, as on the small thumbnails of the rows of a playlist.
+                final int start = rtl ? frame.right - margin : frame.left + margin;
+                final int room = (rtl ? start - duration.right : duration.left - start) - px(PADDING_DP) - px(GAP_DP);
+                // The icon and the text scale with the text size.
+                final float content = textPaint.getTextSize() * ICON_SIZE_OF_TEXT + textPaint.measureText(viewCount);
+                if (room > 0 && content > room) {
+                    textPaint.setTextSize(textPaint.getTextSize() * room / content);
+                }
+            }
             final float iconSize = textPaint.getTextSize() * ICON_SIZE_OF_TEXT;
             final int width = Math.round(px(PADDING_DP) * 2 + iconSize + px(GAP_DP)
                     + textPaint.measureText(viewCount));
@@ -1906,27 +1913,6 @@ public final class FeedViewCountPatch {
             } else {
                 endFadeIn();
                 invalidateSelf();
-            }
-        }
-
-        private void startFadeIn() {
-            endFadeIn();
-            ValueAnimator animator = ValueAnimator.ofInt(0, 255);
-            animator.setDuration(FeedVideoCardsPatch.BADGE_FADE_IN_MS);
-            animator.addUpdateListener(animation -> setAlpha((int) animation.getAnimatedValue()));
-            fadeIn = animator;
-            setAlpha(0);
-            animator.start();
-        }
-
-        /**
-         * Ends the fade in, so the badge is fully shown.
-         */
-        private void endFadeIn() {
-            if (fadeIn != null) {
-                ValueAnimator animator = fadeIn;
-                fadeIn = null;
-                animator.end();
             }
         }
 
