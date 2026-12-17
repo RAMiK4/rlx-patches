@@ -9,12 +9,12 @@
     <string name="rlx_about_links">Bağlantılar</string>
     <string name="rlx_about_updates">Güncellemeler</string>
     <string name="rlx_update_notice_title">Yeni RLX sürümlerini bildir</string>
-    <string name="rlx_update_notice_on">Açık: uygulama açılırken gösterilir</string>
-    <string name="rlx_update_notice_off">Kapalı</string>
+    <string name="rlx_update_notice_summary">Yeni sürüm çıkınca açılışta gösterilir</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (yüklü: %2$s)</string>
     <string name="rlx_about_credits">Teşekkürler</string>
-    <string name="rlx_about_credit_morphe_contributors">Morphe\'ye katkıda bulunanlar</string>
-    <string name="rlx_about_credit_morphe_contributors_summary">Morphe Patches\'i geliştiren herkes ve lisanslar</string>
+    <string name="rlx_about_contributors">Katkıda bulunanlar</string>
+    <string name="rlx_about_external_downloader">Harici indirici</string>
+    <string name="rlx_about_ytindir_summary">Önerilen ses ve video indirici</string>
     <string name="rlx_about_notice">RLX Patches, Morphe Patches\'in bağımsız olarak geliştirilen değiştirilmiş bir sürümüdür. Morphe, Google veya YouTube ile bağlantılı değildir ve onlar tarafından desteklenmez. GNU Genel Kamu Lisansı v3.0 ve Morphe Patches NOTICE dosyasındaki GPLv3 7. bölüm ek koşulları ile lisanslanmıştır.</string>
     <string name="rlx_reset_defaults_title">RLX varsayılan ayarlarını geri yükle</string>
     <string name="rlx_reset_defaults_summary">"Tüm ayarları RLX varsayılanlarına döndürür. Kanal beyaz listeleri, Video akışlarını taklit et ve Harici PoToken sağlayıcı korunur"</string>

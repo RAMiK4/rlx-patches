@@ -285,9 +285,10 @@ def main():
 
     if not manager:
         lines += section("📥 Install", (
-            "[Add RLX Patches to Morphe Manager](https://morphe.software/add-source?github=RAMiK4/rlx-patches&name=RLX%20Patches),"
-            " or add `https://github.com/RAMiK4/rlx-patches` under *Sources → + → Remote*, then patch YouTube,"
-            " YouTube Music, Instagram or X with the RLX Patches source."), collapsed)
+            "[Add RLX Patches to Morphe Manager](https://morphe.software/add-source?github=RAMiK4/rlx-patches&name=RLX%20Patches)"
+            " directly, or add `https://github.com/RAMiK4/rlx-patches` under *Sources → + → Remote*. Then, with"
+            " the **RLX Patches** source, apply the latest RLX patches to a supported version of YouTube,"
+            " YouTube Music, Instagram or X."), collapsed)
 
     supported = supported_versions()
     if supported:

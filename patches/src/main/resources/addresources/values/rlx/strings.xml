@@ -19,12 +19,12 @@
     <string name="rlx_about_app_version" translatable="false">%1$s %2$s</string>
     <string name="rlx_about_updates">Updates</string>
     <string name="rlx_update_notice_title">Notify of new RLX releases</string>
-    <string name="rlx_update_notice_on">On: shown when the app starts</string>
-    <string name="rlx_update_notice_off">Off</string>
+    <string name="rlx_update_notice_summary">At app start, when a new release is out</string>
     <string name="rlx_update_notice_message">RLX Patches &lt;b&gt;%1$s&lt;/b&gt; (installed: %2$s)</string>
     <string name="rlx_about_credits">Credits</string>
-    <string name="rlx_about_credit_morphe_contributors">Morphe contributors</string>
-    <string name="rlx_about_credit_morphe_contributors_summary">Everyone who builds Morphe Patches, and the licenses</string>
+    <string name="rlx_about_contributors">Contributors</string>
+    <string name="rlx_about_external_downloader">External downloader</string>
+    <string name="rlx_about_ytindir_summary">Recommended audio and video downloader</string>
     <string name="rlx_about_notice">RLX Patches is a modified version of Morphe Patches, made independently. It is not affiliated with or endorsed by Morphe, Google or YouTube. Licensed under the GNU General Public License v3.0, with the additional terms of GPLv3 section 7 in the NOTICE of Morphe Patches.</string>
 
     <!-- Default settings. -->
