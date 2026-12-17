@@ -63,8 +63,6 @@ public final class SearchResultsSheet {
     private static final int THUMBNAIL_HEIGHT = Dim.dp(68);
     private static final int THUMBNAIL_TIMEOUT_MILLISECONDS = 10 * 1000;
 
-    private static final int DIALOG_ANIMATION_DURATION_MILLISECONDS = 300;
-
     /**
      * Share of the screen height the results take up at most.
      */
@@ -97,11 +95,10 @@ public final class SearchResultsSheet {
         this.activity = activity;
         this.scopeText = scopeText;
 
-        SheetBottomDialog.DraggableLinearLayout mainLayout = SheetBottomDialog
-                .createMainLayout(activity, null);
+        LinearLayout mainLayout = SheetBottomDialog.createMainLayout(activity);
         scopeView = new TextView(activity);
         mainLayout.addView(createHeader(query));
-        mainLayout.addView(createDivider());
+        mainLayout.addView(SheetBottomDialog.createDivider(activity));
         if (bar != null) {
             mainLayout.addView(bar);
         }
@@ -110,14 +107,10 @@ public final class SearchResultsSheet {
         listContainer.setOrientation(LinearLayout.VERTICAL);
         listContainer.setPadding(0, 0, 0, Dim.dp16);
 
-        scrollView = SheetBottomDialog.createCappedScrollView(activity, LIST_MAX_HEIGHT_PERCENT);
-        scrollView.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
-        scrollView.addView(listContainer);
-        mainLayout.addView(scrollView);
+        scrollView = SheetBottomDialog.addScrollableContent(mainLayout, listContainer, LIST_MAX_HEIGHT_PERCENT);
         showState(null);
 
-        dialog = SheetBottomDialog.createSlideDialog(activity, mainLayout, DIALOG_ANIMATION_DURATION_MILLISECONDS);
+        dialog = SheetBottomDialog.createSlideDialog(activity, mainLayout);
         dialog.setOnDismissListener(dismissed -> {
             onDismiss.run();
             clearThumbnails();
@@ -262,7 +255,7 @@ public final class SearchResultsSheet {
     public void open(String url) {
         dialog.dismiss();
         Utils.runOnMainThreadDelayed(() -> LoadVideoPatch.openUrl(url, false),
-                DIALOG_ANIMATION_DURATION_MILLISECONDS);
+                SheetBottomDialog.ANIMATION_DURATION);
     }
 
     /**
@@ -307,17 +300,6 @@ public final class SearchResultsSheet {
 
         header.addView(text);
         return header;
-    }
-
-    private View createDivider() {
-        View divider = new View(activity);
-        divider.setBackgroundColor(ThemeUtils.getAppForegroundColor());
-        divider.setAlpha(0.12f);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Dim.dp1);
-        params.setMargins(0, 0, 0, Dim.dp4);
-        divider.setLayoutParams(params);
-        return divider;
     }
 
     private View createVideoRow(ChannelSearchResult result) {

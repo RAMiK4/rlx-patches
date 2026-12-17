@@ -91,7 +91,6 @@ import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.SharedSettings;
 import app.morphe.extension.shared.settings.preference.about.MorpheAboutPreference;
-import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.LanguageDirection;
@@ -459,6 +458,7 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
             // Must set text before showing dialog,
             // otherwise text is non-selectable if this preference is later reopened.
             existingSettings = Setting.exportToJson(context);
+            showExportWarningIfNeeded(context);
             currentImportExportEditText = getEditText(context);
 
             Button buttonExport = CustomDialog.createButton(context,
@@ -509,7 +509,23 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
         }
     }
 
-    @NonNull
+    /**
+     * Warns that the export contains private data, unless the user dismissed the warning.
+     */
+    private static void showExportWarningIfNeeded(Activity context) {
+        if (SharedSettings.HIDE_EXPORT_WARNING.get() || !Setting.exportIncludesSensitiveSettings()) {
+            return;
+        }
+
+        CustomDialog customDialog = new CustomDialog.Builder(context)
+                .setMessage(str("morphe_settings_export_private_data_warning"))
+                .setOkButton()
+                .setNeutralButton(str("morphe_do_not_show_again"), () -> SharedSettings.HIDE_EXPORT_WARNING.save(true))
+                .build();
+        customDialog.getDialog().setCancelable(false);
+        customDialog.show();
+    }
+
     private EditText getEditText(Context context) {
         EditText editText = new EditText(context);
         editText.setText(existingSettings);
@@ -612,7 +628,7 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
      * @return The settings text as JSON, or null if the text is not valid JSON.
      */
     @Nullable
-    private static JSONObject parseSettingsText(String settingsText) {
+    public static JSONObject parseSettingsText(String settingsText) {
         // Same parsing as Setting.importFromJSON(), which accepts the text without outer braces.
         String text = settingsText.trim();
         if (text.endsWith(",")) {
@@ -872,7 +888,6 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
          * @return Only the logs matching the current search filter, capped at
          *         {@link Logger#CLIPBOARD_MAX_LENGTH} to respect Android's Binder transaction limit.
          */
-        @NonNull
         String getFilteredLogsString() {
             if (filteredLogs.isEmpty()) {
                 return "";
@@ -964,7 +979,7 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
             logViewer.setDividerHeight(0);
             logViewer.setPadding(0, Dim.dp4, 0, Dim.dp4);
             logViewer.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            logViewer.setBackground(CustomDialog.createRoundedBackground(10, ThemeUtils.getEditTextBackground()));
+            logViewer.setBackground(CustomDialog.createCardBackground());
             logViewer.setClipToOutline(true);
 
             CustomDialog customDialog = new CustomDialog.Builder(context)

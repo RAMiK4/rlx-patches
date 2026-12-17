@@ -1,6 +1,6 @@
 /*
  * RLX Patches
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
  */
@@ -15,13 +15,14 @@ import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.rlx.patches.shared.RLX_APP_GROUP_KEY
 import app.rlx.patches.shared.RLX_CONTENT_GROUP_KEY
 import app.rlx.patches.shared.putOrphanScreensIntoAppGroup
+import app.rlx.patches.shared.removeScreen
 import app.rlx.patches.shared.putIntoGroup
 import app.rlx.patches.shared.showGroupFirst
 import app.rlx.patches.shared.takeSetting
 
 /**
  * "Downloads" of the RLX settings, in the *Content* section: the download settings of Morphe (moved here from
- * *General* and *Feed*), then Save to device, which its patch adds here.
+ * Morphe's *Downloads* screen and *Feed*), then Save to device, which its patch adds here.
  */
 val RLX_DOWNLOADS_SCREEN = PreferenceScreen.Screen(
     key = "morphe_rlx_downloads_screen",
@@ -53,16 +54,17 @@ internal fun applyRlxSettingsLayout() {
 }
 
 /**
- * Downloads: the settings of Morphe's *Downloads* screen (from *General*) and *Download post images* (from *Feed*),
- * then what RLX patches added (Save to device), directly on the screen so it keeps its toolbar.
+ * Downloads: the settings of Morphe's *Downloads* screen and *Download post images* (from *Feed*), then what RLX
+ * patches added (Save to device), directly on the screen so it keeps its toolbar. Morphe's screen is not shown.
  */
 private fun groupDownloads() {
-    val morphe = takeSetting(PreferenceScreen.GENERAL, "morphe_external_downloader_screen") as? PreferenceScreenPreference
+    val morphe = PreferenceScreen.DOWNLOADS.transform().preferences
+    PreferenceScreen.removeScreen(PreferenceScreen.DOWNLOADS)
     val postImages = takeSetting(PreferenceScreen.FEED, "morphe_post_image_download")
     val own = RLX_DOWNLOADS_SCREEN.preferences.toList()
 
     val preferences = buildList<BasePreference> {
-        morphe?.preferences?.takeIf { it.isNotEmpty() }?.let { add(noTitleUnsortedPreferenceCategory(it)) }
+        morphe.takeIf { it.isNotEmpty() }?.let { add(noTitleUnsortedPreferenceCategory(it)) }
         postImages?.let { add(noTitleUnsortedPreferenceCategory(it)) }
         addAll(own)
     }

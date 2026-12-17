@@ -61,6 +61,12 @@ Second \"item\" text"</string>
   <string name="morphe_download_mode_entry_default">Implicit</string>
   <string name="morphe_download_mode_entry_in_app">Descărcare în aplicație</string>
   <string name="morphe_download_mode_entry_external">Descărcător extern</string>
+  <string name="morphe_download_mode_entry_export">Exportă în documente</string>
+  <string name="morphe_export_video_download_quality">Calitate</string>
+  <string name="morphe_export_video_download_format">Format</string>
+  <string name="morphe_export_video_download_audio_language">Limba audio</string>
+  <string name="morphe_export_video_download_audio_only">Doar audio</string>
+  <string name="morphe_export_video_download_button">Descărcare</string>
   <string name="morphe_external_downloader_name_title">Numele pachetului aplicației de descărcare</string>
   <string name="morphe_external_downloader_name_summary">Numele pachetului aplicației externe de descărcare instalate</string>
   <string name="morphe_external_downloader_other_item_hint">Introduceţi numele pachetului</string>
@@ -180,7 +186,11 @@ document.addEventListener('DOMContentLoaded', () =&gt; {
   <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary">\"Android VR\" necesită o autentificare separată. Apasă aici pentru a continua</string>
   <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_signed_in">În prezent, ești autentificat în \"Android VR\"</string>
   <!-- "Default client" must be the same translated text as morphe_spoof_video_streams_client_type_title -->
-  <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled">Pentru a utiliza această funcție, schimbă „Client implicit” în „Android VR”</string>
+  <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled_generic">Pentru a utiliza această funcție, schimbă „Client implicit” în „Android VR”</string>
+  <!-- "Sign in to Google apps" must be the same translated text as morphe_gms_core_remote_auth_title -->
+  <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled_remote">"Controlat de MicroG-RE
+
+Pentru a utiliza fluxul de autentificare legacy, dezactivează „Autentificare în aplicațiile Google”"</string>
   <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_title">Autentifică-te în \"Android VR\"</string>
   <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_not_signed_in_message">"Autentificarea la „Android VR” poate rezolva problemele de redare pentru unii utilizatori
 
@@ -273,7 +283,7 @@ Pentru a te autentifica, apasă continuă mai jos"</string>
   <string name="morphe_video_effect_entry_none">Oprit</string>
   <string name="morphe_video_effects_custom_title">Editează efectele video</string>
   <string name="morphe_video_effects_custom_summary">Modifică, redenumește, șterge sau adaugă efecte video. Efectele sunt coduri de shader, deci un chatbot AI poate scrie unele noi</string>
-  <string name="morphe_video_effects_custom_empty">Nu există efecte video. Apasă Adaugă efect pentru a crea unul.</string>
+  <string name="morphe_video_effects_custom_empty">Nu există efecte video. Apasă Adaugă efect pentru a crea unul</string>
   <string name="morphe_video_effects_custom_add">Adaugă efect</string>
   <string name="morphe_video_effects_custom_restore">Restaurare valori implicite</string>
   <string name="morphe_video_effects_custom_add_title">Efect nou</string>
@@ -284,13 +294,13 @@ Pentru a te autentifica, apasă continuă mai jos"</string>
   <string name="morphe_video_effects_custom_error_message">"Videoclipurile sunt afișate fără efect până când codul este corectat. Trimiteți această eroare AI-ului care a scris codul:
 
 %s"</string>
-  <string name="morphe_video_effects_custom_cut_off_message">"Codul se termină în interiorul unei funcții sau al unui comentariu, deci probabil a fost tăiat în timpul copierii sau lipirii. Textul lipit poate fi tăiat la %d caractere.
+  <string name="morphe_video_effects_custom_cut_off_message">"Codul se termină în interiorul unei funcții sau al unui comentariu, deci probabil a fost tăiat în timpul copierii sau lipirii. Textul lipit poate fi tăiat la %s caractere.
 
-Cere AI-ului un cod mai scurt sau lipește codul în fragmente."</string>
+Cere AI-ului un cod mai scurt sau lipește codul în mai multe părți."</string>
   <string name="morphe_video_effects_custom_copy_error">Copiere eroare</string>
   <string name="morphe_video_effects_custom_save_anyway">Salvează oricum</string>
   <string name="morphe_video_effects_custom_delete_title">Șterge efectul?</string>
-  <string name="morphe_video_effects_custom_delete_message">%s va fi șters.</string>
+  <string name="morphe_video_effects_custom_delete_message">%s va fi șters</string>
   <!-- misc.proxy.networkProxyPatch -->
   <string name="morphe_proxy_screen_title">Proxy de rețea</string>
   <string name="morphe_proxy_screen_summary">Direcționează cererile de rețea prin intermediul unui proxy</string>
@@ -464,8 +474,6 @@ ID-ul videoclipului pe care îl urmărești este trimis către API-ul Return You
   <string name="morphe_navigation_screen_title">Navigare</string>
   <string name="morphe_privacy_screen_title">Confidențialitate &amp; linkuri</string>
   <string name="morphe_morphe_settings_screen_title">Setări &amp; backup</string>
-  <string name="morphe_settings_search_bar_title">Afișare bară de căutare în setări</string>
-  <string name="morphe_settings_search_bar_summary">Ecranul de setări afișează o bară de căutare cu butoanele Limbă și Despre, în locul numelui setărilor și al unui buton de căutare</string>
   <string name="morphe_video_quality_category_title">Calitate</string>
   <string name="morphe_video_audio_category_title">Audio</string>
   <string name="morphe_video_picture_category_title">Imagine</string>
@@ -528,6 +536,8 @@ ID-ul videoclipului pe care îl urmărești este trimis către API-ul Return You
   <string name="morphe_navigation_bar_glass_size_height">Înălțime</string>
   <string name="morphe_navigation_bar_glass_size_width">Lățime maximă</string>
   <string name="morphe_navigation_bar_glass_title">Activați bara de navigare glass</string>
+  <string name="morphe_navigation_buttons_order_title">Ordinea butoanelor de navigare</string>
+  <string name="morphe_navigation_buttons_order_summary">Trage butoanele pentru a le schimba ordinea în bara de navigare</string>
   <string name="morphe_positive_number_invalid">Valoarea trebuie să fie un număr pozitiv</string>
   <string name="morphe_private_user_id_invalid">Id-ul utilizatorului privat trebuie să aibă cel puțin 30 de caractere</string>
   <string name="morphe_private_user_id_title">ID-ul dvs. privat de utilizator</string>

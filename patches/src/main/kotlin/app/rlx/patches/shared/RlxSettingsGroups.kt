@@ -1,6 +1,6 @@
 /*
  * RLX Patches
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
  */
@@ -59,6 +59,11 @@ internal fun BasePreferenceScreen.putIntoGroup(screen: BasePreferenceScreen.Scre
     val screens = screens() ?: return
     screens.remove(screen)
     if (first) screens.add(0, screen) else screens.add(screen)
+}
+
+/** Leaves [screen] out of the settings, after its settings were moved to another screen. */
+internal fun BasePreferenceScreen.removeScreen(screen: BasePreferenceScreen.Screen) {
+    screens()?.remove(screen)
 }
 
 /** Shows the section [groupKey] first in the settings root. */

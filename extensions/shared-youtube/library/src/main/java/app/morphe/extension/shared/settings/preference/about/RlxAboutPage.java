@@ -1,6 +1,6 @@
 /*
  * RLX Patches
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
  */
@@ -48,10 +48,10 @@ import app.rlx.extension.shared.RlxInfo;
 public final class RlxAboutPage {
 
     private static final String LATEST_RELEASE_API_URL =
-            "https://api.github.com/repos/Ramik4/rlx-patches/releases/latest";
+            "https://api.github.com/repos/RAMiK4/rlx-patches/releases/latest";
     private static final int CONNECTION_TIMEOUT_MILLIS = 5000;
 
-    private static final String YTINDIR_URL = "https://github.com/Ramik4/ytindir";
+    private static final String YTINDIR_URL = "https://github.com/RAMiK4/ytindir";
     private static final String MORPHE_PATCHES_URL = "https://github.com/MorpheApp/morphe-patches";
     // Dummy urls. Tapping the version shows the release notes, tapping the notice switches it, rather than a page.
     private static final String NOTES_LINK_PLACEHOLDER_URL = "https://rlx.patches/release-notes/";
@@ -59,18 +59,14 @@ public final class RlxAboutPage {
     private static final String UPDATE_NOTICE_STATE_ID = "rlx-update-notice-state";
 
     /**
-     * Name, role (string key, or the text itself if it is not a key) and page of each credit (null: no link).
+     * Name, role (string keys, or the text itself if it is not a key) and page of each credit (null: no link).
      */
     private static final String[][] CREDITS = {
             // The one link to Morphe on the page (GPLv3 section 7b attribution).
             {"Morphe", "Morphe Patches", MORPHE_PATCHES_URL},
-            {"ReVanced, ReVanced Extended", "rlx_about_credit_revanced", "https://github.com/ReVanced"},
-            {"MicroG RE", "rlx_about_credit_microg", "https://github.com/MorpheApp/MicroG-RE"},
-            {"inotia00", "rlx_about_credit_inotia00", "https://github.com/inotia00"},
-            {"MarcaDian", "rlx_about_credit_marcadian", "https://github.com/MarcaDian"},
-            {"sashade8", "rlx_about_credit_sashade8", "https://github.com/sashade8-ship-it"},
-            {"lavinhoque33", "rlx_about_credit_lavinhoque33", "https://github.com/lavinhoque33"},
-            {"Ramik4", "rlx_about_credit_ramik4", "https://github.com/Ramik4"},
+            // Morphe's list of its contributors (and the licenses), opened over the page, as on the Morphe about page.
+            {"rlx_about_credit_morphe_contributors", "rlx_about_credit_morphe_contributors_summary",
+                    MorpheAboutPreference.CREDITS_LINK_PLACEHOLDER_URL},
     };
 
     /**
@@ -202,6 +198,13 @@ public final class RlxAboutPage {
         }
     }
 
+    /**
+     * @return The string of an RLX string key, or the text itself.
+     */
+    private static String textOf(String keyOrText) {
+        return keyOrText.startsWith("rlx_") ? str(keyOrText) : keyOrText;
+    }
+
     private static String nonBreaking(String text) {
         return text.replace("-", "&#8209;");
     }
@@ -276,6 +279,7 @@ public final class RlxAboutPage {
                         .append("</div></div><a href=\"").append(MorpheAboutPreference.MANAGER_LINK_PLACEHOLDER_URL)
                         // The card opens the notes; the button only opens Morphe Manager.
                         .append("\" onclick=\"event.stopPropagation()\" class=\"update-button\">")
+                        .append(AboutDialogStyle.downloadIcon())
                         .append(str("morphe_settings_update"))
                         .append("</a></div>");
             }
@@ -306,13 +310,12 @@ public final class RlxAboutPage {
                 .append(AboutDialogStyle.sectionTitle(str("rlx_about_credits")))
                 .append("<div class=\"settings-group\">");
         for (String[] credit : CREDITS) {
-            final String role = credit[1].startsWith("rlx_") ? str(credit[1]) : credit[1];
             final boolean linked = credit[2] != null;
             html.append(linked ? "<a href=\"" + AboutDialogStyle.escapeHtml(credit[2]) + "\" class=\"settings-item\">"
                             : "<div class=\"settings-item\">")
                     .append("<div class=\"item-text\"><div class=\"item-title\">")
-                    .append(AboutDialogStyle.escapeHtml(credit[0]))
-                    .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(role))
+                    .append(AboutDialogStyle.escapeHtml(textOf(credit[0])))
+                    .append("</div><div class=\"item-subtitle\">").append(AboutDialogStyle.escapeHtml(textOf(credit[1])))
                     .append("</div></div>");
             html.append(linked ? AboutDialogStyle.chevron() + "</a>" : "</div>");
         }
@@ -368,16 +371,25 @@ public final class RlxAboutPage {
     private static final Pattern BARE_URL = Pattern.compile("(?<![\"'>=])(https?://[^\\s<]+)");
     private static final Pattern BOLD = Pattern.compile("\\*\\*(.+?)\\*\\*");
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+    private static final Pattern DETAILS = Pattern.compile("(?i)</?details[^>]*>");
+    private static final Pattern SUMMARY = Pattern.compile("(?i)<summary[^>]*>(.*?)</summary>");
+    private static final Pattern TAG = Pattern.compile("<[^>]+>");
 
     /**
      * The Markdown of release notes as HTML: headings, lists, paragraphs, links, bold and code.
+     * The sections GitHub shows collapsed ({@code <details><summary>Title</summary>}) are shown open,
+     * with their title as a heading.
      */
     static String markdownToHtml(String markdown) {
         StringBuilder html = new StringBuilder();
         boolean inList = false;
         StringBuilder paragraph = new StringBuilder();
         for (String raw : markdown.replace("\r", "").split("\n")) {
-            final String line = raw.trim();
+            String line = DETAILS.matcher(raw.trim()).replaceAll("").trim();
+            Matcher summary = SUMMARY.matcher(line);
+            if (summary.find()) {
+                line = "## " + TAG.matcher(summary.group(1)).replaceAll("").trim();
+            }
             final boolean item = line.startsWith("- ") || line.startsWith("* ");
             // An indented line goes on with the list item before it.
             if (inList && !item && !line.isEmpty() && Character.isWhitespace(raw.charAt(0))) {

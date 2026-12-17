@@ -7,6 +7,8 @@
 
 package app.morphe.extension.youtube.ambientlight;
 
+import androidx.annotation.Nullable;
+
 /**
  * Color work of {@link ShortsAmbientColors} and {@link PageAmbientColors}, on ARGB ints.
  * It does not call {@link android.graphics.Color}, so it is fast for every pixel and can be
@@ -26,6 +28,8 @@ final class AmbientColorMath {
     private static final int HUE_BINS = 24;
     /** A pixel this close to the glow as it was drawn shows the glow, and not an image. */
     private static final int PAGE_GLOW_DISTANCE = 48;
+    /** A pixel this close to a custom foreground color (or its blend onto the glow) is UI text or a button. */
+    private static final int PAGE_FOREGROUND_DISTANCE = 36;
     /** Pixels darker than this are mostly the glow itself, which would keep its old color. */
     private static final int PAGE_MIN_VALUE = 72;
     /** Pixels less saturated than this percentage are not counted. */
@@ -216,15 +220,48 @@ final class AmbientColorMath {
      */
     static boolean pageColors(int[] pixels, int[] glowPixels, int width, int height,
                               boolean channel, boolean dark, int[] colors) {
+        return pageColors(pixels, glowPixels, width, height, channel, dark, 0, null, colors);
+    }
+
+    /**
+     * The main colors of the images of a readback of a page.
+     *
+     * @param glowPixels        What the glow looks like there, so that it is not taken for an image.
+     * @param ignoredForeground Optional custom theme foreground color (such as colored text and
+     *                          buttons) to exclude when chromatic, or {@code 0} to disable.
+     * @param sampleRegions     Optional sub-rectangles in sample coordinates
+     *                          {@code [left, top, right, bottom, ...]} to restrict sampling to
+     *                          (such as a channel's banner and avatar), or {@code null} for the
+     *                          whole readback.
+     * @param colors            {@code [primary, accent]} glow colors.
+     * @return False if the page has too little color, as with gray images or images still loading.
+     */
+    static boolean pageColors(int[] pixels, int[] glowPixels, int width, int height,
+                              boolean channel, boolean dark, int ignoredForeground,
+                              @Nullable int[] sampleRegions, int[] colors) {
+        final int fgR = (ignoredForeground >>> 16) & 0xFF;
+        final int fgG = (ignoredForeground >>> 8) & 0xFF;
+        final int fgB = ignoredForeground & 0xFF;
+        final int fgMax = max(fgR, fgG, fgB);
+        final boolean ignoreForeground = ignoredForeground != 0
+                && fgMax >= PAGE_MIN_VALUE
+                && (fgMax - min(fgR, fgG, fgB)) * 100 >= fgMax * PAGE_MIN_SATURATION_PERCENT;
+        final boolean masked = sampleRegions != null && sampleRegions.length >= 4;
+
         float[] weights = new float[HUE_BINS];
         float[] reds = new float[HUE_BINS];
         float[] greens = new float[HUE_BINS];
         float[] blues = new float[HUE_BINS];
         float total = 0;
+        int countedPixels = 0;
         for (int y = 0; y < height; y++) {
             // The images higher up count more, as the glow is there.
             final float rowWeight = 1.5f - y / (float) height;
-            for (int i = y * width, end = i + width; i < end; i++) {
+            final int rowStart = y * width;
+            for (int x = 0; x < width; x++) {
+                if (masked && !isInsideRegion(x, y, sampleRegions)) continue;
+                countedPixels++;
+                final int i = rowStart + x;
                 final int pixel = pixels[i];
                 final int r = (pixel >>> 16) & 0xFF;
                 final int g = (pixel >>> 8) & 0xFF;
@@ -233,7 +270,9 @@ final class AmbientColorMath {
                 if (max < PAGE_MIN_VALUE) continue;
                 final int chroma = max - min(r, g, b);
                 if (chroma * 100 < max * PAGE_MIN_SATURATION_PERCENT) continue;
-                if (distance(pixel, glowPixels[i]) < PAGE_GLOW_DISTANCE) continue;
+                final int glowPixel = glowPixels[i];
+                if (distance(pixel, glowPixel) < PAGE_GLOW_DISTANCE) continue;
+                if (ignoreForeground && isForegroundPixel(r, g, b, glowPixel, fgR, fgG, fgB)) continue;
                 // Vivid colors stand out more than large dull areas: S * S * V.
                 final float weight = chroma * chroma / (255f * max) * rowWeight;
                 // The hue in bins of 15 degrees, times the chroma.
@@ -255,7 +294,7 @@ final class AmbientColorMath {
         }
 
         // A channel without a banner has only its small avatar among the dark page.
-        if (total < width * height * (channel ? 0.003f : 0.01f)) return false;
+        if (countedPixels == 0 || total < countedPixels * (channel ? 0.003f : 0.01f)) return false;
 
         float[] scores = new float[HUE_BINS];
         int top = 0;
@@ -281,6 +320,39 @@ final class AmbientColorMath {
         return true;
     }
 
+    private static boolean isInsideRegion(int x, int y, int[] regions) {
+        for (int i = 0; i + 3 < regions.length; i += 4) {
+            if (x >= regions[i] && x < regions[i + 2] && y >= regions[i + 1] && y < regions[i + 3]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return True if {@code (r, g, b)} lies close to the custom foreground color or to its
+     *         anti-aliased blend over {@code glowPixel}.
+     */
+    private static boolean isForegroundPixel(int r, int g, int b, int glowPixel, int fgR, int fgG, int fgB) {
+        if (Math.abs(r - fgR) + Math.abs(g - fgG) + Math.abs(b - fgB) <= PAGE_FOREGROUND_DISTANCE) {
+            return true;
+        }
+        final int gr = (glowPixel >>> 16) & 0xFF;
+        final int gg = (glowPixel >>> 8) & 0xFF;
+        final int gb = glowPixel & 0xFF;
+        final int dr = fgR - gr;
+        final int dg = fgG - gg;
+        final int db = fgB - gb;
+        final int dd = dr * dr + dg * dg + db * db;
+        if (dd == 0) return false;
+        final int dot = (r - gr) * dr + (g - gg) * dg + (b - gb) * db;
+        if (dot <= 0 || dot >= dd) return false;
+        final int projR = gr + (int) ((long) dot * dr / dd);
+        final int projG = gg + (int) ((long) dot * dg / dd);
+        final int projB = gb + (int) ((long) dot * db / dd);
+        return Math.abs(r - projR) + Math.abs(g - projG) + Math.abs(b - projB) <= PAGE_FOREGROUND_DISTANCE;
+    }
+
     private static int averageColor(int bin, float[] weights, float[] reds, float[] greens, float[] blues) {
         float weight = 0, red = 0, green = 0, blue = 0;
         for (int offset = -1; offset <= 1; offset++) {
@@ -298,6 +370,16 @@ final class AmbientColorMath {
                 | clampByte(Math.round(blue / weight));
     }
 
+    /** The thumbnails of the feeds and the images below them are as wide as the page. */
+    static final float THUMBNAIL_WIDTH_FRACTION = 0.9f;
+    static final float MIN_THUMBNAIL_HEIGHT_FRACTION = 0.4f;
+    static final float MAX_BLUR_HEIGHT_FRACTION = 0.3f;
+    private static final float MIN_CHANNEL_BANNER_WIDTH_FRACTION = 0.85f;
+    private static final float MIN_CHANNEL_BANNER_HEIGHT_FRACTION = 0.12f;
+    private static final float MAX_CHANNEL_BANNER_HEIGHT_FRACTION = 0.45f;
+    private static final int MIN_AVATAR_ASPECT_TOLERANCE_PX = 4;
+    private static final int AVATAR_ASPECT_TOLERANCE_DIVISOR = 4;
+
     /**
      * The color of a Litho fill of the page color that the glow shows through.
      *
@@ -308,5 +390,40 @@ final class AmbientColorMath {
         // A drawable keeps the color it has when it is given the color 0, which transparent
         // black of the black theme would be.
         return (color & 0x00FFFFFF) | 1;
+    }
+
+    /**
+     * @param rowOffsetY Vertical offset of the background's view inside its list row, or negative if not in a list.
+     * @return If a RenderNext image inside {@code bg*} is a blurred card backdrop below a thumbnail slot
+     *         (rather than a channel banner or top header image).
+     */
+    static boolean isCardBlurImage(int bgLeft, int bgTop, int bgRight, int bgBottom,
+                                   int imgLeft, int imgTop, int imgRight, int imgBottom,
+                                   int rowOffsetY) {
+        final int bgWidth = bgRight - bgLeft;
+        final int width = imgRight - imgLeft;
+        final int height = imgBottom - imgTop;
+        if (bgWidth <= 0 || width <= 0 || height <= 0 || rowOffsetY < 0) return false;
+        if (imgLeft < bgLeft - 1 || imgTop < bgTop - 1 || imgRight > bgRight + 1 || imgBottom > bgBottom + 1) {
+            return false;
+        }
+        if (width < bgWidth * THUMBNAIL_WIDTH_FRACTION || height > width * MAX_BLUR_HEIGHT_FRACTION) {
+            return false;
+        }
+        return imgTop + rowOffsetY >= width * THUMBNAIL_WIDTH_FRACTION * MIN_THUMBNAIL_HEIGHT_FRACTION;
+    }
+
+    static boolean isChannelBanner(int width, int height, int pageWidth) {
+        return width >= pageWidth * MIN_CHANNEL_BANNER_WIDTH_FRACTION
+                && height >= width * MIN_CHANNEL_BANNER_HEIGHT_FRACTION
+                && height <= width * MAX_CHANNEL_BANNER_HEIGHT_FRACTION;
+    }
+
+    static boolean isChannelAvatar(int width, int height, int top, int minTop, int maxBottom,
+                                   int minSize, int maxSize) {
+        return width >= minSize && width <= maxSize && height >= minSize && height <= maxSize
+                && Math.abs(width - height) <= Math.max(MIN_AVATAR_ASPECT_TOLERANCE_PX,
+                        Math.min(width, height) / AVATAR_ASPECT_TOLERANCE_DIVISOR)
+                && top >= minTop && top + height <= maxBottom;
     }
 }

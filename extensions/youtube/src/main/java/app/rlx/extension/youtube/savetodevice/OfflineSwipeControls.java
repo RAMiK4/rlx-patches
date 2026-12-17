@@ -1,6 +1,6 @@
 /*
  * RLX Patches
- * https://github.com/Ramik4/rlx-patches
+ * https://github.com/RAMiK4/rlx-patches
  *
  * Based on the offline player gestures of lavinhoque33 (revanced-patches 1.52.0 and 1.55.0):
  * swipe controls in portrait and landscape, and a vertical swipe to enter or leave fullscreen.

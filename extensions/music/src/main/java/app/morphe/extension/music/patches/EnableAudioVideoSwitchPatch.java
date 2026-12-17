@@ -31,7 +31,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -41,7 +40,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
@@ -136,6 +134,7 @@ public final class EnableAudioVideoSwitchPatch {
      */
     static final String INNERTUBE_KEY_QUERY = "?key=AIzaSyAOghZGza2MQSZkY_zfZ370N-PUdXEo8AI";
     public static final String SEARCH_URL = INNERTUBE_URL + "search" + INNERTUBE_KEY_QUERY;
+    public static final String PLAYER_URL = INNERTUBE_URL + "player" + INNERTUBE_KEY_QUERY;
     private static final String NEXT_URL = INNERTUBE_URL + "next" + INNERTUBE_KEY_QUERY;
 
     private static final String ANDROID_CLIENT_NAME = "ANDROID_MUSIC";
@@ -146,8 +145,8 @@ public final class EnableAudioVideoSwitchPatch {
     private static final String USER_AGENT =
             "com.google.android.apps.youtube.music/" + ANDROID_CLIENT_VERSION + " (Linux; U; Android 14)";
 
-    static final String AUDIO_TYPE = "MUSIC_VIDEO_TYPE_ATV";
-    static final String VIDEO_TYPE = "MUSIC_VIDEO_TYPE_OMV";
+    public static final String AUDIO_TYPE = "MUSIC_VIDEO_TYPE_ATV";
+    public static final String VIDEO_TYPE = "MUSIC_VIDEO_TYPE_OMV";
 
     private static final int MAX_VERSIONS = 8;
     private static final Pattern MV_LABEL = Pattern.compile(
@@ -612,9 +611,7 @@ public final class EnableAudioVideoSwitchPatch {
                 });
             }));
         }
-        ScrollView scroll = new ScrollView(activity);
-        scroll.addView(rows);
-        dialog.addContent(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        dialog.addScrollableContent(rows);
 
         versionDialog = new WeakReference<>(dialog);
         dialog.getDialog().setOnDismissListener(ignored -> {
@@ -1363,7 +1360,7 @@ public final class EnableAudioVideoSwitchPatch {
                 .toLowerCase(Locale.ROOT)).find();
     }
 
-    static String normalize(String value) {
+    public static String normalize(String value) {
         String text = stripDecorations(Normalizer.normalize(value, Normalizer.Form.NFKC)).toLowerCase(Locale.ROOT);
         // Keep letters of every script.
         text = text.replaceAll("[^\\p{L}\\p{N} ]+", " ");
@@ -1516,9 +1513,7 @@ public final class EnableAudioVideoSwitchPatch {
         connection.setRequestMethod("POST");
         connection.setDoOutput(true);
         connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        try (OutputStream output = connection.getOutputStream()) {
-            output.write(body);
-        }
+        Requester.writeBody(connection, body);
 
         final int status = connection.getResponseCode();
         if (status < 400) {

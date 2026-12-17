@@ -8,7 +8,7 @@
  * Mutual-exclusion glue between the Yandex VoT add-on and Morphe's built-in
  * voice-over translation. This file deliberately uses only the public host API.
  *
- * Modified by RLX Patches (https://github.com/Ramik4/rlx-patches), 2026:
+ * Modified by RLX Patches (https://github.com/RAMiK4/rlx-patches), 2026:
  * moved to app.rlx.extension.youtube.yandexvot and built into the RLX bundle.
  */
 

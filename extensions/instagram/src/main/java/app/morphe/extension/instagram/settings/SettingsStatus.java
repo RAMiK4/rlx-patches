@@ -6,6 +6,10 @@
 
 package app.morphe.extension.instagram.settings;
 
+import android.content.Context;
+
+import app.morphe.extension.instagram.patches.comment.CopyMediaImage;
+import app.morphe.extension.instagram.patches.customise.appicon.AppIcons;
 import app.morphe.extension.instagram.patches.dm.HiddenChats;
 import app.morphe.extension.instagram.patches.navigation.GlassNavigationBar;
 import app.morphe.extension.instagram.patches.navigation.NavigationBarPatch;
@@ -231,6 +235,9 @@ public class SettingsStatus {
     public static void changeLikeAnimation() { changeLikeAnimation = true; }
     public static boolean changeAppIcon = false;
     public static void changeAppIcon() { changeAppIcon = true; }
+    public static boolean canChangeAppIcon(Context context) {
+        return changeAppIcon && AppIcons.isSupported(context);
+    }
     public static boolean followBackIndicator = false;
     public static void followBackIndicator() { followBackIndicator = true; }
     public static boolean followListNonFollowerBadge = false;
@@ -249,6 +256,15 @@ public class SettingsStatus {
     public static void copyCommentButton() {
         copyCommentButton = true;
     }
+    public static boolean copyMediaCommentButton = false;
+    public static void copyMediaCommentButton() {
+        copyMediaCommentButton = true;
+        CopyMediaImage.cleanupOnStartup();
+    }
+    public static boolean saveMediaCommentButton = false;
+    public static void saveMediaCommentButton() {
+        saveMediaCommentButton = true;
+    }
     public static boolean removeEmptyBottomSpace = false;
     public static void removeEmptyBottomSpace() {
         removeEmptyBottomSpace = true;
@@ -264,15 +280,17 @@ public class SettingsStatus {
     public static void moreOptionsOnPost() { moreOptionsOnPost = true; }
     public static boolean moreOptionsOnProfile = false;
     public static void moreOptionsOnProfile() { moreOptionsOnProfile = true; }
-    public static boolean appearanceSection() {
-        return changeAppIcon || changeLikeAnimation || removeEmptyBottomSpace || fontSection()
-                || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable();
+    public static boolean appearanceSection(Context context) {
+        return changeLikeAnimation || removeEmptyBottomSpace || fontSection()
+                || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable()
+                || canChangeAppIcon(context);
     }
     public static boolean profileSection() {
         return followBackIndicator || followListNonFollowerBadge;
     }
     public static boolean postsSection() {
-        return moreOptionsOnPost || improveImageViewing || copyCommentButton;
+        return moreOptionsOnPost || improveImageViewing || copyCommentButton
+                || copyMediaCommentButton || saveMediaCommentButton;
     }
 
     //Font section.
@@ -285,10 +303,6 @@ public class SettingsStatus {
     //Download section.
     public static boolean downloadMedia = false;
     public static void downloadMedia() {downloadMedia = true;}
-     public static boolean saveMediaCommentButton = false;
-    public static void saveMediaCommentButton() {
-        saveMediaCommentButton = true;
-    }
     public static boolean feedDownloadButton = false;
     public static void feedDownloadButton() {feedDownloadButton = true;}
     public static boolean reelDownloadButton = false;
@@ -351,6 +365,7 @@ public class SettingsStatus {
         FLAGS.put(str("piko_remove_empty_bottom_space"),SettingsStatus.removeEmptyBottomSpace);
         FLAGS.put(str("piko_glass_navigation_bar"),SettingsStatus.glassNavigationBar);
         FLAGS.put(str("piko_save_media_comment"),SettingsStatus.saveMediaCommentButton);
+        FLAGS.put(str("piko_copy_media_comment"), SettingsStatus.copyMediaCommentButton);
         FLAGS.put(str("piko_copy_comment"),SettingsStatus.copyCommentButton);
         FLAGS.put(str("piko_hide_reshare_button"),SettingsStatus.hideReshareButton);
         FLAGS.put(str("piko_hide_save_buttons"), SettingsStatus.hideSaveButtons);

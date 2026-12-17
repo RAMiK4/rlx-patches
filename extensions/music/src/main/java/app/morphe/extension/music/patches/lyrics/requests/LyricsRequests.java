@@ -8,7 +8,6 @@
 
 package app.morphe.extension.music.patches.lyrics.requests;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
@@ -19,13 +18,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.InterruptedIOException;
-import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
@@ -180,7 +180,6 @@ public final class LyricsRequests {
         };
     }
 
-    @NonNull
     public static String resolvedScript(@Nullable String language) {
         final String declared = declaredScript(language);
         if (!declared.isEmpty()) {
@@ -208,7 +207,6 @@ public final class LyricsRequests {
         return "Hans".equals(resolvedScript(translationLanguage()));
     }
 
-    @NonNull
     static String declaredScript(@Nullable String language) {
         if (language == null) {
             return "";
@@ -232,7 +230,6 @@ public final class LyricsRequests {
         return true;
     }
 
-    @NonNull
     static String regionSubtag(@Nullable String language) {
         if (language == null) {
             return "";
@@ -249,7 +246,6 @@ public final class LyricsRequests {
         return "";
     }
 
-    @NonNull
     static String chineseScriptOfRegion(@Nullable String region) {
         if (region == null) {
             return "";
@@ -395,10 +391,7 @@ public final class LyricsRequests {
         }
         connection.setDoOutput(true);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        connection.setFixedLengthStreamingMode(bytes.length);
-        try (OutputStream output = connection.getOutputStream()) {
-            output.write(bytes);
-        }
+        Requester.writeBody(connection, bytes);
         return connection;
     }
 
@@ -519,7 +512,7 @@ public final class LyricsRequests {
     /**
      * Normalizes a string for matching: NFKC, lowercase, canonical Chinese spelling, decoration strip,
      * fullwidth punctuation fold and whitespace collapse. Semantic decorations
-     * (years, part numbers, live/acoustic/feat, …) are kept so that distinct
+     * (years, part numbers, live/acoustic/feat, ...) are kept so that distinct
      * versions do not collapse into a false EQUAL.
      */
     public static String normalizeForMatch(@Nullable String raw) {
@@ -655,7 +648,7 @@ public final class LyricsRequests {
 
     /**
      * High-match gate for first display / fallback eligibility.
-     * Channel A: aggregate score ≥ 7; Channel B: exact title with no counter-evidence.
+     * Channel A: aggregate score >= 7; Channel B: exact title with no counter-evidence.
      * Artist mismatch is a hard veto.
      */
     public static boolean isHighMatch(MatchVerdict v) {
@@ -702,6 +695,85 @@ public final class LyricsRequests {
             return 2;
         }
         return Math.max(v.score(), 5);
+    }
+
+    /** The first {@link #MAX_CANDIDATES} of the candidates, the best first. */
+    static <T> List<T> firstCandidates(List<T> candidates) {
+        return candidates.size() > MAX_CANDIDATES
+                ? new ArrayList<>(candidates.subList(0, MAX_CANDIDATES))
+                : candidates;
+    }
+
+    /** A title and artist search hit, with its metadata match score. */
+    interface ScoredSearchHit {
+        String title();
+
+        String artist();
+
+        int score();
+
+        long durationSec();
+    }
+
+    /**
+     * @return The lyrics of the first search hit that has any, or null if none has.
+     */
+    @Nullable
+    static <T extends ScoredSearchHit> LyricsProvider.FetchResult firstSearchHitLyrics(
+            List<T> hits, Function<T, Lyrics> fetch, TrackInfo track) {
+        for (T hit : hits) {
+            final Lyrics lyrics = fetch.apply(hit);
+            if (lyrics != null && !lyrics.isEmpty()) {
+                return LyricsProvider.FetchResult.of(lyrics, hit.title(), hit.artist(),
+                        hit.durationSec(), track);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return The lyrics of the search hits, scored against the track, the best first.
+     */
+    static <T extends ScoredSearchHit> List<Lyrics.ScoredLyrics> scoreSearchHitLyrics(
+            List<T> hits, Function<T, Lyrics> fetch, TrackInfo track) {
+        final List<Lyrics.ScoredLyrics> scored = new ArrayList<>();
+        for (T hit : hits) {
+            final Lyrics lyrics = fetch.apply(hit);
+            if (lyrics == null || lyrics.isEmpty()) {
+                continue;
+            }
+            int score = scoreLyricsCandidate(
+                    hit.title(), hit.artist(), hit.durationSec(), lyrics, track);
+            if (score < 0) {
+                // A search hit kept only as a fallback has no passing metadata score.
+                score = hit.score() + syncRank(lyrics);
+            }
+            scored.add(new Lyrics.ScoredLyrics(score, lyrics));
+        }
+        return Lyrics.sortScoredByScore(scored);
+    }
+
+    /**
+     * The best of the search hits that passed the match score, by score and then by the duration
+     * closest to the track, or else the fallback alone.
+     */
+    static <T extends ScoredSearchHit> List<T> bestSearchHits(List<T> gated, @Nullable T fallback,
+                                                              TrackInfo track) {
+        if (gated.isEmpty()) {
+            return fallback == null ? Collections.emptyList() : List.of(fallback);
+        }
+        final long trackDuration = track.durationSeconds();
+        gated.sort((a, b) -> {
+            if (a.score() != b.score()) {
+                return b.score() - a.score();
+            }
+            if (trackDuration <= 0) {
+                return 0;
+            }
+            return Long.compare(Math.abs(a.durationSec() - trackDuration),
+                    Math.abs(b.durationSec() - trackDuration));
+        });
+        return firstCandidates(gated);
     }
 
     /** A lyric a provider has for the video id, with the votes its users gave it. */
@@ -773,8 +845,7 @@ public final class LyricsRequests {
         }
 
         /** Recording titles matching {@code query}, most relevant first, de-duplicated. */
-        @NonNull
-        public static List<String> suggestTitles(@NonNull String query) {
+        public static List<String> suggestTitles(String query) {
             String clause = phrase("recording", query);
             if (clause == null) {
                 return List.of();
@@ -805,8 +876,7 @@ public final class LyricsRequests {
         }
 
         /** Artist names and aliases matching {@code query}, de-duplicated. */
-        @NonNull
-        public static List<String> suggestArtists(@NonNull String query) {
+        public static List<String> suggestArtists(String query) {
             String clause = phrase("artist", query);
             if (clause == null) {
                 return List.of();
@@ -943,7 +1013,7 @@ public final class LyricsRequests {
     /**
      * Result of evaluating a candidate's metadata against a prepared track.
      *
-     * @param score    0–11 ranking score (title 0–5 + artist 0–3 + duration 0–2 + album 0–1)
+     * @param score    0-11 ranking score (title 0-5 + artist 0-3 + duration 0-2 + album 0-1)
      * @param title    title evidence
      * @param artist   artist evidence
      * @param duration duration evidence (MISSING when either side unknown)

@@ -1,6 +1,10 @@
 /*
  * Copyright 2026 Morphe.
- * https://github.com/MorpheApp/morphe-patches
+ * https://github.com/MorpheApp/morphe-patches/pull/654
+ * https://github.com/MorpheApp/morphe-patches/pull/1275
+ * https://github.com/MorpheApp/morphe-patches/pull/4696
+ * https://github.com/MorpheApp/morphe-patches/pull/5546
+ * https://github.com/MorpheApp/morphe-patches/pull/6164
  *
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
@@ -23,10 +27,8 @@ import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addMethod
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.returnLate
-import app.morphe.patches.shared.misc.fix.proto.GET_GENERATED_REGISTRY
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
-import app.morphe.patches.shared.misc.fix.proto.parseByteArrayWithRegistryMethodRef
-import app.morphe.patches.shared.misc.fix.proto.protoDefaultInstance
+import app.morphe.patches.shared.misc.fix.proto.parseProtoWithRegistry
 import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
 import app.morphe.patches.shared.misc.settings.preference.PreferenceCategory
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
@@ -45,6 +47,7 @@ import app.morphe.patches.youtube.misc.playservice.is_21_05_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_17_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_23_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_49_or_greater
+import app.morphe.patches.youtube.misc.playservice.is_21_51_or_greater
 import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
@@ -91,6 +94,7 @@ private val hideShortsComponentsResourcePatch = patch {
                     if (is_20_51_or_greater) {
                         add(SwitchPreference("morphe_disable_shorts_horizontal_swiping"))
                     }
+                    add(SwitchPreference("morphe_disable_shorts_vertical_swiping"))
                     add(SwitchPreference("morphe_hide_shorts_live_streams", titleKey = "morphe_hide_live_streams_title"))
                     // 20.26 receives no content type, so posts cannot be found.
                     if (is_20_51_or_greater) {
@@ -377,19 +381,92 @@ val hideShortsComponentsPatch = patch(
 
         // region Disable double-tap to like.
 
-        DoubleTapToLikeLogicFingerprint.let {
-            it.method.apply {
-                val index = it.instructionMatches.last().index
-                val register = getInstruction<OneRegisterInstruction>(index).registerA
-
-                addInstructionsAtControlFlowLabel(
-                    index,
+        if (is_21_51_or_greater) {
+            // Forget the first tap, so the second tap is the first tap of another double tap.
+            DoubleTapToLikeLogicFingerprint.let {
+                it.method.addInstructions(
+                    it.instructionMatches[3].index,
                     """
-                        invoke-static { v$register }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
-                        move-result v$register
+                        const/4 t0, 0x1
+                        invoke-static { t0 }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
+                        move-result t0
+                        if-nez t0, :allow_double_tap
+                        const/4 t0, 0x0
+                        iput-object t0, p0, ${it.instructionMatches[4].fieldReference}
+                        iput-boolean t0, p0, ${it.instructionMatches[6].fieldReference}
+                        :allow_double_tap
+                        nop
                     """
                 )
             }
+        } else {
+            DoubleTapToLikeLogicLegacyFingerprint.let {
+                it.method.apply {
+                    val index = it.instructionMatches.last().index
+                    val register = getInstruction<OneRegisterInstruction>(index).registerA
+
+                    addInstructionsAtControlFlowLabel(
+                        index,
+                        """
+                            invoke-static { v$register }, $EXTENSION_FILTER->allowDoubleTapToLike(Z)Z
+                            move-result v$register
+                        """
+                    )
+                }
+            }
+        }
+
+        // endregion
+
+        // region Disable vertical swiping.
+
+        // Only touches and mouse wheels see a pager that cannot scroll vertically. Scrolls that the app starts,
+        // such as autoplay going to the next Short, check the layout manager as well and still work.
+        arrayOf(
+            RecyclerViewOnInterceptTouchEventFingerprint,
+            RecyclerViewOnTouchEventFingerprint,
+            RecyclerViewOnGenericMotionEventFingerprint
+        ).forEach { fingerprint ->
+            fingerprint.method.apply {
+                val recyclerViewRegister = getInstruction<TwoRegisterInstruction>(
+                    fingerprint.instructionMatches[2].index
+                ).registerB
+                val moveResultIndex = fingerprint.instructionMatches[4].index
+                val canScrollVerticallyRegister =
+                    getInstruction<OneRegisterInstruction>(moveResultIndex).registerA
+
+                addInstructions(
+                    moveResultIndex + 1,
+                    """
+                        instance-of t0, v$recyclerViewRegister, $REEL_RECYCLER_VIEW_CLASS
+                        if-eqz t0, :not_shorts_pager
+                        invoke-static { v$canScrollVerticallyRegister }, $EXTENSION_FILTER->allowVerticalSwiping(Z)Z
+                        move-result v$canScrollVerticallyRegister
+                        :not_shorts_pager
+                        nop
+                    """
+                )
+            }
+        }
+
+        SwipeRefreshLayoutCanChildScrollUpFingerprint.let {
+            val childField = it.instructionMatches.first().fieldReference
+
+            it.method.addInstructions(
+                0,
+                """
+                    invoke-static { }, $EXTENSION_FILTER->disablePullToRefresh()Z
+                    move-result v0
+                    if-eqz v0, :pull_to_refresh_allowed
+                    iget-object v0, p0, $childField
+                    instance-of v0, v0, $REEL_RECYCLER_VIEW_CLASS
+                    if-eqz v0, :pull_to_refresh_allowed
+                    const/4 v0, 0x1
+                    return v0
+                    :pull_to_refresh_allowed
+                    nop
+                """
+            )
         }
 
         // endregion
@@ -417,11 +494,7 @@ val hideShortsComponentsPatch = patch(
                     invoke-static { p0 }, $EXTENSION_FILTER->filterSequenceResponse(Lcom/google/protobuf/MessageLite;)[B
                     move-result-object v0
                     if-eqz v0, :keep_response
-                    sget-object v1, ${protoDefaultInstance(responseType)}
-                    invoke-static { }, $GET_GENERATED_REGISTRY
-                    move-result-object v2
-                    invoke-static { v1, v0, v2 }, ${parseByteArrayWithRegistryMethodRef.get()!!}
-                    move-result-object v0
+                    ${parseProtoWithRegistry(responseType, "v0", "v1", "v2")}
                     check-cast v0, $responseType
                     return-object v0
                     :keep_response
@@ -432,7 +505,7 @@ val hideShortsComponentsPatch = patch(
             addInstructions(
                 0,
                 """
-                    invoke-static/range { p1 .. p1 }, $filterSequenceResponseMethod
+                    invoke-static { p1 }, $filterSequenceResponseMethod
                     move-result-object p1
                 """
             )

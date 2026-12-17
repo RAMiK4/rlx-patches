@@ -7,9 +7,9 @@
 One patch bundle for **YouTube**, **YouTube Music**, **Instagram** and **X**:
 Morphe and Piko patches, ready-made professional settings and features only RLX has.
 
-[![Latest release](https://img.shields.io/github/v/release/Ramik4/rlx-patches?label=Release&sort=semver&style=for-the-badge&color=FF0040)](https://github.com/Ramik4/rlx-patches/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/RAMiK4/rlx-patches?label=Release&sort=semver&style=for-the-badge&color=FF0040)](https://github.com/RAMiK4/rlx-patches/releases/latest)
 
-<a href="https://morphe.software/add-source?github=Ramik4/rlx-patches&name=RLX%20Patches">Add to Morphe Manager</a>
+<a href="https://morphe.software/add-source?github=RAMiK4/rlx-patches&name=RLX%20Patches">Add to Morphe Manager</a>
 
 </div>
 
@@ -64,7 +64,7 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Save to device**: a downloader for videos, audio, thumbnails and subtitles, with a quality
   picker, a library of the saved videos and an offline player with SponsorBlock (YouTube, off by
   default). Files go to *Download/YouTube*. Settings are in *Downloads*.
-- **Quick download menu** for [YTindir](https://github.com/Ramik4/ytindir) (YouTube and YouTube
+- **Quick download menu** for [YTindir](https://github.com/RAMiK4/ytindir) (YouTube and YouTube
   Music): the download button opens the video's qualities with frame rate, codec and file size,
   audio only (M4A or MP3) and the thumbnail; *Download* queues the marked one in YTindir, *All
   options* opens YTindir's download window with all its settings.
@@ -86,12 +86,12 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 
 ### ⭐ Only in RLX: Instagram and X
 
-- **Glass navigation bar** (Instagram and X, off by default): turns the bottom navigation bar into
+- **Glass navigation bar** (Instagram and X, on by default): turns the bottom navigation bar into
   a floating, translucent glass bar that the feed scrolls behind, blurred on Android 12 and newer.
 - **Missing settings translations**: the Piko settings that Piko has not translated yet are added
   in Russian and Turkish. Piko's own translations are used as soon as Piko has them.
 - The patch version in the settings shows the Piko version and the RLX version, such as
-  *Piko 3.12.0 · RLX 2.6.0*.
+  *Piko 3.12.0 · RLX 2.6.0*, and opens RLX Patches when tapped.
 
 ### 📦 Included from Piko
 
@@ -105,8 +105,8 @@ YouTube, Instagram, Meta or X.
 
 ## 📥 Install
 
-1. <a href="https://morphe.software/add-source?github=Ramik4/rlx-patches&name=RLX%20Patches">Add this RLX Patches</a> repository as a patch source with the link above, or add
-   `https://github.com/Ramik4/rlx-patches` under **Sources → + → Remote**.
+1. <a href="https://morphe.software/add-source?github=RAMiK4/rlx-patches&name=RLX%20Patches">Add this RLX Patches</a> repository as a patch source with the link above, or add
+   `https://github.com/RAMiK4/rlx-patches` under **Sources → + → Remote**.
 2. Patch YouTube, YouTube Music, Instagram or X with the **RLX Patches** source. Morphe Manager shows the
    supported app versions and lets you know when a new RLX release is out.
 

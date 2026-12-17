@@ -149,6 +149,17 @@ public class DisableAutoFeedRefreshPatch {
     }
 
     /**
+     * Search results, which give their search query to the search button of the toolbar.
+     */
+    public interface SearchQueryPage {
+        /**
+         * Gives the search query of the search results to the search button of the toolbar,
+         * as the search results do when they start.
+         */
+        void patch_setSearchQuery();
+    }
+
+    /**
      * Inline playback of the feeds, which plays above the pages.
      */
     public interface InlinePlaybackController {
@@ -199,6 +210,11 @@ public class DisableAutoFeedRefreshPatch {
     private static final String SUBSCRIPTIONS_BROWSE_ID = "FEsubscriptions";
 
     private static final String HISTORY_BROWSE_ID = "FEhistory";
+
+    /**
+     * Prefix of the browse ids of the playlists, also of Watch later and Liked videos.
+     */
+    private static final String PLAYLIST_BROWSE_ID_PREFIX = "VL";
 
     /**
      * Last page shown by the navigation, and its back stack entry.
@@ -309,14 +325,15 @@ public class DisableAutoFeedRefreshPatch {
     /**
      * Injection point.
      *
-     * @param page Browse fragment of the feed. Only the Home and Subscriptions feeds and the watch history
-     *             keep their content, other pages are loaded again as usual.
+     * @param page Browse fragment of the feed. Only the Home and Subscriptions feeds, the watch history
+     *             and the playlists keep their content, other pages are loaded again as usual.
      */
     public static long getFeedExpirationTime(long time, Object page) {
         if (Settings.DISABLE_AUTO_FEED_REFRESH.get() && page instanceof NavigationBar.BrowsePage browsePage) {
             String browseId = browsePage.patch_getBrowseId();
             if (HOME_BROWSE_ID.equals(browseId) || SUBSCRIPTIONS_BROWSE_ID.equals(browseId)
-                    || HISTORY_BROWSE_ID.equals(browseId)) {
+                    || HISTORY_BROWSE_ID.equals(browseId)
+                    || (browseId != null && browseId.startsWith(PLAYLIST_BROWSE_ID_PREFIX))) {
                 Logger.printDebug(() -> "Delaying the feed expiration of: " + browseId);
                 return time + DELAY_MILLIS;
             }
@@ -487,6 +504,10 @@ public class DisableAutoFeedRefreshPatch {
                     transaction.patch_runOnCommit(browsePage::patch_showBrowseId);
                 } else if (pageShown instanceof NavigationBar.SearchResultsPage searchResultsPage) {
                     transaction.patch_runOnCommit(searchResultsPage::patch_showSearchResults);
+                }
+                // Other search results that stopped cleared the search query of the search button.
+                if (pageShown instanceof SearchQueryPage searchQueryPage) {
+                    transaction.patch_runOnCommit(searchQueryPage::patch_setSearchQuery);
                 }
                 PaneFragment paneFragment = (PaneFragment) pageShown;
                 TabsBarState tabsBarState = hiddenPageShown.tabsBarState;

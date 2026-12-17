@@ -22,19 +22,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import app.morphe.extension.shared.Logger;
@@ -42,9 +39,11 @@ import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.innertube.utils.AuthUtils;
 import app.morphe.extension.shared.theme.ThemeUtils;
+import app.morphe.extension.shared.ui.ChoiceGroup;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
+import app.morphe.extension.youtube.patches.utils.PlaylistPageMenuItem;
 import app.morphe.extension.youtube.patches.utils.requests.GetPlaylistsRequest;
 import app.morphe.extension.youtube.patches.utils.requests.PlaylistCleanupRequest;
 import app.morphe.extension.youtube.patches.utils.requests.PlaylistCleanupRequest.Entry;
@@ -59,11 +58,6 @@ import app.morphe.extension.youtube.settings.Settings;
 @SuppressWarnings("unused")
 public final class PlaylistCleanupPatch {
 
-    /**
-     * Playlist pages use the playlist id with this prefix as their browse id.
-     */
-    private static final String PLAYLIST_BROWSE_ID_PREFIX = "VL";
-
     private static final String WATCH_LATER_PLAYLIST_ID = "WL";
 
     /**
@@ -73,17 +67,11 @@ public final class PlaylistCleanupPatch {
 
     private static final int MENU_SEARCH_ID = ResourceUtils.getIdIdentifier("menu_search");
 
-    private static final int MENU_ITEM_ID = View.generateViewId();
-
     /**
-     * Browse id of the page the user is on.
+     * Cleanup item of the action bar menu, shown only while a playlist is open.
      */
-    private static String currentBrowseId = "";
-
-    /**
-     * Cleanup item of the action bar menu that was created last.
-     */
-    private static WeakReference<MenuItem> menuItemRef = new WeakReference<>(null);
+    private static final PlaylistPageMenuItem MENU_ITEM = new PlaylistPageMenuItem(
+            (menuItem, playlistId) -> menuItem.setVisible(playlistId != null && !AuthUtils.isNotLoggedIn()));
 
     /**
      * Only one cleanup runs at a time, as two would remove from the same playlist.
@@ -211,28 +199,17 @@ public final class PlaylistCleanupPatch {
                     return;
                 }
 
-                final int textColor = ThemeUtils.getDialogTextColor();
-                RadioGroup choices = new RadioGroup(context);
-                for (int i = 0; i < playlists.size(); i++) {
-                    RadioButton choice = new RadioButton(context);
-                    choice.setId(i + 1);
-                    choice.setText(playlists.get(i).second);
-                    choice.setTextColor(textColor);
-                    choice.setMinHeight(Dim.dp36);
-                    choices.addView(choice, new RadioGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                }
-                choices.check(1);
-                ScrollView scroll = new ScrollView(context);
-                scroll.addView(choices);
+                ChoiceGroup<Pair<String, String>> choices = ChoiceGroup.list(context);
+                choices.setOptions(playlists, playlist -> playlist.second);
+                choices.setChecked(playlists.get(0));
 
                 new CustomDialog.Builder(context)
                         .setTitle(str("morphe_playlist_cleanup_choose"))
-                        .addContent(scroll)
+                        .addScrollableContent(choices.getView())
                         .setOkButton(() -> {
-                            final int index = choices.getCheckedRadioButtonId() - 1;
-                            if (index >= 0 && index < playlists.size()) {
-                                startCleanup(context, playlists.get(index).first);
+                            Pair<String, String> playlist = choices.getChecked();
+                            if (playlist != null) {
+                                startCleanup(context, playlist.first);
                             }
                         })
                         .setCancelButton()
@@ -251,8 +228,7 @@ public final class PlaylistCleanupPatch {
                 return;
             }
 
-            currentBrowseId = browseId == null ? "" : browseId;
-            updateMenuItem();
+            MENU_ITEM.setBrowseId(browseId);
         } catch (Exception ex) {
             Logger.printException(() -> "setBrowseId failure", ex);
         }
@@ -278,38 +254,25 @@ public final class PlaylistCleanupPatch {
                 return;
             }
 
-            if (menu.findItem(MENU_SEARCH_ID) == null || menu.findItem(MENU_ITEM_ID) != null) {
+            if (menu.findItem(MENU_SEARCH_ID) == null || MENU_ITEM.isAdded(menu)) {
                 return;
             }
 
-            MenuItem menuItem = menu.add(Menu.NONE, MENU_ITEM_ID, Menu.NONE,
-                    str("morphe_playlist_cleanup_menu_item"));
+            MenuItem menuItem = MENU_ITEM.add(menu, Menu.NONE, str("morphe_playlist_cleanup_menu_item"),
+                    PlaylistCleanupPatch::onMenuItemClick);
             menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
-            menuItem.setOnMenuItemClickListener(item -> {
-                onMenuItemClick();
-                return true;
-            });
-            menuItemRef = new WeakReference<>(menuItem);
-            updateMenuItem();
         } catch (Exception ex) {
             Logger.printException(() -> "addMenuItem failure", ex);
         }
     }
 
-    private static void updateMenuItem() {
-        MenuItem menuItem = menuItemRef.get();
-        if (menuItem != null) {
-            menuItem.setVisible(isPlaylistBrowseId(currentBrowseId) && !AuthUtils.isNotLoggedIn());
-        }
-    }
-
     private static void onMenuItemClick() {
-        String browseId = currentBrowseId;
+        String playlistId = MENU_ITEM.getPlaylistId();
         Activity activity = Utils.getActivity();
-        if (!isPlaylistBrowseId(browseId) || activity == null) {
+        if (playlistId == null || activity == null) {
             return;
         }
-        startCleanup(activity, browseId.substring(PLAYLIST_BROWSE_ID_PREFIX.length()));
+        startCleanup(activity, playlistId);
     }
 
     /**
@@ -328,7 +291,8 @@ public final class PlaylistCleanupPatch {
             Utils.runOnMainThread(() -> {
                 if (playlist == null) {
                     Utils.showToastLong(str("morphe_playlist_cleanup_load_failed"));
-                } else if (!playlist.isEditable && !WATCH_LATER_PLAYLIST_ID.equals(playlistId)) {
+                } else if (!playlist.isEditable && !WATCH_LATER_PLAYLIST_ID.equals(playlistId)
+                        && !PlaylistCleanupRequest.LIKED_VIDEOS_PLAYLIST_ID.equals(playlistId)) {
                     Utils.showToastLong(str("morphe_playlist_cleanup_not_editable"));
                 } else if (playlist.entries.isEmpty()) {
                     Utils.showToastShort(str("morphe_playlist_cleanup_empty"));
@@ -347,18 +311,9 @@ public final class PlaylistCleanupPatch {
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
 
-        RadioGroup modes = new RadioGroup(activity);
-        Mode[] values = Mode.values();
-        for (int i = 0; i < values.length; i++) {
-            RadioButton option = new RadioButton(activity);
-            option.setId(i + 1);
-            option.setText(str(values[i].label));
-            option.setTextColor(textColor);
-            option.setMinHeight(Dim.dp36);
-            modes.addView(option, new RadioGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        content.addView(modes);
+        ChoiceGroup<Mode> modes = ChoiceGroup.list(activity);
+        modes.setOptions(List.of(Mode.values()), mode -> str(mode.label));
+        content.addView(modes.getView());
 
         // A label above the field, as its hint is hidden once the field has a value.
         TextView numberLabel = new TextView(activity);
@@ -390,16 +345,21 @@ public final class PlaylistCleanupPatch {
             preview.setText(str("morphe_playlist_cleanup_preview", selection.size(), total));
         };
 
-        modes.setOnCheckedChangeListener((group, checkedId) -> {
-            Mode mode = selectedMode(modes);
-            final int visibility = mode.hasNumber() ? View.VISIBLE : View.GONE;
+        Consumer<Mode> showMode = mode -> {
+            numberLabel.setTag(mode);
+            String numberLabelKey = mode.numberLabel;
+            final int visibility = numberLabelKey != null ? View.VISIBLE : View.GONE;
             numberLabel.setVisibility(visibility);
             number.setVisibility(visibility);
-            if (mode.hasNumber()) {
-                numberLabel.setText(str(mode.numberLabel));
+            if (numberLabelKey != null) {
+                numberLabel.setText(str(numberLabelKey));
                 number.setText(String.valueOf(mode.defaultNumber));
             }
             updatePreview.run();
+        };
+        modes.setOnPicked(mode -> {
+            // Tapping the shown mode again keeps the number that was typed.
+            if (numberLabel.getTag() != mode) showMode.accept(mode);
         });
         number.addTextChangedListener(new TextWatcher() {
             @Override
@@ -415,7 +375,8 @@ public final class PlaylistCleanupPatch {
                 updatePreview.run();
             }
         });
-        modes.check(1);
+        modes.setChecked(Mode.KEEP_FIRST);
+        showMode.accept(Mode.KEEP_FIRST);
 
         new CustomDialog.Builder(activity)
                 .setTitle(str("morphe_playlist_cleanup_menu_item"))
@@ -486,10 +447,9 @@ public final class PlaylistCleanupPatch {
         });
     }
 
-    private static Mode selectedMode(RadioGroup modes) {
-        final int index = modes.getCheckedRadioButtonId() - 1;
-        Mode[] values = Mode.values();
-        return index >= 0 && index < values.length ? values[index] : Mode.KEEP_FIRST;
+    private static Mode selectedMode(ChoiceGroup<Mode> modes) {
+        Mode mode = modes.getChecked();
+        return mode != null ? mode : Mode.KEEP_FIRST;
     }
 
     /**
@@ -525,10 +485,5 @@ public final class PlaylistCleanupPatch {
         // Removing by video removes every entry of the video, also one that is kept.
         selected.removeIf(entry -> entry.setVideoId.isEmpty() && keptVideoIds.contains(entry.videoId));
         return selected;
-    }
-
-    private static boolean isPlaylistBrowseId(String browseId) {
-        return browseId.length() > PLAYLIST_BROWSE_ID_PREFIX.length()
-                && browseId.startsWith(PLAYLIST_BROWSE_ID_PREFIX);
     }
 }

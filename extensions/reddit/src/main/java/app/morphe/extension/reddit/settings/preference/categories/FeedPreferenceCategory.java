@@ -32,21 +32,27 @@ import app.morphe.extension.reddit.patches.HidePeopleAlsoSearchForSectionPatch;
 import app.morphe.extension.reddit.patches.HidePostHeaderElementsPatch;
 import app.morphe.extension.reddit.patches.HideTrendingShelvesPatch;
 import app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch;
+import app.morphe.extension.reddit.patches.HideViewedPostsPatch;
 import app.morphe.extension.reddit.patches.HomeFeedTabsPatch;
 import app.morphe.extension.reddit.patches.KeepFeedPositionPatch;
 import app.morphe.extension.reddit.patches.KeywordFiltersPatch;
+import app.morphe.extension.reddit.patches.RoundedPostCardsPatch;
+import app.morphe.extension.reddit.patches.SavedHomeTabPatch;
 import app.morphe.extension.reddit.patches.ShowFlairsInHomeFeedPatch;
 import app.morphe.extension.reddit.patches.ShowPostTextInFeedPatch;
 import app.morphe.extension.reddit.patches.ShowViewCountPatch;
 import app.morphe.extension.reddit.patches.SnapFeedScrollPatch;
+import app.morphe.extension.reddit.patches.SubredditFiltersPatch;
 import app.morphe.extension.reddit.patches.TabletGridFeedPatch;
 import app.morphe.extension.reddit.settings.Settings;
 import app.morphe.extension.reddit.settings.preference.BooleanSettingPreference;
 import app.morphe.extension.reddit.settings.preference.FlairFiltersPreference;
-import app.morphe.extension.reddit.settings.preference.KeywordFiltersPreference;
+import app.morphe.extension.reddit.settings.preference.HideViewedPostsPreference;
 import app.morphe.extension.reddit.settings.preference.NumberSettingPreference;
+import app.morphe.extension.reddit.settings.preference.RegexFiltersPreference;
 import app.morphe.extension.reddit.settings.preference.SeekBarSettingPreference;
 import app.morphe.extension.reddit.settings.preference.SeenFlairsPreference;
+import app.morphe.extension.reddit.settings.preference.ViewedPostsPreference;
 import app.morphe.extension.shared.settings.preference.CustomDialogListPreference;
 
 @SuppressWarnings("deprecation")
@@ -60,6 +66,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
     public boolean getSettingsStatus() {
         return DisableModernHomePatch.isPatchIncluded() ||
                 HomeFeedTabsPatch.isPatchIncluded() ||
+                SavedHomeTabPatch.isPatchIncluded() ||
                 HideHomeTabsPatch.isPatchIncluded() ||
                 KeepFeedPositionPatch.isPatchIncluded() ||
                 DisableHomeFeedAutoRefreshPatch.isPatchIncluded() ||
@@ -69,6 +76,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 SnapFeedScrollPatch.isPatchIncluded() ||
                 TabletGridFeedPatch.isPatchIncluded() ||
                 FullWidthFeedMediaPatch.isPatchIncluded() ||
+                RoundedPostCardsPatch.isPatchIncluded() ||
                 CollapsedHeadersPatch.isPatchIncluded() ||
                 FeedMediaMaxHeightPatch.isPatchIncluded() ||
                 ShowViewCountPatch.isPatchIncluded() ||
@@ -83,7 +91,9 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 HideCommunityHighlightsPatch.isPatchIncluded() ||
                 ContentTypeFilterPatch.isPatchIncluded() ||
                 FlairFiltersPatch.isPatchIncluded() ||
+                HideViewedPostsPatch.isPatchIncluded() ||
                 KeywordFiltersPatch.isPatchIncluded() ||
+                SubredditFiltersPatch.isPatchIncluded() ||
                 HideAskButtonPatch.isPatchIncluded() ||
                 HidePeopleAlsoSearchForSectionPatch.isPatchIncluded() ||
                 HideAnswersPreviewPatch.isPatchIncluded();
@@ -121,6 +131,13 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
             group.addPreference(new BooleanSettingPreference(
                     context,
                     Settings.DISABLE_HOME_FEED_SWIPE
+            ));
+        }
+
+        if (SavedHomeTabPatch.isPatchIncluded()) {
+            group.addPreference(new BooleanSettingPreference(
+                    context,
+                    Settings.HOME_SAVED_TAB
             ));
         }
 
@@ -205,6 +222,39 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                     context,
                     Settings.FULL_WIDTH_FEED_MEDIA
             ));
+        }
+
+        if (RoundedPostCardsPatch.isPatchIncluded()) {
+            group.addPreference(new BooleanSettingPreference(
+                    context,
+                    Settings.FEED_CARDS
+            ));
+            addIndentedPreference(group, new SeekBarSettingPreference(
+                    context,
+                    Settings.FEED_CARDS_CORNER
+            ));
+            addIndentedPreference(group, new SeekBarSettingPreference(
+                    context,
+                    Settings.FEED_CARDS_SPACING
+            ));
+            addIndentedPreference(group, new BooleanSettingPreference(
+                    context,
+                    Settings.FEED_CARDS_STACKED
+            ));
+            addIndentedPreference(group, new SeekBarSettingPreference(
+                    context,
+                    Settings.FEED_CARDS_STACK_COUNT
+            ));
+            addIndentedPreference(group, new SeekBarSettingPreference(
+                    context,
+                    Settings.FEED_CARDS_STACK_DIM_AMOUNT
+            ));
+            if (RoundedPostCardsPatch.isStackBlurSupported()) {
+                addIndentedPreference(group, new SeekBarSettingPreference(
+                        context,
+                        Settings.FEED_CARDS_STACK_BLUR_AMOUNT
+                ));
+            }
         }
 
         if (CollapsedHeadersPatch.isPatchIncluded()) {
@@ -331,8 +381,17 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
             group.addPreference(new SeenFlairsPreference(context));
         }
 
+        if (HideViewedPostsPatch.isPatchIncluded()) {
+            group.addPreference(new HideViewedPostsPreference(context));
+            group.addPreference(new ViewedPostsPreference(context));
+        }
+
         if (KeywordFiltersPatch.isPatchIncluded()) {
-            group.addPreference(new KeywordFiltersPreference(context));
+            group.addPreference(new RegexFiltersPreference(context, Settings.KEYWORD_FILTERS));
+        }
+
+        if (SubredditFiltersPatch.isPatchIncluded()) {
+            group.addPreference(new RegexFiltersPreference(context, Settings.SUBREDDIT_FILTERS));
         }
     }
 

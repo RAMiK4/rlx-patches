@@ -37,6 +37,8 @@ public class SpoofVideoStreamsPatch {
     }
 
     /**
+     * RLX: the quick download menu resolves its streams with these clients.
+     *
      * @return The clients a download may resolve its stream with, whether spoofing is on.
      */
     public static List<ClientType> getAvailableClients() {

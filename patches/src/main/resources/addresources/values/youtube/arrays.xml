@@ -568,18 +568,10 @@
     <string-array name="morphe_feed_card_layout_entries">
         <item>@string/morphe_video_action_bar_layout_entry_1</item>
         <item>@string/morphe_feed_card_layout_entry_1</item>
-        <item>@string/morphe_feed_card_layout_entry_2</item>
-        <item>@string/morphe_feed_card_layout_entry_3</item>
-        <item>@string/morphe_feed_card_layout_entry_4</item>
-        <item>@string/morphe_feed_card_layout_entry_5</item>
     </string-array>
     <string-array name="morphe_feed_card_layout_entry_values">
         <item>DEFAULT</item>
         <item>CLASSIC</item>
-        <item>CARDS</item>
-        <item>CARDS_WITH_ACTION_BUTTONS</item>
-        <item>CARDS_WITH_AVATAR_GLOW</item>
-        <item>CARDS_WITH_ACTION_BUTTONS_AND_AVATAR_GLOW</item>
     </string-array>
 
     <!-- misc.fix.videoactionbar.restoreOldVideoActionBarPatch -->
@@ -974,6 +966,8 @@
         <item>@string/morphe_change_start_page_entry_news</item>
         <item>@string/morphe_change_start_page_entry_notifications</item>
         <item>@string/morphe_change_start_page_entry_playlists</item>
+        <item>@string/morphe_change_start_page_entry_premium_member_hub</item>
+        <item>@string/morphe_change_start_page_entry_purchases</item>
         <item>@string/morphe_change_start_page_entry_search</item>
         <item>@string/morphe_change_start_page_entry_shopping</item>
         <item>@string/morphe_shorts_title</item>
@@ -982,6 +976,7 @@
         <item>@string/morphe_change_start_page_entry_virtual_reality</item>
         <item>@string/morphe_watch_later</item>
         <item>@string/morphe_change_start_page_entry_your_clips</item>
+        <item>@string/morphe_change_start_page_entry_your_videos</item>
     </string-array>
     <string-array name="morphe_change_start_page_entry_values">
         <item>DEFAULT</item>
@@ -999,6 +994,8 @@
         <item>NEWS</item>
         <item>NOTIFICATIONS</item>
         <item>PLAYLISTS</item>
+        <item>PREMIUM_MEMBER_HUB</item>
+        <item>PURCHASES</item>
         <item>SEARCH</item>
         <item>SHOPPING</item>
         <item>SHORTS</item>
@@ -1007,6 +1004,7 @@
         <item>VIRTUAL_REALITY</item>
         <item>WATCH_LATER</item>
         <item>YOUR_CLIPS</item>
+        <item>YOUR_VIDEOS</item>
     </string-array>
 
     <!-- layout.searchbar.wideSearchbarPatch -->
@@ -1398,6 +1396,18 @@
         <item>TRANSLATED_AND_ORIGINAL</item>
     </string-array>
 
+    <!-- layout.niconicocomments.niconicoCommentsPatch -->
+    <string-array name="morphe_niconico_comments_filter_entries">
+        <item>@string/morphe_niconico_comments_filter_all</item>
+        <item>@string/morphe_niconico_comments_filter_text_only</item>
+        <item>@string/morphe_niconico_comments_filter_emoji_only</item>
+    </string-array>
+    <string-array name="morphe_niconico_comments_filter_entry_values">
+        <item>ALL</item>
+        <item>TEXT_ONLY</item>
+        <item>EMOJI_ONLY</item>
+    </string-array>
+
     <!-- interaction.pictureinpicture.changePipActionsPatch -->
     <string-array name="morphe_pip_action_entries">
         <item>@string/morphe_pip_action_entry_default</item>
@@ -1497,5 +1507,28 @@
         <item>YOUTUBE_MORPHE</item>
         <item>AUTHOR</item>
         <item>TITLE</item>
+    </string-array>
+    <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
+    <string-array name="morphe_glass_player_control_buttons_tint_entries">
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_none</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_blue</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_green</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_purple</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_pink</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_orange</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_cyan</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_custom</item>
+        <item>@string/morphe_glass_player_control_buttons_tint_entry_ambient</item>
+    </string-array>
+    <string-array name="morphe_glass_player_control_buttons_tint_entry_values">
+        <item>none</item>
+        <item>#3EA6FF</item>
+        <item>#2BA640</item>
+        <item>#A970FF</item>
+        <item>#FF4E86</item>
+        <item>#FF8A00</item>
+        <item>#00D4E6</item>
+        <item>custom</item>
+        <item>ambient</item>
     </string-array>
 </resources>

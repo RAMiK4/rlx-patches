@@ -26,11 +26,12 @@ configure<KotlinJvmProjectExtension> {
 
 dependencies {
     // Provided by Morphe Patcher at patch time, or bundled by the patches project.
-    "compileOnly"("app.morphe:morphe-patcher:${version("morphe-patcher")}")
+    "compileOnly"(libs.findLibrary("morphe-patcher").get())
     "compileOnly"("com.github.MorpheApp.smali:smali:${version("smali")}")
     "compileOnly"(libs.findLibrary("morphe-patches-library").get())
     "compileOnly"(libs.findLibrary("guava").get())
-    "compileOnly"("com.github.REAndroid:ARSCLib:a28c6fb2a7")
+    // The resource library of Morphe Patcher (a runtime dependency of the patcher, so not on the compile class path).
+    "compileOnly"("com.github.MorpheApp:ARSCLib:e016e76dcc")
 
     // The imported patches target apps whose oldest supported builds need Android 9 (Instagram)
     // and 10 (X), and are checked against that API, as Piko checks them.

@@ -19,7 +19,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -35,15 +34,21 @@ import androidx.annotation.Nullable;
 import com.google.protobuf.MessageLite;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import app.morphe.extension.music.settings.MusicActivityHook;
 import app.morphe.extension.music.settings.Settings;
+import app.morphe.extension.music.shared.ToolbarButton;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.ButtonRenderer;
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.PivotBarItemRendererBytes;
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.TextRun;
 import app.morphe.extension.shared.innertube.IconOuterClass.YTIconType;
+import app.morphe.extension.shared.patches.ButtonsOrder;
 
 @SuppressWarnings("unused")
 public class NavigationBarPatch {
@@ -76,8 +81,18 @@ public class NavigationBarPatch {
     }
 
     //
-    // Settings button
+    // Downloads and Settings buttons, and the order of the buttons
     //
+
+    /**
+     * Browse id of the native Offline Downloads page.
+     */
+    private static final String DOWNLOADS_BUTTON_BROWSE_ID = "FEmusic_offline";
+
+    /**
+     * Name of the string used as the label of the Downloads button.
+     */
+    private static final String DOWNLOADS_LABEL_STRING_NAME = "morphe_change_start_page_entry_downloads";
 
     private static final boolean SHOW_NAVIGATION_BAR_SETTINGS_BUTTON = Settings.SHOW_NAVIGATION_BAR_SETTINGS_BUTTON.get();
 
@@ -99,30 +114,98 @@ public class NavigationBarPatch {
     private static final String SETTINGS_LABEL_STRING_NAME = "settings";
 
     /**
-     * Injection point.
-     * Adds the Settings button after the other buttons of the navigation bar.
-     *
-     * @param buttons Proto messages of the navigation buttons.
+     * Order of the navigation buttons, as their ids. Empty to keep the order of the server.
      */
-    public static List<Object> addSettingsNavigationButton(List<Object> buttons) {
-        if (!SHOW_NAVIGATION_BAR_SETTINGS_BUTTON) return buttons;
+    private static final List<String> NAVIGATION_BUTTONS_ORDER = ButtonsOrder.parseOrder(Settings.NAVIGATION_BUTTONS_ORDER);
+
+    /**
+     * Navigation buttons seen in the navigation bar, as id and label, in the order they were seen.
+     * Synchronized on itself.
+     */
+    public static final Map<String, String> discoveredNavigationButtons =
+            ButtonsOrder.loadDiscovered(Settings.NAVIGATION_BUTTONS_DISCOVERED);
+
+    /**
+     * Ids of the navigation buttons of the last navigation bar, in their order.
+     */
+    public static volatile List<String> navigationButtons = Collections.emptyList();
+
+    /**
+     * Id and label of a navigation button.
+     */
+    private record NavigationButtonInfo(String id, String label) {}
+
+    /**
+     * Injection point.
+     * Adds the Downloads and Settings buttons after the other buttons of the navigation bar,
+     * and sorts the buttons in the order of the order setting.
+     *
+     * @param buttonFactory The object that holds the list of navigation buttons. Since 9.50 it
+     *                      also creates the navigation button protos.
+     * @param buttons       Proto messages of the navigation buttons.
+     */
+    public static List<Object> addNavigationButtons(Object buttonFactory, List<Object> buttons) {
+        final boolean showDownloads = Settings.SHOW_NAVIGATION_BAR_DOWNLOADS_BUTTON.get();
+        final boolean showSettings = SHOW_NAVIGATION_BAR_SETTINGS_BUTTON;
 
         try {
             List<Object> newButtons = new ArrayList<>(buttons);
-            newButtons.add(createNavigationButton(SETTINGS_BUTTON_BROWSE_ID,
-                    str(SETTINGS_LABEL_STRING_NAME), YTIconType.SETTINGS_VALUE));
+            if (showDownloads) {
+                newButtons.add(createNavigationButton(buttonFactory, DOWNLOADS_BUTTON_BROWSE_ID,
+                        str(DOWNLOADS_LABEL_STRING_NAME), YTIconType.OFFLINE_DOWNLOAD_VALUE));
+            }
+            if (showSettings) {
+                newButtons.add(createNavigationButton(buttonFactory, SETTINGS_BUTTON_BROWSE_ID,
+                        str(SETTINGS_LABEL_STRING_NAME), YTIconType.SETTINGS_VALUE));
+            }
+
+            String[] ids = new String[newButtons.size()];
+            for (int i = 0; i < ids.length; i++) {
+                NavigationButtonInfo info = getNavigationButtonInfo(newButtons.get(i));
+                if (info == null) continue;
+
+                ids[i] = info.id();
+                ButtonsOrder.discover(Settings.NAVIGATION_BUTTONS_DISCOVERED, discoveredNavigationButtons,
+                        info.id(), info.label());
+            }
+            navigationButtons = ButtonsOrder.sort(newButtons, ids, NAVIGATION_BUTTONS_ORDER);
+
             return newButtons;
         } catch (Exception ex) {
-            Logger.printException(() -> "addSettingsNavigationButton failure", ex);
+            Logger.printException(() -> "addNavigationButtons failure", ex);
             return buttons;
         }
     }
 
     /**
-     * Method is modified during patching to create the navigation button proto with the factory of the app.
+     * @param button PivotBarItemRenderer proto of a navigation button.
+     * @return The pivot identifier and the title of the button.
      */
-    @SuppressWarnings("SameParameterValue")
-    private static Object createNavigationButton(String browseId, String label, int iconType) {
+    @Nullable
+    private static NavigationButtonInfo getNavigationButtonInfo(Object button) {
+        if (!(button instanceof MessageLite message)) return null;
+
+        try {
+            PivotBarItemRendererBytes renderer = PivotBarItemRendererBytes.parseFrom(message.toByteArray());
+            if (renderer.getPivotIdentifier().isEmpty()) return null;
+
+            StringBuilder label = new StringBuilder();
+            for (TextRun run : renderer.getTitle().getRunsList()) {
+                label.append(run.getText());
+            }
+            return new NavigationButtonInfo(renderer.getPivotIdentifier(), label.toString());
+        } catch (Exception ex) {
+            Logger.printException(() -> "getNavigationButtonInfo failure", ex);
+            return null;
+        }
+    }
+
+    /**
+     * Method is modified during patching to create the navigation button proto with the factory of the app.
+     * Before 9.50 the factory is static and buttonFactory is not used.
+     */
+    @SuppressWarnings({"SameParameterValue", "unused"})
+    private static Object createNavigationButton(Object buttonFactory, String browseId, String label, int iconType) {
         throw new UnsupportedOperationException();
     }
 
@@ -137,6 +220,8 @@ public class NavigationBarPatch {
         if (!SHOW_NAVIGATION_BAR_SETTINGS_BUTTON || !YTIconType.SETTINGS.name().equals(lastYTNavigationEnumName)) {
             return;
         }
+
+        MusicGlassNavigationBar.settingsButtonCreated(view);
 
         try {
             GestureDetector detector = new GestureDetector(view.getContext(), new GestureDetector.SimpleOnGestureListener() {
@@ -254,11 +339,6 @@ public class NavigationBarPatch {
     private static final int OFFLINE_SETTINGS_MENU_ITEM_ID = ResourceUtils.getIdIdentifier("offline_settings_menu_item");
 
     /**
-     * Order of the menu items of the toolbar, the same as the order of the buttons of the app.
-     */
-    private static final int TOOLBAR_MENU_ITEM_ORDER = 2;
-
-    /**
      * Gear icon of the app, in the style of the other toolbar icons, such as bold icons.
      */
     @Nullable
@@ -279,38 +359,21 @@ public class NavigationBarPatch {
                 toolbarSettingsIcon = icon.getConstantState();
             }
 
-            MenuItem item = menu.findItem(SETTINGS_MENU_ITEM_ID);
-            if (item == null) {
-                item = menu.add(Menu.NONE, SETTINGS_MENU_ITEM_ID, TOOLBAR_MENU_ITEM_ORDER, str(SETTINGS_LABEL_STRING_NAME));
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-            }
-
-            // A view of its own, as menu items have no long press.
-            if (item.getActionView() == null) {
-                Activity activity = Utils.getActivity();
-                if (activity == null) return;
-                item.setActionView(createToolbarSettingsButton(activity));
-            }
-            item.setVisible(true);
+            ToolbarButton.show(menu, SETTINGS_MENU_ITEM_ID, str(SETTINGS_LABEL_STRING_NAME),
+                    NavigationBarPatch::createToolbarSettingsButton);
         } catch (Exception ex) {
             Logger.printException(() -> "showToolbarSettingsButton failure", ex);
         }
     }
 
-    /**
-     * @return The Settings button of the toolbar, made from the layout of the search button so it looks the same.
-     */
     private static View createToolbarSettingsButton(Activity activity) {
-        ImageView button = (ImageView) LayoutInflater.from(activity)
-                .inflate(ResourceUtils.getLayoutIdentifier("search_button"), null);
-        button.setId(SETTINGS_MENU_ITEM_ID);
+        ImageView button = ToolbarButton.create(activity, SETTINGS_MENU_ITEM_ID, str(SETTINGS_LABEL_STRING_NAME));
         Drawable.ConstantState icon = toolbarSettingsIcon;
         if (icon != null) {
             button.setImageDrawable(icon.newDrawable(activity.getResources()));
         } else {
             button.setImageResource(ResourceUtils.getDrawableIdentifier("yt_outline_gear_white_24"));
         }
-        button.setContentDescription(str(SETTINGS_LABEL_STRING_NAME));
         button.setOnClickListener(v -> openSettings(v.getContext(), TOOLBAR_SETTINGS_BUTTON_TAP_OPENS_MORPHE));
         button.setOnLongClickListener(v -> {
             openSettings(v.getContext(), !TOOLBAR_SETTINGS_BUTTON_TAP_OPENS_MORPHE);

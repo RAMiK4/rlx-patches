@@ -9,11 +9,13 @@ package app.morphe.patches.youtube.interaction.nativeplaylistqueue
 
 import app.morphe.patcher.Match
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.validate
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addPatchInterface
 import app.morphe.patcher.util.getReference
 import app.morphe.patches.youtube.misc.playservice.is_21_42_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_49_or_greater
+import app.morphe.patches.youtube.misc.playservice.is_21_51_or_greater
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -85,9 +87,11 @@ internal fun installPlaylistNotification(
         videoId = service.instructionMatches[4].methodReference
     }
     val navigatorType = service.originalClassDef.type
-    check(playerFields.first().definingClass == navigatorType &&
-            playerFields.zipWithNext().all { (parent, child) -> parent.type == child.definingClass }) {
-        "Native playlist queue: current player must belong to the playback service"
+    if (validate) {
+        check(playerFields.first().definingClass == navigatorType &&
+                playerFields.zipWithNext().all { (parent, child) -> parent.type == child.definingClass }) {
+            "Native playlist queue: current player must belong to the playback service"
+        }
     }
 
     val playbackType = installNativeQueueEngine(navigatorType, enumType)
@@ -146,13 +150,14 @@ internal fun installPlaylistNotification(
     installNavigationBridges(navigatorType, service.originalMethod, canNavigate)
     installPlaylistPagingNavigation(navigatorType, wrapperType, enumType, service.originalMethod)
 
-    // Earlier versions expose the service directly. Newer watch navigators can
-    // wrap it while forwarding navigation and capability checks unchanged.
-    // Discover it through its exact native request delegation. It is required
-    // on 21.42; older versions can expose the service without a wrapper.
-    val delegates = playlistServiceDelegateFingerprint(service.originalMethod).matchAllOrNull().orEmpty()
-    check(delegates.size <= 1 && (!is_21_42_or_greater || delegates.size == 1)) {
-        "Native playlist queue: missing or ambiguous playback service delegate"
+    // Earlier versions expose the service directly. Since 21.42 the watch navigator
+    // wraps it while forwarding navigation and capability checks unchanged.
+    // Discover it through its exact native request delegation.
+    // 21.51 removed this navigator, and only the direct navigator below remains.
+    val delegates = if (is_21_42_or_greater && !is_21_51_or_greater) {
+        listOf(playlistServiceDelegateFingerprint(service.originalMethod).match())
+    } else {
+        emptyList()
     }
     delegates.forEach { match ->
         val delegate = match.instructionMatches.first().fieldReference
@@ -244,7 +249,7 @@ internal fun installPlaylistNotification(
         method.addInstructionsAtControlFlowLabel(
             index,
             """
-                invoke-static/range {p0 .. p0}, $EXTENSION_CLASS->$hook($MEDIA_CONTROLS_INTERFACE)Z
+                invoke-static { p0 }, $EXTENSION_CLASS->$hook($MEDIA_CONTROLS_INTERFACE)Z
                 move-result t0
                 if-eqz t0, :native_skip
                 return-void

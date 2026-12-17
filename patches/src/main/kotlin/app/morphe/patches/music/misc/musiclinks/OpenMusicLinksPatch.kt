@@ -12,6 +12,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.addPatchInterface
+import app.morphe.patcher.xml.ResourceXml
 import app.morphe.patcher.xml.XmlElement
 import app.morphe.patches.music.interaction.playlisttracktap.CommandResolverFingerprint
 import app.morphe.patches.music.interaction.playlisttracktap.createQueueAddCommandSmali
@@ -33,7 +34,7 @@ private const val EXTENSION_RESOLVER_INTERFACE =
 @Suppress("unused")
 val openMusicLinksPatch = patch(
     name = "Open other music player links",
-    description = "Opens Spotify, Apple Music and Deezer song, album, artist and playlist links in YouTube Music. " +
+    description = "Opens Spotify, Apple Music, Deezer and TIDAL song, album, artist and playlist links in YouTube Music. " +
         "The links must be turned on in the \"Open by default\" settings of the app. " +
         "Root installation is not supported.",
     // The share menu lists the app for all shared text, including text without a link.
@@ -74,13 +75,8 @@ val openMusicLinksPatch = patch(
         // endregion
 
         resourceXml("AndroidManifest.xml").use { manifest ->
-            manifest.elements("application").first().appendChild("activity") {
-                setAttribute("android:name", EXTENSION_ACTIVITY)
+            manifest.appendActivityWithoutLayout(EXTENSION_ACTIVITY, "@string/morphe_music_open_music_links_share_label") {
                 setAttribute("android:exported", "true")
-                setAttribute("android:label", "@string/morphe_music_open_music_links_share_label")
-                setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
-                setAttribute("android:excludeFromRecents", "true")
-                setAttribute("android:noHistory", "true")
                 // Opens on top of the app with the link instead of bringing YouTube Music forward.
                 setAttribute("android:taskAffinity", "")
 
@@ -124,6 +120,23 @@ val openMusicLinksPatch = patch(
                     }
                 )
 
+                // TIDAL links, such as tidal.com/track/<id> or listen.tidal.com/browse/album/<id>.
+                addIntentFilter(
+                    "android.intent.action.VIEW",
+                    browsable = true,
+                    listOf(
+                        "android:scheme" to "https",
+                        "android:host" to "tidal.com",
+                        "android:host" to "www.tidal.com",
+                        "android:host" to "listen.tidal.com"
+                    ) + listOf("track", "album", "artist", "playlist").flatMap { type ->
+                        listOf(
+                            "android:pathPrefix" to "/$type/",
+                            "android:pathPrefix" to "/browse/$type/"
+                        )
+                    }
+                )
+
                 // Short links. They can also lead to another page, such as a podcast,
                 // which the extension then hands back to the app of the service or the browser.
                 addIntentFilter(
@@ -156,6 +169,20 @@ val openMusicLinksPatch = patch(
                 )
             }
         }
+    }
+}
+
+/**
+ * Adds an activity of the extension that has no layout, and only opens a toast or a dialog.
+ */
+internal fun ResourceXml.appendActivityWithoutLayout(name: String, label: String, block: XmlElement.() -> Unit) {
+    elements("application").first().appendChild("activity") {
+        setAttribute("android:name", name)
+        setAttribute("android:label", label)
+        setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
+        setAttribute("android:excludeFromRecents", "true")
+        setAttribute("android:noHistory", "true")
+        block()
     }
 }
 

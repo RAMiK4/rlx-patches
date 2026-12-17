@@ -27,7 +27,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
 internal object ToolbarLayoutFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.CONSTRUCTOR),
+    name = "<init>",
     filters = listOf(
         resourceLiteral(ResourceType.ID, "toolbar_container"),
         checkCast("Lcom/google/android/apps/youtube/app/ui/actionbar/MainCollapsingToolbarLayout;")
@@ -212,6 +212,38 @@ internal object SearchResultsFragmentOnCreateViewFingerprint : Fingerprint(
     ),
     filters = listOf(
         string("search_cache_key")
+    )
+)
+
+/**
+ * The search page, where the query is typed and the suggestions are shown.
+ */
+internal object SearchFragmentOnCreateViewFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Landroid/view/View;",
+    parameters = listOf(
+        "Landroid/view/LayoutInflater;",
+        "Landroid/view/ViewGroup;",
+        "Landroid/os/Bundle;"
+    ),
+    filters = listOf(
+        string("search-lens-button")
+    )
+)
+
+/**
+ * The page of the downloads, which is not a browse page.
+ */
+internal object DownloadsFragmentOnCreateViewFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Landroid/view/View;",
+    parameters = listOf(
+        "Landroid/view/LayoutInflater;",
+        "Landroid/view/ViewGroup;",
+        "Landroid/os/Bundle;"
+    ),
+    filters = listOf(
+        resourceLiteral(ResourceType.LAYOUT, "downloads_page_fragment_with_constraint_layout")
     )
 )
 

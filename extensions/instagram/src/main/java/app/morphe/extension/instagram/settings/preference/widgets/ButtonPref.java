@@ -28,6 +28,7 @@ import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.instagram.patches.focusLock.FocusLockDialogs;
 import app.morphe.extension.instagram.patches.dm.HiddenChats;
 import app.morphe.extension.instagram.patches.dm.SavedMessagesHook;
+import app.rlx.extension.piko.RlxLinks;
 
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
@@ -125,6 +126,10 @@ public class ButtonPref extends Preference {
 
                     } else if (key.equals("piko_rec_flags_refresh_file")) {
                         RecommendedFlags.downloadRecommendedFlagsFile();
+
+                    } else if (key.equals(Constants.PIKO_PATCH_VERSION_PREFERENCE)) {
+                        // RLX: the line with the Piko and RLX versions opens RLX Patches.
+                        RlxLinks.openRepository(context);
                     }
                 } catch (Exception e) {
                     Utils.showToastShort(e.getMessage());
@@ -177,7 +182,9 @@ public class ButtonPref extends Preference {
                 || key.equals("piko_pref_add_emoji")
                 || key.equals("piko_pref_delete_emoji")
                 || key.equals("view_hidden_chats")
-                || key.equals("view_deleted_messages")));
+                || key.equals("view_deleted_messages")
+                // RLX: the patch version line is a link to RLX Patches.
+                || key.equals(Constants.PIKO_PATCH_VERSION_PREFERENCE)));
     }
 
     private static boolean hasPressedHighlight(String key) {
@@ -228,7 +235,7 @@ public class ButtonPref extends Preference {
             return UI.DRAWABLE_DOWNLOAD_ICON;
         }
         if (key.equals(Constants.PIKO_FRAGMENT_NAV_BTNS)) {
-            return UI.DRAWABLE_STACK_ICON;
+            return UI.DRAWABLE_NAVIGATION_ICON;
         }
         if (key.equals(Constants.PIKO_FRAGMENT_DEV_OPTIONS)) {
             return UI.DRAWABLE_GEAR_ICON;

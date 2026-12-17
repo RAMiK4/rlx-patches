@@ -1,6 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
+ * https://github.com/MorpheApp/morphe-patches/pull/6375
  *
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
@@ -29,6 +30,7 @@ import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.numberOfParameterRegistersLogical
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.shared.layout.comments.hookCommentsInfoButton
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.litho.context.EXTENSION_CONTEXT_INTERFACE
 import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
@@ -55,6 +57,8 @@ import app.morphe.patches.youtube.layout.hide.shelves.hideHorizontalShelvesPatch
 import app.morphe.patches.youtube.layout.hide.updatescreen.hideUpdateScreenPatch
 import app.morphe.patches.youtube.misc.engagement.engagementPanelHookPatch
 import app.morphe.patches.youtube.misc.litho.filter.lithoFilterPatch
+import app.morphe.patches.youtube.misc.litho.rendernext.hookRenderNextSpannableString
+import app.morphe.patches.youtube.misc.litho.rendernext.renderNextHookPatch
 import app.morphe.patches.youtube.misc.litho.node.treeNodeElementHookPatch
 import app.morphe.patches.youtube.misc.navigation.addBrowseIdHook
 import app.morphe.patches.youtube.misc.navigation.addBrowseResponseTabsHook
@@ -164,7 +168,8 @@ val hideLayoutComponentsPatch = patch(
         treeNodeElementHookPatch,
         inclusiveSpanPatch,
         textComponentPatch,
-        lithoSpannableStringPatch
+        lithoSpannableStringPatch,
+        renderNextHookPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)
@@ -610,6 +615,9 @@ val hideLayoutComponentsPatch = patch(
         addSpanFilter(SANITIZE_VIDEO_SUBTITLE_FILTER)
         addSpanFilter(SEARCH_LINKS_FILTER)
         hookElement("$KEYWORD_FILTER->onElementLoaded")
+        hookElement("$VIEW_COUNT_FILTER->onElementLoaded")
+        // The labels of the elements that RenderNext draws are not parts of their own.
+        hookElement("$LAYOUT_COMPONENTS_FILTER->hideVideoLabels")
         hookTreeNodeResult("$COMMENTS_FILTER->hideCommentsFilterBarOptions")
 
         // region hide mix playlists
@@ -631,10 +639,10 @@ val hideLayoutComponentsPatch = patch(
                 addInstructionsAtControlFlowLabel(
                     insertIndex,
                     """
-                        invoke-static/range { p3 .. p3 }, $LAYOUT_COMPONENTS_FILTER->filterMixPlaylists([B)Z
+                        invoke-static { p3 }, $LAYOUT_COMPONENTS_FILTER->filterMixPlaylists([B)Z
                         move-result t0
                         if-eqz t0, :show
-                        invoke-static/range { p2 .. p2 }, $LITHO_FILTER_EXTENSION_CLASS->removeFilteredElementListItem($EXTENSION_CONTEXT_INTERFACE)V
+                        invoke-static { p2 }, $LITHO_FILTER_EXTENSION_CLASS->removeFilteredElementListItem($EXTENSION_CONTEXT_INTERFACE)V
                         move-object/from16 v$returnEmptyComponentRegister, p1   # Required for 19.47
                         goto :return_empty_component
                         :show
@@ -703,7 +711,7 @@ val hideLayoutComponentsPatch = patch(
                 findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID).forEach { index ->
                     addInstructionsAtControlFlowLabel(
                         index,
-                        "invoke-direct/range { p0 .. p0 }, $helperMethod"
+                        "invoke-direct { p0 }, $helperMethod"
                     )
                 }
             }
@@ -780,10 +788,19 @@ val hideLayoutComponentsPatch = patch(
 
         // endregion
 
+        // region hide expandable card of the videos
+
+        hookElement("$LAYOUT_COMPONENTS_FILTER->hideVideoExpandableCard")
+
+        // endregion
+
         // region hide view count and upload time of the cards
 
         // The cards show the view count and the upload time in parts of their own, which are removed from the element.
         hookElement("$LAYOUT_COMPONENTS_FILTER->hideCardMetadataParts")
+
+        // The RenderNext cards show them in the text below the title.
+        hookRenderNextSpannableString(LAYOUT_COMPONENTS_FILTER)
 
         // endregion
 
@@ -801,17 +818,7 @@ val hideLayoutComponentsPatch = patch(
 
         // region hide comments info button
 
-        InformationButtonFingerprint.let {
-            it.method.apply {
-                val checkCastIndex = it.instructionMatches[1].index
-                val viewRegister = getInstruction<OneRegisterInstruction>(checkCastIndex).registerA
-
-                addInstruction(
-                    checkCastIndex + 1,
-                    "invoke-static { v$viewRegister }, $COMMENTS_FILTER->hideCommentsInfoButton(Landroid/view/View;)V"
-                )
-            }
-        }
+        hookCommentsInfoButton("$COMMENTS_FILTER->hideCommentsInfoButton(Landroid/view/View;)V")
 
 
         //endregion
@@ -916,8 +923,7 @@ val hideLayoutComponentsPatch = patch(
 
         if (is_21_11_or_greater) {
             // Hook every controller class, because a server flag chooses which one is used.
-            ShowFloatingMicrophoneButtonParentFingerprint.matchAll().forEach { parent ->
-                val classDef = parent.classDef
+            ShowFloatingMicrophoneButtonParentFingerprint.matchAllClasses().forEach { classDef ->
                 // matchAll, because match(classDef) keeps the first match and returns it for every class.
                 ShowFloatingMicrophoneButtonFingerprint.matchAll(classDef, 1..1)
                     .forEach { it.hideFloatingMicrophoneButton() }
@@ -1040,6 +1046,21 @@ val hideLayoutComponentsPatch = patch(
                         move-result v$sizeRegister
                     """
                 )
+            }
+        }
+
+        // The search results can also show the filter bar as a chip cloud item of the results list.
+        ChipCloudPresenterBindFingerprint.let {
+            it.method.apply {
+                it.instructionMatches.takeLast(2).forEach { match ->
+                    val addViewInstruction = match.getInstruction<FiveRegisterInstruction>()
+
+                    replaceInstruction(
+                        match.index,
+                        "invoke-static { v${addViewInstruction.registerC}, v${addViewInstruction.registerD} }, " +
+                                "$LAYOUT_COMPONENTS_FILTER->hideInSearch(Landroid/widget/FrameLayout;Landroid/view/View;)V"
+                    )
+                }
             }
         }
 
@@ -1169,7 +1190,7 @@ val hideLayoutComponentsPatch = patch(
 
                 addInstruction(
                     0,
-                    "invoke-direct/range { p0 .. p1 }, $helperMethod"
+                    "invoke-direct { p0, p1 }, $helperMethod"
                 )
             }
         }
@@ -1241,7 +1262,7 @@ val hideLayoutComponentsPatch = patch(
                 addInstructions(
                     addItemsIndex,
                     """
-                        invoke-static/range { v$itemsRegister .. v$itemsRegister }, $LAYOUT_COMPONENTS_FILTER->hideFlyoutMenuItems(Ljava/lang/Iterable;)Ljava/lang/Iterable;
+                        invoke-static { v$itemsRegister }, $LAYOUT_COMPONENTS_FILTER->hideFlyoutMenuItems(Ljava/lang/Iterable;)Ljava/lang/Iterable;
                         move-result-object v$itemsRegister
                     """
                 )
@@ -1259,7 +1280,7 @@ val hideLayoutComponentsPatch = patch(
                 addInstructions(
                     streamIndex,
                     """
-                        invoke-static/range { v$itemsRegister .. v$itemsRegister }, $LAYOUT_COMPONENTS_FILTER->hideFlyoutMenuItems(Ljava/lang/Iterable;)Ljava/lang/Iterable;
+                        invoke-static { v$itemsRegister }, $LAYOUT_COMPONENTS_FILTER->hideFlyoutMenuItems(Ljava/lang/Iterable;)Ljava/lang/Iterable;
                         move-result-object v$itemsRegister
                         check-cast v$itemsRegister, Ljava/util/Collection;
                     """

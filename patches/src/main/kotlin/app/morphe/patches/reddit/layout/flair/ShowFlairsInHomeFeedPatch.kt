@@ -52,7 +52,7 @@ val showFlairsInHomeFeedPatch = patch(
             findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID).forEach { returnIndex ->
                 addInstruction(
                     returnIndex,
-                    "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->rememberFlair(Lcom/reddit/domain/model/Link;)V"
+                    "invoke-static { p0 }, $EXTENSION_CLASS->rememberFlair(Lcom/reddit/domain/model/Link;)V"
                 )
             }
         }
@@ -273,7 +273,7 @@ val showFlairsInHomeFeedPatch = patch(
             it.method.addInstructions(
                 returnMatch.index,
                 """
-                    invoke-static/range { v$sectionRegister .. v$sectionRegister }, $EXTENSION_CLASS->showHomeFlair(Ljava/lang/Object;)Ljava/lang/Object;
+                    invoke-static { v$sectionRegister }, $EXTENSION_CLASS->showHomeFlair(Ljava/lang/Object;)Ljava/lang/Object;
                     move-result-object v$sectionRegister
                     check-cast v$sectionRegister, $feedPostType
                 """
@@ -286,7 +286,7 @@ val showFlairsInHomeFeedPatch = patch(
             addInstructions(
                 0,
                 """
-                    invoke-static/range { v$elementsRegister .. v$elementsRegister }, $EXTENSION_CLASS->showHomeFlairs(Ljava/util/List;)Ljava/util/List;
+                    invoke-static { v$elementsRegister }, $EXTENSION_CLASS->showHomeFlairs(Ljava/util/List;)Ljava/util/List;
                     move-result-object v$elementsRegister
                 """
             )
@@ -295,26 +295,34 @@ val showFlairsInHomeFeedPatch = patch(
         // After a feed page is shown, Reddit loads the full posts of the page in the background,
         // and the full posts include the flairs. This secondary fetch is removed for post previews,
         // by a feature flag before 2026.45.0. Keep the fetch, so their flairs are available.
-        val postsToLoadFingerprint = if (is_2026_45_0_or_greater) {
-            PostsToLoadFingerprint
-        } else {
-            PostsToLoadLegacyFingerprint
-        }
-
-        postsToLoadFingerprint.let {
-            val flagMatch = it.instructionMatches.last()
-            val flagRegister = flagMatch.getInstruction<OneRegisterInstruction>().registerA
-
-            it.method.addInstructionsAtControlFlowLabel(
-                flagMatch.index,
-                """
-                    invoke-static { v$flagRegister }, $EXTENSION_CLASS->isPostPreviewSecondaryFetchRemoved(Z)Z
-                    move-result v$flagRegister
-                """
-            )
-        }
+        hookPostPreviewSecondaryFetch(EXTENSION_CLASS)
 
         setExtensionIsPatchIncluded(EXTENSION_CLASS)
+    }
+}
+
+/**
+ * Lets [extensionClass] keep the secondary fetch of the full posts of a feed page,
+ * which Reddit removes for post previews. More patches hook it, and each hook passes the value on.
+ */
+internal fun hookPostPreviewSecondaryFetch(extensionClass: String) {
+    val postsToLoadFingerprint = if (is_2026_45_0_or_greater) {
+        PostsToLoadFingerprint
+    } else {
+        PostsToLoadLegacyFingerprint
+    }
+
+    postsToLoadFingerprint.let {
+        val flagMatch = it.instructionMatches.last()
+        val flagRegister = flagMatch.getInstruction<OneRegisterInstruction>().registerA
+
+        it.method.addInstructionsAtControlFlowLabel(
+            flagMatch.index,
+            """
+                invoke-static { v$flagRegister }, $extensionClass->isPostPreviewSecondaryFetchRemoved(Z)Z
+                move-result v$flagRegister
+            """
+        )
     }
 }
 

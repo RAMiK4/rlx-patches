@@ -186,6 +186,35 @@ private fun MutableMethod.overrideExpandedState() {
     }
 }
 
+/**
+ * The method of the bar's bottom padding (`max(4dp, navigation inset)`): the glass bottom bar composable itself,
+ * or, from X 12.50, a helper of the glass classes that it calls (X uses the helper elsewhere too, so that what is
+ * placed above the bar moves up with it).
+ */
+private fun bottomPaddingMethod(
+    glassClasses: List<ClassDef>,
+    barClass: ClassDef,
+    barMethod: Method,
+): Pair<ClassDef, Method> {
+    if (barMethod.code().count { it.isMathMaxFloat() } == 1) return barClass to barMethod
+    return barMethod
+        .code()
+        .filter { it.opcode == Opcode.INVOKE_STATIC }
+        .mapNotNull { it.methodReferenceOrNull() }
+        .filter { it.definingClass.startsWith(GLASS_PACKAGE) && it.returnType == "F" }
+        .firstNotNullOfOrNull { reference ->
+            val classDef = glassClasses.firstOrNull { it.type == reference.definingClass } ?: return@firstNotNullOfOrNull null
+            classDef.methods
+                .firstOrNull { method ->
+                    method.name == reference.name &&
+                        method.returnType == "F" &&
+                        method.parameterTypes.map(CharSequence::toString) ==
+                        reference.parameterTypes.map(CharSequence::toString) &&
+                        method.code().count { it.isMathMaxFloat() } == 1
+                }?.let { classDef to it }
+        } ?: throw PatchException("Glass bottom bar padding was not found")
+}
+
 /** The glass bottom bar composable: it animates the bar expansion under a fixed label. */
 private fun ClassDef.expansionMethodOrNull(): Method? =
     methods.firstOrNull { method -> method.code().any { it.isString(EXPANSION_ANIMATION_LABEL) } }
@@ -212,11 +241,11 @@ private fun ClassDef.isGlassStylesHolder(): Boolean =
 @Suppress("unused")
 val newXGlassNavigationBarPatch =
     patch(
-        default = false,
+        default = true, // RLX: selected by default (Piko: false)
         name = "NewX: Glass navigation bar",
         description = "Adds an option to use the translucent, blurred glass bottom navigation bar.",
     ) {
-        unsupportedOnMount(default = false)
+        unsupportedOnMount() // RLX: default (Piko: default = false)
         compatibleWith(COMPATIBILITY_NEW_X)
         category("NewX patches")
         dependsOn(newXExtensionPatch)
@@ -265,7 +294,8 @@ val newXGlassNavigationBarPatch =
                     classDef.expansionMethodOrNull()?.let { classDef to it }
                 } ?: throw PatchException("Glass bottom bar composable was not found")
             val expansionGetter = barMethod.expansionStateGetter()
-            mutableMethodOf(barClass.type, barMethod).adjustBottomPadding()
+            val (paddingClass, paddingMethod) = bottomPaddingMethod(glassClasses, barClass, barMethod)
+            mutableMethodOf(paddingClass.type, paddingMethod).adjustBottomPadding()
 
             val stateClass =
                 glassClasses.firstOrNull { it.type == expansionGetter.definingClass }

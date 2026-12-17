@@ -12,17 +12,16 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.NinePatchDrawable;
 import android.graphics.drawable.ShapeDrawable;
@@ -32,10 +31,13 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AbsListView;
+import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.ListPopupWindow;
 import android.widget.PopupWindow;
 
@@ -67,6 +69,7 @@ import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.TranslucentDrawable;
 
 /**
  * Draws the menus of YouTube and YT Music as frosted glass: the bottom sheets (the menu of a video or a song,
@@ -394,6 +397,8 @@ public final class GlassMenusPatch {
                 View view = queue.remove();
                 if (view.getBackground() instanceof ShapeDrawable shape
                         && Color.alpha(shape.getPaint().getColor()) == 255) {
+                    // The panel has no size yet, and a drawable without one does not tell its corner radius.
+                    shape.setBounds(0, 0, Dim.getScreenWidth(), Dim.getScreenWidth());
                     GlassSurface.apply(view, CORNERS_AUTO);
                     return;
                 }
@@ -447,7 +452,9 @@ public final class GlassMenusPatch {
     }
 
     private static boolean isSimilarOpaqueColor(@ColorInt int color, @ColorInt int other) {
-        return isOpaque(color)
+        // The app has a translucent white or black as a menu color, which is not the color of an opaque white
+        // or black button.
+        return isOpaque(color) && isOpaque(other)
                 && Math.abs(Color.red(color) - Color.red(other)) <= COLOR_TOLERANCE
                 && Math.abs(Color.green(color) - Color.green(other)) <= COLOR_TOLERANCE
                 && Math.abs(Color.blue(color) - Color.blue(other)) <= COLOR_TOLERANCE;
@@ -538,6 +545,23 @@ public final class GlassMenusPatch {
 
         @Nullable
         private Drawable blur;
+        /**
+         * The blur replaced on a device with the window blur of One UI. A new blur blurs only from a frame after it is
+         * drawn, so the old one still blurs until then, or the menu is not blurred for a frame.
+         */
+        @Nullable
+        private Drawable oldBlur;
+        private boolean blurDrawn;
+        /**
+         * Size of the blur when it was last checked, on a device with the window blur of One UI.
+         */
+        private int blurWidth;
+        private int blurHeight;
+        /**
+         * Size of the panel on the frame before, on a device with the window blur of One UI.
+         */
+        private int lastPanelWidth;
+        private int lastPanelHeight;
         /**
          * Blurs the app behind the menu while the system does not.
          */
@@ -662,6 +686,11 @@ public final class GlassMenusPatch {
                         windowManager.removeCrossWindowBlurEnabledListener(blurListener);
                     }
                     blur = null;
+                    oldBlur = null;
+                    blurWidth = 0;
+                    blurHeight = 0;
+                    lastPanelWidth = 0;
+                    lastPanelHeight = 0;
                     blurEnabled = false;
                     setBackgroundLayers();
                 }
@@ -677,8 +706,24 @@ public final class GlassMenusPatch {
          * The background of the view: the blur and the tint, drawn within the panel of the menu.
          */
         private void setBackgroundLayers() {
-            List<Drawable> drawables = new ArrayList<>(3);
-            if (blur != null) drawables.add(blur);
+            List<Drawable> drawables = new ArrayList<>(4);
+            for (Drawable drawable : new Drawable[]{oldBlur, blur}) {
+                if (drawable == null) continue;
+                // The blur draws a render node, which only a canvas with hardware acceleration can draw, so it is
+                // left out of a picture of the menu drawn without it, such as the snapshot of a closing menu.
+                drawables.add(new DrawableWrapper(drawable) {
+                    @Override
+                    public void draw(@NonNull Canvas canvas) {
+                        if (!canvas.isHardwareAccelerated()) return;
+                        super.draw(canvas);
+                        if (getDrawable() == blur && oldBlur != null && !blurDrawn) {
+                            blurDrawn = true;
+                            // The old blur stops blurring on the next frame, also if the menu does not change.
+                            view.postInvalidateOnAnimation();
+                        }
+                    }
+                });
+            }
             drawables.add(appBackdrop);
             drawables.add(tint);
             layers = new LayerDrawable(drawables.toArray(new Drawable[0]));
@@ -721,7 +766,22 @@ public final class GlassMenusPatch {
                 if (fillBounds.isEmpty()) continue;
                 host.getLocationInWindow(hostLocation);
                 fillBounds.offset(hostLocation[0] - viewLocation[0], hostLocation[1] - viewLocation[1]);
-                if (!fillBounds.intersect(0, 0, width, height)) continue;
+
+                // Only the part of the fill that is drawn is the panel. A list clips the fills that scroll out of it,
+                // such as the fill of the list of the qualities, which is taller than the sheet in landscape.
+                boolean drawn = true;
+                ViewParent parent = host.getParent();
+                while (drawn && parent instanceof ViewGroup group && group != view) {
+                    if (group.getClipChildren()) {
+                        group.getLocationInWindow(hostLocation);
+                        final int groupLeft = hostLocation[0] - viewLocation[0];
+                        final int groupTop = hostLocation[1] - viewLocation[1];
+                        drawn = fillBounds.intersect(groupLeft, groupTop,
+                                groupLeft + group.getWidth(), groupTop + group.getHeight());
+                    }
+                    parent = group.getParent();
+                }
+                if (!drawn || !fillBounds.intersect(0, 0, width, height)) continue;
 
                 panel.union(fillBounds);
                 final long area = (long) fillBounds.width() * fillBounds.height();
@@ -814,6 +874,49 @@ public final class GlassMenusPatch {
                 removeMenuBackgrounds(anyColor ? view.getRootView() : view);
                 if (scanLitho) hideLithoFills();
                 updatePanel();
+
+                // The window blur of One UI keeps blurring the area the blur had when it was first drawn, so a menu
+                // that grows is blurred only in part, such as the menu of the player when the items of Morphe are
+                // added at its top. The blur is created again when its size changes, and the old one stops blurring
+                // once the new one was drawn. A blur created again on every frame never blurs, so while the size
+                // changes on every frame, such as while the menu is dragged, the old blur is kept until the size stays
+                // the same for a frame.
+                if (blur != null && BlurRegion.isSamsungWindowBlurSupported()) {
+                    if (oldBlur != null && blurDrawn) {
+                        BlurRegion.setBlurRadius(oldBlur, 0);
+                        oldBlur = null;
+                        setBackgroundLayers();
+                    }
+                    final int width = view.getWidth() - panelInsets.left - panelInsets.right;
+                    final int height = view.getHeight() - panelInsets.top - panelInsets.bottom;
+                    final boolean sizeHeld = width == lastPanelWidth && height == lastPanelHeight;
+                    lastPanelWidth = width;
+                    lastPanelHeight = height;
+                    if (width != blurWidth || height != blurHeight) {
+                        final boolean resized = blurWidth > 0 && blurHeight > 0;
+                        if (resized && !sizeHeld) {
+                            // Checked again on the next frame, also if the menu is not drawn again by itself.
+                            view.postInvalidateOnAnimation();
+                        } else {
+                            blurWidth = width;
+                            blurHeight = height;
+                            Drawable newBlur = resized ? BlurRegion.create(view) : null;
+                            if (newBlur != null) {
+                                // A blur not drawn yet does not blur, and the old one still does.
+                                if (oldBlur == null) {
+                                    oldBlur = blur;
+                                } else {
+                                    BlurRegion.setBlurRadius(blur, 0);
+                                }
+                                blurDrawn = false;
+                                blur = newBlur;
+                                setBackgroundLayers();
+                                onBlurEnabledChanged(blurEnabled);
+                                updateCorners(true);
+                            }
+                        }
+                    }
+                }
                 appBackdrop.invalidateIfMoved();
             } catch (Throwable ex) {
                 Logger.printException(() -> "GlassSurface onPreDraw failure", ex);
@@ -859,14 +962,23 @@ public final class GlassMenusPatch {
                     // A frame with the shadow of the menu. The shadow is drawn under the whole menu,
                     // so it would darken the glass.
                     hide(background);
-                } else if (background != null && child.getWidth() >= minWidth) {
-                    // Only fills of the menu, not small views such as buttons or a progress circle.
+                } else if (background != null && child.getWidth() >= minWidth
+                        && (anyColor || !isPushButton(child))) {
+                    // Only fills of the menu, not small views such as a progress circle.
                     if (hideIfMenuColor(background) && findPanel) {
                         panelFills.put(background, child);
                     }
                 }
                 removeMenuBackgrounds(child);
             }
+        }
+
+        /**
+         * A button can be as wide as the menu, and its color can be close to the color of the menu.
+         * Checkable rows, such as a radio button, are also a {@link Button}, but their background is the menu.
+         */
+        private static boolean isPushButton(View view) {
+            return view instanceof Button && !(view instanceof CompoundButton);
         }
 
         /**
@@ -982,7 +1094,7 @@ public final class GlassMenusPatch {
     /**
      * A translucent tint of the app background with rounded corners and a light rim.
      */
-    private static final class GlassDrawable extends Drawable {
+    private static final class GlassDrawable extends TranslucentDrawable {
         private static final float RIM_WIDTH = Dim.dp(1);
 
         float radius;
@@ -1084,20 +1196,6 @@ public final class GlassMenusPatch {
                 outline.setRoundRect(bounds, radius);
             }
             outline.setAlpha(opacityPercent / 100f);
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-        }
-
-        @Deprecated
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
         }
     }
 

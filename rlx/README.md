@@ -141,8 +141,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   *App*, *Miscellaneous*), each with its screens in the order they are declared. RLX keeps them and changes only
   this (`RlxSettingsGroups.kt`, YouTube also `youtube/settings/RlxSettingsLayout.kt`):
   1. *App* is the first section, and *RLX Customizations* its first screen (YouTube and YouTube Music).
-  2. *Downloads* (YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen
-     (from *General*), *Download post images* (from *Feed*), then *Save to device*.
+  2. *Downloads* (YouTube), the last screen of *Content*: the settings of Morphe's *Downloads* screen (which is
+     then left out), *Download post images* (from *Feed*), then *Save to device*.
   3. Screens in no section (such as *Updates* of the YT Morphe builds, which Morphe would show above all sections)
      go to the end of *App*, after *Privacy & links*.
   4. *Video → Audio → Voice over translation* (YouTube): *Voice over translation
@@ -170,6 +170,9 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   *Morphe* (GPLv3 section 7c and 7e). The setting to rename it reads *RLX settings name* and offers
   *Default*, *RLX Settings* (the RLX default), *Morphe Settings*, *Extended*, *RLX* and *Custom*; the
   Morphe names are hidden (arrays in `addresources/values/rlx-shared`, names 5 to 8 in `values/rlx`).
+- **Settings language**: Morphe's *Morphe language* reads *Settings language* (`morphe_language_title` in
+  `rlx-shared`) and is set in RLX Customizations only: the language button next to the search bar of the
+  settings is hidden (`RlxSettingsToolbar`, hooked at the end of Morphe's `setupToolbarMenu`).
 - **Attribution**: the "About" entry of the settings reads *RLX Patches X.Y.Z* and opens the RLX
   about page (`RlxAboutPage`), which names the Morphe Patches base version (GPLv3 section 7b). It is
   built like Morphe's about page and with its page style (`AboutDialogStyle`, which is not public, so
@@ -178,8 +181,9 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   while patching) and name, the version and the Morphe base version (with a *Test build* badge for test
   builds), the patched app and its version, whether a newer RLX release is out (GitHub API,
   once per app start; the update button opens Morphe Manager), links (RLX Patches, YTindir), *Updates* with the
-  switch of the in-app update notice, the credits (Morphe links to Morphe Patches, the only link to Morphe on the
-  page) and the license notice. A tap on the version shows the notes of the latest release (its
+  switch of the in-app update notice, the credits (only two rows: *Morphe* links to Morphe Patches, the only link
+  to Morphe on the page, and *Morphe contributors* opens Morphe's own list of its contributors, by period, with
+  the licenses, as on the Morphe about page; the other credits are in the README) and the license notice. A tap on the version shows the notes of the latest release (its
   Markdown as HTML). The page is HTML written in `RlxAboutPage`, shown in a WebView with Morphe's
   stylesheet; nothing but the latest release is loaded from the network.
 - **Default settings**: every change RLX makes to Morphe's default settings is in
@@ -261,7 +265,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 
 Based on [YaVoT](https://github.com/sashade8-ship-it/morphe-patches-yavot) 1.1.4 by sashade8, with
 work of Jav1x (original patch and Morphe port), anddea (revanced-patches port), MarcaDian (original
-YaVoT add-on) and Ramik4 (RLX). Timing and coordination with Morphe's own voice over translation
+YaVoT add-on) and RAMiK4 (RLX). Timing and coordination with Morphe's own voice over translation
 come from the Dual VoT maintainers; the API client follows vot.js (FOSWLY) and Voice Over
 Translation (ilyhalight). Maintained here as RLX code, not as a subtree.
 
@@ -377,6 +381,9 @@ The renames keep the sources out of the names Morphe and RLX use:
   (where RLX has Morphe's) to `app.crimera.patches.resources`.
 - piko-extension-library is built from source (`:extensions:piko-shared:extension-library`) instead
   of the package of GitHub Packages.
+- Morphe's libraries moved from GitHub Packages (`app.morphe`) to Maven Central (`io.github.morpheapp`): the old
+  names the sources ask for are resolved to the new ones (`settings.gradle.kts`), so their build files stay as
+  imported.
 
 The upstream build files of the patches are not imported: `apps/*/build.gradle.kts` and
 [`apps.gradle.kts`](apps.gradle.kts) build them, [`settings.gradle.kts`](settings.gradle.kts) includes
@@ -390,9 +397,13 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
   stay as imported. All other patches are bundled with Piko's default selection.
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
+- *Glass navigation bar* (Instagram) and *NewX: Glass navigation bar* are selected by default (Piko leaves
+  them unselected), in their patch files, and the Instagram setting is on by default (X's toggles already are).
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
   strings are bundled (`apps.gradle.kts`): it shows the Piko version of `sources.lock` with the RLX
-  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.0*, in every language.
+  version, such as *Patch version: Piko 3.12.0 · RLX 2.6.0*, in every language. A tap on it opens RLX
+  Patches (`app.rlx.extension.piko.RlxLinks`, called from Piko's version row of Instagram and the version
+  footer of the X settings).
 - Strings that Piko's translations do not have yet (Instagram in Russian and Turkish, X in Russian): in
   [`piko-translations/<values-xx>/<app>/strings.xml`](piko-translations), added to Piko's files when the
   strings are bundled (`apps.gradle.kts`), only for keys a file lacks. Piko's own translations win as
@@ -409,6 +420,13 @@ A patches file is built with one Morphe patcher. Before the patches are compiled
 library the same major version and not a newer one. Otherwise the build stops with the list; sync the
 source or merge the Morphe release first. `-PrlxSkipSourcesCheck=true` only warns, for trying out a
 new patcher.
+
+When Morphe moves to a new patcher before a source does, the source can stay if it builds with it and its
+apps patch with it (`validateRlxApk`, the Apps check): `testedWith` in its entry of the lock holds the versions
+RLX tested it with, which the check takes when the versions of the source do not match. Remove it once the
+source builds with them itself. Piko's extensions bundle the Morphe extensions library into Instagram and X
+themselves: they are built with the newest version that has the API Piko is written for
+(`pikoMorpheExtensionsLibrary` in [`settings.gradle.kts`](settings.gradle.kts)), not the version of RLX.
 
 ### Adding a source
 
@@ -427,8 +445,8 @@ in `app.morphe.*` that are not the same as Morphe's.
 - The **Apps check** workflow (`.github/workflows/rlx-apps.yml`) builds the bundle and patches the
   recommended version of each app with Morphe CLI (`--validate`), and lists the patches that fail
   (broken fingerprints) in the summary of the run. The stock APKs are assets of the draft release
-  `source` of the repository that builds the app (`Ramik4/insta-piko`, `Ramik4/x-piko`,
-  `Ramik4/yt-morphe`, `Ramik4/yt-music-morphe`), `.apkm` bundles or `.apk`, found by their version;
+  `source` of the repository that builds the app (`RAMiK4/insta-piko`, `RAMiK4/x-piko`,
+  `RAMiK4/yt-morphe`, `RAMiK4/yt-music-morphe`), `.apkm` bundles or `.apk`, found by their version;
   other apps use the draft release `apks` of this repository. Reading the drafts of another repository needs the secret `APPS_TOKEN` (a fine-grained
   token with "Contents: Read and write" on those repositories). Apps without their APK are skipped.
 
@@ -470,25 +488,35 @@ python3 -m unittest discover -s rlx/scripts
   unchanged); *publish* makes it public and points Morphe Manager to it. When the version of
   `rlx.properties` is already released, it is an RLX-only release and the version is raised by one
   first. The notes are written by [`scripts/release_notes.py`](scripts/release_notes.py), in this order:
-  1. *Based on Morphe Patches X* (the Morphe base version).
-  2. *✨ New features*: the features of every Morphe release since the base of the last RLX release, so
-     also of the Morphe versions RLX did not release (from Morphe's `CHANGELOG.md`; YouTube, then
-     YouTube Music, then the ones of every app); the notes given when the release is started follow.
-     A release based on a stable Morphe release (X.Y.0) lists all of its features (Morphe's notes of
-     the stable release), also those already in earlier RLX releases based on its dev releases.
-     Only the features of a patch (an entry with a scope, such as **YouTube - Navigation bar:** or
-     **Spoof video streams:**): entries without one are about Morphe's own screens (its About dialog,
-     its contributor list). When one of them also changes RLX (the RLX About page uses Morphe's About
-     style), it is given with the notes of the release, or the published notes are kept as they are.
-  3. *🔧 Other improvements*: the heading alone. Fixes are not listed, neither Morphe's (no count, no
-     link) nor RLX's (no pull request titles).
-  4. *🌟 RLX extras*: what RLX adds to Morphe Patches ([`extras.md`](extras.md)), in every release.
-  5. *📥 Install*, without a line on the signature.
-  6. *📱 Supported versions* (from the patches list of the build).
+  1. *Based on Morphe Patches X and Piko Y* (the Morphe base version, the imported Piko version).
+  2. *✨ New features*, in two lists:
+     - **YouTube and YouTube Music**: the features of every Morphe release since the base of the last
+       RLX release, so also of the Morphe versions RLX did not release (from Morphe's `CHANGELOG.md`,
+       without Reddit). A release based on a stable Morphe release (X.Y.0) lists all of its features
+       (Morphe's notes of the stable release), also those already in earlier RLX releases based on its
+       dev releases. The new patches of an app first, then the changes of each patch in one line
+       (*YouTube - Ghost mode: A; b; c*), changes that start alike as one.
+     - **Instagram and X**: the features of every Piko release since the Piko version of the last RLX
+       release (the first release with Piko: of the last stable Piko release and the dev releases after
+       it), from Piko's changelog (`sources/piko/CHANGELOG.md`, copied by each sync). Without the old
+       X app, app versions and changes of Piko's own build.
+
+     The notes given when the release is started follow, then **✓ All other improvements** alone, a
+     label like the two app titles: fixes are not listed, neither Morphe's (no count, no link) nor RLX's
+     (no pull request titles).
+  3. *🌟 RLX extras*: what RLX adds to Morphe Patches ([`extras.md`](extras.md)), in every release.
+  4. *📥 Install*, without a line on the signature.
+  5. *📱 Supported versions* (from the patches list of the build): each app from its recommended version
+     up to the newest one, such as *YouTube 21.35.448 - 21.49.128*.
+
+  With *collapse* of the workflow (off by default), the last three are collapsed on GitHub
+  (`<details>`), so the release fits on the page without *Show more*. The About page of RLX 2.7.5 and
+  later shows them as headings; older versions show the `<details>` and `<summary>` lines as text.
 
   Morphe Manager shows the `description` of `patches-bundle.json` as the notes of the update: the
-  workflow writes the same notes there (`release_notes.py --manager`): the sections as `###`, without a
-  version line (the Manager shows the version, and would show the line as it is) and without *📥 Install*.
+  workflow writes the same notes there (`release_notes.py --manager`): the sections as `###`, none
+  collapsed (the Manager shows Markdown, not HTML), without a version line (the Manager shows the
+  version, and would show the line as it is) and without *📥 Install*.
 
   Drafts of earlier runs are deleted, so there is one draft at most. The tag and the `.mpp` file are
   published before `patches-bundle.json` points to them, so Morphe Manager never gets a link to a
@@ -496,9 +524,8 @@ python3 -m unittest discover -s rlx/scripts
 
 ## Building
 
-Morphe's Gradle plugin and libraries are on GitHub Packages, which needs a GitHub token with
-`read:packages`, as `gpr.user`/`gpr.key` in `~/.gradle/gradle.properties` or as
-`GITHUB_ACTOR`/`GITHUB_TOKEN`. In GitHub Actions the workflow token is used.
+Morphe's Gradle plugin and libraries are on the Gradle Plugin Portal and Maven Central, so no token is
+needed. The Android SDK (platforms 34, 36 and 37) and a JDK 17 for the Gradle toolchain are.
 
 ```sh
 ./gradlew :patches:buildAndroid    # patches/build/libs/rlx-patches-<version>.mpp

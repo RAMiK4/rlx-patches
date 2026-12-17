@@ -55,7 +55,6 @@ import app.morphe.extension.music.patches.lyrics.model.LyricsLine;
 import app.morphe.extension.music.patches.lyrics.model.LyricsTextFormatter;
 import app.morphe.extension.music.patches.lyrics.model.TrackInfo;
 import app.morphe.extension.music.patches.lyrics.romanizers.ScriptDetector;
-import app.morphe.extension.music.patches.lyrics.storage.TrackDuetSwapStore;
 import app.morphe.extension.music.patches.lyrics.ui.GapLineView.GapInterval;
 import app.morphe.extension.music.patches.lyrics.ui.LyricsGlyphMaskCache.ClusterMaskCache;
 import app.morphe.extension.music.patches.lyrics.ui.PlayerLiveLyricsSupport.DotPhase;
@@ -282,6 +281,7 @@ public final class PlayerLiveLyricsView extends View
     private int lastLineSweepIndex = -2;
     private long lastLineClockPos = Long.MIN_VALUE;
     private float lastLineSweepX;
+    private int lastSweepSeekGen = Integer.MIN_VALUE;
 
     private int tintColor(int alpha) {
         return tintRgb(foregroundRgb, alpha);
@@ -328,8 +328,14 @@ public final class PlayerLiveLyricsView extends View
 
         setContentDescription(str("morphe_music_lyrics_player_live_title"));
         setOnClickListener(v -> {
+            if (LyricsPanelInstaller.isLandscape(getContext())) {
+                LyricsPanelInstaller.openFullscreenLyrics();
+                return;
+            }
             if (launchAvailable && !LyricsPanelInstaller.openLyricsTab()) {
-                launchFailedForTrack = true;
+                // Only give up for this track if there was something to open. Otherwise the
+                // Lyrics button can still show up, such as once the action bar is populated.
+                launchFailedForTrack = LyricsPanelInstaller.canOpenLyricsTab();
                 updateLaunchAvailability();
             }
         });
@@ -383,6 +389,16 @@ public final class PlayerLiveLyricsView extends View
         });
     }
 
+    /** Re-tints strips after the cover palette changes. */
+    public static void onTextColorPaletteChanged() {
+        Utils.runOnMainThreadNowOrLater(() -> {
+            for (PlayerLiveLyricsView view : ACTIVE_VIEWS) {
+                view.updateForegroundTint();
+                view.invalidate();
+            }
+        });
+    }
+
     /** Re-evaluates whether tapping the live lyrics strip can open the lyrics panel. */
     public static void refreshLaunchAvailability() {
         Utils.runOnMainThreadNowOrLater(() -> {
@@ -399,6 +415,20 @@ public final class PlayerLiveLyricsView extends View
     }
 
     private void updateForegroundTint() {
+        final int resolvedRgb = LyricsBackgroundStyle.keepsAppTextColor(false)
+                ? appForegroundRgb()
+                : LyricsBackgroundStyle.resolveSurfaceTextColor(false) & 0x00FFFFFF;
+        if (defaultForegroundRgb != resolvedRgb) {
+            defaultForegroundRgb = resolvedRgb;
+            foregroundRgb = cachedLineIndex >= 0 ? activeForegroundRgb(cachedLineIndex) : resolvedRgb;
+            invalidate();
+        }
+        textPaint.setColor(tintColor(SUNG_BASE_ALPHA));
+        chevronPaint.setColor(tintRgb(defaultForegroundRgb, CHEVRON_BASE_ALPHA));
+    }
+
+    /** The most opaque text colour of the sibling player views, or white if there is none. */
+    private int appForegroundRgb() {
         int resolvedRgb = 0xFFFFFF;
         if (getParent() instanceof ViewGroup parent) {
             int bestAlpha = -1;
@@ -417,20 +447,12 @@ public final class PlayerLiveLyricsView extends View
                 }
             }
         }
-        if (defaultForegroundRgb != resolvedRgb) {
-            defaultForegroundRgb = resolvedRgb;
-            foregroundRgb = cachedLineIndex >= 0 ? activeForegroundRgb(cachedLineIndex) : resolvedRgb;
-            invalidate();
-        }
-        textPaint.setColor(tintColor(SUNG_BASE_ALPHA));
-        chevronPaint.setColor(tintRgb(defaultForegroundRgb, CHEVRON_BASE_ALPHA));
+        return resolvedRgb;
     }
 
     private int activeForegroundRgb(int lineIndex) {
         if (duetPlan == null) {
-            TrackInfo track = LyricsManager.getInstance().getCurrentTrack();
-            duetPlan = LyricsDuetColors.activePlanFor(
-                    currentLyrics, TrackDuetSwapStore.isSwapped(track));
+            duetPlan = LyricsDuetColors.activePlanFor(currentLyrics);
         }
         int duet = duetPlan.colorForLine(lineIndex);
         return duet != 0 ? (duet & 0x00FFFFFF) : defaultForegroundRgb;
@@ -448,7 +470,8 @@ public final class PlayerLiveLyricsView extends View
         if (!isLiveLyricsEnabled()) {
             return;
         }
-        final boolean available = !launchFailedForTrack && LyricsPanelInstaller.canOpenLyricsTab();
+        final boolean available = LyricsPanelInstaller.isLandscape(getContext())
+                || (!launchFailedForTrack && LyricsPanelInstaller.canOpenLyricsTab());
         if (launchAvailable != available || isClickable() != available) {
             launchAvailable = available;
             setClickable(available);
@@ -623,6 +646,13 @@ public final class PlayerLiveLyricsView extends View
     @Override
     public void onPlaybackStateChanged(boolean playing) {
         updateFrameLoop();
+        invalidate();
+    }
+
+    @Override
+    public void onExplicitSeek(long lyricPositionMs) {
+        resetLineSweepGuard();
+        pendingInitialScroll = true;
         invalidate();
     }
 
@@ -1155,8 +1185,12 @@ public final class PlayerLiveLyricsView extends View
                         totalTextWidth, positionMs, lineIsRtl)
                 : (lineIsRtl ? 0f : totalTextWidth);
         if (hasWordSweep) {
-            final boolean playing = LyricsManager.getInstance().isPlaying();
-            final boolean sameLine = lastLineSweepIndex == lineIndex;
+            final LyricsManager manager = LyricsManager.getInstance();
+            final boolean playing = manager.isPlaying();
+            final int seekGen = manager.getExplicitSeekGeneration();
+            final boolean explicitSeek = lastSweepSeekGen != Integer.MIN_VALUE && seekGen != lastSweepSeekGen;
+            lastSweepSeekGen = seekGen;
+            final boolean sameLine = !explicitSeek && lastLineSweepIndex == lineIndex;
             final boolean realBackwardSeek = positionMs < lastLineClockPos - 600L;
             if (!sameLine || !playing || realBackwardSeek) {
                 lastLineSweepIndex = lineIndex;
