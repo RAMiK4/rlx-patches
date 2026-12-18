@@ -26,12 +26,15 @@ import app.rlx.extension.piko.RlxDefaultSettings;
 public final class RlxDefaults {
 
     /** Raise when the defaults change: settings that are not saved yet get the new ones once. */
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     /** The file of Morphe's {@code Setting.preferences}. */
     static final String PREFERENCES = "morphe_prefs";
 
     private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
+
+    /** Earlier RLX defaults of settings that now have Piko's default: see {@link RlxDefaultSettings}. */
+    private static final Map<String, Object> REPLACED = new LinkedHashMap<>();
 
     static {
         // Navigation bar: Home, Explore, Messages, Notifications, and Profile in the place of Grok.
@@ -56,7 +59,6 @@ public final class RlxDefaults {
 
         // Appearance
         DEFAULTS.put("newx.theme.dark_style", "material");
-        DEFAULTS.put("newx.appearance.disable_blur", true);
 
         // Timeline and posts
         DEFAULTS.put("newx.timeline.hide_add_tab_button", true);
@@ -69,6 +71,9 @@ public final class RlxDefaults {
         DEFAULTS.put("newx.content.inline_download.video_quality", "ask");
         DEFAULTS.put("newx.content.media_picker_thumbnails", false);
 
+        // Blur effects on again (Piko's default), RLX 2.7.6 and earlier turned them off.
+        REPLACED.put("newx.appearance.disable_blur", true);
+
         // Debug tools off
         DEFAULTS.put("newx.advanced.debug_tools.server_logging", false);
         DEFAULTS.put("newx.content.browse_tweet_object", false);
@@ -78,6 +83,6 @@ public final class RlxDefaults {
     }
 
     public static void apply(Context context) {
-        RlxDefaultSettings.apply(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE), VERSION, DEFAULTS);
+        RlxDefaultSettings.apply(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE), VERSION, DEFAULTS, REPLACED);
     }
 }

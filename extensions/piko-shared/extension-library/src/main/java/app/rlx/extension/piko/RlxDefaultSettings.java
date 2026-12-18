@@ -32,11 +32,26 @@ public final class RlxDefaultSettings {
      *                ones once.
      * @param defaults Boolean, String or Set of String values.
      */
-    @SuppressWarnings("unchecked")
     public static void apply(SharedPreferences preferences, int version, Map<String, Object> defaults) {
+        apply(preferences, version, defaults, null);
+    }
+
+    /**
+     * @param replaced Earlier RLX defaults of settings that now have Piko's default: a setting that
+     *                 still has its earlier RLX default goes back to Piko's default, once.
+     */
+    @SuppressWarnings("unchecked")
+    public static void apply(SharedPreferences preferences, int version, Map<String, Object> defaults,
+                             Map<String, Object> replaced) {
         try {
             if (preferences.getInt(VERSION_KEY, 0) >= version) return;
             SharedPreferences.Editor editor = preferences.edit();
+            if (replaced != null) {
+                Map<String, ?> saved = preferences.getAll();
+                for (Map.Entry<String, Object> entry : replaced.entrySet()) {
+                    if (entry.getValue().equals(saved.get(entry.getKey()))) editor.remove(entry.getKey());
+                }
+            }
             for (Map.Entry<String, Object> entry : defaults.entrySet()) {
                 String key = entry.getKey();
                 if (preferences.contains(key)) continue;

@@ -7,6 +7,14 @@ per patch. One line each, "* **App:** Text" or "* **App - Patch:** Text". Featur
 features of the next release under its version.
 -->
 
+## 2.7.7
+
+### Features
+
+* **Instagram:** Play Store updates disabled, so the official app does not replace the patched one
+* **X:** Play Store updates disabled, so the official app does not replace the patched one
+* **X:** Blur effects on by default
+
 ## 2.7.6
 
 ### Features

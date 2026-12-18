@@ -8,7 +8,8 @@ Applied by `RlxDefaults` of each app (`extensions/instagram/src/main/java/app/rl
 Piko's settings patch of the app), with `app.rlx.extension.piko.RlxDefaultSettings`. They hold the settings of
 the export that differ from Piko's defaults. Each is applied once, on the first start of a build that has it,
 and only if the setting is not saved yet: what the user changed is kept. Raise `VERSION` there when the
-defaults change. Because they are in the patches, they apply to every app patched with RLX Patches, in
+defaults change. A default RLX gives up goes to `REPLACED`: a setting that still has it goes back to
+Piko's default once (X: *Disable blur effects*, on until RLX 2.7.6). Because they are in the patches, they apply to every app patched with RLX Patches, in
 Morphe Manager too.
 
 - **Instagram** (Piko settings `piko_settings`): also Instagram's own dark theme

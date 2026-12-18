@@ -15,6 +15,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.resource.ResourceType
 import app.crimera.patches.resources.addAppResources
 import app.crimera.patches.resources.addResourcesPatch
+import app.rlx.patches.piko.disablePlayStoreUpdatesPatch
 import app.morphe.patcher.resource.resourceId
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
@@ -26,6 +27,8 @@ internal val newXSettingsPatch =
             newXExtensionPatch,
             newXSettingsResourcePatch,
             addResourcesPatch,
+            // RLX: no Play Store updates.
+            disablePlayStoreUpdatesPatch,
         )
 
         execute {

@@ -397,6 +397,9 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
   stay as imported. All other patches are bundled with Piko's default selection.
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
+- Morphe's universal *Disable Play Store updates* is always applied to Instagram and X: the settings patch of
+  each app (`SettingsPatch.kt`) depends on it (`app.rlx.patches.piko.disablePlayStoreUpdatesPatch` in
+  `apps/piko-common`, looked up in the patches file). A universal patch cannot be selected by default.
 - *Glass navigation bar* (Instagram) and *NewX: Glass navigation bar* are selected by default (Piko leaves
   them unselected), in their patch files, and the Instagram setting is on by default (X's toggles already are).
 - Piko's settings keep the Piko name. Only the patch version line of its settings is changed when the
