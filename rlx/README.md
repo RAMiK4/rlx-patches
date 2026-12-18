@@ -515,6 +515,11 @@ python3 -m unittest discover -s rlx/scripts
        it), from Piko's changelog (`sources/piko/CHANGELOG.md`, copied by each sync). Without the old
        X app, app versions and changes of Piko's own build.
 
+     RLX's own new features of the releases since the last one ([`features.md`](features.md)) are in
+     the two lists too. With *since* of the workflow (a release tag such as `v2.6.0`), all three lists
+     start at that release instead of the last one, so a release can repeat the features of the one
+     before it.
+
      The notes given when the release is started follow, then **✓ All other improvements** alone, a
      label like the two app titles: fixes are not listed, neither Morphe's (no count, no link) nor RLX's
      (no pull request titles).

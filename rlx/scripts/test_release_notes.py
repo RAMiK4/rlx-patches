@@ -102,6 +102,22 @@ class FeaturesTest(unittest.TestCase):
 
 
 class CondenseTest(unittest.TestCase):
+    def test_rlx_features(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "rlx"))
+            with open(os.path.join(root, "rlx", "features.md"), "w", encoding="utf-8") as f:
+                f.write("# RLX features\n\n## 2.7.7\n\n### Features\n\n* **X:** Later\n\n"
+                        "## 2.7.6\n\n### Features\n\n* **Instagram:** Add a theme setting\n"
+                        "* **YouTube:** Add a button\n\n## 2.7.5\n\n### Features\n\n* **X:** Earlier\n")
+            old, release_notes.ROOT = release_notes.ROOT, root
+            try:
+                self.assertEqual(release_notes.rlx_features("2.7.6", "2.7.5"),
+                                 (["**YouTube:** Add a button"], ["**Instagram:** Add a theme setting"]))
+                self.assertEqual(release_notes.rlx_features("2.7.6", "2.6.0")[1],
+                                 ["**Instagram:** Add a theme setting", "**X:** Earlier"])
+            finally:
+                release_notes.ROOT = old
+
     def test_one_line_per_patch(self):
         self.assertEqual(release_notes.condense([
             "**YouTube Music:** Add `Casting` patch",

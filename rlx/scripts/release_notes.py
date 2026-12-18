@@ -4,7 +4,7 @@ Release notes of an RLX Patches release, written to stdout. Run from the root of
 commit that is released (with its patches-list.json).
 
 Environment: VERSION (RLX version), MORPHE (the Morphe base version), PREVIOUS_TAG (the last RLX release,
-empty for the first one), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
+empty for the first one; an earlier release lists the new features since that one), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
 the last three sections on GitHub).
 
 With --manager: the notes for Morphe Manager (the "description" of patches-bundle.json): the sections as
@@ -18,6 +18,7 @@ Layout (see rlx/README.md, "Release notes"):
                               release, so also of the Morphe versions RLX did not release. Instagram and X:
                               the Piko features since the Piko version of the last RLX release (the first
                               release with Piko: since the Piko release before its last stable one).
+                              With both: RLX's own new features since the last RLX release (rlx/features.md).
                               The changes of one patch in one line.
                               Last, "✓ All other improvements" alone, as a label like the app lists:
                               fixes are not listed, neither Morphe's nor RLX's.
@@ -36,6 +37,8 @@ import sys
 
 ROOT = os.getcwd()
 
+# RLX's own new features, by RLX release.
+RLX_FEATURES = os.path.join("rlx", "features.md")
 # Piko's changelog, copied with each Piko sync (rlx/scripts/import_source.py).
 PIKO_CHANGELOG = os.path.join("rlx", "sources", "piko", "CHANGELOG.md")
 # The apps of Piko that RLX imports, as Piko's changelog names them, and as RLX names them.
@@ -195,6 +198,22 @@ def merge_similar(texts):
     return merged
 
 
+def rlx_features(version, previous):
+    """RLX's own new features of the RLX releases after `previous` up to `version`, as (YouTube and
+    YouTube Music, Instagram and X)."""
+    youtube, piko = [], []
+    if not os.path.exists(os.path.join(ROOT, RLX_FEATURES)):
+        return youtube, piko
+    for release, section in changelog(RLX_FEATURES):
+        if version and key(release) > key(version) or previous and key(release) <= key(previous):
+            continue
+        for entry in feature_entries(section):
+            target = piko if app_order(split(entry)[0]) >= 3 else youtube
+            if entry not in target:
+                target.append(entry)
+    return youtube, piko
+
+
 def condense(entries):
     """One line per patch ("**YouTube - Ghost mode:** A; b; c"), the patches of an app alphabetically after
     its new patches ("**YouTube:** Add `X` patch", one per line)."""
@@ -262,8 +281,9 @@ def main():
         based += f" and **Piko {piko}**"
     lines = [based, ""]
 
-    youtube = condense(features(morphe, previous))
-    instagram = condense(piko_features(piko, piko_version(start) if start else None))
+    own_youtube, own_piko = rlx_features(os.environ.get("VERSION"), start.lstrip("v") if start else None)
+    youtube = condense(features(morphe, previous) + own_youtube)
+    instagram = condense(piko_features(piko, piko_version(start) if start else None) + own_piko)
     lines += ["## ✨ New features", ""]
     for title, new in (("YouTube and YouTube Music", youtube), ("Instagram and X", instagram)):
         if new and instagram:  # Without Piko features, the list needs no title.
