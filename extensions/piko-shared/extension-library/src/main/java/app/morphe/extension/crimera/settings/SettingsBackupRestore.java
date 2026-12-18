@@ -142,8 +142,14 @@ public final class SettingsBackupRestore {
         // Contributed setting nodes (including the hidden download folder URIs and the filename
         // template) only exist once the registry has built its settings, and the backup exports
         // whatever Setting instances are loaded. load() is idempotent.
-        SettingsRegistry.load();
-        host().prepareBackup();
+        // RLX: a store that fails to load must not crash the app (X went back to its home screen);
+        // the file picker still opens.
+        try {
+            SettingsRegistry.load();
+            host().prepareBackup();
+        } catch (Throwable throwable) {
+            SettingsLog.exception(() -> "Could not load every setting for the backup", throwable);
+        }
     }
 
     private static SettingsHost host() {

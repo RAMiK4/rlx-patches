@@ -402,4 +402,8 @@
     <string name="piko_rec_flag_80122_1_desc" formatted="false">"Установите 100 для максимального качества WebP, когда Instagram создаёт временную копию фото из галереи для личного сообщения. Действует только при включённом igd_webp_device_gallery."</string>
     <string name="piko_rec_flag_55416_1_name" formatted="false">"Сжатие загрузок HEIC"</string>
     <string name="piko_rec_flag_55416_1_desc" formatted="false">"Установите 100 для максимального качества обычных загрузок HEIC."</string>
+    <string name="piko_rlx_theme_title">Тема</string>
+    <string name="piko_rlx_theme_system">Как в системе</string>
+    <string name="piko_rlx_theme_light">Светлая</string>
+    <string name="piko_rlx_theme_dark">Тёмная</string>
 </resources>

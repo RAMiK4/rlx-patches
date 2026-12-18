@@ -72,4 +72,8 @@
     <string name="piko_rec_flag_110097_5_name" formatted="false">"DM çıkartma butonunu + menüsüne taşı"</string>
     <string name="piko_rec_flag_87754_2_name" formatted="false">"DM + menüsünde çizim aracını göster"</string>
     <string name="piko_rec_flag_87754_2_desc" formatted="false">"Çizim aracını kaldırmak için devre dışı bırakın. Menü boşsa + butonu kaybolur"</string>
+    <string name="piko_rlx_theme_title">Tema</string>
+    <string name="piko_rlx_theme_system">Sistem varsayılanı</string>
+    <string name="piko_rlx_theme_light">Açık</string>
+    <string name="piko_rlx_theme_dark">Koyu</string>
 </resources>

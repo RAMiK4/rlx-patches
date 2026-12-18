@@ -8,6 +8,7 @@ import app.crimera.patches.newx.utils.Constants.SETTINGS_HOST_DESCRIPTOR
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.common.scopedMatchAll
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.literal
 import app.morphe.patcher.patch.patch
@@ -41,6 +42,12 @@ internal val newXSettingsPatch =
             insertSettingsStartupHook(
                 method = newXInitHook.fingerprint.method,
                 hostInstallDescriptor = SETTINGS_HOST_INSTALL_DESCRIPTOR,
+            )
+
+            // RLX: the RLX default settings, before any setting is loaded.
+            newXInitHook.fingerprint.method.addInstruction(
+                0,
+                "invoke-static/range {p0 .. p0}, Lapp/rlx/extension/newx/RlxDefaults;->apply(Landroid/content/Context;)V",
             )
         }
     }

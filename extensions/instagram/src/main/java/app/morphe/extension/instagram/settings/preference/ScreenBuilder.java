@@ -735,6 +735,8 @@ public class ScreenBuilder {
     }
 
     private void buildAppearanceSection() {
+        // RLX: Instagram's own theme (system, light or dark).
+        addPreference(new app.rlx.extension.instagram.RlxDarkThemePreference(context));
         if (SettingsStatus.canChangeAppIcon(context)) {
             addPreference(new AppIconPreference(context));
         }
