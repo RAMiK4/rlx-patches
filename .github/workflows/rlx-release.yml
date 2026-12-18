@@ -21,6 +21,10 @@ on:
         description: "Extra release notes (optional, Markdown)"
         type: string
         default: ""
+      since:
+        description: "List the new features since this earlier release instead of the last one (optional, such as v2.6.0)"
+        type: string
+        default: ""
       collapse:
         description: "Collapse RLX extras, Install and Supported versions in the GitHub notes"
         type: boolean
@@ -80,6 +84,11 @@ jobs:
           fi
           morphe="$(sed -n 's/^version *= *//p' gradle.properties | tr -d '[:space:]')"
           previous_tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          since="${{ inputs.since }}"
+          if [[ -n "$since" ]]; then
+            git rev-parse -q --verify "refs/tags/$since" >/dev/null || { echo "::error::No release $since"; exit 1; }
+            previous_tag="$since"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "morphe=$morphe" >> "$GITHUB_OUTPUT"
           echo "previous_tag=$previous_tag" >> "$GITHUB_OUTPUT"
