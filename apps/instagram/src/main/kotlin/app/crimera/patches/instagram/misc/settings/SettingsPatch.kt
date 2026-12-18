@@ -36,6 +36,7 @@ import app.crimera.patches.common.parameterRegisterStart
 import app.crimera.patches.instagram.utils.Constants.SSTS_DESCRIPTOR
 import app.crimera.patches.instagram.utils.enableSettings
 import app.crimera.utils.InitMethod
+import app.rlx.patches.piko.disablePlayStoreUpdatesPatch
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -129,6 +130,8 @@ val settingsPatch =
             instagramButtonEntity,
             developerOptionsEntity,
             addResourcesPatch,
+            // RLX: no Play Store updates.
+            disablePlayStoreUpdatesPatch,
         )
         execute {
             addAppResources("piko-shared")
