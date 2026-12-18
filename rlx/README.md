@@ -409,6 +409,20 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   strings are bundled (`apps.gradle.kts`), only for keys a file lacks. Piko's own translations win as
   soon as a sync brings them, and its files stay as imported. Strings Piko has translated since can
   be removed from these files.
+- The RLX default settings of Instagram and X (`app.rlx.extension.instagram.RlxDefaults`,
+  `app.rlx.extension.newx.RlxDefaults`, see [`piko-defaults`](piko-defaults)): called first in the
+  `Application.onCreate` of the app, a hook in Piko's settings patch of each app (`SettingsPatch.kt`).
+  X also gets *Reset to RLX defaults* under *Backup and restore* (`app.rlx.extension.newx.RlxResetSettingsAction`,
+  registered in Piko's `BuiltInSettings.java`). Strings Piko does not have at all go into
+  `piko-translations/values/<app>/strings.xml` (English) and the translations next to it.
+- Instagram: *Appearance → Theme* sets Instagram's own theme (system, light or dark;
+  `app.rlx.extension.instagram.RlxDarkThemePreference`, one line in Piko's `ScreenBuilder.java`), and a
+  *Piko settings* row sits at the top of Instagram's own settings (`app.rlx.extension.instagram.RlxSettingsEntry`,
+  a hook on `SettingsScreenFragment.onCreateView` in Piko's settings patch, with the fingerprint in
+  `apps/instagram/.../app/rlx/patches/instagram/SettingsEntry.kt`).
+- Piko's backup and restore of the settings catch every error of the settings actions and of loading the
+  settings before a backup (`SettingsRenderer.java`, `SettingsBackupRestore.java`): an error showed X's home
+  screen.
 - The ProGuard rules of Piko's extensions: [`sources/piko/proguard-rules.pro`](sources/piko/proguard-rules.pro).
 - Only the Instagram and NewX patches of Piko are imported, not those of the old X versions.
 

@@ -570,4 +570,9 @@
     <string name="piko_newx_bookmark_folders_sort_oldest">Сначала старые</string>
     <string name="piko_newx_bookmark_folders_move_up">Переместить вверх</string>
     <string name="piko_newx_bookmark_folders_move_down">Переместить вниз</string>
+    <string name="piko_newx_rlx_reset_title">Сбросить настройки</string>
+    <string name="piko_newx_rlx_reset_summary">Вернуть все настройки к значениям по умолчанию</string>
+    <string name="piko_newx_rlx_reset_confirm">Все настройки патчей вернутся к значениям по умолчанию, X перезапустится. Папки закладок сохранятся.</string>
+    <string name="piko_newx_rlx_reset_button">Сбросить</string>
+    <string name="piko_newx_rlx_reset_failed">Не удалось сбросить настройки</string>
 </resources>

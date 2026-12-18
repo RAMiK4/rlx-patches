@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RLX strings of the X settings (not in Piko). -->
+<resources>
+    <string name="piko_newx_rlx_reset_title">Reset settings</string>
+    <string name="piko_newx_rlx_reset_summary">Set all settings back to their defaults</string>
+    <string name="piko_newx_rlx_reset_confirm">All settings of the patches are set back to their defaults and X restarts. Bookmark folders are kept.</string>
+    <string name="piko_newx_rlx_reset_button">Reset</string>
+    <string name="piko_newx_rlx_reset_failed">Could not reset the settings</string>
+</resources>

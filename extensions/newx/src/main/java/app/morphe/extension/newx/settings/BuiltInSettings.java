@@ -43,6 +43,15 @@ final class BuiltInSettings {
                 200,
                 "Lapp/morphe/extension/crimera/settings/SettingsBackupRestore$RestoreAction;"
         );
+        // RLX: reset to the default settings.
+        registerAction(
+                BACKUP_RESTORE_GROUP_ID,
+                "newx.advanced.backup_restore.rlx_reset",
+                "piko_newx_rlx_reset_title",
+                "piko_newx_rlx_reset_summary",
+                300,
+                "Lapp/rlx/extension/newx/RlxResetSettingsAction;"
+        );
     }
 
     /**

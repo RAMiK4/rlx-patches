@@ -503,7 +503,7 @@ public final class SettingsRenderer {
         preference.setOnPreferenceClickListener(ignored -> {
             try {
                 instantiateAction(activity, item.handlerClassDescriptor).run(activity);
-            } catch (Exception exception) {
+            } catch (Throwable exception) { // RLX: also errors, which crashed the app.
                 SettingsLog.exception(() -> "Settings action failed: " + item.id, exception);
                 Utils.showToastShort(host().string(SettingsString.ACTION_FAILED));
             }

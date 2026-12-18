@@ -46,6 +46,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.util.getReference
+import app.rlx.patches.instagram.SettingsScreenFragmentOnCreateViewFingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -53,6 +54,7 @@ import app.morphe.patcher.util.smali.toInstruction
 import app.crimera.patches.resources.addAppResources
 import app.crimera.patches.resources.addResourcesPatch
 import app.morphe.util.indexOfFirstInstructionOrThrow
+import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.HiddenApiRestriction
 import com.android.tools.smali.dexlib2.Opcode
@@ -268,7 +270,25 @@ val settingsPatch =
                 }
             }
 
+            // RLX: a Piko settings row at the top of Instagram's own settings.
+            SettingsScreenFragmentOnCreateViewFingerprint.method.apply {
+                val returnIndex = indexOfFirstInstructionReversedOrThrow(Opcode.RETURN_OBJECT)
+                val viewRegister = getInstruction<OneRegisterInstruction>(returnIndex).registerA
+                addInstructions(
+                    returnIndex,
+                    """
+                        invoke-static { p0, v$viewRegister }, Lapp/rlx/extension/instagram/RlxSettingsEntry;->wrap(Ljava/lang/Object;Landroid/view/View;)Landroid/view/View;
+                        move-result-object v$viewRegister
+                    """,
+                )
+            }
+
             instagramInitHook.fingerprint.method.apply {
+                // RLX: the RLX default settings, before Instagram and the patches read the settings.
+                addInstruction(
+                    0,
+                    "invoke-static/range {p0 .. p0}, Lapp/rlx/extension/instagram/RlxDefaults;->apply(Landroid/content/Context;)V",
+                )
 
                 val firstInvokeSuperIndex = indexOfFirstInstructionOrThrow(Opcode.INVOKE_SUPER)
                 val contextRegister = getInstruction(firstInvokeSuperIndex).registersUsed[0]

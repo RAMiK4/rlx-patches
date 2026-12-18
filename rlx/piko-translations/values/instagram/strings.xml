@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RLX: English strings of RLX additions to Piko's Instagram settings.
+     Added to Piko's file when the patches are built, only for keys it lacks (rlx/apps.gradle.kts). -->
+<resources>
+    <string name="piko_rlx_theme_title">Theme</string>
+    <string name="piko_rlx_theme_system">System default</string>
+    <string name="piko_rlx_theme_light">Light</string>
+    <string name="piko_rlx_theme_dark">Dark</string>
+</resources>

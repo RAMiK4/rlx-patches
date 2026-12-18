@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="piko_newx_rlx_reset_title">Ayarları sıfırla</string>
+    <string name="piko_newx_rlx_reset_summary">Tüm ayarları varsayılanlarına döndür</string>
+    <string name="piko_newx_rlx_reset_confirm">Yamaların tüm ayarları varsayılanlarına döner ve X yeniden başlar. Yer işareti klasörleri korunur.</string>
+    <string name="piko_newx_rlx_reset_button">Sıfırla</string>
+    <string name="piko_newx_rlx_reset_failed">Ayarlar sıfırlanamadı</string>
+</resources>

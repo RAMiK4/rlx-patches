@@ -8,5 +8,5 @@ like the mod features of YT Morphe. Features only, no fixes; update it when RLX 
 * **Glass navigation bar**: a floating, translucent glass bottom bar (Instagram and X)
 * **RLX branding**: app icons, header logos, startup animation and app names, next to the original ones
 * **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* for the app name, icon, logo, font, theme colors, language and import / export
-* **Ready-made professional settings** from the first start, kept on updates and restorable with *Restore RLX default settings*
+* **Ready-made professional settings** from the first start, kept on updates and restorable (YouTube, YouTube Music, Instagram and X)
 * **About page** with the RLX, Morphe and app versions, update check, notice of new RLX releases, release notes and credits
