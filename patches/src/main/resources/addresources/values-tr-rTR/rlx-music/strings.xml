@@ -4,4 +4,8 @@
     <string name="morphe_external_downloader_quick_menu_summary">İndirmeden önce kaliteleri ve dosya boyutlarını gösterir. YTindir ile çalışır</string>
     <string name="morphe_external_downloader_quick_menu_header">Hızlı indir</string>
     <string name="morphe_external_downloader_quick_options">Tüm seçenekler</string>
+    <!-- Morphe's translation reads "Sana Özel" (For You); RLX replaces it. -->
+    <string name="morphe_music_hide_navigation_bar_samples_button_title">Örnekler düğmesini gizle</string>
+    <string name="morphe_music_rlx_restore_samples_tab_title">Örnekler sekmesini geri getir</string>
+    <string name="morphe_music_rlx_restore_samples_tab_summary">Örnekler sekmesini Ana Sayfa ile Arama arasına geri getirir. RLX özelliği. Örnekler düğmesini gizle açıkken gösterilmez</string>
 </resources>

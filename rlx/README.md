@@ -260,6 +260,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 | Voice over translation (Yandex), YouTube | `patches/.../app/rlx/patches/youtube/video/yandexvot/`, `extensions/youtube/.../app/rlx/extension/youtube/yandexvot/` | See below |
 | Save to device, YouTube | `patches/.../app/rlx/patches/youtube/interaction/savetodevice/`, `extensions/youtube/.../app/rlx/extension/youtube/savetodevice/` | See below |
 | Quick download menu, YouTube and YouTube Music | `extensions/shared-youtube/.../app/rlx/extension/shared/downloads/`, hooks in Morphe files (above) | See below |
+| Restore Samples tab, YouTube Music | `patches/.../app/rlx/patches/music/layout/RestoreSamplesTabPatch.kt`, `extensions/music/.../app/rlx/extension/music/samples/` | See below |
 
 ### Voice over translation (Yandex)
 
@@ -346,6 +347,30 @@ not merged yet). Maintained here as RLX code (`QuickDownloadMenu`, `QuickDownloa
   (*Downloads → Quick download menu*, on by default in RLX).
 - The new strings are in `addresources/values*/rlx/` (YouTube Music only: `rlx-music/`).
 - Once Morphe merges the pull request, delete the RLX classes and hooks and keep Morphe's.
+
+### Restore Samples tab
+
+YouTube Music removed the Samples tab of the bottom bar on the server in November 2026 (Morphe
+[#5583](https://github.com/MorpheApp/morphe-patches/issues/5583), closed as not planned): the guide response sends only
+Home, Search and Library. The app still has the tab (pivot identifier `FEmusic_immersive`, icon `TAB_SAMPLES`) and
+the server still serves its feed, so RLX adds the tab back. Not offered to Morphe.
+
+- No fingerprint of its own: Morphe's *Navigation bar* patch already hooks the list of navigation buttons for its
+  Downloads and Settings buttons. RLX calls `RestoreSamplesTabPatch.addSamplesTab` first in Morphe's
+  `addNavigationButtons`, and creates the tab with Morphe's `createNavigationButton` (made public while patching), so
+  Morphe's order of the buttons and glass bar apply to it.
+- The app opens Samples in its reel player, not as a browse page: the browse endpoint of the button is replaced with a
+  seedless `reelWatchEndpoint` (extension 139608561 of the Command proto) like the one of the Samples button of album
+  pages: params `KgIIAjAJ`, the RPC sequence provider, video type, presentation and experience of Samples, and field 30
+  set, which makes the app show the player as the tab `FEmusic_immersive` (not over the page). The proto is parsed with
+  the parser of the app (found by its parameters, the protobuf runtime is obfuscated) and its extension registry.
+- Right after Home: Home, Samples, Search, Library (the Upgrade tab of free accounts stays last). Not added when the
+  server sends the tab itself.
+- Setting *Restore Samples tab* (`morphe_music_rlx_restore_samples_tab`, on by default, restart) in *Navigation bar →
+  Buttons*, right after Morphe's *Hide Samples button*, which wins: while it is on, the tab is not added.
+- The label is Morphe's translated string of the tab (`morphe_music_navigation_bar_glass_preview_samples`).
+- If the server stops answering a seedless Samples request (`reel/reel_item_watch` with these params), the tab stays
+  empty: then delete the patch.
 
 ## Imported sources
 
