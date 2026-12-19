@@ -131,7 +131,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   2. *Font* (and the font file)
   3. *Dark theme* and *Light theme* colors (and their custom colors, and Morphe's switch to also change
      the foreground)
-  4. *RLX settings name*, *Language*, *Import / export*, *Restore RLX default settings*
+  4. *RLX settings name*, *Import / export*, *Restore RLX default settings*
 
   A setting is found by its key (by its title without a key) and taken out of its category; a setting
   of a patch that is not applied is left out, with a warning in the log of the patching (so a setting
@@ -171,8 +171,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   *Default*, *RLX Settings* (the RLX default), *Morphe Settings*, *Extended*, *RLX* and *Custom*; the
   Morphe names are hidden (arrays in `addresources/values/rlx-shared`, names 5 to 8 in `values/rlx`).
 - **Settings language**: Morphe's *Morphe language* reads *Settings language* (`morphe_language_title` in
-  `rlx-shared`) and is set in RLX Customizations only: the language button next to the search bar of the
-  settings is hidden (`RlxSettingsToolbar`, hooked at the end of Morphe's `setupToolbarMenu`).
+  `rlx-shared`). It stays where Morphe puts it: the language button between the search bar and the about button
+  of the settings, and the setting in Morphe's settings screen.
 - **Attribution**: the "About" entry of the settings reads *RLX Patches X.Y.Z* and opens the RLX
   about page (`RlxAboutPage`), which names the Morphe Patches base version (GPLv3 section 7b). It is
   built like Morphe's about page and with its page style (`AboutDialogStyle`, which is not public, so
@@ -367,7 +367,10 @@ the server still serves its feed, so RLX adds the tab back. Not offered to Morph
 - Right after Home: Home, Samples, Search, Library (the Upgrade tab of free accounts stays last). Not added when the
   server sends the tab itself.
 - Setting *Restore Samples tab* (`morphe_music_rlx_restore_samples_tab`, on by default, restart) in *Navigation bar →
-  Buttons*, right after Morphe's *Hide Samples button*, which wins: while it is on, the tab is not added.
+  Buttons*, the last of the buttons, right before Morphe's *Navigation buttons order* (`addSettingBefore` in
+  `RlxCustomizations.kt`). Morphe's *Hide Samples button* wins: while it is on, the tab is not added. Its Turkish
+  title is *Örnekler düğmesini gizle* (Morphe's reads *Sana Özel*): the English string is in `values/rlx-music` too,
+  as the translations of an app have only the strings of its default locale.
 - The label is Morphe's translated string of the tab (`morphe_music_navigation_bar_glass_preview_samples`).
 - If the server stops answering a seedless Samples request (`reel/reel_item_watch` with these params), the tab stays
   empty: then delete the patch.
