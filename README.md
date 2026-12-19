@@ -71,7 +71,7 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **RLX branding**: RLX app icons (red, green, layered), header logos, startup animation and app
   names, next to the original YT ones.
 - **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* (app name, icon,
-  logo, font, theme colors, settings name, language, import/export) as its first screen, and all
+  logo, font, theme colors, settings name, import/export) as its first screen, and all
   download settings in *Downloads* (YouTube). Every Morphe setting is still there, with the same
   keys, so exported settings work in both.
 - **Ready-made professional settings**: RLX's recommended settings are applied on the first

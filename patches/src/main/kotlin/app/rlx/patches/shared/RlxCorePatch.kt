@@ -62,9 +62,6 @@ private const val MORPHE_ABOUT_PREFERENCE_CLASS =
 
 private const val MORPHE_UPDATE_NOTICE_CLASS = "Lapp/morphe/extension/shared/patches/PatchesUpdateNoticePatch;"
 
-private const val MORPHE_SEARCH_CONTROLLER_CLASS =
-    "Lapp/morphe/extension/shared/settings/search/BaseSearchViewController;"
-private const val SETTINGS_TOOLBAR_CLASS = "$EXTENSION_PACKAGE/settings/RlxSettingsToolbar;"
 private const val UPDATE_NOTICE_CLASS = "Lapp/rlx/extension/shared/RlxUpdateNotice;"
 
 internal const val RLX_PREFERENCE_PACKAGE = "app.rlx.extension.shared.settings.preference"
@@ -215,29 +212,6 @@ internal fun rlxCorePatch(
                 """,
             )
             ?: rlxLogger.warning("RLX: showNoticeIfNeeded not found, the update notice tells about Morphe releases")
-
-        // No language button next to the search bar of the settings: the language of the settings is set in RLX
-        // Customizations. Hidden at the end of setupToolbarMenu(), where its locals are no longer used.
-        mutableClassDefByOrNull(MORPHE_SEARCH_CONTROLLER_CLASS)?.methods
-            ?.firstOrNull { it.name == "setupToolbarMenu" && it.parameters.isEmpty() && it.returnType == "V" }
-            ?.takeIf { it.implementation!!.registerCount > 1 }
-            ?.apply {
-                implementation!!.instructions
-                    .withIndex()
-                    .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_VOID }
-                    .map { (index, _) -> index }
-                    .reversed()
-                    .forEach { index ->
-                        addInstructionsAtControlFlowLabel(
-                            index,
-                            """
-                                iget-object v0, p0, $MORPHE_SEARCH_CONTROLLER_CLASS->toolbar:Landroid/widget/Toolbar;
-                                invoke-static { v0 }, $SETTINGS_TOOLBAR_CLASS->hideLanguageButton(Landroid/widget/Toolbar;)V
-                            """,
-                        )
-                    }
-            }
-            ?: rlxLogger.warning("RLX: setupToolbarMenu not found, the settings keep the language button")
 
         // The last setting of RLX Customizations (RlxCustomizations.kt).
         customizationsScreen.addPreferences(
