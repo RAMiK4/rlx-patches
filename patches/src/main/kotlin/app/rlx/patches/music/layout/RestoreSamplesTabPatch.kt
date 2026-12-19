@@ -15,7 +15,7 @@ import app.morphe.patches.music.layout.buttons.navigation.navigationBarPatch
 import app.morphe.patches.music.misc.settings.PreferenceScreen
 import app.morphe.patches.music.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
-import app.rlx.patches.shared.addSettingAfter
+import app.rlx.patches.shared.addSettingBefore
 import app.rlx.patches.shared.rlxLogger
 import com.android.tools.smali.dexlib2.AccessFlags
 
@@ -26,8 +26,8 @@ private const val MORPHE_NAVIGATION_CLASS = "Lapp/morphe/extension/music/patches
 
 private const val SETTING_KEY = "morphe_music_rlx_restore_samples_tab"
 
-/** Morphe's "Hide Samples button" of Navigation bar > Buttons, which the RLX setting comes right after. */
-private const val MORPHE_HIDE_SAMPLES_KEY = "morphe_music_hide_navigation_bar_samples_button"
+/** Morphe's "Navigation buttons order" of Navigation bar > Buttons, which the RLX setting comes right before. */
+private const val MORPHE_BUTTONS_ORDER_KEY = "morphe_music_navigation_buttons_order"
 
 /**
  * YouTube Music removed the Samples tab of the navigation bar on the server in November 2026: the guide response no
@@ -48,10 +48,11 @@ val restoreSamplesTabPatch = patch(
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     execute {
-        // Next to Morphe's "Hide Samples button", which wins over it.
+        // Last of the buttons, right before Morphe's "Navigation buttons order". Morphe's "Hide Samples button" wins
+        // over it.
         val setting = SwitchPreference(SETTING_KEY, summary = true)
-        if (!addSettingAfter(PreferenceScreen.NAVIGATION, MORPHE_HIDE_SAMPLES_KEY, setting)) {
-            rlxLogger.warning("Restore Samples tab: $MORPHE_HIDE_SAMPLES_KEY not found, the setting is added to Navigation")
+        if (!addSettingBefore(PreferenceScreen.NAVIGATION, MORPHE_BUTTONS_ORDER_KEY, setting)) {
+            rlxLogger.warning("Restore Samples tab: $MORPHE_BUTTONS_ORDER_KEY not found, the setting is added to Navigation")
             PreferenceScreen.NAVIGATION.addPreferences(setting)
         }
 
