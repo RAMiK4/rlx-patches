@@ -76,6 +76,7 @@ public final class RlxDefaults {
             // RLX patches.
             "app.rlx.extension.youtube.yandexvot.YandexVotSettings",
             "app.rlx.extension.youtube.savetodevice.SaveToDeviceSettings",
+            "app.rlx.extension.music.samples.RestoreSamplesTabPatch",
     };
 
     /**

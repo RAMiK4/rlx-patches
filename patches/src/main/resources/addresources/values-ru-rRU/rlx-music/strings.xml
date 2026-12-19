@@ -4,4 +4,6 @@
     <string name="morphe_external_downloader_quick_menu_summary">Перед загрузкой показывает качество и размер файлов. Работает с YTindir</string>
     <string name="morphe_external_downloader_quick_menu_header">Быстрая загрузка</string>
     <string name="morphe_external_downloader_quick_options">Все параметры</string>
+    <string name="morphe_music_rlx_restore_samples_tab_title">Вернуть вкладку \"Сэмплы\"</string>
+    <string name="morphe_music_rlx_restore_samples_tab_summary">Возвращает вкладку \"Сэмплы\" между Главной и Поиском. Функция RLX. Не показывается, если включено скрытие кнопки \"Сэмплы\"</string>
 </resources>
