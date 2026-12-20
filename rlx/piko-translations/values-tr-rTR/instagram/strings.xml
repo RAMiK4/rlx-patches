@@ -76,4 +76,6 @@
     <string name="piko_rlx_theme_system">Sistem varsayılanı</string>
     <string name="piko_rlx_theme_light">Açık</string>
     <string name="piko_rlx_theme_dark">Koyu</string>
+    <string name="piko_rlx_glass_menus">Cam menüler</string>
+    <string name="piko_rlx_glass_menus_desc">Alt sayfaları, uzun basma menülerini ve Piko menülerini arkasındaki içeriği bulanık gösteren buzlu cam olarak, Reels yorum kutusunu cam kapsül olarak gösterir. Android 12 ve üzeri</string>
 </resources>

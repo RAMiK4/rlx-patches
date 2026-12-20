@@ -11,6 +11,7 @@ features of the next release under its version.
 
 ### Features
 
+* **Instagram - Glass menus:** Bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box
 * **Instagram:** Play Store updates disabled, so the official app does not replace the patched one
 * **X:** Play Store updates disabled, so the official app does not replace the patched one
 * **X:** Blur effects on by default

@@ -737,6 +737,19 @@ public class ScreenBuilder {
     private void buildAppearanceSection() {
         // RLX: Instagram's own theme (system, light or dark).
         addPreference(new app.rlx.extension.instagram.RlxDarkThemePreference(context));
+        // RLX: Glass menus.
+        if (app.rlx.extension.instagram.glassmenus.GlassMenus.isIncluded()) {
+            addPreference(
+                    helper.availableWhen(
+                            helper.switchPreference(
+                                    str("piko_rlx_glass_menus"),
+                                    str("piko_rlx_glass_menus_desc"),
+                                    app.rlx.extension.instagram.glassmenus.GlassMenus.GLASS_MENUS
+                            ),
+                            app.rlx.extension.instagram.glassmenus.GlassMenus::isAvailable
+                    )
+            );
+        }
         if (SettingsStatus.canChangeAppIcon(context)) {
             addPreference(new AppIconPreference(context));
         }
