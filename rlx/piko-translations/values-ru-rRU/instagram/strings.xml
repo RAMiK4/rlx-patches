@@ -406,4 +406,6 @@
     <string name="piko_rlx_theme_system">Как в системе</string>
     <string name="piko_rlx_theme_light">Светлая</string>
     <string name="piko_rlx_theme_dark">Тёмная</string>
+    <string name="piko_rlx_glass_menus">Стеклянные меню</string>
+    <string name="piko_rlx_glass_menus_desc">Нижние панели, меню долгого нажатия и меню Piko в виде матового стекла с размытым содержимым позади, поле комментария в Reels в виде стеклянной капсулы. Android 12 и выше</string>
 </resources>

@@ -448,6 +448,12 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   *Piko settings* row sits at the top of Instagram's own settings (`app.rlx.extension.instagram.RlxSettingsEntry`,
   a hook on `SettingsScreenFragment.onCreateView` in Piko's settings patch, with the fingerprint in
   `apps/instagram/.../app/rlx/patches/instagram/SettingsEntry.kt`).
+- Instagram: *Glass menus*, an RLX patch (`apps/instagram/.../app/rlx/patches/instagram/glassmenus`,
+  `app.rlx.extension.instagram.glassmenus`): Instagram's bottom sheets (`BottomSheetFragment.onViewCreated`)
+  and context menus (the constructor of `IgdsContextMenu`) as frosted glass, the dialogs of Piko too (one line
+  in Piko's `InstagramDialogBox.getDialog`), and the comment box of Reels as a glass pill (the `onViewCreated`
+  of Reels that finds `comment_composer_text_view`); its switch is in *Appearance* (a block in Piko's
+  `ScreenBuilder.java`), its strings in [`piko-translations`](piko-translations).
 - Piko's backup and restore of the settings catch every error of the settings actions and of loading the
   settings before a backup (`SettingsRenderer.java`, `SettingsBackupRestore.java`): an error showed X's home
   screen.

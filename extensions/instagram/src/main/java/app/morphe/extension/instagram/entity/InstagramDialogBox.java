@@ -51,6 +51,8 @@ public class InstagramDialogBox{
         if (hasPositiveButton || hasNegativeButton) {
             updateMenuCorners(dialog);
         }
+        // RLX: Glass menus.
+        app.rlx.extension.instagram.glassmenus.GlassMenus.onDialog(dialog);
         return dialog;
     }
 

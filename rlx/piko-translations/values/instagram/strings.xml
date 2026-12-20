@@ -6,4 +6,6 @@
     <string name="piko_rlx_theme_system">System default</string>
     <string name="piko_rlx_theme_light">Light</string>
     <string name="piko_rlx_theme_dark">Dark</string>
+    <string name="piko_rlx_glass_menus">Glass menus</string>
+    <string name="piko_rlx_glass_menus_desc">Shows bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and the Reels comment box as a glass pill. Android 12 and above</string>
 </resources>

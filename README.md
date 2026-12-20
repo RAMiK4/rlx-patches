@@ -24,7 +24,7 @@ fixes come to RLX too.
 | --- | --- | --- |
 | **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
 | **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
-| **Instagram** | Every Piko patch | Glass navigation bar, missing settings translations |
+| **Instagram** | Every Piko patch | Glass navigation bar, glass menus, missing settings translations |
 | **X** | Every Piko patch of New X | Glass navigation bar, missing settings translations |
 
 Morphe Manager shows the supported version of each app.
@@ -88,6 +88,10 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 
 - **Glass navigation bar** (Instagram and X, on by default): turns the bottom navigation bar into
   a floating, translucent glass bar that the feed scrolls behind, blurred on Android 12 and newer.
+- **Glass menus** (Instagram, on by default): the bottom sheets, such as the menu of a post or a reel,
+  the share sheet and the comments, the long press menus and Piko's menus, such as the download
+  options, as frosted glass, with the content behind them blurred, and the Reels comment box as a
+  glass pill (Android 12 and newer). *Piko settings → Appearance → Glass menus*.
 - **Missing settings translations**: the Piko settings that Piko has not translated yet are added
   in Russian and Turkish. Piko's own translations are used as soon as Piko has them.
 - The patch version in the settings shows the Piko version and the RLX version, such as
