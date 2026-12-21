@@ -31,8 +31,8 @@
   Manager selects by default, with fingerprint validation and SDK DEX verification. Only some patches:
   `-PrlxExtraPatches="Glass menus" -PrlxOnly=true`.
 - For every change to test, start the test APK build yourself, right after the push: workflow `release.yml` of
-  `RAMiK4/yt-morphe` on `main`, inputs `rlx` = the branch name and **`publish` = false** (its default is true,
-  which would publish the build for everyone). The owner downloads the APK from the Actions artifacts of
+  `RAMiK4/yt-morphe` on `main`, inputs `rlx` = the branch name and **`publish` = false** (always give it:
+  a published build goes to everyone). The owner downloads the APK from the Actions artifacts of
   yt-morphe and installs it over the app on the phone.
 
 ## Release notes

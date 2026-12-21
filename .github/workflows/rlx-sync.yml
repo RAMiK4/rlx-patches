@@ -3,7 +3,8 @@ name: Sync with Morphe
 # Checks Morphe Patches for a new release, mirrors Morphe's dev branch to `upstream`, merges the
 # release into main with rlx/scripts/merge_upstream.sh (never rebases, no force pushes) and, when
 # started by hand with 'release', starts the release workflow (a draft release). When the merge needs a person (a conflict the script does not resolve) or
-# the build fails, nothing is pushed to main and an issue lists what to do.
+# the build fails, nothing is pushed to main and an issue lists what to do (one issue, updated for newer
+# releases and closed by the next sync that works).
 
 on:
   schedule:
@@ -130,9 +131,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -o pipefail
           python3 -m unittest discover -s rlx/scripts
           ./gradlew -q printVersions --no-daemon
-          ./gradlew :patches:buildAndroid --no-daemon
+          ./gradlew :patches:buildAndroid --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Push
         if: steps.morphe.outputs.merge == 'true'
@@ -145,6 +147,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run rlx-release.yml --ref main
 
+      - name: Close the sync issues
+        # main has the latest Morphe release: just merged, or already there (merged by hand).
+        # Never fails the run: main is already pushed.
+        continue-on-error: true
+        if: steps.morphe.outputs.merge == 'true' || inputs.morphe_tag == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.morphe.outputs.tag }}
+        run: |
+          for number in $(rlx/scripts/sync_issues.sh); do
+            gh issue close "$number" --comment "main is based on Morphe $TAG now."
+          done
+
       - name: Report a failed sync
         if: failure() && steps.morphe.outputs.merge == 'true'
         env:
@@ -154,10 +169,6 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Sync with Morphe $TAG needs a person"
-          if [[ -n "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]]; then
-            echo "An issue is already open"
-            exit 0
-          fi
           {
             if [[ "$MERGE_STATUS" == "1" ]]; then
               echo "Merging Morphe $TAG has conflicts that rlx/scripts/merge_upstream.sh does not resolve:"
@@ -167,6 +178,13 @@ jobs:
               echo '```'
             else
               echo "The merge of Morphe $TAG or its build failed. Nothing was pushed to main."
+              errors="$(grep -hE -A3 '(^e: |: error: |^\* What went wrong)' "$RUNNER_TEMP/build.log" 2>/dev/null | head -n 40 || true)"
+              if [[ -n "$errors" ]]; then
+                echo
+                echo '```'
+                echo "$errors"
+                echo '```'
+              fi
             fi
             echo
             echo "Run: $RUN_URL"
@@ -178,4 +196,11 @@ jobs:
             echo "rlx/scripts/merge_upstream.sh refs/upstream-tags/$TAG"
             echo '```'
           } > "$RUNNER_TEMP/issue.md"
-          gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+
+          # One issue for all releases: the newest open one is updated, a new one is only opened without one.
+          number="$(rlx/scripts/sync_issues.sh | head -n 1)"
+          if [[ -n "$number" ]]; then
+            gh issue edit "$number" --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi

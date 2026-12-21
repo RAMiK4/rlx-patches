@@ -528,7 +528,8 @@ python3 -m unittest discover -s rlx/scripts
 | `rlx-release.yml` | by hand | releases the version of `rlx.properties` as `vX.Y.Z` with the `.mpp` file, then updates `patches-bundle.json` and `patches-list.json` on `main` |
 
 - **Sync**: nothing is pushed to `main` when the merge has a conflict the script does not resolve
-  or the build fails; an issue lists the conflicts instead. A Morphe tag can be given by hand.
+  or the build fails; an issue lists the conflicts or the errors instead. It is updated for newer
+  Morphe releases and closed by the next sync that works. A Morphe tag can be given by hand.
   Morphe's commits change Morphe's workflows, which GitHub does not let the workflow token push,
   so the sync needs a fine-grained token with the *Contents* and *Workflows* (read and write)
   permissions of this repository as the `RLX_SYNC_TOKEN` secret.

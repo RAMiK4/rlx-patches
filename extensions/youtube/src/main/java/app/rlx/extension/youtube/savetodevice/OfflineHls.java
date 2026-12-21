@@ -45,7 +45,7 @@ import app.morphe.extension.shared.Logger;
  * instead and the video is saved as WebM, like the other VP9 downloads.
  */
 final class OfflineHls {
-    private static final ClientType[] PREMIUM_CLIENTS = {ClientType.VISIONOS_1_03, ClientType.VISIONOS_1_02};
+    private static final ClientType[] PREMIUM_CLIENTS = {ClientType.VISIONOS_1_02};
     private static final int PREMIUM_ITAG = 616;
     private static final Pattern ITAG_IN_URL = Pattern.compile("/itag/(\\d+)/");
     private static final Pattern ATTRIBUTE = Pattern.compile("([A-Z0-9-]+)=(\"[^\"]*\"|[^,]*)");

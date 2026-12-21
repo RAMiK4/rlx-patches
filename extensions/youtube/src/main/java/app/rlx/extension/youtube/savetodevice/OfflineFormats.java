@@ -56,7 +56,6 @@ final class OfflineFormats {
      * The visionOS streams need no JavaScript challenge, whose unsolved streams the server sends slowly.
      */
     private static final List<ClientType> DOWNLOAD_CLIENTS = List.of(
-            ClientType.VISIONOS_1_03,
             ClientType.VISIONOS_1_02,
             ClientType.ANDROID_VR_DASH,
             ClientType.TV_DASH,
