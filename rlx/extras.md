@@ -6,7 +6,7 @@ like the mod features of YT Morphe. Features only, no fixes; update it when RLX 
 * **Save to device**: built-in downloader for videos, audio, thumbnails and subtitles, with a library and an offline player with SponsorBlock (YouTube)
 * **Quick download menu** for [YTindir](https://github.com/RAMiK4/ytindir): qualities with codec and file size, audio (M4A, MP3) and the thumbnail (YouTube and YouTube Music)
 * **Glass navigation bar**: a floating, translucent glass bottom bar (Instagram and X)
-* **Glass menus**: bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box (Instagram)
+* **Glass menus**: bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box (Instagram); bottom sheets and Piko menus as frosted glass (X)
 * **RLX branding**: app icons, header logos, startup animation and app names, next to the original ones
 * **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* for the app name, icon, logo, font, theme colors and import / export
 * **Ready-made professional settings** from the first start, kept on updates and restorable (YouTube, YouTube Music, Instagram and X)

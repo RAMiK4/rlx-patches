@@ -5,4 +5,6 @@
     <string name="piko_newx_rlx_reset_confirm">Yamaların tüm ayarları varsayılanlarına döner ve X yeniden başlar. Yer işareti klasörleri korunur.</string>
     <string name="piko_newx_rlx_reset_button">Sıfırla</string>
     <string name="piko_newx_rlx_reset_failed">Ayarlar sıfırlanamadı</string>
+    <string name="piko_newx_rlx_glass_menus_title">Cam menüler</string>
+    <string name="piko_newx_rlx_glass_menus_summary">X\'in alt sayfalarını ve Piko\'nun sayfa ve pencerelerini arkasındaki içeriği bulanık gösteren buzlu cam olarak gösterir. Android 12 ve üzeri</string>
 </resources>
