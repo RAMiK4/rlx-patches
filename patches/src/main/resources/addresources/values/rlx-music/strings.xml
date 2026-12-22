@@ -17,11 +17,9 @@
     <string name="morphe_external_downloader_quick_menu_summary">Download shows the qualities and file sizes before downloading. Works with YTindir</string>
     <string name="morphe_external_downloader_quick_menu_header">Quick download</string>
     <string name="morphe_external_downloader_quick_options">All options</string>
-    <!-- Restore Samples tab (RLX). Morphe's title of Hide Samples button is here too, so the RLX translations of it
-         replace Morphe's (the translations of an app have only the strings of its default locale). -->
+    <!-- Morphe's title of Hide Samples button, so the RLX translations of it replace Morphe's (the translations of an
+         app have only the strings of its default locale). -->
     <string name="morphe_music_hide_navigation_bar_samples_button_title">Hide Samples button</string>
-    <string name="morphe_music_rlx_restore_samples_tab_title">Restore Samples tab</string>
-    <string name="morphe_music_rlx_restore_samples_tab_summary">Brings back the Samples tab between Home and Search. Not shown while Hide Samples button is on</string>
     <!-- Application label: the app list of the system settings, the share and "open with" menus, and the file name of Morphe Manager. -->
     <string name="rlx_application_label" translatable="false">YT Music RLX</string>
 </resources>

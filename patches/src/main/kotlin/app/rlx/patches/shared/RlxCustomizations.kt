@@ -151,37 +151,3 @@ private fun PreferenceCategory.copyWith(preferences: Set<BasePreference>): Prefe
         preferences = preferences,
     )
 }
-
-/**
- * Adds [setting] right before the setting [beforeId] of [screen], also inside its categories and the screens on it
- * (such as a category of Morphe's *Navigation bar* screen), so an RLX setting can stand next to the Morphe settings of
- * the same thing without a change to the Morphe patch.
- *
- * @return If the setting was added; false if [beforeId] was not found (its patch is not applied, or Morphe renamed
- *   it), or its set cannot be changed.
- */
-internal fun addSettingBefore(screen: BasePreferenceScreen.Screen, beforeId: String, setting: BasePreference): Boolean =
-    preferenceSetsOf(screen).any { addBefore(it, beforeId, setting) }
-
-private fun addBefore(preferences: Set<BasePreference>, id: String, setting: BasePreference): Boolean {
-    val list = preferences.toList()
-    val index = list.indexOfFirst { it.isSetting(id) }
-    if (index >= 0) {
-        // The sets of Morphe's categories and screens are declared read-only, but are linked hash sets
-        // (setOf with several settings), which keep their order.
-        @Suppress("UNCHECKED_CAST")
-        val mutable = preferences as? LinkedHashSet<BasePreference> ?: return false
-        mutable.clear()
-        mutable.addAll(list.subList(0, index))
-        mutable.add(setting)
-        mutable.addAll(list.subList(index, list.size))
-        return true
-    }
-    return list.any { preference ->
-        when (preference) {
-            is PreferenceCategory -> addBefore(preference.preferences, id, setting)
-            is PreferenceScreenPreference -> addBefore(preference.preferences, id, setting)
-            else -> false
-        }
-    }
-}

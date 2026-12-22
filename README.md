@@ -52,6 +52,8 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Select text** of video descriptions and posts (Copy text).
 - **Shorts**: playback speed and *Download* in the Shorts player menu, and *Clear Screen* and
   *Download* buttons in the Shorts player (Shorts action buttons).
+- **Restore Samples tab** (YouTube Music): the Samples tab that YouTube Music removed from the bottom
+  bar, on by default in RLX.
 - **Quick download on tap** for the external downloader, without picture-in-picture when it opens.
 - **Patch update notice**: an in-app notice when new patches are out.
 - Many fixes of these and other patches.
