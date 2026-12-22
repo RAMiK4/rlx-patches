@@ -36,6 +36,12 @@
   `RAMiK4/yt-morphe` on `main`, inputs `rlx` = the branch name and **`publish` = false** (always give it:
   a published build goes to everyone). The owner downloads the APK from the Actions artifacts of
   yt-morphe and installs it over the app on the phone.
+- Features meant for Morphe are written in `RAMiK4/morphe-patches` (a branch on Morphe's `dev`, Morphe packages, no
+  RLX code) and tested here first: a branch `test/<topic>` from the latest `main` with the diff of that branch, then
+  the test APK as above (YouTube Music: `release.yml` of `RAMiK4/yt-music-morphe`). Fixes go into the Morphe branch
+  first, then the test branch is made again. It gets no pull request and is not merged into `main`: the feature
+  comes with the next sync after Morphe merges it, unless the owner decides to release it in RLX earlier. The steps
+  are in the `CLAUDE.md` of `RAMiK4/morphe-patches`.
 
 ## Release notes
 
