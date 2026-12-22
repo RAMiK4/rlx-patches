@@ -142,7 +142,7 @@ jobs:
             fi
             result="$RUNNER_TEMP/results/$package.json"
             echo "::group::$package $version"
-            java -jar "$cli" patch -p "$mpp" --validate --continue-on-error --unsigned \
+            java -jar "$cli" patch -p "$mpp" --validate --verify-with-sdk="$ANDROID_HOME" --continue-on-error --unsigned \
               -r "$result" -o "$RUNNER_TEMP/$package-patched.apk" "$apk" < /dev/null || true
             echo "::endgroup::"
             report="$(python3 rlx/scripts/patch_result.py "$result")" || failed=$((failed + 1))
