@@ -93,6 +93,10 @@ Second \"item\" text"</string>
   <!-- layout.exithint.hideExitHintPatch -->
   <string name="morphe_hide_exit_hint_title">Ocultar indicació de sortida</string>
   <string name="morphe_hide_exit_hint_summary">En el feed d\'inici, ja no apareixerà l\'indicació \"torna a lliscar per sortir\". Premeu tornar dues vegades per sortir de l\'aplicació</string>
+  <!-- layout.navigation.changeStartPagePatch -->
+  <string name="morphe_change_start_page_title">Pàgina d\'inici</string>
+  <string name="morphe_change_start_page_entry_default">Inici (per defecte)</string>
+  <string name="morphe_change_start_page_custom_feed">Feed personalitzat…</string>
   <!-- layout.bottombar.disableBottomBarAutoHidePatch -->
   <string name="morphe_disable_bottom_bar_auto_hide_title">Mantenir la barra visible mentre es desplaça</string>
   <string name="morphe_disable_bottom_bar_auto_hide_summary">Manté visible la barra de navegació inferior mentre es desplaça</string>
@@ -103,6 +107,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Botons de contrast elevat</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Mostra els botons no seleccionats de la barra de navegació i les pestanyes superiors en negre en el mode clar i en blanc en el mode fosc, en lloc de gris</string>
+  <!-- layout.bottombar.navigationIconSizePatch -->
+  <string name="morphe_navigation_icon_size_title">Mida de la icona</string>
+  <string name="morphe_navigation_icon_size_summary">Mida de les icones dels botons de la barra de navigació</string>
   <!-- layout.bottombar.navigationLabelSizePatch -->
   <string name="morphe_navigation_label_size_title">Mida de l\'etiqueta</string>
   <string name="morphe_navigation_label_size_summary">Mida del text dels noms dels botons de la barra de navigació. Els noms que no queden bé acaben en \"…\"</string>
@@ -522,6 +529,14 @@ Això no es pot desactivar des de l'aplicació. Només es pot desfer esborrant l
   <string name="morphe_tablet_grid_feed_summary_on">Els feeds s\'estrenyen com a graella en les tabletes. Els telèfons no canvien</string>
   <string name="morphe_tablet_grid_feed_summary_off">Els feeds es mostren com a una llista</string>
   <!-- layout.theme.themePatch -->
+  <string name="morphe_theme_preview">Previsualització del tema. Toca una part per canviar-ne el color</string>
+  <string name="morphe_theme_preview_light">Clar</string>
+  <string name="morphe_theme_preview_dark">Fosc</string>
+  <string name="morphe_theme_preview_post_title">Els colors de Material You finalment arriben a les meves aplicacions preferides</string>
+  <string name="morphe_theme_preview_indent_off">Desactivat</string>
+  <string name="morphe_theme_preview_latest">Més recents</string>
+  <string name="morphe_theme_preview_join">Uneix-te</string>
+  <string name="morphe_theme_preview_share">Comparteix</string>
   <string name="morphe_theme_entry_pure_black">Negre pur</string>
   <string name="morphe_theme_entry_material_you_neutral">Material You (Neutre)</string>
   <string name="morphe_theme_entry_material_you_primary">Material You (Primari)</string>
@@ -553,23 +568,69 @@ Això no es pot desactivar des de l'aplicació. Només es pot desfer esborrant l
   <string name="morphe_theme_accent_color_summary">Color dels enllaços, ressalts, el taronja de vots positius i els botons omplits</string>
   <string name="morphe_theme_dark_title">Tema fosc: fons principal</string>
   <string name="morphe_theme_dark_ai_hint">Canvia el color de la pàgina en mode fosc, incloent el negre pur AMOLED o Catppuccin</string>
-  <string name="morphe_theme_dark_summary">Darrere dels feeds, publicacions i comentaris</string>
+  <string name="morphe_theme_dark_summary">Full de publicació, publicacions i comentaris</string>
   <string name="morphe_theme_dark_color_title">Fons fosc personalitzat</string>
   <string name="morphe_theme_dark_color_summary">Color de fons del tema fosc</string>
+  <string name="morphe_theme_dark_canvas_title">Tema fosc: darrere del feed</string>
+  <string name="morphe_theme_dark_canvas_summary">Barra superior, pestanyes i l\'àrea al voltant del full de publicació. El valor per defecte de l\'app segueix el fons principal</string>
+  <string name="morphe_theme_dark_canvas_color_title">Color fosc personalitzat darrere del feed</string>
+  <string name="morphe_theme_dark_canvas_color_summary">Barra superior, pestanyes i l\'àrea al voltant de la fulla de publicació del tema fosc</string>
   <string name="morphe_theme_dark_secondary_title">Tema fosc: quadres i botons</string>
   <string name="morphe_theme_dark_secondary_summary">Camp de cerca, botons, targetes i altres quadres en relleu</string>
   <string name="morphe_theme_dark_secondary_color_title">Fons secundari fosc personalitzat</string>
   <string name="morphe_theme_dark_secondary_color_summary">Camp de cerca, botons i caixes ressaltades del tema fosc</string>
   <string name="morphe_theme_light_title">Tema clar: fons principal</string>
-  <string name="morphe_theme_light_summary">Darrere dels feeds, publicacions i comentaris</string>
+  <string name="morphe_theme_light_summary">Fulla de publicació, publicacions i comentaris</string>
   <string name="morphe_theme_light_color_title">Fons clar personalitzat</string>
   <string name="morphe_theme_light_color_summary">Color de fons del tema clar</string>
+  <string name="morphe_theme_light_canvas_title">Tema clar: darrere del feed</string>
+  <string name="morphe_theme_light_canvas_summary">Barra superior, pestanyes i l\'àrea al voltant de la fulla de publicació. El valor per defecte de l\'aplicació segueix el fons principal</string>
+  <string name="morphe_theme_light_canvas_color_title">Color clar personalitzat darrere del feed</string>
+  <string name="morphe_theme_light_canvas_color_summary">Barra superior, pestanyes i l\'àrea al voltant de la fulla de publicació del tema clar</string>
   <string name="morphe_theme_light_secondary_title">Tema clar: caixes i botons</string>
   <string name="morphe_theme_light_secondary_summary">Camp de cerca, botons, targetes i altres caixes ressaltades</string>
   <string name="morphe_theme_light_secondary_color_title">Fons secundari clar personalitzat</string>
   <string name="morphe_theme_light_secondary_color_summary">Camp de cerca, botons i caixes en relieve del tema clar</string>
   <string name="morphe_theme_logo_title">Coloreja el logotip de Reddit</string>
   <string name="morphe_theme_logo_summary">El logotip de Reddit utilitza el color d\'accent en lloc del taronja. Amb un color d\'accent personalitzat, utilitza el color primari del vostre fons de pantalla</string>
+  <string name="morphe_theme_cards_title">Temes</string>
+  <string name="morphe_theme_cards_hint">Un toc defineix cada color</string>
+  <string name="morphe_theme_card_theme">Tema %s</string>
+  <string name="morphe_theme_card_reddit">Reddit</string>
+  <string name="morphe_theme_card_amoled">AMOLED</string>
+  <string name="morphe_theme_card_wallpaper">Fons de pantalla</string>
+  <string name="morphe_theme_card_rose">Rosa</string>
+  <string name="morphe_theme_card_ocean">Oceà</string>
+  <string name="morphe_theme_card_forest">Bosc</string>
+  <string name="morphe_theme_preview_title">Previsualització</string>
+  <string name="morphe_theme_compare">Mantingues premut per comparar</string>
+  <string name="morphe_theme_compare_active">Mostrant Reddit</string>
+  <string name="morphe_theme_role_canvas">Darrere del feed</string>
+  <string name="morphe_theme_role_background">Fons principal</string>
+  <string name="morphe_theme_role_boxes">Caixes i botons</string>
+  <string name="morphe_theme_role_accent">Acent</string>
+  <string name="morphe_theme_role_canvas_hint">Barra superior, pestanyes i l\'àrea al voltant dels posts</string>
+  <string name="morphe_theme_role_background_hint">La fulla del post, els posts i els comentaris</string>
+  <string name="morphe_theme_role_boxes_hint">Imatges, avatars, icones de comunitat i camps omplerts</string>
+  <string name="morphe_theme_role_accent_hint">Enllaços, Unir-se, vot positiu i la pestanya seleccionada</string>
+  <string name="morphe_theme_picker_both">%s · clar i fosc</string>
+  <string name="morphe_theme_picker_light">%s · clar</string>
+  <string name="morphe_theme_picker_dark">%s · fosc</string>
+  <string name="morphe_theme_picker_reset">↺ Per defecte</string>
+  <string name="morphe_theme_picker_linked">Misma elecció per al mode clar i fosc</string>
+  <string name="morphe_theme_picker_wallpaper">Des del vostre fons de pantalla</string>
+  <string name="morphe_theme_picker_colors">Colors</string>
+  <string name="morphe_theme_picker_custom_value">Personalitzat %s</string>
+  <string name="morphe_theme_contrast_good">✓ El text es pot llegir fàcilment (%s:1)</string>
+  <string name="morphe_theme_contrast_bad">! El text pot ser difícil de llegir (%s:1)</string>
+  <string name="morphe_theme_contrast_bad_boxes">! El text pot ser difícil de llegir (%s:1). L\'aplicació manté el color de Reddit allà</string>
+  <string name="morphe_theme_reset_all">Restaura tots els colors</string>
+  <string name="morphe_theme_reset_all_title">Restaura tots els colors?</string>
+  <string name="morphe_theme_reset_all_message">Cada color del tema torna a ser el de Reddit. La configuració del logotip i de la font es manté.</string>
+  <string name="morphe_theme_apply">Aplica</string>
+  <string name="morphe_theme_apply_hint">Reinicia Reddit per utilitzar els nous colors</string>
+  <string name="morphe_theme_advanced_colors_title">Colors avançats</string>
+  <string name="morphe_theme_advanced_colors_summary">Cada color per separat, la intensitat de Material You i el botó del fons de pantalla.</string>
   <!-- layout.trending.hideTrendingShelvesPatch -->
   <string name="morphe_hide_trending_shelves_title">Oculta els prestatges de Tendències</string>
   <string name="morphe_hide_trending_shelves_summary">Oculta els prestatges de Tendències del feed i les suggerències de cerca</string>
@@ -631,6 +692,7 @@ Això no es pot desactivar des de l'aplicació. Només es pot desfer esborrant l
   <string name="morphe_swipe_posts_label_report">Denunciar</string>
   <string name="morphe_swipe_posts_label_menu">Més</string>
   <string name="morphe_swipe_posts_viewed_needs_hide">Activa l\'opció Ocultar publicacions visualitzades per utilitzar Marcar com a visualitzat</string>
+  <string name="morphe_swipe_posts_action_unavailable">Aquesta acció no está disponible per a aquest post</string>
   <!-- layout.volumekeys.volumeKeyNavigationPatch -->
   <string name="morphe_volume_key_navigation_title">Navegació amb les tecles de volum</string>
   <string name="morphe_volume_key_navigation_summary">Als feeds, el volum abaix va a la següent publicació i el volum dalt a la anterior. A la pàgina d\'una publicació, les tecles salten entre els comentaris de nivell superior i canvien el volum mentre es reproduئين àudios o vídeos</string>
@@ -721,7 +783,8 @@ Això no es pot desactivar des de l'aplicació. Només es pot desfer esborrant l
   <string name="morphe_screen_sidebar_title">Barra lateral</string>
   <string name="morphe_screen_filters_title">Filtres</string>
   <string name="morphe_about_summary">Versió del patch i enllaços oficials</string>
-  <string name="morphe_ads_screen_summary">Anuncis del feed i comentaris</string>
+  <string name="morphe_ads_and_filters_screen_title">Anuncis i filtres</string>
+  <string name="morphe_ads_screen_summary">Anuncis, filtres de contingut, publicacions vistes i filtres de paraules clau</string>
   <string name="morphe_app_downgrade_dialog_message">"Aquesta instal·lació de Reddit s'ha degradat de &lt;b&gt;%1$s&lt;/b&gt; a &lt;b&gt;%2$s&lt;/b&gt;
 &lt;br/&gt;&lt;br/&gt;
 Les dades de l'aplicació d'una versió més recent no funcionen amb versions més antigues i l'aplicació pot no funcionar correctament.
@@ -730,10 +793,14 @@ Per utilitzar una versió més antiga, heu de &lt;b&gt;desinstal·lar&lt;/b&gt; 
   <string name="morphe_app_downgrade_dialog_open_app_info">Obrir informació de l\'aplicació</string>
   <string name="morphe_app_downgrade_dialog_title">No s\'admet la degradació de versió</string>
   <string name="morphe_comments_screen_title">Comentaris</string>
-  <string name="morphe_comments_screen_summary">Bots, flairs, recol·liment i línies d\'indentació</string>
+  <string name="morphe_comments_screen_summary">Bots, etiquetes, línies d\'indentació, plegat i respostes</string>
+  <string name="morphe_comments_section_collapsing_title">Plegat</string>
+  <string name="morphe_comments_section_display_title">Visualització</string>
+  <string name="morphe_comments_section_replying_title">Respostes</string>
   <string name="morphe_feed_screen_title">Canal</string>
-  <string name="morphe_feed_screen_summary">Pestanyes d\'Inici, actualització, visualització, prestatgeries, filtres i cerca</string>
-  <string name="morphe_feed_section_display_title">Visualització</string>
+  <string name="morphe_feed_screen_summary">Pestanyes d\'inici, actualització, disposició, targetes de publicació, prestatgeries i cerca</string>
+  <string name="morphe_feed_section_layout_title">Disposició</string>
+  <string name="morphe_feed_section_post_card_title">Targeta de publicació</string>
   <string name="morphe_feed_section_refresh_title">Actualització i desplaçament</string>
   <string name="morphe_feed_section_search_title">Cercar</string>
   <string name="morphe_feed_section_shelves_title">Prestatgeries i elements destacats</string>
@@ -749,21 +816,21 @@ Per utilitzar una versió més antiga, heu de &lt;b&gt;desinstal·lar&lt;/b&gt; 
   <string name="morphe_media_screen_summary">Visualitzador de mitjans, vídeo i descàrregues</string>
   <string name="morphe_media_section_downloads_title">Descàrregues</string>
   <string name="morphe_media_section_video_title">Vídeo</string>
-  <string name="morphe_misc_screen_summary">Importació/exportació, idioma, enllaços, compartició, privacitat i depuració</string>
-  <string name="morphe_misc_section_inbox_title">Bandeja d\'entrada</string>
+  <string name="morphe_misc_screen_summary">Configuració, bandeja d\'entrada, xat, enllaços, compartició, privacitat i depuració</string>
+  <string name="morphe_misc_section_inbox_chat_title">Bandeja d\'entrada i xat</string>
   <string name="morphe_misc_section_links_title">Enllaços</string>
+  <string name="morphe_misc_section_morphe_title">Morphe</string>
   <string name="morphe_misc_section_privacy_title">Privacitat</string>
   <string name="morphe_misc_section_sharing_title">Compartició</string>
-  <string name="morphe_misc_section_chat_title">Xat</string>
   <string name="morphe_navigation_screen_title">Navegació</string>
   <string name="morphe_navigation_screen_summary">Barra de navegació, barra superior i barra lateral</string>
   <string name="morphe_navigation_bar_category_behavior">Comportament</string>
   <string name="morphe_navigation_bar_style_screen_title">Estil de la barra</string>
+  <string name="morphe_navigation_section_top_bar_title">Barra superior</string>
   <string name="morphe_posts_screen_title">Publicacions</string>
-  <string name="morphe_posts_screen_summary">Botons, gestos i lectura</string>
+  <string name="morphe_posts_screen_summary">Botons, gestos, controls i lectura</string>
   <string name="morphe_posts_section_buttons_title">Botons</string>
-  <string name="morphe_posts_section_gestures_title">Gestos</string>
-  <string name="morphe_posts_section_post_page_title">Pàgina de la publicació</string>
+  <string name="morphe_posts_section_gestures_title">Gestos i controls</string>
   <string name="morphe_posts_section_reading_title">Lectura</string>
   <string name="reddit_privacy_policy">Política de privadesa de Reddit</string>
   <!-- misc.sharecontent.sharePostContentPatch -->

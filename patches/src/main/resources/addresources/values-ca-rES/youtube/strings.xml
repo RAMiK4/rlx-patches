@@ -74,6 +74,8 @@ Second \"item\" text"</string>
   <string name="morphe_cast_ad_free_quality_title">Qualitat del vídeo</string>
   <string name="morphe_cast_ad_free_quality_summary">S\'envia la qualitat més alta al dispositiu Cast. Es reproduixen qualitats més baixes quan la xarxa és lenta</string>
   <string name="morphe_cast_ad_free_stop">Aturar la transmissió</string>
+  <string name="morphe_disable_tv_autoconnect_title">Desactiva la connexió automàtica a la TV</string>
+  <string name="morphe_disable_tv_autoconnect_summary">L\'aplicació no es connectarà automàticament a una TV que reprodueixi un vídeo amb el mateix compte i no obrirà el comandament de la TV</string>
   <string name="morphe_restore_old_cast_behavior_title">Restaura el comportament antic de Cast</string>
   <string name="morphe_restore_old_cast_behavior_summary">La sessió de Cast es manté connectada en seleccionar un vídeo diferent o en tancar el reproductor, de manera que els vídeos continuen reproduint-se a la TV</string>
   <!-- interaction.channelsearch.channelSearchPatch -->
@@ -92,6 +94,8 @@ Second \"item\" text"</string>
   <string name="morphe_channel_search_sort_oldest">Més antic</string>
   <string name="morphe_channel_search_sort_relevance">Relevància</string>
   <string name="morphe_channel_search_sort_shortest">Més curt</string>
+  <!-- Results sheet of channel search and playlist search. -->
+  <string name="morphe_search_results_show_more">Mostra\'n més</string>
   <!-- interaction.commentsearch.commentSearchPatch -->
   <string name="morphe_comment_search_title">Cerca comentaris</string>
   <string name="morphe_comment_search_summary">Toca el botó de cerca als comentaris per mostrar només els comentaris carregats que continguin totes les paraules cercades. Posa les paraules entre cometes per cercar una frase</string>
@@ -126,7 +130,7 @@ Second \"item\" text"</string>
   <string name="morphe_shorts_copy_link_flyout_button_title">Mostra Copia l\'enllaç al menú de Shorts</string>
   <string name="morphe_shorts_copy_link_flyout_button_summary">Afegeix un element de Copia l\'enllaç al menú del reproductor de Shorts. L\'enllaç inclou una marca de temps si l\'opció \"Copia la marca de temps per defecte\" està activada</string>
   <!-- interaction.discordrpc.discordRpcPatch -->
-  <string name="morphe_discord_rpc_screen_ai_hint">Mostra el vídeo que estàs mirant al teu estat del perfil d\'usuari de Discord</string>
+  <string name="morphe_discord_rpc_enabled_ai_hint">Mostra el vídeo que estàs mirant a l\'estat del teu perfil d\'usuari de Discord</string>
   <string name="morphe_discord_rpc_about_summary">"Discord Rich Presence mostra el vídeo que s'està reproduint al teu perfil de Discord
 
 Si l'aplicació de Discord està instal·lada en aquest dispositiu, mostra el vídeo al compte on s'ha iniciat la sessió. Si no és així, inicia la sessió amb el teu compte de Discord
@@ -137,11 +141,10 @@ Perquè segueixi funcionant durant la reproducció en segon pla, configura l'ús
   <string name="morphe_discord_rpc_activity_name_entry_author">Nom del canal</string>
   <string name="morphe_discord_rpc_activity_name_entry_title">Títol del vídeo</string>
   <string name="morphe_discord_rpc_button_label_summary">Text del botó que obre el vídeo</string>
-  <string name="morphe_discord_rpc_details_template_summary">Marcadors de posició: {video.name}, {channel.name}</string>
+  <string name="morphe_discord_rpc_placeholders_summary">Marcadors de posició: {video.name}, {channel.name}</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">Elimina el vídeo del teu perfil mentre la reproducció està en pausa</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Mostra un botó que obre el vídeo a YouTube</string>
   <string name="morphe_discord_rpc_show_timestamps_summary">Mostra el temps transcorregut i el restant del vídeo</string>
-  <string name="morphe_discord_rpc_state_template_summary">Marcadors de posició: {video.name}, {channel.name}</string>
   <!-- interaction.doubletap.disableDoubleTapActionsPatch -->
   <string name="morphe_disable_chapter_skip_double_tap_title">Desactiva el salt de capítol amb toc doble</string>
   <string name="morphe_disable_chapter_skip_double_tap_summary">Desactiva el gest de doble toc amb dos dits que salta capítols, que es pot activar accidentalment amb un sol dit</string>
@@ -685,6 +688,8 @@ Per solucionar-ho, activa \"Simular retransmissions de vídeo\" i canvia el \"Cl
   <string name="morphe_quick_actions_top_margin_title">Margen superior d\'accions ràpides</string>
   <string name="morphe_quick_actions_top_margin_summary">Establir el margen superior de la barra d\'accions ràpides (0-32 dp)</string>
   <!-- layout.buttons.navigation.navigationBarPatch -->
+  <string name="morphe_clear_search_on_open_title">Neteja la cerca quan s\'obrin</string>
+  <string name="morphe_clear_search_on_open_summary">Neteja la consulta de cerca anterior quan s\'obre la pàgina de cerca</string>
   <string name="morphe_disable_auto_hide_navigation_bar_title">Desactiva l\'ocultació automàtica de la barra de navegació</string>
   <string name="morphe_disable_auto_hide_navigation_bar_summary">Manté la barra de navegació visible mentre es desplaça</string>
   <string name="morphe_disable_toolbar_navigation_tabs_title">Desactivar les pestanyes de navegació de la barra d\'eines</string>
@@ -711,6 +716,13 @@ Per accedir a la Configuració, activa el botó de Configuració a través de Na
   <string name="morphe_hide_toolbar_chat_button_title">Oculta el botó de Xat</string>
   <string name="morphe_hide_toolbar_companion_button_title">Oculta el botó Companion</string>
   <string name="morphe_hide_toolbar_microphone_button_title">Ocultar el botó del Micròfon</string>
+  <string name="morphe_hide_toolbar_settings_button_title">Ocultar el botó de Configuració a la pàgina del compte</string>
+  <string name="morphe_hide_toolbar_settings_button_summary">Oculta el botó de Configuració de YouTube a la barra d\'eines de la pàgina del compte</string>
+  <string name="morphe_hide_toolbar_settings_button_user_dialog_message">"Això oculta el botó de Configuració de la pàgina del compte, que s'utilitza per accedir a la Configuració.
+
+Per accedir a la Configuració, activeu el botó de Configuració a través de:
+• Navegació → Barra de navegació → Mostrar botó de Configuració
+• Navegació → Barra d'eines → Mostrar botó de Configuració"</string>
   <string name="morphe_narrow_navigation_buttons_title">Habilitar botons de navegació estrets</string>
   <string name="morphe_narrow_navigation_buttons_summary">Redueix l\'espaiat horizontal entre els botons. No està disponible amb la barra de navegació de vidre, que té el seu propi espaiat de botons</string>
   <string name="morphe_navigation_bar_animations_title">Habilitar les animacions de la barra de navegació</string>
@@ -725,12 +737,16 @@ Per accedir a la Configuració, activa el botó de Configuració a través de Na
   <string name="morphe_navigation_bar_glass_round_summary">Dona a la barra de navegació de vid extrems arrodonits, en lloc de cantonades com el miniplayer de vid</string>
   <string name="morphe_navigation_bar_glass_size_title">Mida de la barra de navegació de vidre</string>
   <string name="morphe_navigation_bar_glass_size_summary">Ajusta l\'alçada, l\'amplada i l\'espaiat dels botons de la barra de navegació de vidre, amb una vista prèvia. Els botons que no caben a l\'amplada de la pantalla es solen ocultar</string>
+  <string name="morphe_navigation_downloads">Descàrregues</string>
+  <string name="morphe_navigation_history">Historial</string>
   <string name="morphe_navigation_bar_style_title">Estil de la barra de navegació</string>
   <string name="morphe_navigation_bar_style_entry_1">Per defecte</string>
   <string name="morphe_navigation_bar_style_entry_2">Translúcid</string>
   <string name="morphe_navigation_bar_style_entry_3">Transparent</string>
   <string name="morphe_navigation_bar_style_entry_4">Opac</string>
   <string name="morphe_navigation_bar_style_user_dialog_message">És possible que el vostre dispositiu o la versió de YouTube no admetin aquest estil, i això pot causar problemes de disposició o errors</string>
+  <string name="morphe_show_downloads_button_title">Mostrar botó de descàrregues</string>
+  <string name="morphe_show_history_button_title">Mostrar botó d\'historial</string>
   <string name="morphe_show_search_button_title">Mostra el botó de Cerca</string>
   <string name="morphe_show_settings_button_type_summary">Quan està activat, tocar obre els ajustos de Morphe i mantenir premut obre els ajustos de YouTube, desactiva per intercanviar</string>
   <!-- 'Watch later' should be translated using the same localized wording YouTube displays for the playlist. -->
@@ -792,23 +808,10 @@ Per accedir a la Configuració, activa el botó de Configuració a través de Na
   <string name="morphe_auto_captions_style_entry_4">Mostrar quan estigui silenciat</string>
   <string name="morphe_caption_known_audio_languages_title">Idiomes coneguts</string>
   <string name="morphe_caption_known_audio_languages_summary">Oculta els subtítols automàtics en els idiomes que entenguis</string>
-  <string name="morphe_auto_captions_style_summary">Si trieu un mode, s\'aplicarà als vídeos i als Shorts. Cadascun recorda els canvis posteriors de subtítols per separat</string>
-  <string name="morphe_caption_shorts_mode_migrated">Ara els Shorts utilitzen aquest mode fins que trieu una opció de subtítols</string>
-  <string name="morphe_shorts_auto_captions_style_title">Visibilitat dels subtítols automàtics dels Shorts</string>
+  <string name="morphe_caption_regular_videos">Vídeos regulars</string>
   <string name="morphe_shorts_auto_captions_style_entry_inherit">Igual que els vídeos regulars</string>
-  <string name="morphe_caption_known_languages_empty">No s\'ha seleccionat cap llengua coneguda</string>
-  <string name="morphe_caption_reset_cc_title">Restaura les opcions manuals de subtítols</string>
-  <string name="morphe_caption_reset_cc_summary">Oblida l\'opció d\'activació o desactivació guardada i torna al mode de visibilitat actual</string>
-  <string name="morphe_caption_reset_watch_cc">Oblida l\'opció per als vídeos</string>
-  <string name="morphe_caption_reset_shorts_cc">Oblida l\'opció per als Shorts</string>
-  <string name="morphe_caption_visibility_reset_hint">Si canvieu el mode, s\'esborraran les opcions de subtítols manuals recordades per als vídeos i els Shorts</string>
+  <string name="morphe_caption_link_shorts">Utilitza la mateixa configuració per als Shorts</string>
   <string name="morphe_caption_known_picker_hint">Oculta els subtítols automàtics quan l\'àudio estigui en un idioma seleccionat aquí</string>
-  <string name="morphe_caption_reset_cc_empty">No s\'han guardat opcions manuals de subtítols</string>
-  <string name="morphe_caption_reset_watch_done">Els vídeos utilitzen el mode de visibilitat de subtítols actual</string>
-  <string name="morphe_caption_reset_shorts_done">Els Shorts utilitzen el mode de visibilitat de subtítols actual</string>
-  <!-- layout.captions.autoTranslateCaptionsPatch -->
-  <string name="morphe_auto_translate_additional_languages_title">Idiomes addicionals de traducció automàtica</string>
-  <string name="morphe_auto_translate_additional_languages_summary">Afegeix objectius de traducció etiquetats al menú. La disponibilitat depèn de la font seleccionada</string>
   <!-- layout.captions.captionCookiesPatch -->
   <string name="morphe_caption_cookies_title">Cookies dels subtítols</string>
   <string name="morphe_caption_cookies_summary">Cookies que s\'han d\'establir en les sol·licituds de l\'API de Text Temporitzat (API de dades de subtítols)</string>
@@ -823,13 +826,13 @@ Per accedir a la Configuració, activa el botó de Configuració a través de Na
 Cal proporcionar les 'cookies de subtítols'"</string>
   <!-- layout.captions.captionsPatch -->
   <string name="morphe_captions_screen_title">Subtítols</string>
+  <string name="morphe_captions_enabled_title">Utilitza els subtítols de Morphe</string>
+  <string name="morphe_captions_enabled_summary">Desactiva l\'opció per utilitzar els subtítols i els controls de transcripció integrats de YouTube. Els teus ajustos s\'han desat</string>
   <string name="morphe_captions_advanced_title">Avançats</string>
   <string name="morphe_captions_advanced_summary">Opcions de cookies i transcripcions</string>
   <string name="morphe_captions_languages_title">Idioma i traducció</string>
   <string name="morphe_captions_presentation_title">Aparença i comportament</string>
   <string name="morphe_caption_visibility_group_title">Visibilitat</string>
-  <string name="morphe_caption_languages_group_title">Idiomes</string>
-  <string name="morphe_caption_visibility_explanation">S\'aplica a vídeos i Shorts. Les opcions de subtítols manuals es recorden separatament i tenen prioritat fins que canvis aquest mode</string>
   <string name="morphe_community_captions_title">Habilita els subtítols de la comunitat</string>
   <string name="morphe_community_captions_summary">Envia l\'ID del vídeo actual de YouTube a NekoCap per trobar subtítols públics. El contingut dels subtítols s\'obté només quan tries una pista</string>
   <string name="morphe_community_captions_provider">NekoCap</string>
@@ -841,7 +844,6 @@ Cal proporcionar les 'cookies de subtítols'"</string>
   <string name="morphe_community_captions_active">NekoCap · %s</string>
   <string name="morphe_community_captions_selected">Seleccionat · %s</string>
   <string name="morphe_community_captions_no_video">Habilita els subtítols de la comunitat i obre un vídeo al reproductor</string>
-  <string name="morphe_community_captions_no_tracks">Encara no hi ha pistes de NekoCap disponibles. Espera a que es detectin i torna-ho a intentar</string>
   <string name="morphe_community_captions_confirmed_empty">No hi ha pistes públiques de NekoCap per a aquest vídeo</string>
   <string name="morphe_community_captions_checking">Comprovant NekoCap per buscar subtítols…</string>
   <string name="morphe_community_captions_short_end">S\'han carregat els subtítols de la comunitat amb un marcador de finalització escurçat. És possible que el fitxer original estigui incomplete</string>
@@ -852,10 +854,8 @@ Cal proporcionar les 'cookies de subtítols'"</string>
   <string name="morphe_community_captions_raw_format">Aquesta pista de NekoCap utilitza un format de fitxer de subtítols no compatible. Es mantenidran els subtítols actuals</string>
   <string name="morphe_community_captions_error">No s\'han pogut carregar els subtítols de la comunitat. Es mantenidran els subtítols actuals</string>
   <string name="morphe_community_captions_ready">Subtítols de la comunitat configurats per a aquest vídeo</string>
-  <string name="morphe_captions_about_visibility_title">Visibilitat automàtica</string>
-  <string name="morphe_captions_about_visibility_summary">"Tria si els subtítols segueixen YouTube, apareixen sempre, es mantenen desactivats o apareixen només quan l'àudio està silenciat o activat.
-
-Les teves opcions manuals de CC tenen prioritat i es recorden separatament per a Watch i Shorts. Utilitza Restablir opcions manuals de subtítols per esborrar qualsevol opció guardada sense canviar el mode automàtic. Si tries un mode diferent, s'esborren ambdues opcions guardades."</string>
+  <string name="morphe_captions_about_automatic_visibility_title">Visibilitat automàtica</string>
+  <string name="morphe_captions_about_automatic_visibility_summary">"Per defecte, segueix YouTube. Per triar un mode diferent per als Shorts, obriu Subtítols automàtics i desactiveu \"Utilitza la mateixa configuració per als Shorts\". Trieu un mode a cada pestanya i, després, toqueu Desar."</string>
   <string name="morphe_captions_about_languages_title">Preferències d\'idioma</string>
   <string name="morphe_captions_about_languages_summary">"Organitzeu els idiomes preferits per ordre de prioritat. Es farà servir la primera opció disponible. L'idioma de l'app segueix l'idioma actual de l'app; l'idioma original del vídeo segueix el vídeo en lloc d'un idioma fix.
 
@@ -873,11 +873,11 @@ Els missatges d'estat us informen quan el segon idioma s'està preparant o no es
 
 Allà on la sincronització ho permet, els blocs queden dins de dues línies sense eliminar text ni reduir la mida de la font triada. Els subtítols pujats mantenen el seu dissociat original."</string>
   <string name="morphe_captions_about_appearance_title">Aparença i disposició</string>
-  <string name="morphe_captions_about_appearance_summary">"Obriu Personalitzar subtítols, o Mida i estil al menú del reproductor. Els canvis s'enregistren automàticament. Els perfils senzils i bilingües són independents. En mode bilingüe, utilitzeu un estil compartit o personalitzeu el primari i el secundari per separat; l'espaiat i l'ordre d'exhibició segueixen sent compartits.
+  <string name="morphe_captions_about_appearance_summary">"Obre Personalitzar subtítols, o Mida i estil al menú del reproductor. Els canvis s'alten automàticament. Els perfils Unilingüe i Bilingüe són independents. En el mode Bilingüe, utilitza un estil compartit o personalitza el Primari i el Secundari per separat; l'espaiat i l'ordre de visualització segueixen sent compartits.
 
-Ajusteu la mida, la font, els colors, l'opacitat, els亢bordes del text i els fons. L'amplada automàtica tria una amplada llegible per als blocs estables compatibles; l'amplada manual estableix un màxim. La posició automàtica manté l'ubicació del reproductor. La posició manual mou els subtítols ordinaris dins de l'àrea segura del reproductor, incloes les barres negres de la pantalla completa. Desactivar un control automàtic restaura el seu últim valor manual.
+Ajusta la mida, la font, els colors, l'opacitat, els vores del text i els fons. L'amplada automàtica tria una amplada llegible per als blocs Stable compatibles; l'amplada manual defineix un màxim. La posició automàtica manté la ubicació del reproductor. La posició manual mou els subtítols oridinaris dins de l'àrea segura del reproductor, incloes les barres negres de la pantalla completa. Desactivar un control automàtic restaura el seu últim valor manual.
 
-Aquests perfils són independents de les preferències de subtítols d'Android. La ubicació de l'editor pot tenir prioritat. El botó de Restaurar us permet triar l'àmbit adequat per al vostre perfil"</string>
+Pots utilitzar l'estil de subtítols d'Android per a ambdós idiomes en lloc d'això. Els teus perfils de Morphe es mantenen desats. La ubicació del publicador pot tenir prioritat. L'opció de Restaurar et permet triar l'àmbit adequat per al teu perfil"</string>
   <string name="morphe_captions_about_publisher_title">Format de l\'editor</string>
   <string name="morphe_captions_about_publisher_summary">"Els subtítols pujades compatibles mantenen les seves fonts, mides de text relatives, colors, transparència, fons, vores de text i ubicació, incloses les diferències dins d'una mateixa línia. Les lectures ruby, el text vertical, els caràcters rotats i el text compactat es preserven per a les combinacions compatibles.
 
@@ -899,16 +899,15 @@ Els subtítols de la comunitat es reproduen sincronitzats amb el vídeo encara q
 
 La descoberta envia l'ID del vídeo, no les cookies de YouTube ni les credencials del compte. El contingut dels subtítols es descarrega només després de seleccionar una pista. Aquesta funció experimental està destinada al reproductor Watch i depèn de la disponibilitat de NekoCap."</string>
   <!-- layout.captions.captionViewportPatch -->
-  <string name="morphe_caption_scale_title">Mida dels subtítols</string>
-  <string name="morphe_caption_scale_summary">S\'aplica a subtítols d\'un idioma únic i bilingües</string>
-  <string name="morphe_caption_appearance_group_title">Apariència i comportament</string>
+  <string name="morphe_caption_appearance_use_android_style">Utilitza l\'estil de subtítols d\'Android</string>
+  <string name="morphe_caption_appearance_android_summary">Tots dos idiomes utilitzen l\'estil de subtítols del teu dispositiu</string>
+  <string name="morphe_caption_appearance_android_settings">Configuració de subtítols d\'Android</string>
+  <string name="morphe_caption_appearance_android_unavailable">No s\'ha pogut obrir la configuració de subtítols d\'Android</string>
   <string name="morphe_caption_appearance_editor_title">Personalitza els subtítols</string>
   <string name="morphe_caption_width_title">Amplada</string>
   <string name="morphe_caption_size_slider_title">Mida</string>
   <string name="morphe_caption_position_slider_title">Posició</string>
   <string name="morphe_caption_position_automatic">YouTube (automàtic)</string>
-  <string name="morphe_caption_appearance_style">Estil</string>
-  <string name="morphe_caption_appearance_style_summary">Els perfils de subtítols són independents de les preferències de subtítols d\'Android. El color i l\'opacitat es poden heretar separatament</string>
   <string name="morphe_caption_appearance_back">Tornar</string>
   <string name="morphe_caption_appearance_layout">Disseny</string>
   <string name="morphe_caption_appearance_background">Fons</string>
@@ -920,13 +919,14 @@ La descoberta envia l'ID del vídeo, no les cookies de YouTube ni les credencial
   <string name="morphe_caption_appearance_secondary">Secundari</string>
   <string name="morphe_caption_appearance_independent">Personalitza cada idioma</string>
   <string name="morphe_caption_appearance_match_primary">Coincidir amb els subtítols primaris</string>
+  <string name="morphe_caption_appearance_override_publisher_styles">Anular els estils de l\'editor</string>
+  <string name="morphe_caption_appearance_override_publisher_styles_summary">Utilitzeu les vostres preferències de mida i estil per als subtítols similings i bilingües. Mantingueu la ubicació del creador i qualsevol estil configurat com a Per defecte</string>
   <string name="morphe_caption_appearance_automatic_width">Ample automàtic</string>
   <string name="morphe_caption_appearance_automatic_position">Posició automàtica</string>
   <string name="morphe_caption_appearance_gap">Espai entre idiomes (dp)</string>
   <string name="morphe_caption_appearance_primary_below">Primari a sota</string>
   <string name="morphe_caption_appearance_primary_above">Primari a sobre</string>
   <string name="morphe_caption_appearance_none">Cap</string>
-  <string name="morphe_caption_appearance_accessibility">Les preferències de subtítols d\'Android no modifiquen aquest perfil</string>
   <string name="morphe_caption_menu_appearance_title">Mida i estil</string>
   <string name="morphe_caption_menu_appearance_summary">Ajusta la mida, els colors i l\'estil dels subtítols</string>
   <string name="morphe_caption_appearance_editor_summary">Ajusta la mida, els colors i els estils bilingües</string>
@@ -952,17 +952,13 @@ La descoberta envia l'ID del vídeo, no les cookies de YouTube ni les credencial
   <string name="morphe_caption_appearance_text_color">Color del text</string>
   <string name="morphe_caption_appearance_text_opacity">Opacitat del text</string>
   <string name="morphe_caption_appearance_line_color">Color del fons de la línia</string>
-  <string name="morphe_caption_appearance_line_opacity">Opacitat del fons de la línia</string>
   <string name="morphe_caption_appearance_window_color">Color del fons de la finestra</string>
-  <string name="morphe_caption_appearance_window_opacity">Opacitat del fons de la finestra</string>
   <string name="morphe_caption_appearance_shadow">Efecte de vora</string>
   <string name="morphe_caption_appearance_shadow_color">Color de la vora</string>
   <string name="morphe_caption_appearance_outline">Contorn</string>
   <string name="morphe_caption_appearance_text_group">Text</string>
   <string name="morphe_caption_appearance_line_group">Fons de la línia</string>
   <string name="morphe_caption_appearance_window_group">Fons de la finestra</string>
-  <string name="morphe_caption_appearance_edge_group">Borda del text</string>
-  <string name="morphe_caption_appearance_inherit">Heretar</string>
   <string name="morphe_caption_appearance_default">Per defecte</string>
   <string name="morphe_caption_appearance_color_auto">Automàtic</string>
   <string name="morphe_caption_appearance_sans_serif">Sans serif</string>
@@ -985,11 +981,8 @@ La descoberta envia l'ID del vídeo, no les cookies de YouTube ni les credencial
   <string name="morphe_caption_appearance_green">Verd</string>
   <string name="morphe_caption_appearance_red">Vermell</string>
   <string name="morphe_caption_appearance_blue">Blau</string>
-  <string name="morphe_caption_appearance_single">Subtítols individuals</string>
   <string name="morphe_caption_preview_primary">El llac està perfectament tranquil aquest matí</string>
   <!-- These companion samples intentionally differ from the language of the editor. -->
-  <string name="morphe_caption_vertical_offset_title">Desplaçament vertical dels subtítols</string>
-  <string name="morphe_caption_vertical_offset_summary">Els valors positius pugen els subtítols al reproductor normal. El reset restaura la posició original</string>
   <!-- layout.captions.copyTranscriptPatch -->
   <string name="morphe_captions_in_pip_title">Subtítols en el mode imatge sobre imatge</string>
   <string name="morphe_captions_in_miniplayer_title">Subtítols al miniplayer</string>
@@ -1037,20 +1030,8 @@ Ha de haver-hi una transcripció disponible. Els formats SRT i WebVTT utilitzen 
   <string name="morphe_copy_transcript_language_title">Idioma</string>
   <string name="morphe_copy_transcript_auto_generated">%s (generat automàticament)</string>
   <!-- layout.captions.preferredCaptionLanguagePatch -->
-  <string name="morphe_preferred_caption_language_title">Idioma de subtítols preferit</string>
-  <string name="morphe_preferred_caption_language_summary">Selecciona una pista coincident quan els subtítols estan activats. Pot utilitzar la traducció automàtica si no hi ha cap pista coincident disponible</string>
   <string name="morphe_preferred_caption_language_entry_off">Apagat</string>
   <string name="morphe_caption_original_language">Idioma original del vídeo</string>
-  <string name="morphe_caption_video_language">Idioma del vídeo</string>
-  <string name="morphe_caption_fallback_language_1_title">Idioma de segona prioritat</string>
-  <string name="morphe_caption_fallback_language_2_title">Idioma de tercera prioritat</string>
-  <string name="morphe_caption_fallback_language_summary">Per a subtítols d\'un sol idioma, intenteu buscar pistes per ordre de prioritat abans de la traducció automàtica</string>
-  <string name="morphe_caption_favorite_language_1_title">Primer idioma de subtítols preferit</string>
-  <string name="morphe_caption_favorite_language_2_title">Segon idioma de subtítols preferit</string>
-  <string name="morphe_caption_favorite_language_3_title">Tercer idioma de subtítols preferit</string>
-  <string name="morphe_caption_favorite_language_summary">Desplaça un idioma disponible a la part superior del menú de traducció automàtica</string>
-  <string name="morphe_caption_show_recent_languages_title">Mostra els idiomes de subtítols seleccionats recentment</string>
-  <string name="morphe_caption_show_recent_languages_summary">Mostra fins a cinc idiomes seleccionats manualment després dels preferits al menú de traducció automàtica</string>
   <string name="morphe_caption_language_order_title">Idiomes preferits</string>
   <string name="morphe_caption_language_order_ai_hint">Els subtítols apareixen en l\'idioma incorrecte</string>
   <string name="morphe_caption_language_order_empty">YouTube tria l\'idioma</string>
@@ -1072,10 +1053,8 @@ Ha de haver-hi una transcripció disponible. Els formats SRT i WebVTT utilitzen 
   <string name="morphe_caption_menu_favorites_summary">Preferits: %s</string>
   <string name="morphe_caption_menu_recent_enabled">Idiomes recents activats</string>
   <string name="morphe_caption_menu_additional_enabled">Més idiomes activats</string>
-  <string name="morphe_caption_menu_default">Menú predeterminat de YouTube</string>
   <!-- layout.captions.stableCaptionBlocksPatch -->
   <string name="morphe_caption_block_translation_failed">Algunes traduccions de subtítols no estan disponibles. Mostrant els subtítols disponibles</string>
-  <string name="morphe_caption_blocks_too_large">Ambdues llengües de subtítols no caben en aquest reproductor. Mostrant la llengua principal</string>
   <string name="morphe_dual_captions_enabled_title">Subtítols bilingües</string>
   <string name="morphe_secondary_caption_language_title">Idioma secundari</string>
   <string name="morphe_secondary_caption_language_summary">Si els subtítols bilingües estan activats, triar un idioma pot activar la traducció. Les pistes penjades mantenen la seva sincronització i els seus estils. Per a la traducció d\'un proveïdor, el text dels subtítols s\'envia a Google o Microsoft</string>
@@ -1147,7 +1126,7 @@ Cada resposta conté més dades, per la qual cosa els títols i les miniatures p
   <string name="morphe_dearrow_thumbnail_options_entry_2">Miniatures de DeArrow &amp; originals</string>
   <string name="morphe_dearrow_thumbnail_options_entry_3">DeArrow &amp; captures fixes</string>
   <string name="morphe_dearrow_thumbnail_options_entry_4">Captures fixes</string>
-  <string name="morphe_dearrow_thumbnail_home_ai_hint">Substitueix les miniatures clickbait per un fotograma del vídeo</string>
+  <string name="morphe_dearrow_thumbnail_home_ai_hint">Substitueix les miniatures de vídeos clickbait per seleccions de la comunitat o frames fixos del vídeo</string>
   <string name="morphe_dearrow_thumbnail_stills_about_title">Captures de vídeo fixes</string>
   <string name="morphe_dearrow_thumbnail_stills_about_summary">Les captures fixes encara es prenen del començament / mig / final de cada vídeo. Aquestes imatges estan integrades a YouTube i no s\'utilitza cap API externa</string>
   <string name="morphe_dearrow_thumbnail_stills_time_title">Extreure fotograma del vídeo de</string>
@@ -1155,12 +1134,11 @@ Cada resposta conté més dades, per la qual cosa els títols i les miniatures p
   <string name="morphe_dearrow_thumbnail_stills_time_entry_2">Mitja</string>
   <string name="morphe_dearrow_thumbnail_stills_time_entry_3">Final</string>
   <string name="morphe_dearrow_thumbnails_title">Miniatures de DeArrow</string>
-  <string name="morphe_dearrow_thumbnails_ai_hint">Substitueix les miniatures de vídeo clickbait per seleccions de la comunitat o fotogrames fixes del vídeo</string>
   <!-- "DeArrow" must be kept untranslated. -->
   <string name="morphe_dearrow_titles_title">Títols de DeArrow</string>
-  <string name="morphe_dearrow_titles_ai_hint">Substitueix els títols de vídeos clickbait per d\'altres precisos generats per la comunitat</string>
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_dearrow_titles_where_title">On substituir els títols</string>
+  <string name="morphe_dearrow_titles_where_ai_hint">Substitueix els títols de vídeos clickbait per d\'altres precisos generats per la comunitat</string>
   <string name="morphe_dearrow_titles_home_title">Pestanya Inici</string>
   <string name="morphe_dearrow_titles_icon_title">Mostrar la icona de DeArrow</string>
   <string name="morphe_dearrow_titles_icon_summary">Mostra la icona de DeArrow als títols dels vídeos amb un títol o miniatura generats per la comunitat, o una miniatura de captura fixa. Toqueu la icona per mostrar el títol i la miniatura originals</string>
@@ -1286,7 +1264,6 @@ Disseny d'automoció
   <string name="morphe_change_form_factor_car_display_hide_navigation_bar_delay_summary">Quant de temps es manté la barra de navegació després de mostrar-se o de tocar-la</string>
   <!-- layout.hide.ambientmode.ambientModePatch -->
   <string name="morphe_ambient_mode_screen_title">Mode ambient</string>
-  <string name="morphe_ambient_mode_screen_ai_hint">Configuració de la resplendora de colors al voltant del reproductor de vídeo i del comportament de la brillantor</string>
   <string name="morphe_ambient_mode_screen_summary">Gestiona la visibilitat i les restriccions d\'alimentació del mode Ambient</string>
   <string name="morphe_bypass_ambient_mode_restrictions_title">Omiteix les restriccions del mode ambient</string>
   <string name="morphe_bypass_ambient_mode_restrictions_summary">Permet que el mode Ambient es mantingui actiu en el mode d\'estalvi de bateria</string>
@@ -1400,7 +1377,10 @@ Configuració → Reproducció (o Reproducció automàtica) → Reproducció aut
   <!-- 'Members only' should be translated using the same localized wording YouTube displays for the badge of the videos. -->
   <string name="morphe_hide_members_only_videos_title">Ocultar vídeos \"Només per a membres\"</string>
   <string name="morphe_hide_members_only_videos_summary">Oculta els vídeos amb l\'insignia \"Només per a membres\" de les membresies del canal als feeds, a les pàgines del canal i als vídeos relacionats, i la fitxa \"Només per a membres\" de la barra de filtres del canal</string>
+  <string name="morphe_hide_course_cards_title">Ocultar targetes del curs</string>
   <string name="morphe_hide_mix_playlists_title">Amaga llistes de reproducció de Mix</string>
+  <string name="morphe_hide_playlist_cards_title">Ocultar targetes de la llista de reproducció</string>
+  <string name="morphe_hide_podcast_cards_title">Ocultar targetes del podcast</string>
   <string name="morphe_hide_movies_section_title">Amagar secció de pel·lícules</string>
   <!-- 'Notifications' should be translated using the same localized wording YouTube displays for the menu item. -->
   <string name="morphe_hide_notifications_menu_header_title">Ocultar l\'encapçalament del menú de Notificacions</string>
@@ -1502,10 +1482,8 @@ Configuració → Reproducció (o Reproducció automàtica) → Reproducció aut
   <string name="morphe_hide_comments_menu_button_summary">Amaga el botó del menú de 3 punts de cada comentari</string>
   <string name="morphe_hide_comments_none_yet_title">Oculta la vista prèvia de \"Aïnés sense comentaris\"</string>
   <string name="morphe_hide_comments_preview_comment_title">Amagar la vista prèvia del comentari</string>
-  <string name="morphe_hide_comments_preview_comment_summary">Amaga la vista prèvia del comentari sota el vídeo abans d\'obrir la secció de comentaris</string>
   <string name="morphe_hide_comments_preview_comment_cards_title">Amagar les targetes de vista prèvia dels comentaris</string>
   <string name="morphe_hide_comments_preview_comment_cards_summary">Amaga les targetes lliscants i l\'indicador de pàgina que apareixen al botó de comentaris</string>
-  <string name="morphe_hide_comments_preview_comment_hidden">Comentari ocult per Morphe…</string>
   <string name="morphe_hide_comments_section_title">Amagar secció de comentaris</string>
   <string name="morphe_hide_comments_section_in_home_feed_title">Ocultar la secció de comentaris al feed de l\'Inici</string>
   <string name="morphe_hide_comments_topics_title">Ocultar \"Temes\"</string>
@@ -1768,6 +1746,8 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_hide_shorts_gesture_hints_title">Ocultar indicadors de gestos</string>
   <string name="morphe_hide_shorts_green_screen_button_title">Amaga el botó \"Pantalla verda\"</string>
   <string name="morphe_hide_shorts_hashtag_button_title">Amaga el botó de Hashtag</string>
+  <string name="morphe_hide_shorts_header_title">Ocultar capçalera</string>
+  <string name="morphe_hide_shorts_header_summary">Oculta el botó d\'tornar, el títol, la cerca i els botons del menú a la part superior del reproductor de Shorts. La cerca i el menú no estaran disponibles als Shorts, i només el gest o el botó de tornar del sistema permetrà tornar enrere</string>
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_shorts_home_title">Amagar al feed de l\'Inici &amp; vídeos relacionats</string>
   <string name="morphe_hide_shorts_info_panel_title">Ocultar el panell d\'informació</string>
@@ -1874,7 +1854,7 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_override_youtube_music_buttons_summary">Obre la teva aplicació de música preferida en lloc de l\'aplicació YouTube Music predeterminada</string>
   <!-- layout.niconicocomments.niconicoCommentsPatch -->
   <string name="morphe_niconico_comments_screen_title">Comentaris de Niconico</string>
-  <string name="morphe_niconico_comments_screen_ai_hint">Mostra danmaku o missatges de xat amb desplaçament d\'estil bala que volen per tot el vídeo</string>
+  <string name="morphe_niconico_comments_ai_hint">Mostra comentaris tipus danmaku o messages de xat amb desplaçament que volen per sobre del vídeo</string>
   <string name="morphe_niconico_comments_screen_summary">Mostra el xat en directe i la repetició del xat com a comentaris que desllisen per sobre del vídeo</string>
   <string name="morphe_niconico_comments_summary">Mostra un botó superposat al reproductor de vídeo. Toqueu per mostrar o ocultar els comentaris, mantingueu premut per a la configuració ràpida</string>
   <string name="morphe_niconico_comments_display_area_title">Àrea de visualització</string>
@@ -1990,8 +1970,7 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_player_overlay_opacity_title">Opacitat de la capa superposada del reproductor</string>
   <!-- layout.player.playlistpanel.fullscreenPlaylistPanelPatch -->
   <string name="morphe_fullscreen_playlist_panel_title">Mostrar el panell de la llista de reproducció en pantalla completa</string>
-  <string name="morphe_fullscreen_playlist_panel_summary_on">El panell de la llista de reproducció s\'obre sobre el reproductor a pantalla completa</string>
-  <string name="morphe_fullscreen_playlist_panel_summary_off">El panell de la llista de reproducció surt de la pantalla completa a les tabletes</string>
+  <string name="morphe_fullscreen_playlist_panel_summary">Obre el panell de la llista de reproducció sobre el reproductor a pantalla completa. Si està desactivat, obrir el panell surt de la pantalla completa a les tabletes</string>
   <!-- layout.playlistautoplay.disablePlaylistAutoplayPatch -->
   <string name="morphe_disable_playlist_autoplay_title">Desactiva la reproducció automàtica de la llista de reproducció</string>
   <string name="morphe_disable_playlist_autoplay_summary">Evita que les llistes de reproducció avancin automàticament al vídeo següent</string>
@@ -2058,7 +2037,6 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_shorts_player_type_shorts">Reproductor de Shorts</string>
   <!-- layout.snackbar.snackbarPatch -->
   <string name="morphe_snackbar_screen_title">Snackbar</string>
-  <string name="morphe_snackbar_screen_ai_hint">Personalitza o elimina els petits bàners de notificació que apareixen a la part inferior de la pantalla</string>
   <string name="morphe_snackbar_screen_summary">Oculteu els snackbars o canvieu els seus colors i la seva forma</string>
   <string name="morphe_custom_snackbar_color_dark_title">Color de fons del tema fosc</string>
   <string name="morphe_custom_snackbar_color_dark_summary">Color de fons dels snackbars en el tema fosc. El text és negre o blanc, el que sigui més fàcil de llegir</string>
@@ -2087,8 +2065,8 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_change_start_page_entry_purchases"> compreses</string>
   <string name="morphe_change_start_page_entry_shopping">Compres</string>
   <string name="morphe_change_start_page_entry_sports">Esports</string>
-  <string name="morphe_change_start_page_entry_trending">Tendències</string>
   <string name="morphe_change_start_page_entry_virtual_reality">Realitat virtual</string>
+  <string name="morphe_change_start_page_entry_you">Tu</string>
   <string name="morphe_change_start_page_entry_your_clips">Els teus clips</string>
   <string name="morphe_change_start_page_entry_your_videos">Els teus vídeos</string>
   <!-- layout.statusbar.hideStatusBarPatch -->
@@ -2115,9 +2093,6 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_splash_screen_style_entry_7">Morphe Glow 1</string>
   <string name="morphe_splash_screen_style_entry_8">Morphe Glow 2</string>
   <string name="morphe_splash_screen_style_glow_not_supported">La pantalla d\'inici Resplendor no és compatible amb aquest dispositiu</string>
-  <string name="morphe_theme_color_change_foreground_title">Canvia el color del primer pla</string>
-  <string name="morphe_theme_color_change_foreground_summary">Utilitza el color del tema per al text i les icones</string>
-  <string name="morphe_theme_color_light_title">Fons del tema clar</string>
   <string name="morphe_theme_color_light_entry_2">Blanc</string>
   <string name="morphe_theme_color_light_entry_3">Material You (Blanc)</string>
   <string name="morphe_theme_color_light_entry_9">Rosa clar</string>
@@ -2126,7 +2101,6 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_theme_color_light_entry_12">Groc clar</string>
   <string name="morphe_theme_color_light_entry_13">Taronja clar</string>
   <string name="morphe_theme_color_light_entry_14">Vermell clar</string>
-  <string name="morphe_theme_color_light_custom_title">Fons clar personalitzat</string>
   <!-- layout.thumbnails.bypassImageRegionRestrictionsPatch -->
   <string name="morphe_bypass_image_region_restrictions_title">Evita les restriccions de regió d\'imatge</string>
   <string name="morphe_bypass_image_region_restrictions_summary">Redirigeix les sol·licituds de miniatures a un servidor alternatiu per solucionar la manca d\'imatges en països restringits</string>
@@ -2137,7 +2111,7 @@ Per mostrar el menú 'Audio Track', canvia 'Spoof video streams' a qualsevol cli
   <string name="morphe_searchbar_type_entry_extra_wide">Extra ampla</string>
   <!-- misc.aislist.aiSListPatch -->
   <string name="morphe_hide_aislist_screen_title">Filtre de canals d\'IA</string>
-  <string name="morphe_hide_aislist_screen_ai_hint">Bloqueja el slop i els descriptors de veu o visuals sintètics mitjançant la base de dades d\'AiSList</string>
+  <string name="morphe_hide_aislist_blocklist_home_ai_hint">Bloqueja el contingut brossa i les pujades de veu o visuals sintètiques mitjançant la base de dades AiSList</string>
   <string name="morphe_hide_aislist_screen_summary">Oculta els vídeos de canals marcats com a contingut generat per IA per la llista de la comunitat AiSList</string>
   <string name="morphe_aislist_submit_title">Denunciar canal d\'IA</string>
   <string name="morphe_aislist_submit_dialog_message">"Enviar %s a AiSList, utilitzant aquest vídeo com a prova?
@@ -2235,6 +2209,10 @@ La llista es descarrega des de GitHub i els vídeos es filtren al vostre disposi
   <string name="morphe_external_browser_summary">Obre els enllaços en un navegador extern en lloc del navegador de l\'aplicació</string>
   <!-- misc.links.openSharedLinksPatch -->
   <string name="morphe_open_shared_links_no_link">No hi ha cap enllaç de YouTube al text compartit</string>
+  <!-- misc.litho.rendernext.forceRenderNextPatch -->
+  <string name="morphe_force_rendernext_title">Forçar RenderNext</string>
+  <string name="morphe_force_rendernext_summary">Dibuixa els components del layout amb RenderNext, el renderitzador més nou de l\'app. Els components ocults per Morphe encara es dibuixen amb Litho</string>
+  <string name="morphe_force_rendernext_user_dialog_message">RenderNext encara és experimental a l\'aplicació, i alguns components es poden dibuixar incorrectament o no dibuixar-se gens</string>
   <!-- misc.playercontrols.legacyPlayerControlsPatch -->
   <string name="morphe_restore_old_player_buttons_title">Restaura l\'estil antic dels botons del reproductor</string>
   <string name="morphe_restore_old_player_buttons_summary">Reverteix els controls en negreta del reproductor de vídeo a l\'estil visual antic i més prim</string>
@@ -2243,11 +2221,10 @@ La llista es descarrega des de GitHub i els vídeos es filtren al vostre disposi
   <string name="morphe_disable_post_history_summary">Les publicacions de la comunitat que obris o per les quals desplacin no s\'afegiranno a l\'historial de YouTube</string>
   <!-- misc.privacy.ghostplay.ghostPlayPatch -->
   <string name="morphe_ghost_play_screen_title">Mode fantasma</string>
-  <string name="morphe_ghost_play_screen_ai_hint">Reproducció privada i incògnita que manté el que veieu fora de l\'historial i les suggeriments del feed</string>
   <string name="morphe_ghost_play_screen_summary">Mira vídeos sense afectar l\'historial de reproducció ni les recomanacions</string>
   <string name="morphe_ghost_play_already_saved_to_history_toast">Ja s\'ha desat a l\'historial de reproducció de YouTube</string>
   <string name="morphe_ghost_play_anonymize_requests_title">Anonimitzar sol·licituds de reproducció</string>
-  <string name="morphe_ghost_play_anonymize_requests_summary">Elimina els encapçalaments del compte de la reproducció ghost i de les sol·licituds d\'esdeveniments per a un aïllament més fort. Les funcions amb restricció d\'edat, només per a membres i Premium no estan disponibles mentre estigui activat</string>
+  <string name="morphe_ghost_play_anonymize_requests_summary">Elimina els encapçalaments del compte de les sol·licituds d\'esdeveniments i de reproducció fantasma per a un aïllament més fort. Les llistes de reproducció privades, només per a membres, amb restriccions d\'edat i les funcions Premium no estan disponibles mentre està activat</string>
   <string name="morphe_ghost_play_auto_search_title">Auto-ghost de vídeos de la cerca</string>
   <string name="morphe_ghost_play_auto_search_summary">Mira automàticament els vídeos oberts des dels resultats de la cerca en mode Ghost</string>
   <string name="morphe_ghost_play_auto_shorts_title">Ghost automàtic per a Shorts</string>
@@ -2723,7 +2700,7 @@ El registre automàtic s'atura en mode incògnit, quan la identitat del compte n
   <string name="morphe_shorts_playback_speed_flyout_button_summary">Afegeix un element de velocitat de reproducció al menú del reproductor de Shorts</string>
   <!-- video.voiceovertranslation.voiceOverTranslationPatch -->
   <string name="morphe_vot_screen_title">Traducció de veu en off</string>
-  <string name="morphe_vot_screen_ai_hint">Dobla vídeos estrangers llegint en veu alta els subtítols traduïts amb TTS</string>
+  <string name="morphe_vot_enabled_ai_hint">Doblació de vídeos estrangers llegint en veu alta els subtítols traduïts amb TTS</string>
   <string name="morphe_vot_screen_summary">Llegeix els subtítols del vídeo en veu alta mitjançant el text a veu del dispositiu, sincronitzat amb la reproducció</string>
   <string name="morphe_vot_caption_language_title">Idioma</string>
   <string name="morphe_vot_cost_free">Gratuït</string>
@@ -2761,10 +2738,8 @@ Toca aquí per obrir OpenRouter.ai"</string>
   <string name="morphe_vot_openrouter_not_configured_message">Introdueix la teva clau API d\'OpenRouter a la configuració abans de seleccionar aquest proveïdor</string>
   <string name="morphe_vot_openrouter_open_website">Obre OpenRouter.ai</string>
   <string name="morphe_vot_original_audio_volume_title">Volum de l\'àudio original</string>
-  <string name="morphe_vot_original_audio_volume_summary">Volum de l\'àudio original de YouTube mentre la traducció està parlant</string>
   <string name="morphe_vot_translation_service_title">Proveïdor de traducció</string>
   <string name="morphe_vot_translation_volume_title">Volum de la traducció</string>
-  <string name="morphe_vot_translation_volume_summary">Volum de la veu de la traducció doblada</string>
   <string name="morphe_vot_tts_sample">És l\'hora de morphing!</string>
   <string name="morphe_vot_tts_system">Sistema</string>
   <string name="morphe_vot_tts_voice_type">Veu</string>

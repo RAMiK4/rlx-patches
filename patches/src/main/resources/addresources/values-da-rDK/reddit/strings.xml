@@ -93,6 +93,10 @@ Second \"item\" text"</string>
   <!-- layout.exithint.hideExitHintPatch -->
   <string name="morphe_hide_exit_hint_title">Skjul hint om afslutning</string>
   <string name="morphe_hide_exit_hint_summary">Tilbage på hjemme-feedet viser ikke længere hintet \"stryg igen for at afslutte\". Tryk tilbage to gange for at forlade appen</string>
+  <!-- layout.navigation.changeStartPagePatch -->
+  <string name="morphe_change_start_page_title">Startside</string>
+  <string name="morphe_change_start_page_entry_default">Hjem (standard)</string>
+  <string name="morphe_change_start_page_custom_feed">Tilpasset feed…</string>
   <!-- layout.bottombar.disableBottomBarAutoHidePatch -->
   <string name="morphe_disable_bottom_bar_auto_hide_title">Hold linjen synlig under rulning</string>
   <string name="morphe_disable_bottom_bar_auto_hide_summary">Holder den nederste navigationsbjælke synlig under scrolling</string>
@@ -103,6 +107,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Knapper med høj kontrast</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Viser de ikke-valgte knapper i navigationslinjen og de øverste faner i sort i lys tilstand og hvid i mørk tilstand, i stedet for grå</string>
+  <!-- layout.bottombar.navigationIconSizePatch -->
+  <string name="morphe_navigation_icon_size_title">Ikonstørrelse</string>
+  <string name="morphe_navigation_icon_size_summary">Størrelsen på knapikonerne i navigationslinjen</string>
   <!-- layout.bottombar.navigationLabelSizePatch -->
   <string name="morphe_navigation_label_size_title">Etiketstørrelse</string>
   <string name="morphe_navigation_label_size_summary">Tekststørrelsen for knappenavnene i navigationslinjen. Navne, der ikke kan være der, slutter med \"…\"</string>
@@ -522,6 +529,14 @@ Dette kan ikke slås fra i appen. Kun sletning af app-data fortryder det."</stri
   <string name="morphe_tablet_grid_feed_summary_on">Feeds vises som et gitter på tablets. Telefoner er uændrede</string>
   <string name="morphe_tablet_grid_feed_summary_off">Feeds vises som en liste</string>
   <!-- layout.theme.themePatch -->
+  <string name="morphe_theme_preview">Forhåndsvisning af temaet. Tryk på en del for at ændre dens farve</string>
+  <string name="morphe_theme_preview_light">Lys</string>
+  <string name="morphe_theme_preview_dark">Mørk</string>
+  <string name="morphe_theme_preview_post_title">Material You-farver lander endelig i mine yndlingsapps</string>
+  <string name="morphe_theme_preview_indent_off">Fra</string>
+  <string name="morphe_theme_preview_latest">Seneste</string>
+  <string name="morphe_theme_preview_join">Tilmeld</string>
+  <string name="morphe_theme_preview_share">Del</string>
   <string name="morphe_theme_entry_pure_black">Ægte sort</string>
   <string name="morphe_theme_entry_material_you_neutral">Material You (Neutral)</string>
   <string name="morphe_theme_entry_material_you_primary">Material You (Primær)</string>
@@ -553,23 +568,69 @@ Dette kan ikke slås fra i appen. Kun sletning af app-data fortryder det."</stri
   <string name="morphe_theme_accent_color_summary">Farve på links, fremhævninger, opvote-orange og udfyldte knapper</string>
   <string name="morphe_theme_dark_title">Mørkt tema: hovedbaggrund</string>
   <string name="morphe_theme_dark_ai_hint">Skift sidens farve i mørk tilstand, herunder ren sort AMOLED eller Catppuccin</string>
-  <string name="morphe_theme_dark_summary">Bag feeds, opslag og kommentarer</string>
+  <string name="morphe_theme_dark_summary">Opslagsside, opslag og kommentarer</string>
   <string name="morphe_theme_dark_color_title">Tilpasset mørk baggrund</string>
   <string name="morphe_theme_dark_color_summary">Baggrundsfarve for det mørke tema</string>
+  <string name="morphe_theme_dark_canvas_title">Mørkt tema: bag feedet</string>
+  <string name="morphe_theme_dark_canvas_summary">Øverste bjælke, faner og området omkring opslagssiden. Appens standard følger den primære baggrund</string>
+  <string name="morphe_theme_dark_canvas_color_title">Brugerdefineret mørk farve bag feedet</string>
+  <string name="morphe_theme_dark_canvas_color_summary">Øverste bjælke, faner og området omkring opslagssiden i det mørke tema</string>
   <string name="morphe_theme_dark_secondary_title">Mørkt tema: bokse og knapper</string>
   <string name="morphe_theme_dark_secondary_summary">Søgefelt, knapper, kort og andre ophøjede bokse</string>
   <string name="morphe_theme_dark_secondary_color_title">Tilpasset mørk sekundær baggrund</string>
   <string name="morphe_theme_dark_secondary_color_summary">Søgefelt, knapper og ophøjede bokse i det mørke tema</string>
   <string name="morphe_theme_light_title">Lyst tema: hovedbaggrund</string>
-  <string name="morphe_theme_light_summary">Bag om feeds, opslag og kommentarer</string>
+  <string name="morphe_theme_light_summary">Opslagsside, opslag og kommentarer</string>
   <string name="morphe_theme_light_color_title">Tilpasset lys baggrund</string>
   <string name="morphe_theme_light_color_summary">Baggrundsfarve for det lyse tema</string>
+  <string name="morphe_theme_light_canvas_title">Lyst tema: bag feedet</string>
+  <string name="morphe_theme_light_canvas_summary">Øverste bjælke, faner og området omkring opslagssiden. Appens standard følger den primære baggrund</string>
+  <string name="morphe_theme_light_canvas_color_title">Brugerdefineret lys farve bag feedet</string>
+  <string name="morphe_theme_light_canvas_color_summary">Øverste bjælke, faner og området omkring opslagsarket i det lyse tema</string>
   <string name="morphe_theme_light_secondary_title">Lyst tema: bokse og knapper</string>
   <string name="morphe_theme_light_secondary_summary">Søgefelt, knapper, kort og andre ophøjede bokse</string>
   <string name="morphe_theme_light_secondary_color_title">Tilpasset lys sekundær baggrund</string>
   <string name="morphe_theme_light_secondary_color_summary">Søgefelt, knapper og hævede bokse i det lyse tema</string>
   <string name="morphe_theme_logo_title">Farvelæg Reddit-logoet</string>
   <string name="morphe_theme_logo_summary">Reddit-logoet bruger accentfarven i stedet for orange. Med en brugerdefineret accentfarve bruger det din tapets primære farve</string>
+  <string name="morphe_theme_cards_title">Temaer</string>
+  <string name="morphe_theme_cards_hint">Ét tryk indstiller alle farver</string>
+  <string name="morphe_theme_card_theme">%s tema</string>
+  <string name="morphe_theme_card_reddit">Reddit</string>
+  <string name="morphe_theme_card_amoled">AMOLED</string>
+  <string name="morphe_theme_card_wallpaper">Tapet</string>
+  <string name="morphe_theme_card_rose">Rose</string>
+  <string name="morphe_theme_card_ocean">Hav</string>
+  <string name="morphe_theme_card_forest">Skov</string>
+  <string name="morphe_theme_preview_title">Forhåndsvisning</string>
+  <string name="morphe_theme_compare">Hold for at sammenligne</string>
+  <string name="morphe_theme_compare_active">Viser Reddit</string>
+  <string name="morphe_theme_role_canvas">Bag feedet</string>
+  <string name="morphe_theme_role_background">Hovedbaggrund</string>
+  <string name="morphe_theme_role_boxes">Bokse og knapper</string>
+  <string name="morphe_theme_role_accent">Accentfarve</string>
+  <string name="morphe_theme_role_canvas_hint">Øverste bjælke, faner og området omkring indlæggene</string>
+  <string name="morphe_theme_role_background_hint">Indlægsarket, indlæg og kommentarer</string>
+  <string name="morphe_theme_role_boxes_hint">Billeder, avatarer, community-ikoner og udfyldte felter</string>
+  <string name="morphe_theme_role_accent_hint">Links, Tilmeld, upvote og den valgte fane</string>
+  <string name="morphe_theme_picker_both">%s · lys og mørk</string>
+  <string name="morphe_theme_picker_light">%s · lys</string>
+  <string name="morphe_theme_picker_dark">%s · mørk</string>
+  <string name="morphe_theme_picker_reset">↺ Standard</string>
+  <string name="morphe_theme_picker_linked">Samme valg for lys og mørk</string>
+  <string name="morphe_theme_picker_wallpaper">Fra dit tapet</string>
+  <string name="morphe_theme_picker_colors">Farver</string>
+  <string name="morphe_theme_picker_custom_value">Brugerdefineret %s</string>
+  <string name="morphe_theme_contrast_good">✓ Tekst forbliver let at læse (%s:1)</string>
+  <string name="morphe_theme_contrast_bad">! Tekst kan være svær at læse (%s:1)</string>
+  <string name="morphe_theme_contrast_bad_boxes">! Tekst kan være svær at læse (%s:1). Appen beholder Reddits farve her</string>
+  <string name="morphe_theme_reset_all">Nulstil alle farver</string>
+  <string name="morphe_theme_reset_all_title">Nulstil alle farver?</string>
+  <string name="morphe_theme_reset_all_message">Hver temafarve går tilbage til Reddits egen. Logo- og skrifttypeindstillingerne bevares.</string>
+  <string name="morphe_theme_apply">Anvend</string>
+  <string name="morphe_theme_apply_hint">Genstart Reddit for at bruge de nye farver</string>
+  <string name="morphe_theme_advanced_colors_title">Avancerede farver</string>
+  <string name="morphe_theme_advanced_colors_summary">Hver farve for sig, Material You-styrke og knappen til tapet.</string>
   <!-- layout.trending.hideTrendingShelvesPatch -->
   <string name="morphe_hide_trending_shelves_title">Skjul Trending hylder</string>
   <string name="morphe_hide_trending_shelves_summary">Skjuler de Trending hylder fra feed og søgeforslag</string>
@@ -631,6 +692,7 @@ Dette kan ikke slås fra i appen. Kun sletning af app-data fortryder det."</stri
   <string name="morphe_swipe_posts_label_report">Anmeld</string>
   <string name="morphe_swipe_posts_label_menu">Mere</string>
   <string name="morphe_swipe_posts_viewed_needs_hide">Slå \"Skjul sete indlæg\" til for at bruge \"Marker som set\"</string>
+  <string name="morphe_swipe_posts_action_unavailable">Denne handling er ikke tilgængelig for dette opslag</string>
   <!-- layout.volumekeys.volumeKeyNavigationPatch -->
   <string name="morphe_volume_key_navigation_title">Navigation med lydstyrketaster</string>
   <string name="morphe_volume_key_navigation_summary">I feeds går lydstyrke ned til det næste opslag og lydstyrke op til det forrige. På et opslags side hopper tasterne mellem kommentarer på øverste niveau og ændrer lydstyrken, mens lyd eller video afspilles</string>
@@ -721,7 +783,8 @@ Dette kan ikke slås fra i appen. Kun sletning af app-data fortryder det."</stri
   <string name="morphe_screen_sidebar_title">Sidebar</string>
   <string name="morphe_screen_filters_title">Filtre</string>
   <string name="morphe_about_summary">Patch version og officielle links</string>
-  <string name="morphe_ads_screen_summary">Feed- og kommentarannoncer</string>
+  <string name="morphe_ads_and_filters_screen_title">Annoncer og filtre</string>
+  <string name="morphe_ads_screen_summary">Annoncer, indholdsfiltre, viste indlæg og søgeordsfiltre</string>
   <string name="morphe_app_downgrade_dialog_message">"Denne Reddit-installation blev nedgraderet fra &lt;b&gt;%1$s&lt;/b&gt; til &lt;b&gt;%2$s&lt;/b&gt;
 &lt;br/&gt;&lt;br/&gt;
 Appdata fra en nyere version fungerer ikke med ældre versioner, og appen fungerer muligvis ikke korrekt.
@@ -730,10 +793,14 @@ For at bruge en ældre version skal du &lt;b&gt;afinstallere&lt;/b&gt; Reddit og
   <string name="morphe_app_downgrade_dialog_open_app_info">Åbn app-info</string>
   <string name="morphe_app_downgrade_dialog_title">Nedgradering understøttes ikke</string>
   <string name="morphe_comments_screen_title">Kommentarer</string>
-  <string name="morphe_comments_screen_summary">Bots, flairs, sammenklapning og indrykningslinjer</string>
+  <string name="morphe_comments_screen_summary">Bots, flairs, indrykningslinjer, minimering og svar</string>
+  <string name="morphe_comments_section_collapsing_title">Minimering</string>
+  <string name="morphe_comments_section_display_title">Skærm</string>
+  <string name="morphe_comments_section_replying_title">Svar</string>
   <string name="morphe_feed_screen_title">Feed</string>
-  <string name="morphe_feed_screen_summary">Hjem-faner, opdatering, visning, hylder, filtre og søgning</string>
-  <string name="morphe_feed_section_display_title">Skærm</string>
+  <string name="morphe_feed_screen_summary">Hjem-faner, opdatering, layout, indlægskort, hylder og søgning</string>
+  <string name="morphe_feed_section_layout_title">Layout</string>
+  <string name="morphe_feed_section_post_card_title">Indlægskort</string>
   <string name="morphe_feed_section_refresh_title">Opdatering og rulning</string>
   <string name="morphe_feed_section_search_title">Søg</string>
   <string name="morphe_feed_section_shelves_title">Hylder og højdepunkter</string>
@@ -749,21 +816,21 @@ For at bruge en ældre version skal du &lt;b&gt;afinstallere&lt;/b&gt; Reddit og
   <string name="morphe_media_screen_summary">Mediefremviser, video og downloads</string>
   <string name="morphe_media_section_downloads_title">Downloads</string>
   <string name="morphe_media_section_video_title">Video</string>
-  <string name="morphe_misc_screen_summary">Import/eksport, sprog, links, deling, privatliv og fejlfinding</string>
-  <string name="morphe_misc_section_inbox_title">Indbakke</string>
+  <string name="morphe_misc_screen_summary">Indstillinger, indbakke, chat, links, deling, privatliv og fejlfinding</string>
+  <string name="morphe_misc_section_inbox_chat_title">Indbakke og chat</string>
   <string name="morphe_misc_section_links_title">Links</string>
+  <string name="morphe_misc_section_morphe_title">Morphe</string>
   <string name="morphe_misc_section_privacy_title">Privatliv</string>
   <string name="morphe_misc_section_sharing_title">Deling</string>
-  <string name="morphe_misc_section_chat_title">Chat</string>
   <string name="morphe_navigation_screen_title">Navigation</string>
   <string name="morphe_navigation_screen_summary">Navigationslinje, topbjælke og sidebjælke</string>
   <string name="morphe_navigation_bar_category_behavior">Adfærd</string>
   <string name="morphe_navigation_bar_style_screen_title">Linjestil</string>
+  <string name="morphe_navigation_section_top_bar_title">Topbjælke</string>
   <string name="morphe_posts_screen_title">Opslag</string>
-  <string name="morphe_posts_screen_summary">Knapper, gestikulationer og læsning</string>
+  <string name="morphe_posts_screen_summary">Knapper, bevægelser, kontroller og læsning</string>
   <string name="morphe_posts_section_buttons_title">Knapper</string>
-  <string name="morphe_posts_section_gestures_title">Gestikulationer</string>
-  <string name="morphe_posts_section_post_page_title">Opslagsside</string>
+  <string name="morphe_posts_section_gestures_title">Bevægelser og kontroller</string>
   <string name="morphe_posts_section_reading_title">Læsning</string>
   <string name="reddit_privacy_policy">Reddit privatlivspolitik</string>
   <!-- misc.sharecontent.sharePostContentPatch -->

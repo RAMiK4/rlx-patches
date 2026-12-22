@@ -30,6 +30,7 @@ Second \"item\" text"</string>
   <!-- interaction.autoplay.autoplayControlPatch -->
   <!-- interaction.cast.castingPatch -->
   <!-- interaction.channelsearch.channelSearchPatch -->
+  <!-- Results sheet of channel search and playlist search. -->
   <!-- interaction.commentsearch.commentSearchPatch -->
   <!-- interaction.continuewatching.disableContinueWatchingPromptPatch -->
   <!-- interaction.copytext.copyTextPatch -->
@@ -112,7 +113,6 @@ Second \"item\" text"</string>
   <!-- This button does not display any text, but 'Captions' should match the language used in 'morphe_hide_player_flyout_captions_title'. -->
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <!-- layout.captions.autoCaptionsPatch -->
-  <!-- layout.captions.autoTranslateCaptionsPatch -->
   <!-- layout.captions.captionCookiesPatch -->
   <!-- layout.captions.captionsPatch -->
   <!-- layout.captions.captionViewportPatch -->
@@ -266,6 +266,7 @@ Second \"item\" text"</string>
   <!-- misc.links.bypassLinkRedirectsPatch -->
   <!-- misc.links.openLinksExternallyPatch -->
   <!-- misc.links.openSharedLinksPatch -->
+  <!-- misc.litho.rendernext.forceRenderNextPatch -->
   <!-- misc.playercontrols.legacyPlayerControlsPatch -->
   <!-- misc.privacy.disablePostHistoryPatch -->
   <!-- misc.privacy.ghostplay.ghostPlayPatch -->

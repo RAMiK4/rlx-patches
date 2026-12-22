@@ -32,9 +32,9 @@ Second \"item\" text"</string>
   <!-- app.morphe.patches.music.interaction.jam -->
   <string name="morphe_music_jam_update_host_controls">עדכן את תיקון ה-Jam של המארח כדי להשתמש בהשהיה ובחידוש</string>
   <string name="morphe_music_jam_probe_title">שיתוף תור Jam</string>
-  <string name="morphe_music_jam_probe_ai_hint">האזינו יחד עם חברים במכשירים סמוכים ושתפו רשימת השמעה אחת באמצעות Wi-Fi</string>
   <string name="morphe_music_jam_probe_summary">ארח או הצטרף ל-Jam סמוך וערוך את התור שלו דרך Jam Layer</string>
   <string name="morphe_music_jam_enabled_title">הפעל שיתוף תור Jam</string>
+  <string name="morphe_music_jam_enabled_ai_hint">האזינו יחד עם חברים במכשירים סמוכים ושתפו רשימת השמעה אחת דרך Wi-Fi</string>
   <string name="morphe_music_jam_enabled_summary">מאפשר את שילוב ה-Jam לאחר הפעלה מחדש של YouTube Music</string>
   <string name="morphe_music_jam_download_title">הורד את Jam Layer כדי שיפעל.</string>
   <string name="morphe_music_jam_download_summary">פתח את המהדורה האחרונה של Jam Layer בדפדפן שלך</string>
@@ -43,14 +43,10 @@ Second \"item\" text"</string>
   <string name="morphe_music_jam_companion_package_title">חבילת Jam Layer</string>
   <string name="morphe_music_jam_companion_package_summary">בחר את האפליקציה הנלווית המותקנת המשמשת לשיתוף תור בין מכשירים סמוכים</string>
   <string name="morphe_music_jam_package_message">השתמש בחבילה נלווית מותקנת. הצימוד דורש את אישורך ואסימון יכולת מקומי</string>
-  <string name="morphe_music_jam_wifi_title">להפעיל Wi-Fi?</string>
-  <string name="morphe_music_jam_wifi_message">הפעל את ה-Wi-Fi, ולאחר מכן נסה שוב להתחיל את ה-Jam או להצטרף אליו</string>
-  <string name="morphe_music_jam_wifi_settings">פתח את הגדרות ה-Wi-Fi.</string>
   <string name="morphe_music_jam_use_package">השתמש בחבילה</string>
   <string name="morphe_music_jam_invalid_package">הזן שם חבילת Android חוקי.</string>
   <string name="morphe_music_jam_package_saved">החבילה נשמרה. הגדר את Jam Layer כדי להתחבר</string>
   <string name="morphe_music_jam_disconnected">החיבור ל-Jam נותק</string>
-  <string name="morphe_music_jam_enable_layer_first">הפעל קודם את Jam Layer</string>
   <string name="morphe_music_jam_enable_patch_first">הפעל שיתוף תור Jam בהגדרות, ואז הפעל מחדש את YouTube Music.</string>
   <string name="morphe_music_jam_install_layer_first">התקן קודם את חבילת Jam Layer שנבחרה.</string>
   <string name="morphe_music_jam_join_hint">הזן את הקוד שמוצג במארח. Wi-Fi Aware יכול לחבר בין מכשירים סמוכים גם אם רשתות ה-LAN שלהם שונות</string>
@@ -123,6 +119,23 @@ Second \"item\" text"</string>
   <!-- misc.audiovideoswitch.enableAudioVideoSwitchPatch -->
   <string name="morphe_music_enable_audio_video_switch_title">הפעל החלפת אודיו/וידאו</string>
   <string name="morphe_music_enable_audio_video_switch_summary">נסה להחליף בין גרסת רצועת האודיו לבין הקליפ המוזיקלי הרשמי</string>
+  <string name="morphe_music_manual_replacement_title">החלפת שירים ידנית</string>
+  <string name="morphe_music_manual_replacement_summary">מוסיף את האפשרות \"החלף שיר\" לתפריט השירים בפלייליסט. שיר שהוחלף יוצג וינוגן כשיר או סרטון שנבחרו. ההחלפות נשמרות במכשיר זה בלבד</string>
+  <string name="morphe_music_clear_replacements_title">נקה את כל החלפות השירים</string>
+  <string name="morphe_music_clear_replacements_message">האם להסיר את כל החלפות השירים השמורות במכשיר זה?</string>
+  <string name="morphe_music_replace_song">החלף שיר</string>
+  <string name="morphe_music_replace_song_edit">ערוך החלפת שיר</string>
+  <string name="morphe_music_replace_song_original">שיר מקורי</string>
+  <string name="morphe_music_replace_song_copy_id">העתק מזהה</string>
+  <string name="morphe_music_replace_song_link">קישור YouTube / YouTube Music או מזהה סרטון</string>
+  <string name="morphe_music_replace_song_invalid_link">הזן קישור YouTube תקין או מזהה סרטון בן 11 תווים</string>
+  <string name="morphe_music_replace_song_same_original">מזהה זה תואם לשיר המקורי</string>
+  <string name="morphe_music_replace_song_resync">סנכרן שוב</string>
+  <string name="morphe_music_replace_song_loading">בודק את ההחלפה...</string>
+  <string name="morphe_music_replace_song_unavailable">לא ניתן היה לטעון את התחליף</string>
+  <string name="morphe_music_replace_song_saved">השיר הוחלף</string>
+  <string name="morphe_music_replace_song_restore">שחזור המקור</string>
+  <string name="morphe_music_replace_song_restored">השיר המקורי שוחזר</string>
   <string name="morphe_music_auto_song_version_title">נגן תמיד את גרסת השיר.</string>
   <string name="morphe_music_auto_song_version_summary">מחליף סרטוני מוזיקה רשמיים בתור בשיר התואם. דורש שהגדרת האפליקציה \'אל תנגן סרטוני מוזיקה\' תהיה מופעלת. רצועות ללא התאמה מדויקת נשארות ללא שינוי.</string>
   <!-- interaction.downloads.downloadsPatch -->
@@ -172,10 +185,21 @@ Second \"item\" text"</string>
   <string name="morphe_music_hide_explore_shelf_title">הסתר מדף \'explore\'</string>
   <string name="morphe_music_hide_filter_bar_title">הסתר סרגל סינון</string>
   <string name="morphe_music_hide_filter_bar_ai_hint">מסיר את שורת השבבים של מצבי רוח ופעילות בחלק העליון של פיד הבית</string>
+  <string name="morphe_music_hide_floating_play_button_title">הסתר לחצן השמעה צף</string>
+  <string name="morphe_music_hide_floating_play_button_summary">מסתיר את לחצן ההשמעה הצף במוזיקה שסומנה כאהובה ובפלייליסטים אחרים</string>
   <string name="morphe_music_hide_grid_shelves_title">הסתר מדפים ברשת</string>
   <string name="morphe_music_hide_grid_shelves_ai_hint">מסיר מקטעי כרטיסים רב-טורים מפידי הבית והדפדוף</string>
   <string name="morphe_music_hide_new_button_title">הסתר לחצן חדש</string>
   <string name="morphe_music_hide_new_button_summary">מסתיר את לחצן \'חדש\' בלשונית הספרייה</string>
+  <string name="morphe_music_hide_library_episodes_for_later_title">הסתר \'פרקים למאוחר\'</string>
+  <string name="morphe_music_hide_library_episodes_for_later_summary">מסתיר את \'פרקים למאוחר\' בלשונית הספרייה</string>
+  <string name="morphe_music_hide_library_liked_music_title">הסתר \'מוזיקה שאהבתי\'</string>
+  <string name="morphe_music_hide_library_liked_music_summary">מסתיר את \'מוזיקה שאהבתי\' בלשונית הספרייה</string>
+  <string name="morphe_music_hide_library_artists_title">הסתר אמנים</string>
+  <string name="morphe_music_hide_library_artists_summary">מסתיר אמנים בלשונית הספרייה</string>
+  <string name="morphe_music_hide_no_connection_bar_title">הסתר את סרגל \'אין חיבור\'</string>
+  <string name="morphe_music_hide_no_connection_bar_summary">מסתיר את סרגל מצב החיבור ואת ההודעה על מצב לא מקוון בתחתית המסך</string>
+  <string name="morphe_music_hide_no_connection_bar_ai_hint">מסיר את הסרגל התחתון המציג אין חיבור, חיבור גרוע או חזרה למצב מקוון, ואת ההודעה על מצב לא מקוון המקשרת להורדות</string>
   <string name="morphe_music_hide_list_shelves_title">הסתר מדפים ברשימה</string>
   <string name="morphe_music_hide_list_shelves_ai_hint">מסיר שורות אנכיות של שירים ופלייליסטים מפידי הבית והעיון</string>
   <string name="morphe_music_hide_lyrics_panel_category_title">פאנל מילים</string>
@@ -314,6 +338,16 @@ Second \"item\" text"</string>
   <string name="morphe_music_ab_loop_toast_start">תחילת הלולאה הוגדרה ל-%s</string>
   <string name="morphe_music_ab_loop_toast_end">סוף הלולאה הוגדר ל-%s</string>
   <string name="morphe_music_ab_loop_toast_cleared">הלופ נוקה</string>
+  <!-- interaction.starttime.saveStartTimePatch -->
+  <string name="morphe_music_save_start_time_title">שמור זמן התחלה</string>
+  <string name="morphe_music_save_start_time_summary">מוסיף את \'הגדר זמן התחלה\' לתפריט הנגן, כך ששירים יתחילו במיקום שמור</string>
+  <string name="morphe_music_set_start_time_title">הגדר זמן התחלה</string>
+  <string name="morphe_music_start_time_dialog_message">הזן חותמת זמן בפורמט m:ss או h:mm:ss, למשל 1:23</string>
+  <string name="morphe_music_start_time_dialog_hint">1:23</string>
+  <string name="morphe_music_start_time_save">שמור</string>
+  <string name="morphe_music_start_time_clear">נקה</string>
+  <string name="morphe_music_start_time_saved">זמן התחלה נקבע ל-%s</string>
+  <string name="morphe_music_start_time_cleared">זמן ההתחלה נוקה</string>
   <!-- interaction.automaticmix.noAutomaticMixPatch -->
   <string name="morphe_music_no_automatic_mix_title">ללא מיקס אוטומטי</string>
   <string name="morphe_music_no_automatic_mix_summary">משמיע שיר בודד במקום להתחיל מיקס. המיקס יתנגן אחריו רק אם הניגון האוטומטי פועל</string>
@@ -420,9 +454,16 @@ Second \"item\" text"</string>
   <!-- layout.orientation.forcePortraitOrientationPatch -->
   <string name="morphe_music_force_portrait_orientation_title">אלץ כיוון לאורך</string>
   <string name="morphe_music_force_portrait_orientation_summary">שומר על כיוון האפליקציה לאורך כשהמכשיר מסובב</string>
+  <!-- layout.theme.lightThemePatch -->
+  <string name="morphe_music_light_theme_title">ערכת נושא בהירה</string>
+  <string name="morphe_music_theme_colors_summary">ערכת נושא בהירה, רקע, טקסט וצבעי דגש של האפליקציה</string>
   <!-- layout.miniplayer.changeMiniplayerColorPatch -->
   <string name="morphe_music_change_miniplayer_color_title">שנה צבע</string>
   <string name="morphe_music_change_miniplayer_color_summary">צבע המיני-נגן תואם לנגן במסך מלא</string>
+  <string name="morphe_music_custom_miniplayer_color_title">צבע מותאם אישית</string>
+  <string name="morphe_music_custom_miniplayer_color_summary">משתמש בצבע מותאם אישית במקום בצבעי עטיפת האלבום</string>
+  <string name="morphe_music_custom_miniplayer_color_value_title">צבע מיני-נגן</string>
+  <string name="morphe_music_custom_miniplayer_color_value_summary">צבע הרקע של המיני-נגן</string>
   <string name="morphe_music_change_navigation_bar_color_title">שנה צבע סרגל הניווט</string>
   <string name="morphe_music_change_navigation_bar_color_summary">מתאים את צבע סרגל הניווט לנגן במסך מלא</string>
   <!-- layout.miniplayer.miniplayerNextPreviousButtonsPatch -->
@@ -446,6 +487,10 @@ Second \"item\" text"</string>
   <string name="morphe_music_hide_navigation_bar_library_button_title">הסתר כפתור ספריה</string>
   <!-- 'Upgrade' should be translated using the same localized wording YouTube Music displays for the tab. -->
   <string name="morphe_music_hide_navigation_bar_upgrade_button_title">הסתר כפתור שדרוג</string>
+  <!-- 'Samples' should be translated using the same localized wording YouTube Music displayed for the tab. -->
+  <string name="morphe_music_restore_navigation_bar_samples_tab_title">שחזור לשונית דגימות</string>
+  <string name="morphe_music_restore_navigation_bar_samples_tab_summary">מחזירה את לשונית הדגימות ש-YouTube Music הסירה, בין דף הבית לחיפוש</string>
+  <string name="morphe_music_restore_navigation_bar_samples_tab_ai_hint">מחזירה את לשונית קטעי המוזיקה הקצרים בסרגל התחתון</string>
   <!-- 'Downloads' should be translated using the same localized wording YouTube Music displays for the tab. -->
   <string name="morphe_music_show_navigation_bar_downloads_button_title">הצג לחצן הורדות</string>
   <string name="morphe_music_show_navigation_bar_settings_button_type_summary">כאשר אפשרות זו מופעלת, הקשה תפתח את הגדרות Morphe ולחיצה ארוכה תפתח את הגדרות YouTube Music; בטל כדי להחליף ביניהן</string>
@@ -474,6 +519,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_miniplayer_glass_summary">מציג את המיני-פלייר הצף ככרטיס זכוכית מעוגל ושקוף.</string>
   <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">מיזוג עם סרגל הניווט</string>
   <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">מציג את נגן המינימם מזכוכית ואת סרגל הניווט מזכוכית ככרטיס זכוכית אחד. דורש את סרגל הניווט מזכוכית</string>
+  <string name="morphe_music_miniplayer_glass_normal_in_panels_title">השתמש בנגן מינימלי רגיל במילים ובשמות</string>
+  <string name="morphe_music_miniplayer_glass_normal_in_panels_summary">מציג את הנגן המינימלי הסטנדרטי במקום את כרטיס הזכוכית כאשר המילים, התגובות או רשימת התור פתוחים</string>
   <string name="morphe_music_miniplayer_glass_style_title">סגנון מיני-פלייר זכוכית</string>
   <string name="morphe_music_miniplayer_glass_style_summary">התאם את רדיוס הפינות, את המרווח של העטיפה, את בהירות השוליים ואת השקיפות של מיני-פלייר הזכוכית, כולל תצוגה מקדימה.</string>
   <string name="morphe_music_miniplayer_glass_artwork_padding_title">מרווח עטיפה</string>
@@ -504,7 +551,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_scrobbling_logged_out_toast">התנתקתי</string>
   <!-- 'scrobbling' must be kept untranslated -->
   <string name="morphe_music_scrobbling_enabled_title">הפעל scrobbling</string>
-  <string name="morphe_music_scrobbling_enabled_ai_hint">תעד באופן אוטומטי את השירים שאתה מנגן ב-Last.fm או ב-ListenBrainz</string>
+  <string name="morphe_music_listenbrainz_enabled_ai_hint">תיעוד אוטומטי של השירים שאתה משמיע ל-ListenBrainz</string>
+  <string name="morphe_music_lastfm_enabled_ai_hint">תיעוד אוטומטי של השירים שאתה משמיע ל-Last.fm</string>
   <string name="morphe_music_scrobbling_now_playing_title">שלח סטטוס \'מתנגן כעת\'</string>
   <string name="morphe_music_scrobbling_min_song_duration_title">משך שיר מינימלי</string>
   <!-- 'scrobbled' must be kept untranslated -->
@@ -564,7 +612,7 @@ Second \"item\" text"</string>
 
 כדי להבטיח שה-scrobbling יסונכרן במהלך הפעלה ברקע, ודא ששימוש הסוללה של אפליקציית YouTube Music מוגדר ל\"ללא הגבלה\""</string>
   <!-- interaction.discordrpc.discordRpcPatch -->
-  <string name="morphe_discord_rpc_screen_ai_hint">מציג את השיר שאתה מאזין לו בסטטוס פרופיל המשתמש שלך ב-Discord</string>
+  <string name="morphe_discord_rpc_enabled_ai_hint">מציג את השיר שאתה מאזין לו בסטטוס פרופיל המשתמש שלך ב-Discord</string>
   <string name="morphe_discord_rpc_about_summary">"Discord Rich Presence מציג את הרצועה שמתנגנת בפרופיל ה-Discord שלך
 
 אם אפליקציית Discord מותקנת במכשיר זה, היא תציג את הרצועה בחשבון שבו היא מחוברת. אחרת, התחבר עם חשבון ה-Discord שלך
@@ -575,7 +623,7 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_activity_name_entry_author">אמן</string>
   <string name="morphe_discord_rpc_activity_name_entry_title">שם השיר</string>
   <string name="morphe_discord_rpc_button_label_summary">הטקסט של הכפתור שפותח את הרצועה</string>
-  <string name="morphe_discord_rpc_details_template_summary">ממלאי מקום: {song.name}, {artist.name}, {album.name}</string>
+  <string name="morphe_discord_rpc_placeholders_summary">ממלאי מקום: {song.name}, {artist.name}, {album.name}</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">הסר את הרצועה מהפרופיל שלך בזמן שהניגון מושהה</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">ניקוי מטא-נתונים</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">הסר רעשים כמו \"Official Video\", \"Remastered\" ו-\"- Topic\"</string>
@@ -583,7 +631,6 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_show_album_summary">הצג את שם האלבום יחד עם עטיפת האלבום</string>
   <string name="morphe_discord_rpc_show_buttons_summary">הצג כפתור שפותח את הרצועה ב-YouTube Music</string>
   <string name="morphe_discord_rpc_show_timestamps_summary">הצג את הזמן שחלף והזמן שנותר ברצועה</string>
-  <string name="morphe_discord_rpc_state_template_summary">ממלאי מקום: {song.name}, {artist.name}, {album.name}</string>
   <!-- interaction.soundproof.soundProofPatch -->
   <!-- 'SoundProof' must be kept untranslated -->
   <string name="morphe_music_soundproof_screen_summary">דלג על רצועות של אמנים שהקהילה דיווחה עליהם כ-AI</string>
@@ -648,6 +695,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_animated_artwork_priority_entry_yandex_music">Yandex Music</string>
   <string name="morphe_music_glass_action_buttons_title">לחצני פעולה בסגנון זכוכית</string>
   <string name="morphe_music_glass_action_buttons_summary">מציג את לחצני הפעולה של הנגן, כגון \'אהב\' ושיתוף, בסגנון זכוכית, כך שהם יישארו קריאים על גבי עטיפות אנימציה</string>
+  <string name="morphe_music_sharp_album_art_corners_title">פינות חדות לעטיפת האלבום</string>
+  <string name="morphe_music_sharp_album_art_corners_summary">מציג את עטיפת האלבום של הנגן עם פינות ריבועיות במקום פינות מעוגלות</string>
   <string name="morphe_music_fullscreen_animated_player_title">נגן במסך מלא</string>
   <string name="morphe_music_fullscreen_animated_player_summary">מציג את כל עטיפות האלבום המונפשות כרקע של הנגן, ומסתיר את בקרי הנגן לאחר 5 שניות או כאשר לוחצים על העטיפה</string>
   <string name="morphe_music_fullscreen_exclude_apple_artwork_title">החרג עטיפות של Apple Music מנגן במסך מלא</string>
@@ -708,7 +757,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_rime_dict_building">קריאת רשימת מילים: %s%%</string>
   <string name="morphe_music_lyrics_rime_dict_failed">הורדת רשימת המילים נכשלה - לחץ על שמור שוב כדי לנסות שוב</string>
   <string name="morphe_music_lyrics_clear_cache_title">נקה מילים שמורות</string>
-  <string name="morphe_music_lyrics_clear_cache_summary">מחק את ה-%s MB של המילים שנשמרו במכשיר זה</string>
   <string name="morphe_music_lyrics_clear_cache_done">נוקה %s MB</string>
   <string name="morphe_music_lyrics_cache_loading_summary">מחשב גודל מטמון...</string>
   <string name="morphe_music_lyrics_cache_lyrics_category_title">מטמון מילים</string>
@@ -740,6 +788,20 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_cache_confirm_offset">למחוק %2$s היסטים של רצועות ששומרו במכשיר זה?</string>
   <string name="morphe_music_lyrics_cache_offsets_cleared">ההיסטים הזמניים נוקו</string>
   <string name="morphe_music_lyrics_cache_confirm_all">למחוק %1$s MB (%2$s פריטים) של כל נתוני המילים השמורים במכשיר זה?</string>
+  <string name="morphe_music_lyrics_auto_fetch_downloads_title">שליפה אוטומטית של מילים בהורדה</string>
+  <string name="morphe_music_lyrics_auto_fetch_downloads_summary">שמור מילים בנפרד עבור שירים ופלייליסטים שהורדו, והסר אותם כאשר הורדה נמחקת</string>
+  <string name="morphe_music_lyrics_auto_translate_downloads_title">תרגום אוטומטי של מילים שהורדו</string>
+  <string name="morphe_music_lyrics_auto_translate_downloads_summary">קידום תרגומים שמורים במטמון או שליפת תרגומים בעת הורדת שירים ופלייליסטים</string>
+  <string name="morphe_music_lyrics_download_translation_source_title">הורד מקור תרגום</string>
+  <string name="morphe_music_lyrics_download_translation_source_entry_follow">עקב אחר עדיפות תרגום</string>
+  <string name="morphe_music_lyrics_cache_downloaded_category_title">מילים שהורדו</string>
+  <string name="morphe_music_lyrics_cache_clear_downloaded_title">נקה מילים שהורדו</string>
+  <string name="morphe_music_lyrics_cache_downloaded_summary">%1$s MB (%2$s שירים)</string>
+  <string name="morphe_music_lyrics_cache_confirm_downloaded">למחוק %1$s MB (%2$s שירים) של מילות שירים שנשמרו עבור רצועות שהורדו? ההורדות של הקבצים הקוליים שלך לא יוסרו.</string>
+  <string name="morphe_music_lyrics_download_notif_title">מילות שירים במצב לא מקוון</string>
+  <string name="morphe_music_lyrics_download_notif_finding">מחפש שירים עבור מילות שירים במצב לא מקוון...</string>
+  <string name="morphe_music_lyrics_download_notif_progress">שומר מילות שירים במצב לא מקוון (%1$s/%2$s)...</string>
+  <string name="morphe_music_lyrics_download_notif_done">מילות שירים במצב לא מקוון נשמרו (%1$s/%2$s)</string>
   <string name="morphe_music_token_dialog_get_token">קבל טוקן</string>
   <string name="morphe_music_token_dialog_log_in">התחברות</string>
   <string name="morphe_music_cookie_login_continue">המשך</string>
@@ -827,7 +889,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_show_fullscreen_button_summary">בעת גלילה ידנית של המילים, מופיע כפתור המרחיב את המילים למסך מלא</string>
   <string name="morphe_music_lyrics_fullscreen_landscape_cover_title">עטיפה במסך מלא לרוחב</string>
   <string name="morphe_music_lyrics_fullscreen_landscape_cover_summary">מציג את עטיפת האלבום לצד המילים במצב רוחב; כבה כדי לאפשר למילים לתפוס את מלוא הרוחב</string>
-  <string name="morphe_music_lyrics_cover_style_toast">סגנון עטיפה:</string>
   <string name="morphe_music_lyrics_fullscreen_enter">מילים במסך מלא</string>
   <string name="morphe_music_lyrics_fullscreen_exit">יציאה ממסך מלא</string>
   <string name="morphe_music_lyrics_allow_transliteration_title">הפעל האברה</string>
@@ -914,7 +975,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_cover_style_params_label">פרמטרי JSON</string>
   <string name="morphe_music_lyrics_share_story_loading">בניית סטורי...</string>
   <string name="morphe_music_lyrics_share_story_failed">לא ניתן היה לבנות את הסטורי</string>
-  <string name="morphe_music_lyrics_story_source_lyrics">דימויים למילים</string>
   <string name="morphe_music_lyrics_share_source_line">נוצר מ-%s</string>
   <string name="morphe_music_lyrics_share_source_ai_line">נוצר על ידי AI</string>
   <string name="morphe_music_lyrics_share_custom_color">צבע מותאם אישית</string>
@@ -1034,6 +1094,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_miniplayer_summary">מציג את השורה הנוכחית במיני-נגן, עם הרצועה שהועברה לכותרת משנה</string>
   <string name="morphe_music_lyrics_player_live_title">הצג מילות שיר בשידור חי מתחת לכותרת הרצועה</string>
   <string name="morphe_music_lyrics_player_live_summary">מציג תצוגה מקדימה של קריוקי מסונכרן בשורה אחת מתחת לשם השיר והאמן. עוקב אחר תרגום פעיל בלבד, רומנזציה בלבד או מצב כפול</string>
+  <string name="morphe_music_lyrics_player_live_hide_artist_title">הסתר שם אמן</string>
+  <string name="morphe_music_lyrics_player_live_hide_artist_summary">מסתיר את שורת האמן מתחת לכותרת הרצועה כאשר מופיעות מילים חיות</string>
   <string name="morphe_music_lyrics_player_live_fetching">שליפת מילות השיר</string>
   <string name="morphe_music_lyrics_player_live_gap_intro_1">השיר מתחיל</string>
   <string name="morphe_music_lyrics_player_live_gap_intro_2">המוזיקה מתחילה</string>
@@ -1118,7 +1180,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_romanize_failed">לא ניתן היה לבצע רומניזציה למילות השיר</string>
   <string name="morphe_music_lyrics_romanize_language_none">אין</string>
   <string name="morphe_music_lyrics_ruby_language_title">Ruby Target</string>
-  <string name="morphe_music_lyrics_ruby_language_ai_hint">בחר איזו שפה תקבל פוריגנה או מדריכי הגייה מעל התווים</string>
   <string name="morphe_music_lyrics_romanize_only">רומניזציה בלבד</string>
   <string name="morphe_music_lyrics_dual_only">מצב דואלי</string>
   <string name="morphe_music_lyrics_copied">הועתק ללוח הגזירים</string>
@@ -1158,6 +1219,7 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_providers_keep_one">חייב להישאר לפחות ספק אחד פעיל</string>
   <string name="morphe_music_lyrics_translation_provider_title">תרגום</string>
   <string name="morphe_music_lyrics_romanization_provider_title">רומניזציה או האברה</string>
+  <string name="morphe_music_lyrics_romanization_provider_ai_hint">בחר איזו שפה תקבל פוריגנה או מדריכי הגייה מעל התווים</string>
   <string name="morphe_music_lyrics_romanization_provider_local">מילון לא מקוון</string>
   <string name="morphe_music_lyrics_romanization_provider_rime">רשימת מילים של Rime</string>
   <string name="morphe_music_lyrics_romanization_provider_icu">ICU Transliterator</string>
@@ -1196,8 +1258,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_ai_config_extra_headers_label">כותרות בקשה נוספות (JSON אפשרי)</string>
   <string name="morphe_music_lyrics_ai_config_extra_headers_hint">הקף שמות וערכים במירכאות, למשל {\"api-key\": \"abc\"}. ערך ללא מירכאות המכיל / : או מספר יידחה. ערך ריק מסיר כותרת</string>
   <string name="morphe_music_lyrics_ai_config_extra_body_hint">הקף שמות וערכים במירכאות, למשל {\"temperature\": 0.3}. ערך ללא מירכאות המכיל / או : יידחה. לא ניתן להגדיר מודל והודעות כאן</string>
-  <string name="morphe_music_lyrics_ai_config_protocol_label">פרוטוקול</string>
-  <string name="morphe_music_lyrics_ai_config_protocol_title">בחר פרוטוקול</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort">מאמץ הסקה</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort_default">ברירת מחדל</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort_xhigh">גבוה מאוד</string>
@@ -1205,7 +1265,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_ai_section_failed">ה-AI לא הצליח לזהות מקטעים עבור רצועה זו</string>
   <string name="morphe_music_lyrics_ai_section_detecting">מזהה</string>
   <string name="morphe_music_lyrics_ai_section_apply">החל מקטעים</string>
-  <string name="morphe_music_lyrics_ai_section_cancelled">הזיהוי בוטל</string>
   <string name="morphe_music_lyrics_ai_section_no_text">אין מילים להגדרת מקטעים</string>
   <!-- misc.spoof.appversion.spoofAppVersionPatch -->
   <string name="morphe_music_spoof_app_version_target_entry_8_23_51">8.23.51 - השבת אייקונים מודגשים</string>
@@ -1238,8 +1297,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_crossfade_setup_dialog_potoken">ספק ה-PoToken החיצוני (PotHelper) אינו בשימוש כאשר \'Spoof video streams\' מופעל</string>
   <string name="morphe_music_crossfade_setup_dialog_title">הגדר מעבר הדרגתי</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade דורש את הפאץ\' \'Spoof video streams\'. פתח את האפליקציה שוב עם הפאץ\' כלול</string>
-  <string name="morphe_music_lyrics_word_smooth_sweep_title">הנפש מילים מסונכרנות בצורה חלקה</string>
-  <string name="morphe_music_lyrics_word_smooth_sweep_summary">מדגיש כל מילה עם מעבר רך, זוהר והרמה קלה בזמן השירתה. כבה כדי לחסוך בסוללה או למילוי חד במכשירים איטיים יותר</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->
   <!-- Name of the share target in the system share sheet. -->
   <string name="morphe_music_open_music_links_share_label">נגן ב-YouTube Music</string>

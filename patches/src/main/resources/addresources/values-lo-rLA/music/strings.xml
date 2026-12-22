@@ -32,9 +32,9 @@ Second \"item\" text"</string>
   <!-- app.morphe.patches.music.interaction.jam -->
   <string name="morphe_music_jam_update_host_controls">ອັບເດດ patch Jam ຂອງໂຮສ໌ ເພື່ອໃຊ້ການຢຸດຊົ່ວຄາວ ແລະ ເລີ່ມໃໝ່</string>
   <string name="morphe_music_jam_probe_title">ການແບ່ງປັນຄິວ Jam</string>
-  <string name="morphe_music_jam_probe_ai_hint">ຟັງຮ່ວມກັບໝູ່ເພື່ອນໃນອຸປະກອນທີ່ຢູ່ໃກ້ຄຽງ ແລະ ແບ່ງປັນລາຍການຫຼິ້ນດຽວກັນຜ່ານ Wi-Fi</string>
   <string name="morphe_music_jam_probe_summary">ເປັນໂຮສ໌ ຫຼື ເຂົ້າຮ່ວມ Jam ທີ່ຢູ່ໃກ້ຄຽງ ແລະ ແກ້ໄຂລາຍຄິວຜ່ານ Jam Layer</string>
   <string name="morphe_music_jam_enabled_title">ເປີດໃຊ້ງານການແບ່ງປັນຄິວ Jam</string>
+  <string name="morphe_music_jam_enabled_ai_hint">ຟັງນຳກັນກັບໝູ່ເພື່ອນໃນອຸປະກອນທີ່ຢູ່ໃກ້ຄຽງ ແລະ ແບ່ງປັນລາຍການຫຼິ້ນດຽວກັນຜ່ານ Wi-Fi</string>
   <string name="morphe_music_jam_enabled_summary">ເປີດໃຊ້ການເຊື່ອມຕໍ່ Jam ຫຼັງຈາກ YouTube Music ເລີ່ມເຮັດວຽກໃໝ່</string>
   <string name="morphe_music_jam_download_title">ດາວໂຫຼດ Jam Layer ເພື່ອເລີ່ມເຮັດວຽກ</string>
   <string name="morphe_music_jam_download_summary">ເປີດ Jam Layer ເວີຊັນຫຼ້າສຸດໃນບຣາວເຊີຂອງທ່ານ</string>
@@ -43,14 +43,10 @@ Second \"item\" text"</string>
   <string name="morphe_music_jam_companion_package_title">ແພັກເກດ Jam Layer</string>
   <string name="morphe_music_jam_companion_package_summary">ເລືອກແອັບຄູ່ຫູທີ່ຕິດຕັ້ງໄວ້ ເພື່ອໃຊ້ໃນການແບ່ງປັນລາຍຄິວທີ່ຢູ່ໃກ້ຄຽງ</string>
   <string name="morphe_music_jam_package_message">ໃຊ້ແພັກເກັດຄູ່ຫູທີ່ຕິດຕັ້ງໄວ້. ການຈັບຄູ່ຕ້ອງໄດ້ຮັບການອະນຸມັດຈາກທ່ານ ແລະ ຕ້ອງມີໂທເຄັນຄວາມສາມາດທ້ອງຖິ່ນ</string>
-  <string name="morphe_music_jam_wifi_title">ເປີດ Wi-Fi ບໍ?</string>
-  <string name="morphe_music_jam_wifi_message">ເປີດ Wi-Fi, ຈາກນັ້ນລອງເລີ່ມ ຫຼື ເຂົ້າຮ່ວມ Jam ອີກຄັ້ງ</string>
-  <string name="morphe_music_jam_wifi_settings">ເປີດການຕັ້ງຄ່າ Wi-Fi</string>
   <string name="morphe_music_jam_use_package">ໃຊ້ແພັກເກັດ</string>
   <string name="morphe_music_jam_invalid_package">ປ້ອນຊື່ແພັກເກັດ Android ທີ່ຖືກຕ້ອງ</string>
   <string name="morphe_music_jam_package_saved">ບັນທຶກແພັກເກັດແລ້ວ. ຕັ້ງຄ່າ Jam Layer ເພື່ອເຊື່ອມຕໍ່</string>
   <string name="morphe_music_jam_disconnected">ການເຊື່ອມຕໍ່ Jam ຖືກຕັດ</string>
-  <string name="morphe_music_jam_enable_layer_first">ກະລຸນາເປີດໃຊ້ Jam Layer ກ່ອນ</string>
   <string name="morphe_music_jam_enable_patch_first">ເປີດໃຊ້ການແບ່ງປັນຄິວ Jam ໃນການຕັ້ງຄ່າ, ຈາກນັ້ນໃຫ້ເລີ່ມ YouTube Music ໃໝ່</string>
   <string name="morphe_music_jam_install_layer_first">ກະລຸນາຕິດຕັ້ງແພັກເກັດ Jam Layer ທີ່ເລືອກກ່ອນ</string>
   <string name="morphe_music_jam_join_hint">ປ້ອນລະຫັດທີ່ສະແດງຢູ່ເຄື່ອງໂຮສ. Wi-Fi Aware ສາມາດເຊື່ອມຕໍ່ອຸປະກອນທີ່ຢູ່ໃກ້ຄຽງໄດ້ ເຖິງແມ່ນວ່າ LAN ຈະແຕກຕ່າງກັນ</string>
@@ -123,6 +119,23 @@ Second \"item\" text"</string>
   <!-- misc.audiovideoswitch.enableAudioVideoSwitchPatch -->
   <string name="morphe_music_enable_audio_video_switch_title">ເປີດໃຊ້ການສະຫຼັບສຽງ/ວິດີໂອ</string>
   <string name="morphe_music_enable_audio_video_switch_summary">ລອງປ່ຽນເວີຊັນຂອງແທຣັກສຽງ ແລະ ມິວສິກວິດີໂອທາງການ</string>
+  <string name="morphe_music_manual_replacement_title">ການປ່ຽນແປງເພງດ້ວຍຕົນເອງ</string>
+  <string name="morphe_music_manual_replacement_summary">ເພີ່ມ \'ປ່ຽນເພງ\' ເຂົ້າໃນເມນູຂອງເພງໃນລາຍຊື່. ເພງທີ່ຖືກປ່ຽນຈະສະແດງ ແລະ ຫຼິ້ນເປັນເພງ ຫຼື ວິດີໂອທີ່ເລືອກ. ການປ່ຽນແປງຈະຖືກບັນທຶກໄວ້ໃນອຸປະກອນນີ້ເທົ່ານັ້ນ</string>
+  <string name="morphe_music_clear_replacements_title">ລ້າງການປ່ຽນແປງເພງທັງໝົດ</string>
+  <string name="morphe_music_clear_replacements_message">ລຶບການປ່ຽນແປງເພງທີ່ບັນທຶກໄວ້ທັງໝົດໃນອຸປະກອນນີ້ບໍ?</string>
+  <string name="morphe_music_replace_song">ປ່ຽນແປງເພງ</string>
+  <string name="morphe_music_replace_song_edit">ແກ້ໄຂການປ່ຽນແປງເພງ</string>
+  <string name="morphe_music_replace_song_original">ເພງດັ້ງເດີມ</string>
+  <string name="morphe_music_replace_song_copy_id">ຄັດລອກ ID</string>
+  <string name="morphe_music_replace_song_link">ລິ້ງ YouTube / YouTube Music ຫຼື ວິດີໂອ ID</string>
+  <string name="morphe_music_replace_song_invalid_link">ກະລຸນາປ້ອນລິ້ງ YouTube ທີ່ຖືກຕ້ອງ ຫຼື ວິດີໂອ ID 11 ຕົວອັກສອນ</string>
+  <string name="morphe_music_replace_song_same_original">ID ນີ້ກົງກັບເພງດັ້ງເດີມ</string>
+  <string name="morphe_music_replace_song_resync">ຊິງຄ໌ອີກຄັ້ງ</string>
+  <string name="morphe_music_replace_song_loading">ກຳລັງກວດສອບການປ່ຽນແປງ…</string>
+  <string name="morphe_music_replace_song_unavailable">ບໍ່ສາມາດໂຫຼດໄຟລ໌ທົດແທນໄດ້</string>
+  <string name="morphe_music_replace_song_saved">ປ່ຽນເພງແລ້ວ</string>
+  <string name="morphe_music_replace_song_restore">ຄືນຄ່າເດີມ</string>
+  <string name="morphe_music_replace_song_restored">ຄືນຄ່າເພງເດີມແລ້ວ</string>
   <string name="morphe_music_auto_song_version_title">ຫຼິ້ນເວີຊັນຂອງເພງສະເໝີ</string>
   <string name="morphe_music_auto_song_version_summary">ປ່ຽນວິດີໂອເພງທາງການໃນລາຍການຖັດໄປດ້ວຍເພງທີ່ກົງກັນ. ຕ້ອງເປີດການຕັ້ງຄ່າແອັບ \'ບໍ່ຫຼິ້ນວິດີໂອເພງ\'. ເພງທີ່ບໍ່ມີຄູ່ທີ່ກົງກັນຈະບໍ່ມີການປ່ຽນແປງ</string>
   <!-- interaction.downloads.downloadsPatch -->
@@ -172,10 +185,21 @@ Second \"item\" text"</string>
   <string name="morphe_music_hide_explore_shelf_title">ເຊື່ອງຊັ້ນ Explore</string>
   <string name="morphe_music_hide_filter_bar_title">ເຊື່ອງແຖບກັ່ນຕອງ</string>
   <string name="morphe_music_hide_filter_bar_ai_hint">ລຶບແຖວຂອງຊິບອາລົມ ແລະ ກິດຈະກຳ ຢູ່ທາງເທິງຂອງ feed ໜ້າຫຼັກ</string>
+  <string name="morphe_music_hide_floating_play_button_title">ເຊື່ອງປຸ່ມຫຼິ້ນແບບລອຍ</string>
+  <string name="morphe_music_hide_floating_play_button_summary">ເຊື່ອງປຸ່ມຫຼິ້ນແບບລອຍໃນເພງທີ່ມັກ ແລະ ລາຍການຫຼິ້ນອື່ນໆ</string>
   <string name="morphe_music_hide_grid_shelves_title">ເຊື່ອງຊັ້ນແບບຕາຕະລາງ</string>
   <string name="morphe_music_hide_grid_shelves_ai_hint">ລຶບສ່ວນການັດແບບຫຼາຍຄໍລຳ ອອກຈາກ feed ໜ້າຫຼັກ ແລະ ໜ້າຄົ້ນຫາ</string>
   <string name="morphe_music_hide_new_button_title">ເຊື່ອງປຸ່ມ ໃໝ່</string>
   <string name="morphe_music_hide_new_button_summary">ເຊື່ອງປຸ່ມ ໃໝ່ ໃນແຖບ Library</string>
+  <string name="morphe_music_hide_library_episodes_for_later_title">ເຊື່ອງ \'ຕອນສຳລັບໄວ້ເບິ່ງພາຍຫຼັງ\'</string>
+  <string name="morphe_music_hide_library_episodes_for_later_summary">ເຊື່ອງ \'ຕອນສຳລັບໄວ້ເບິ່ງພາຍຫຼັງ\' ໃນແທັບຄັງເກັບ</string>
+  <string name="morphe_music_hide_library_liked_music_title">ເຊື່ອງ \'ເພງທີ່ມັກ\'</string>
+  <string name="morphe_music_hide_library_liked_music_summary">ເຊື່ອງ \'ເພງທີ່ມັກ\' ໃນແທັບຄັງເກັບ</string>
+  <string name="morphe_music_hide_library_artists_title">ເຊື່ອງສິລະປິນ</string>
+  <string name="morphe_music_hide_library_artists_summary">ເຊື່ອງສິລະປິນໃນແຖບຫໍສະໝຸດ</string>
+  <string name="morphe_music_hide_no_connection_bar_title">ເຊື່ອງແຖບ \'ບໍ່ມີການເຊື່ອມຕໍ່\'</string>
+  <string name="morphe_music_hide_no_connection_bar_summary">ເຊື່ອງແຖບສະຖານະການເຊື່ອມຕໍ່ ແລະ ຂໍ້ຄວາມແຈ້ງເຕືອນແບບອອຟລາຍຢູ່ທາງລຸ່ມຂອງໜ້າຈໍ</string>
+  <string name="morphe_music_hide_no_connection_bar_ai_hint">ລຶບແຖບລຸ່ມທີ່ສະແດງ ບໍ່ມີການເຊື່ອມຕໍ່, ການເຊື່ອມຕໍ່ບໍ່ດີ ຫຼື ກັບຄືນສູ່ອອນລາຍ, ແລະ ຂໍ້ຄວາມແຈ້ງເຕືອນແບບອອຟລາຍທີ່ເຊື່ອມໄປຫາການດາວໂຫຼດ</string>
   <string name="morphe_music_hide_list_shelves_title">ເຊື່ອງຊັ້ນແບບລາຍການ</string>
   <string name="morphe_music_hide_list_shelves_ai_hint">ລຶບແຖວເພງ ແລະ ລາຍການຫຼິ້ນແບບແນວຕັ້ງ ອອກຈາກ feed ໜ້າຫຼັກ ແລະ ໜ້າຄົ້ນຫາ</string>
   <string name="morphe_music_hide_lyrics_panel_category_title">ແຜງເນື້ອເພງ</string>
@@ -314,6 +338,16 @@ Second \"item\" text"</string>
   <string name="morphe_music_ab_loop_toast_start">ຕັ້ງຈຸດເລີ່ມຕົ້ນຂອງການລູບເປັນ %s</string>
   <string name="morphe_music_ab_loop_toast_end">ຕັ້ງຈຸດສິ້ນສຸດຂອງການລູບເປັນ %s</string>
   <string name="morphe_music_ab_loop_toast_cleared">ລ້າງການວົນຊ້ຳແລ້ວ</string>
+  <!-- interaction.starttime.saveStartTimePatch -->
+  <string name="morphe_music_save_start_time_title">ບັນທຶກເວລາເລີ່ມຕົ້ນ</string>
+  <string name="morphe_music_save_start_time_summary">ເພີ່ມ \"ຕັ້ງເວລາເລີ່ມຕົ້ນ\" ເຂົ້າໃນເມນູຂອງເຄື່ອງຫຼິ້ນ, ເພື່ອໃຫ້ເພງເລີ່ມໃນຕຳແໜ່ງທີ່ບັນທຶກໄວ້</string>
+  <string name="morphe_music_set_start_time_title">ຕັ້ງເວລາເລີ່ມຕົ້ນ</string>
+  <string name="morphe_music_start_time_dialog_message">ປ້ອນເວລາໃນຮູບແບບ m:ss ຫຼື h:mm:ss, ເຊັ່ນ 1:23</string>
+  <string name="morphe_music_start_time_dialog_hint">1:23</string>
+  <string name="morphe_music_start_time_save">ບັນທຶກ</string>
+  <string name="morphe_music_start_time_clear">ລຶບ</string>
+  <string name="morphe_music_start_time_saved">ຕັ້ງເວລາເລີ່ມຕົ້ນເປັນ %s</string>
+  <string name="morphe_music_start_time_cleared">ລຶບເວລາເລີ່ມຕົ້ນແລ້ວ</string>
   <!-- interaction.automaticmix.noAutomaticMixPatch -->
   <string name="morphe_music_no_automatic_mix_title">ບໍ່ມີການປະສົມອັດຕະໂນມັດ</string>
   <string name="morphe_music_no_automatic_mix_summary">ຫຼິ້ນເພງດຽວໂດຍລຳພັງ ແທນທີ່ຈະເລີ່ມການປະສົມ. ການປະສົມຈະຫຼິ້ນຫຼັງຈາກນັ້ນ ຖ້າເປີດການຫຼິ້ນອັດຕະໂນມັດໄວ້</string>
@@ -420,9 +454,16 @@ Second \"item\" text"</string>
   <!-- layout.orientation.forcePortraitOrientationPatch -->
   <string name="morphe_music_force_portrait_orientation_title">ບັງຄັບໃຫ້ເປັນແນວຕັ້ງ</string>
   <string name="morphe_music_force_portrait_orientation_summary">ຮັກສາໃຫ້ແອັບຢູ່ໃນແນວຕັ້ງ ເມື່ອໝຸນອຸປະກອນ</string>
+  <!-- layout.theme.lightThemePatch -->
+  <string name="morphe_music_light_theme_title">ຮູບແບບສີອ່ອນ</string>
+  <string name="morphe_music_theme_colors_summary">ຮູບແບບສີອ່ອນ, ສີພື້ນຫຼັງ, ສີຂໍ້ຄວາມ ແລະ ສີເນັ້ນຂອງແອັບ</string>
   <!-- layout.miniplayer.changeMiniplayerColorPatch -->
   <string name="morphe_music_change_miniplayer_color_title">ປ່ຽນສີ</string>
   <string name="morphe_music_change_miniplayer_color_summary">ປັບສີຂອງຕົວຫຼິ້ນຂະໜາດນ້ອຍໃຫ້ກົງກັບຕົວຫຼິ້ນແບບເຕັມຈໍ</string>
+  <string name="morphe_music_custom_miniplayer_color_title">ສີທີ່ກຳນົດເອງ</string>
+  <string name="morphe_music_custom_miniplayer_color_summary">ໃຊ້ສີທີ່ກຳນົດເອງ ແທນທີ່ຈະໃຊ້ສີຂອງຮູບໜ້າປົກອັລບຳ</string>
+  <string name="morphe_music_custom_miniplayer_color_value_title">ສີຂອງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍ</string>
+  <string name="morphe_music_custom_miniplayer_color_value_summary">ສີພື້ນຫຼັງຂອງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍ</string>
   <string name="morphe_music_change_navigation_bar_color_title">ປ່ຽນສີແຖບນຳທາງ</string>
   <string name="morphe_music_change_navigation_bar_color_summary">ປັບສີແຖບນຳທາງໃຫ້ກົງກັບເຄື່ອງຫຼິ້ນແບບເຕັມຈໍ</string>
   <!-- layout.miniplayer.miniplayerNextPreviousButtonsPatch -->
@@ -446,6 +487,10 @@ Second \"item\" text"</string>
   <string name="morphe_music_hide_navigation_bar_library_button_title">ເຊື່ອງປຸ່ມຄັງປຶ້ມ</string>
   <!-- 'Upgrade' should be translated using the same localized wording YouTube Music displays for the tab. -->
   <string name="morphe_music_hide_navigation_bar_upgrade_button_title">ເຊື່ອງປຸ່ມອັບເກຣດ</string>
+  <!-- 'Samples' should be translated using the same localized wording YouTube Music displayed for the tab. -->
+  <string name="morphe_music_restore_navigation_bar_samples_tab_title">ຟື້ນຟູແຖບຕົວຢ່າງ</string>
+  <string name="morphe_music_restore_navigation_bar_samples_tab_summary">ນຳແຖບຕົວຢ່າງທີ່ YouTube Music ໄດ້ເອົາອອກໄປ ກັບຄືນມາ, ເຊິ່ງຢູ່ລະຫວ່າງ ໜ້າຫຼັກ ແລະ ຄົ້ນຫາ</string>
+  <string name="morphe_music_restore_navigation_bar_samples_tab_ai_hint">ນຳແຖບຄລິບເພງສັ້ນໃນແຖບລຸ່ມກັບຄືນມາ</string>
   <!-- 'Downloads' should be translated using the same localized wording YouTube Music displays for the tab. -->
   <string name="morphe_music_show_navigation_bar_downloads_button_title">ສະແດງປຸ່ມການດາວໂຫຼດ</string>
   <string name="morphe_music_show_navigation_bar_settings_button_type_summary">ເມື່ອເປີດໃຊ້ງານ, ແຕະເພື່ອເປີດການຕັ້ງຄ່າ Morphe ແລະ ກົດຄ້າງໄວ້ເພື່ອເປີດການຕັ້ງຄ່າ YouTube Music, ປິດເພື່ອສະຫຼັບກັນ</string>
@@ -474,6 +519,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_miniplayer_glass_summary">ສະແດງມິນິເພລເຍີແບບລອຍເປັນບັດແກ້ວໂປ່ງໃສຮູບຊົງມົນ</string>
   <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">ລວມກັບແຖບນຳທາງ</string>
   <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍແບບແກ້ວ ແລະ ແຖບນຳທາງແບບແກ້ວເປັນບັດແກ້ວອັນດຽວ. ຕ້ອງໃຊ້ແຖບນຳທາງແບບແກ້ວ</string>
+  <string name="morphe_music_miniplayer_glass_normal_in_panels_title">ໃຊ້ເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍແບບປົກກະຕິໃນເນື້ອເພງ ແລະ ຄຳຄິດເຫັນ</string>
+  <string name="morphe_music_miniplayer_glass_normal_in_panels_summary">ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍແບບມາດຕະຖານ ແທນທີ່ບັດແບບໂປ່ງໃສ ໃນຂະນະທີ່ເປີດເນື້ອເພງ, ຄຳຄິດເຫັນ ຫຼື ລາຍການຄິວ</string>
   <string name="morphe_music_miniplayer_glass_style_title">ຮູບແບບມິນິເພລເຍີແບບແກ້ວ</string>
   <string name="morphe_music_miniplayer_glass_style_summary">ປັບຄວາມມົນຂອງມຸມ, ໄລຍະຫ່າງຂອງຮູບປົກ, ຄວາມສະຫວ່າງຂອງຂອບ ແລະ ຄວາມໂປ່ງໃສຂອງມິນິເພລເຍີແບບແກ້ວ, ພ້ອມດ້ວຍການເບິ່ງຕົວຢ່າງ</string>
   <string name="morphe_music_miniplayer_glass_artwork_padding_title">ໄລຍະຫ່າງຂອງຮູບປົກ</string>
@@ -504,7 +551,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_scrobbling_logged_out_toast">ອອກຈາກລະບົບແລ້ວ</string>
   <!-- 'scrobbling' must be kept untranslated -->
   <string name="morphe_music_scrobbling_enabled_title">ເປີດໃຊ້ງານ scrobbling</string>
-  <string name="morphe_music_scrobbling_enabled_ai_hint">ບັນທຶກເພງທີ່ທ່ານຫຼິ້ນໄປຍັງ Last.fm ຫຼື ListenBrainz ໂດຍອັດຕະໂນມັດ</string>
+  <string name="morphe_music_listenbrainz_enabled_ai_hint">ບັນທຶກເພງທີ່ທ່ານຫຼິ້ນລົງໃນ ListenBrainz ໂດຍອັດຕະໂນມັດ</string>
+  <string name="morphe_music_lastfm_enabled_ai_hint">ບັນທຶກເພງທີ່ທ່ານຫຼິ້ນລົງໃນ Last.fm ໂດຍອັດຕະໂນມັດ</string>
   <string name="morphe_music_scrobbling_now_playing_title">ສົ່ງສະຖານະ \'ກຳລັງຫຼິ້ນ\'</string>
   <string name="morphe_music_scrobbling_min_song_duration_title">ໄລຍະເວລາຕ່ຳສຸດຂອງເພງ</string>
   <!-- 'scrobbled' must be kept untranslated -->
@@ -564,6 +612,8 @@ Second \"item\" text"</string>
 
 ເພື່ອໃຫ້ແນ່ໃຈວ່າ scrobbling ຖືກຊິງຄ໌ໃນລະຫວ່າງການຫຼິ້ນໃນພື້ນຫຼັງ, ໃຫ້ກວດສອບວ່າການນຳໃຊ້ແບັດເຕີຣີຂອງແອັບ YouTube Music ຖືກຕັ້ງຄ່າເປັນ \"ບໍ່ຈຳກັດ\""</string>
   <!-- interaction.discordrpc.discordRpcPatch -->
+  <string name="morphe_discord_rpc_enabled_ai_hint">ສະແດງເພງທີ່ທ່ານກໍາລັງຟັງຢູ່ໃນສະຖານະໂປຣໄຟລ໌ຜູ້ໃຊ້ Discord ຂອງທ່ານ</string>
+  <string name="morphe_discord_rpc_placeholders_summary">ຕົວແທນ: {song.name}, {artist.name}, {album.name}</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">ລ້າງຂໍ້ມູນເມຕາດາຕາ</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">ລຶບຂໍ້ມູນທີ່ບໍ່ຈຳເປັນ ເຊັ່ນ \"Official Video\", \"Remastered\" ແລະ \"- Topic\"</string>
   <!-- interaction.soundproof.soundProofPatch -->
@@ -630,6 +680,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_animated_artwork_priority_entry_yandex_music">Yandex Music</string>
   <string name="morphe_music_glass_action_buttons_title">ປຸ່ມການເຮັດວຽກແບບແກ້ວ</string>
   <string name="morphe_music_glass_action_buttons_summary">ສະແດງປຸ່ມການເຮັດວຽກຂອງເຄື່ອງຫຼິ້ນ, ເຊັ່ນ ຖືກໃຈ ແລະ ແຊຣ໌, ດ້ວຍຮູບແບບແກ້ວ ເພື່ອໃຫ້ສາມາດອ່ານໄດ້ຢ່າງຊັດເຈນຢູ່ເທິງຮູບພາບເຄື່ອນໄຫວ</string>
+  <string name="morphe_music_sharp_album_art_corners_title">ມຸມຮູບໜ້າປົກອັນບຸມແບບແຫຼມ</string>
+  <string name="morphe_music_sharp_album_art_corners_summary">ສະແດງຮູບໜ້າປົກອັນບຸມຂອງເຄື່ອງຫຼິ້ນດ້ວຍມຸມມົນເປັນມຸມສີ່ຫຼ່ຽມແທນ</string>
   <string name="morphe_music_fullscreen_animated_player_title">ເຄື່ອງຫຼິ້ນແບບເຕັມໜ້າຈໍ</string>
   <string name="morphe_music_fullscreen_animated_player_summary">ສະແດງງານສິລະປະແບບເຄື່ອນໄຫວທັງໝົດເປັນພື້ນຫຼັງຂອງເຄື່ອງຫຼິ້ນ, ແລະ ຊ່ອນປຸ່ມຄວບຄຸມເຄື່ອງຫຼິ້ນຫຼັງຈາກ 5 ວິນາທີ ຫຼື ເມື່ອແຕະທີ່ງານສິລະປະ</string>
   <string name="morphe_music_fullscreen_exclude_apple_artwork_title">ຍົກເວັ້ນຮູບໜ້າປົກ Apple Music ຈາກເຄື່ອງຫຼິ້ນແບບເຕັມໜ້າ</string>
@@ -690,7 +742,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_rime_dict_building">ກຳລັງອ່ານລາຍການຄຳສັບ: %s%%</string>
   <string name="morphe_music_lyrics_rime_dict_failed">ການດາວໂຫຼດລາຍການຄຳສັບລົ້ມເຫຼວ - ແຕະ ບັນທຶກ ອີກຄັ້ງເພື່ອລອງໃໝ່</string>
   <string name="morphe_music_lyrics_clear_cache_title">ລຶບເນື້ອເພງທີ່ບັນທຶກໄວ້</string>
-  <string name="morphe_music_lyrics_clear_cache_summary">ລຶບເນື້ອເພງຂະໜາດ %s MB ທີ່ເກັບໄວ້ໃນອຸປະກອນນີ້</string>
   <string name="morphe_music_lyrics_clear_cache_done">ລຶບແລ້ວ %s MB</string>
   <string name="morphe_music_lyrics_cache_loading_summary">ກຳລັງຄິດໄລ່ຂະໜາດຂອງແຄຊ…</string>
   <string name="morphe_music_lyrics_cache_lyrics_category_title">ແຄຊຂອງເນື້ອເພງ</string>
@@ -722,6 +773,20 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_cache_confirm_offset">ລຶບ %2$s ຄ່າຊົດເຊີຍແທຣັກທີ່ບັນທຶກໄວ້ໃນອຸປະກອນນີ້?</string>
   <string name="morphe_music_lyrics_cache_offsets_cleared">ລ້າງ offset ຊົ່ວຄາວແລ້ວ</string>
   <string name="morphe_music_lyrics_cache_confirm_all">ລຶບ %1$s MB (%2$s ລາຍການ) ຂອງຂໍ້ມູນເນື້ອເພງທີ່ຖືກເກັບໄວ້ທັງໝົດໃນອຸປະກອນນີ້?</string>
+  <string name="morphe_music_lyrics_auto_fetch_downloads_title">ດຶງເນື້ອເພງອັດຕະໂນມັດເມື່ອດາວໂຫຼດ</string>
+  <string name="morphe_music_lyrics_auto_fetch_downloads_summary">ບັນທຶກເນື້ອເພງແຍກຕ່າງຫາກສຳລັບເພງ ແລະ ລາຍການເພງທີ່ດາວໂຫຼດ, ແລະ ລຶບພວກມັນອອກເມື່ອລາຍການດາວໂຫຼດຖືກລຶບ</string>
+  <string name="morphe_music_lyrics_auto_translate_downloads_title">ແປເນື້ອເພງທີ່ດາວໂຫຼດອັດຕະໂນມັດ</string>
+  <string name="morphe_music_lyrics_auto_translate_downloads_summary">ຊ່ວຍໃຫ້ການແປທີ່ຖືກເກັບໄວ້ໃນແຄຊເຮັດວຽກ ຫຼື ດຶງຂໍ້ມູນການແປເມື່ອດາວໂຫຼດເພງ ແລະ ລາຍການເພງ</string>
+  <string name="morphe_music_lyrics_download_translation_source_title">ດາວໂຫຼດແຫຼ່ງຂໍ້ມູນການແປ</string>
+  <string name="morphe_music_lyrics_download_translation_source_entry_follow">ປະຕິບັດຕາມລຳດັບຄວາມສຳຄັນຂອງການແປ</string>
+  <string name="morphe_music_lyrics_cache_downloaded_category_title">ເນື້ອເພງທີ່ດາວໂຫຼດແລ້ວ</string>
+  <string name="morphe_music_lyrics_cache_clear_downloaded_title">ລ້າງເນື້ອເພງທີ່ດາວໂຫຼດແລ້ວ</string>
+  <string name="morphe_music_lyrics_cache_downloaded_summary">%1$s MB (%2$s ເພງ)</string>
+  <string name="morphe_music_lyrics_cache_confirm_downloaded">ລຶບເນື້ອເພງ %1$s MB (%2$s ເພງ) ທີ່ບັນທຶກໄວ້ສຳລັບແທຣັກທີ່ດາວໂຫຼດມາບໍ? ໄຟລ໌ສຽງທີ່ດາວໂຫຼດໄວ້ຈະບໍ່ຖືກລຶບອອກ.</string>
+  <string name="morphe_music_lyrics_download_notif_title">ເນື້ອເພງແບບອອຟລາຍ</string>
+  <string name="morphe_music_lyrics_download_notif_finding">ກຳລັງຊອກຫາເພງສຳລັບເນື້ອເພງແບບອອຟລາຍ...</string>
+  <string name="morphe_music_lyrics_download_notif_progress">ກຳລັງບັນທຶກເນື້ອເພງແບບອອຟລາຍ (%1$s/%2$s)...</string>
+  <string name="morphe_music_lyrics_download_notif_done">ບັນທຶກເນື້ອເພງແບບອອຟລາຍແລ້ວ (%1$s/%2$s)</string>
   <string name="morphe_music_token_dialog_get_token">ຮັບໂທເຄັນ</string>
   <string name="morphe_music_token_dialog_log_in">ເຂົ້າສູ່ລະບົບ</string>
   <string name="morphe_music_cookie_login_continue">ສືບຕໍ່</string>
@@ -809,7 +874,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_show_fullscreen_button_summary">ໃນຂະນະທີ່ເລື່ອນເນື້ອເພງດ້ວຍມື, ຈະສະແດງປຸ່ມທີ່ຂະຫຍາຍເນື້ອເພງໃຫ້ເຕັມໜ້າຈໍ</string>
   <string name="morphe_music_lyrics_fullscreen_landscape_cover_title">ໜ້າປົກໃນແບບເຕັມຈໍແນວນອນ</string>
   <string name="morphe_music_lyrics_fullscreen_landscape_cover_summary">ສະແດງໜ້າປົກອັລບັ້ມຂ້າງໆເນື້ອເພງໃນແນວນອນ; ປິດເພື່ອໃຫ້ເນື້ອເພງໃຊ້ຄວາມກວ້າງເຕັມຈໍ</string>
-  <string name="morphe_music_lyrics_cover_style_toast">ຮູບແບບໜ້າປົກ:</string>
   <string name="morphe_music_lyrics_fullscreen_enter">ເນື້ອເພງເຕັມໜ້າຈໍ</string>
   <string name="morphe_music_lyrics_fullscreen_exit">ອອກຈາກເຕັມໜ້າຈໍ</string>
   <string name="morphe_music_lyrics_allow_transliteration_title">ເປີດໃຊ້ການຖອດອັກສອນ</string>
@@ -896,7 +960,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_cover_style_params_label">Parameters JSON</string>
   <string name="morphe_music_lyrics_share_story_loading">ກຳລັງສ້າງສະຕໍຣີ…</string>
   <string name="morphe_music_lyrics_share_story_failed">ບໍ່ສາມາດສ້າງສະຕໍຣີໄດ້</string>
-  <string name="morphe_music_lyrics_story_source_lyrics">ຮູບພາບເນື້ອເພງ</string>
   <string name="morphe_music_lyrics_share_source_line">ສ້າງຈາກ %s</string>
   <string name="morphe_music_lyrics_share_source_ai_line">ສ້າງໂດຍ AI</string>
   <string name="morphe_music_lyrics_share_custom_color">ສີທີ່ກຳນົດເອງ</string>
@@ -1016,6 +1079,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_miniplayer_summary">ສະແດງແຖວປັດຈຸບັນໃນເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍ, ໂດຍຍ້າຍຊື່ເພງໄປໄວ້ທີ່ຄຳບັນຍາຍຍ່ອຍ</string>
   <string name="morphe_music_lyrics_player_live_title">ສະແດງເນື້ອເພງສົດລຸ່ມຊື່ເພງ</string>
   <string name="morphe_music_lyrics_player_live_summary">ສະແດງຕົວຢ່າງຄາຣາໂອເກ້ແບບແຖວດຽວທີ່ຊິງຄ໌ກັນລຸ່ມຊື່ເພງ ແລະ ສິນລະປິນ. ຕິດຕາມສະເພາະການແປທີ່ກຳລັງໃຊ້ງານ, ສະເພາະການທັບສັບ, ຫຼື ໂໝດຄູ່</string>
+  <string name="morphe_music_lyrics_player_live_hide_artist_title">ເຊື່ອງຊື່ສິລະປິນ</string>
+  <string name="morphe_music_lyrics_player_live_hide_artist_summary">ເຊື່ອງແຖວຊື່ສິລະປິນລຸ່ມຫົວຂໍ້ເພງ ໃນຂະນະທີ່ສະແດງເນື້ອເພງແບບສົດ</string>
   <string name="morphe_music_lyrics_player_live_fetching">ກຳລັງດຶງຂໍ້ມູນເນື້ອເພງ</string>
   <string name="morphe_music_lyrics_player_live_gap_intro_1">ເພງກຳລັງເລີ່ມຕົ້ນ</string>
   <string name="morphe_music_lyrics_player_live_gap_intro_2">ເພງກຳລັງເລີ່ມຕົ້ນ</string>
@@ -1100,7 +1165,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_romanize_failed">ບໍ່ສາມາດຖອດສຽງເນື້ອເພງເປັນອັກສອນໂຣມັນໄດ້</string>
   <string name="morphe_music_lyrics_romanize_language_none">ບໍ່ມີ</string>
   <string name="morphe_music_lyrics_ruby_language_title">ເປົ້າໝາຍ Ruby</string>
-  <string name="morphe_music_lyrics_ruby_language_ai_hint">ເລືອກພາສາທີ່ຈະໃຫ້ມີ furigana ຫຼື ຄຳແນະນຳການອອກສຽງຢູ່ເທິງຕົວອັກສອນ</string>
   <string name="morphe_music_lyrics_romanize_only">ຖອດສຽງເປັນອັກສອນໂຣມັນເທົ່ານັ້ນ</string>
   <string name="morphe_music_lyrics_dual_only">ໂໝດຄູ່</string>
   <string name="morphe_music_lyrics_copied">ຄັດລອກໄປທີ່ຄລິບບອດແລ້ວ</string>
@@ -1140,6 +1204,7 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_providers_keep_one">ຕ້ອງມີຜູ້ໃຫ້ບໍລິການຢ່າງໜ້ອຍໜຶ່ງລາຍທີ່ເປີດໄວ້</string>
   <string name="morphe_music_lyrics_translation_provider_title">ການແປ</string>
   <string name="morphe_music_lyrics_romanization_provider_title">ການຖອດສຽງເປັນອັກສອນໂຣມັນ ຫຼື ການທັບສັບ</string>
+  <string name="morphe_music_lyrics_romanization_provider_ai_hint">ເລືອກພາສາທີ່ຈະໃຫ້ມີ furigana ຫຼື ຄູ່ມືການອອກສຽງຢູ່ເທິງຕົວອັກສອນ</string>
   <string name="morphe_music_lyrics_romanization_provider_local">ວັດຈະນານຸກົມອອຟລາຍ</string>
   <string name="morphe_music_lyrics_romanization_provider_rime">ລາຍການຄຳສັບ Rime</string>
   <string name="morphe_music_lyrics_romanization_provider_icu">ICU Transliterator</string>
@@ -1178,8 +1243,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_ai_config_extra_headers_label">Request headers ເພີ່ມເຕີມ (JSON ທາງເລືອກ)</string>
   <string name="morphe_music_lyrics_ai_config_extra_headers_hint">ໃສ່ເຄື່ອງໝາຍຄຳເວົ້າໃຫ້ຊື່ ແລະ ຄ່າ, ຕົວຢ່າງ {\"api-key\": \"abc\"}. ຄ່າທີ່ບໍ່ມີເຄື່ອງໝາຍຄຳເວົ້າເຊິ່ງມີ / : ຫຼື ຕົວເລກ ຈະຖືກປະຕິເສດ. ຄ່າທີ່ວ່າງເປົ່າຈະລຶບ header ອອກ</string>
   <string name="morphe_music_lyrics_ai_config_extra_body_hint">ໃສ່ເຄື່ອງໝາຍຄຳເວົ້າໃຫ້ຊື່ ແລະ ຄ່າ, ຕົວຢ່າງ {\"temperature\": 0.3}. ຄ່າທີ່ບໍ່ມີເຄື່ອງໝາຍຄຳເວົ້າເຊິ່ງມີ / ຫຼື : ຈະຖືກປະຕິເສດ. ບໍ່ສາມາດຕັ້ງຄ່າ Model ແລະ messages ຢູ່ທີ່ນີ້ໄດ້</string>
-  <string name="morphe_music_lyrics_ai_config_protocol_label">ໂປຣໂຕຄໍ</string>
-  <string name="morphe_music_lyrics_ai_config_protocol_title">ເລືອກໂປຣໂຕຄໍ</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort">ຄວາມພະຍາຍາມໃນການຫາເຫດຜົນ</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort_default">ຄ່າເລີ່ມຕົ້ນ</string>
   <string name="morphe_music_lyrics_ai_config_reasoning_effort_xhigh">ສູງພິເສດ</string>
@@ -1187,7 +1250,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_lyrics_ai_section_failed">AI ບໍ່ສາມາດກວດຫາພາກສ່ວນສຳລັບເພງນີ້ໄດ້</string>
   <string name="morphe_music_lyrics_ai_section_detecting">ກຳລັງກວດຫາ</string>
   <string name="morphe_music_lyrics_ai_section_apply">ນຳໃຊ້ພາກສ່ວນ</string>
-  <string name="morphe_music_lyrics_ai_section_cancelled">ຍົກເລີກການກວດຫາແລ້ວ</string>
   <string name="morphe_music_lyrics_ai_section_no_text">ບໍ່ມີເນື້ອເພງເພື່ອໃຫ້ກວດຫາພາກສ່ວນ</string>
   <!-- misc.spoof.appversion.spoofAppVersionPatch -->
   <string name="morphe_music_spoof_app_version_target_entry_8_23_51">8.23.51 - ປິດການໃຊ້ງານໄອຄອນຕົວເຂັ້ມ</string>
@@ -1220,8 +1282,6 @@ Second \"item\" text"</string>
   <string name="morphe_music_crossfade_setup_dialog_potoken">ຜູ້ໃຫ້ບໍລິການ PoToken ພາຍນອກ (PotHelper) ຈະບໍ່ຖືກນຳໃຊ້ໃນຂະນະທີ່ \'Spoof video streams\' ເປີດຢູ່</string>
   <string name="morphe_music_crossfade_setup_dialog_title">ຕັ້ງຄ່າ crossfade</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade ຕ້ອງການແພັດ \'Spoof video streams\'. ກະລຸນາແພັດແອັບອີກຄັ້ງໂດຍລວມເອົາມັນເຂົ້າໄປນຳ</string>
-  <string name="morphe_music_lyrics_word_smooth_sweep_title">ເຄື່ອນໄຫວຄຳສັບທີ່ຊິງກްກັນຢ່າງນຸ້ມນວນ</string>
-  <string name="morphe_music_lyrics_word_smooth_sweep_summary">ເນັ້ນແຕ່ລະຄຳສັບດ້ວຍການກວາດທີ່ນຸ້ມນວນ, ແສງສະຫວ່າງ, ແລະ ຍົກຂຶ້ນເລັກນ້ອຍໃນຂະນະທີ່ຮ້ອງ. ປິດເພື່ອປະຢັດແບັດເຕີຣີ ຫຼື ເພື່ອການເຕີມທີ່ຊັດເຈນໃນອຸປະກອນທີ່ຊ້າກວ່າ</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->
   <!-- Name of the share target in the system share sheet. -->
   <string name="morphe_music_open_music_links_share_label">ຫຼິ້ນໃນ YouTube Music</string>

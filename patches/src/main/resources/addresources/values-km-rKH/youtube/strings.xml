@@ -30,6 +30,7 @@ Second \"item\" text"</string>
   <!-- interaction.autoplay.autoplayControlPatch -->
   <!-- interaction.cast.castingPatch -->
   <!-- interaction.channelsearch.channelSearchPatch -->
+  <!-- Results sheet of channel search and playlist search. -->
   <!-- interaction.commentsearch.commentSearchPatch -->
   <!-- interaction.continuewatching.disableContinueWatchingPromptPatch -->
   <string name="morphe_continue_watching_prompt_entry_2">បានផ្ដាច់</string>
@@ -114,7 +115,6 @@ Second \"item\" text"</string>
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_tint_entry_custom">ផ្ទាល់ខ្លួន</string>
   <!-- layout.captions.autoCaptionsPatch -->
-  <!-- layout.captions.autoTranslateCaptionsPatch -->
   <!-- layout.captions.captionCookiesPatch -->
   <!-- layout.captions.captionsPatch -->
   <!-- layout.captions.captionViewportPatch -->
@@ -261,6 +261,7 @@ Second \"item\" text"</string>
   <!-- misc.links.bypassLinkRedirectsPatch -->
   <!-- misc.links.openLinksExternallyPatch -->
   <!-- misc.links.openSharedLinksPatch -->
+  <!-- misc.litho.rendernext.forceRenderNextPatch -->
   <!-- misc.playercontrols.legacyPlayerControlsPatch -->
   <!-- misc.privacy.disablePostHistoryPatch -->
   <!-- misc.privacy.ghostplay.ghostPlayPatch -->

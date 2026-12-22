@@ -35,8 +35,10 @@ Second \"item\" text"</string>
   <!-- layout.avatars.highQualityAvatarsPatch -->
   <!-- layout.backtoexit.disableRefreshOnBackPatch -->
   <!-- layout.exithint.hideExitHintPatch -->
+  <!-- layout.navigation.changeStartPagePatch -->
   <!-- layout.bottombar.disableBottomBarAutoHidePatch -->
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
+  <!-- layout.bottombar.navigationIconSizePatch -->
   <!-- layout.bottombar.navigationLabelSizePatch -->
   <!-- layout.collapseall.collapseAllCommentsPatch -->
   <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->

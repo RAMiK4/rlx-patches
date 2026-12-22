@@ -34,6 +34,7 @@ import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patches.shared.MdxMediaRouteButtonPerformClickFingerprint
+import app.morphe.patches.shared.misc.fix.proto.addParseWithRegistryMethod
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.fix.proto.immutableMethodRef
 import app.morphe.patches.shared.misc.fix.proto.mutableCopyMethodRef
@@ -48,6 +49,7 @@ import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPrefer
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.youtube.layout.hide.general.MoreCommentsIconFingerprint
 import app.morphe.patches.youtube.layout.hide.shorts.ShortsPlayerViewCreatedFingerprint
+import app.morphe.patches.youtube.misc.auth.authHookPatch
 import app.morphe.patches.youtube.misc.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.misc.contexthook.Endpoint
 import app.morphe.patches.youtube.misc.contexthook.addOSNameHook
@@ -58,6 +60,7 @@ import app.morphe.patches.youtube.misc.navigation.PivotBarDispatchTouchEventFing
 import app.morphe.patches.youtube.misc.navigation.SetEnumMapFingerprint
 import app.morphe.patches.youtube.misc.navigation.addBottomBarContainerHook
 import app.morphe.patches.youtube.misc.navigation.addBrowseResponseTabsHook
+import app.morphe.patches.youtube.misc.navigation.addSearchViewHook
 import app.morphe.patches.youtube.misc.navigation.hookNavigationButtonCreated
 import app.morphe.patches.youtube.misc.navigation.navigationBarHookPatch
 import app.morphe.patches.youtube.misc.playservice.is_20_31_or_greater
@@ -137,6 +140,8 @@ private val navigationBarResourcePatch = patch {
             ResourceGroup(
                 "drawable",
                 "morphe_watch_later_selected.xml",
+                "morphe_downloads_selected.xml",
+                "morphe_history_selected.xml",
                 "morphe_outline_video_library_24.xml",
                 "morphe_fill_video_library_24.xml"
             )
@@ -243,6 +248,7 @@ val navigationBarPatch = patch(
         navigationBarResourcePatch,
         translucentNavigationBarFeatureFlagsPatch,
         commandRouterHookPatch,
+        authHookPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)
@@ -262,6 +268,8 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_hide_account_picture_as_library", summary = true),
             SwitchPreference("morphe_show_search_button"),
             SwitchPreference("morphe_show_watch_later_button"),
+            SwitchPreference("morphe_show_downloads_button"),
+            SwitchPreference("morphe_show_history_button"),
             SwitchPreference("morphe_show_settings_button"),
             SwitchPreference("morphe_show_settings_button_type", summary = true),
             SwitchPreference("morphe_you_button_account_switcher", summary = true),
@@ -364,8 +372,10 @@ val navigationBarPatch = patch(
         // Hook navigation button created, in order to hide them.
         hookNavigationButtonCreated(EXTENSION_CLASS)
 
-        // The app has no selected icon for the Watch later icon, which the Watch later button uses.
+        // The app has no selected icon for some icons that the added buttons use.
         val watchLaterIcon = WatchLaterIconEnumFingerprint.instructionMatches.last().getFieldAccessed()
+        val downloadsIcon = DownloadsIconEnumFingerprint.instructionMatches.last().getFieldAccessed()
+        val historyIcon = HistoryIconEnumFingerprint.instructionMatches.last().getFieldAccessed()
         SetEnumMapFingerprint.let {
             // The navigation bar hook patch adds the notification icon fix to the same method.
             it.clearMatch()
@@ -379,7 +389,9 @@ val navigationBarPatch = patch(
                     insertIndex,
                     """
                         sget-object t0, $watchLaterIcon
-                        invoke-static { v$mapRegister, t0 }, $EXTENSION_CLASS->setWatchLaterSelectedIcon(Ljava/util/EnumMap;Ljava/lang/Enum;)V
+                        sget-object t1, $downloadsIcon
+                        sget-object t2, $historyIcon
+                        invoke-static { v$mapRegister, t0, t1, t2 }, $EXTENSION_CLASS->setSelectedNavigationIcons(Ljava/util/EnumMap;Ljava/lang/Enum;Ljava/lang/Enum;Ljava/lang/Enum;)V
                     """
                 )
             }
@@ -830,6 +842,18 @@ val navigationBarPatch = patch(
         }
 
         //
+        // Clear search when opened
+        //
+
+        // Applies to the search page opened from any button, not only the navigation bar,
+        // so it is not in the navigation bar screen.
+        PreferenceScreen.NAVIGATION.addPreferences(
+            SwitchPreference("morphe_clear_search_on_open", summary = true)
+        )
+
+        addSearchViewHook("$EXTENSION_CLASS->clearSearchOnOpen(Ljava/lang/Object;Landroid/view/View;)V")
+
+        //
         // Navigation search and settings button
         //
         ActionBarSearchResultsFingerprint.let {
@@ -881,7 +905,7 @@ val navigationBarPatch = patch(
         PivotBarDispatchTouchEventFingerprint.method.addInstructions(
             0,
             """
-                invoke-static { p1 }, $EXTENSION_CLASS->navigationBarTouched(Landroid/view/MotionEvent;)Landroid/view/MotionEvent;
+                invoke-static/range { p0 .. p1 }, $EXTENSION_CLASS->navigationBarTouched(Landroid/view/View;Landroid/view/MotionEvent;)Landroid/view/MotionEvent;
                 move-result-object p1
             """
         )
@@ -993,6 +1017,7 @@ val navigationBarPatch = patch(
             SwitchPreference("morphe_hide_toolbar_microphone_button"),
             SwitchPreference("morphe_hide_toolbar_notification_button", titleKey = "morphe_hide_notifications_button_title"),
             SwitchPreference("morphe_hide_toolbar_search_button", titleKey = "morphe_hide_search_button_title"),
+            SwitchPreference("morphe_hide_toolbar_settings_button", summary = true),
             SwitchPreference("morphe_show_toolbar_settings_button", titleKey = "morphe_show_settings_button_title"),
             SwitchPreference(
                 "morphe_show_toolbar_settings_button_type",
@@ -1328,27 +1353,7 @@ val navigationBarPatch = patch(
         //
 
         // The commands of the toolbar buttons are extensions, which are parsed only with the extension registry.
-        GetGeneratedRegistryFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static { }, Lcom/google/protobuf/ExtensionRegistryLite;->getGeneratedRegistry()Lcom/google/protobuf/ExtensionRegistryLite;
-                move-result-object v0
-                return-object v0
-            """
-        )
-
-        parseByteArrayWithRegistryMethodRef.get()!!.let { parseMethod ->
-            ParseWithRegistryFingerprint.method.addInstructions(
-                0,
-                """
-                    check-cast p0, ${parseMethod.parameterTypes.first()}
-                    invoke-static { p0, p1, p2 }, $parseMethod
-                    move-result-object p0
-                    check-cast p0, Lcom/google/protobuf/MessageLite;
-                    return-object p0
-                """
-            )
-        }
+        addParseWithRegistryMethod(EXTENSION_CLASS)
 
         TopBarRendererSecondaryFilterFingerprint.let {
             it.method.apply {
