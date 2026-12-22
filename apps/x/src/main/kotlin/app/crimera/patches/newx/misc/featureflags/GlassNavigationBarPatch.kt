@@ -13,6 +13,7 @@ import app.crimera.patches.newx.settings.Categories
 import app.crimera.patches.newx.settings.newXToggle
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.patches.newx.utils.Constants.EXTENSION_PACKAGE
+import app.crimera.patches.newx.utils.setNewXFeatureFlag
 import app.crimera.patches.newx.utils.unsupportedOnMount
 import app.crimera.patches.settings.settingStrings
 import app.morphe.patcher.Fingerprint
@@ -35,12 +36,30 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.value.FloatEncodedValue
 
 private const val GLASS_PACKAGE = "Lcom/x/ui/common/glass/"
 private const val HAZE_GLASS_PACKAGE = "Ldev/chrisbanes/haze/glass/"
 private const val EXPANSION_ANIMATION_LABEL = "GlassBottomBarExpansion"
 private const val GLASS_NAVIGATION_BAR_DESCRIPTOR = "$EXTENSION_PACKAGE/misc/GlassNavigationBar;"
 private const val GLASS_BOTTOM_NAV_FEATURE_SWITCH = "android_x_lite_glass_bottom_nav_enabled"
+
+// RLX: from X 12.53 the glass bottom bar composable has no animation label. It picks the transition of its tab
+// indicator by manufacturer, the one string it has.
+private const val BAR_MANUFACTURER_STRING = "samsung"
+
+/**
+ * RLX: performance switches of X 12.53 that draw the glass with fewer layers or at a quarter of the resolution, so
+ * that it looks patchy. The patch turns them off.
+ */
+private val GLASS_QUALITY_FEATURE_SWITCHES =
+    listOf(
+        "x_android_performance_lean_glass_bottom_bar_layers_enabled",
+        "x_android_performance_lean_clear_glass_enabled",
+        "x_android_performance_lean_home_header_and_pill_haze_enabled",
+        "x_android_performance_quarter_res_chrome_haze_enabled",
+        "x_lite_infra_haze_adaptive_performance_enabled",
+    )
 
 /** The feature switch accessor that reads the glass bottom navigation switch. */
 private object GlassBottomNavFeatureSwitchFingerprint : Fingerprint(
@@ -49,6 +68,9 @@ private object GlassBottomNavFeatureSwitchFingerprint : Fingerprint(
 
 /** Stock expanded bar height (dp). */
 private val STOCK_HEIGHT_BITS = java.lang.Float.floatToRawIntBits(62.0f)
+
+/** RLX: stock collapsed bar height (dp), a static field next to the expanded height from X 12.53. */
+private val STOCK_COLLAPSED_HEIGHT_BITS = java.lang.Float.floatToRawIntBits(56.0f)
 
 /** Stock tint alphas of the glass styles: 0.75 for the primary style, 0.5 and 0.4 for the dock styles. */
 private val STOCK_TINT_ALPHA_BITS =
@@ -120,12 +142,45 @@ private fun MutableMethod.overrideFeatureSwitch() {
 }
 
 /** Replaces each `const` of the stock bar height with the patched height. */
-private fun MutableMethod.replaceHeightLiterals(): Int {
+private fun MutableMethod.replaceHeightLiterals(
+    bits: Int = STOCK_HEIGHT_BITS,
+    getter: String = "getHeight",
+): Int {
     val indices =
-        instructions.withIndex().filter { (_, it) -> it.floatLiteralBitsOrNull() == STOCK_HEIGHT_BITS }
+        instructions.withIndex().filter { (_, it) -> it.floatLiteralBitsOrNull() == bits }
     indices.reversed().forEach { (index, instruction) ->
         val register = (instruction as OneRegisterInstruction).registerA
-        replaceInstruction(index, "invoke-static {}, $GLASS_NAVIGATION_BAR_DESCRIPTOR->getHeight()F")
+        replaceInstruction(index, "invoke-static {}, $GLASS_NAVIGATION_BAR_DESCRIPTOR->$getter()F")
+        addInstructions(index + 1, "move-result v$register")
+    }
+    return indices.size
+}
+
+/** RLX: `lerp(Float, Int, Int): Int` of Compose, with which X 12.53 grows the bar from collapsed to expanded. */
+private fun Instruction.isIntLerp(): Boolean =
+    (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) &&
+        methodReferenceOrNull()?.let {
+            it.returnType == "I" && it.parameterTypes.map(CharSequence::toString) == listOf("F", "I", "I")
+        } == true
+
+/**
+ * Replaces each read of a field that holds the stock bar height with the patched height. From X 12.53 the height
+ * is a static field of the glass classes, read where it was a literal before.
+ */
+private fun MutableMethod.replaceHeightFieldReads(
+    heightFields: Set<String>,
+    getter: String = "getHeight",
+): Int {
+    val indices =
+        instructions.withIndex().filter { (_, it) ->
+            it.opcode == Opcode.SGET &&
+                ((it as ReferenceInstruction).reference as FieldReference).let { field ->
+                    "${field.definingClass}->${field.name}" in heightFields
+                }
+        }
+    indices.reversed().forEach { (index, instruction) ->
+        val register = (instruction as OneRegisterInstruction).registerA
+        replaceInstruction(index, "invoke-static {}, $GLASS_NAVIGATION_BAR_DESCRIPTOR->$getter()F")
         addInstructions(index + 1, "move-result v$register")
     }
     return indices.size
@@ -219,16 +274,25 @@ private fun bottomPaddingMethod(
 private fun ClassDef.expansionMethodOrNull(): Method? =
     methods.firstOrNull { method -> method.code().any { it.isString(EXPANSION_ANIMATION_LABEL) } }
 
-/** The no-argument boolean getter whose result targets the expansion animation. */
+/** RLX: the glass bottom bar composable of X 12.53, which has no animation label. */
+private fun ClassDef.barMethodOrNull(): Method? =
+    methods.firstOrNull { method -> method.code().any { it.isString(BAR_MANUFACTURER_STRING) } }
+
+/**
+ * The no-argument boolean getter whose result targets the expansion animation. RLX: from X 12.53 it is the first
+ * such getter of the composable, read where the expansion animation is created.
+ */
 private fun Method.expansionStateGetter(): MethodReference {
     val code = code()
     val labelIndex = code.indexOfFirst { it.isString(EXPANSION_ANIMATION_LABEL) }
-    return code
-        .subList(0, labelIndex)
-        .mapNotNull { it.methodReferenceOrNull()?.takeIf { _ -> it.opcode == Opcode.INVOKE_VIRTUAL } }
-        .lastOrNull {
-            it.definingClass.startsWith(GLASS_PACKAGE) && it.parameterTypes.isEmpty() && it.returnType == "Z"
-        } ?: throw PatchException("Glass bottom bar expansion state was not found")
+    val getters =
+        (if (labelIndex >= 0) code.subList(0, labelIndex) else code)
+            .mapNotNull { it.methodReferenceOrNull()?.takeIf { _ -> it.opcode == Opcode.INVOKE_VIRTUAL } }
+            .filter {
+                it.definingClass.startsWith(GLASS_PACKAGE) && it.parameterTypes.isEmpty() && it.returnType == "Z"
+            }
+    return (if (labelIndex >= 0) getters.lastOrNull() else getters.firstOrNull())
+        ?: throw PatchException("Glass bottom bar expansion state was not found")
 }
 
 /** The glass styles holder: its static initializer builds the Haze glass styles. */
@@ -248,7 +312,7 @@ val newXGlassNavigationBarPatch =
         unsupportedOnMount() // RLX: default (Piko: default = false)
         compatibleWith(COMPATIBILITY_NEW_X)
         category("NewX patches")
-        dependsOn(newXExtensionPatch)
+        dependsOn(newXExtensionPatch, featureFlagPatch) // RLX: featureFlagPatch for the quality switches
 
         newXToggle(
             id = "newx.navigation.glass_navigation_bar",
@@ -286,25 +350,123 @@ val newXGlassNavigationBarPatch =
                         heightLiterals += mutableMethodOf(classDef.type, method).replaceHeightLiterals()
                     }
             }
+            // RLX: from X 12.53 the height is a static field, read instead of the literal.
+            val heightFields = glassClasses.flatMap { classDef ->
+                classDef.staticFields
+                    .filter { field ->
+                        field.type == "F" &&
+                            (field.initialValue as? FloatEncodedValue)?.value?.let {
+                                java.lang.Float.floatToRawIntBits(it) == STOCK_HEIGHT_BITS
+                            } == true
+                    }
+                    .map { "${classDef.type}->${it.name}" }
+            }.toSet()
+            if (heightFields.isNotEmpty()) {
+                glassClasses.forEach { classDef ->
+                    classDef.methods
+                        .filter { method ->
+                            method.code().any { instruction ->
+                                instruction.opcode == Opcode.SGET &&
+                                    ((instruction as ReferenceInstruction).reference as FieldReference).let {
+                                        "${it.definingClass}->${it.name}" in heightFields
+                                    }
+                            }
+                        }
+                        .forEach { method ->
+                            heightLiterals += mutableMethodOf(classDef.type, method).replaceHeightFieldReads(heightFields)
+                        }
+                }
+            }
             if (heightLiterals == 0) throw PatchException("Glass bottom bar height was not found")
 
+            // RLX: the collapsed height of X 12.53 shrinks with the expanded height, so the bar never grows when it
+            // collapses.
+            val heightClasses = heightFields.map { it.substringBefore("->") }.toSet()
+            val collapsedFields = glassClasses.filter { it.type in heightClasses }.flatMap { classDef ->
+                classDef.staticFields
+                    .filter { field ->
+                        field.type == "F" &&
+                            (field.initialValue as? FloatEncodedValue)?.value?.let {
+                                java.lang.Float.floatToRawIntBits(it) == STOCK_COLLAPSED_HEIGHT_BITS
+                            } == true
+                    }
+                    .map { "${classDef.type}->${it.name}" }
+            }.toSet()
+            if (collapsedFields.isNotEmpty()) {
+                glassClasses.forEach { classDef ->
+                    classDef.methods
+                        .filter { method ->
+                            method.code().any { instruction ->
+                                instruction.opcode == Opcode.SGET &&
+                                    ((instruction as ReferenceInstruction).reference as FieldReference).let {
+                                        "${it.definingClass}->${it.name}" in collapsedFields
+                                    }
+                            }
+                        }
+                        .forEach { method ->
+                            mutableMethodOf(classDef.type, method)
+                                .replaceHeightFieldReads(collapsedFields, "getCollapsedHeight")
+                        }
+                }
+            }
+
+            // RLX: X 12.53 also has both heights as literals in the layout of the tab indicator, a lambda that the
+            // compiler moved out of the glass classes. Left there, the bar keeps 62dp around a 50dp indicator.
+            if (collapsedFields.isNotEmpty()) {
+                val pairs = buildList {
+                    classDefForEach { classDef ->
+                        if (classDef.type.startsWith(GLASS_PACKAGE)) return@classDefForEach
+                        classDef.methods.forEach { method ->
+                            val code = method.code()
+                            if (code.any { it.floatLiteralBitsOrNull() == STOCK_HEIGHT_BITS } &&
+                                code.any { it.floatLiteralBitsOrNull() == STOCK_COLLAPSED_HEIGHT_BITS } &&
+                                code.any { it.isIntLerp() }
+                            ) {
+                                add(classDef.type to method)
+                            }
+                        }
+                    }
+                }
+                pairs.forEach { (type, method) ->
+                    mutableMethodOf(type, method).apply {
+                        replaceHeightLiterals()
+                        replaceHeightLiterals(STOCK_COLLAPSED_HEIGHT_BITS, "getCollapsedHeight")
+                    }
+                }
+                java.util.logging.Logger.getLogger("NewX: Glass navigation bar")
+                    .info("Glass bottom bar height literals outside the glass classes: ${pairs.size}")
+            }
+
+            // RLX: full quality glass, see GLASS_QUALITY_FEATURE_SWITCHES.
+            GLASS_QUALITY_FEATURE_SWITCHES.forEach { setNewXFeatureFlag(it, enabled = false) }
+
             // Bottom offset and scroll collapse: both live in the glass bottom bar composable.
-            val (barClass, barMethod) =
+            // RLX: X 12.53 no longer labels the expansion animation; there the composable is found by its string.
+            val bar =
                 glassClasses.firstNotNullOfOrNull { classDef ->
                     classDef.expansionMethodOrNull()?.let { classDef to it }
-                } ?: throw PatchException("Glass bottom bar composable was not found")
-            val expansionGetter = barMethod.expansionStateGetter()
-            val (paddingClass, paddingMethod) = bottomPaddingMethod(glassClasses, barClass, barMethod)
-            mutableMethodOf(paddingClass.type, paddingMethod).adjustBottomPadding()
-
-            val stateClass =
-                glassClasses.firstOrNull { it.type == expansionGetter.definingClass }
-                    ?: throw PatchException("Glass bottom bar state class was not found")
-            val stateGetter =
-                stateClass.methods.first {
-                    it.name == expansionGetter.name && it.parameterTypes.isEmpty() && it.returnType == "Z"
+                } ?: glassClasses.firstNotNullOfOrNull { classDef ->
+                    classDef.barMethodOrNull()?.let { classDef to it }
                 }
-            mutableMethodOf(stateClass.type, stateGetter).overrideExpandedState()
+            if (bar == null) {
+                java.util.logging.Logger.getLogger("NewX: Glass navigation bar").warning(
+                    "Glass bottom bar composable was not found: bottom offset and Keep expanded are not applied",
+                )
+            } else {
+                val (barClass, barMethod) = bar
+                val expansionGetter = barMethod.expansionStateGetter()
+                val (paddingClass, paddingMethod) = bottomPaddingMethod(glassClasses, barClass, barMethod)
+                mutableMethodOf(paddingClass.type, paddingMethod).adjustBottomPadding()
+
+                val stateClass =
+                    glassClasses.firstOrNull { it.type == expansionGetter.definingClass }
+                        ?: throw PatchException("Glass bottom bar state class was not found")
+                val stateGetter =
+                    stateClass.methods.first {
+                        it.name == expansionGetter.name && it.parameterTypes.isEmpty() && it.returnType == "Z"
+                    }
+                mutableMethodOf(stateClass.type, stateGetter).overrideExpandedState()
+            }
 
             // Lighter glass: tint alphas of the glass styles.
             val stylesHolder = glassClasses.singleOrNull { it.isGlassStylesHolder() }

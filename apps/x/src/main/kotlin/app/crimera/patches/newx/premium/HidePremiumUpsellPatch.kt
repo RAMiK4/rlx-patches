@@ -17,13 +17,13 @@ import app.crimera.bytecode.Target
 import app.crimera.bytecode.insertHook
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.string
 import app.morphe.patcher.util.p0Register
 
 private const val HOME_STATE_SCOPE = "Lcom/x/home/"
 private const val HOME_TABBED_SCOPE = "Lcom/x/home/tabbed/"
 private const val FUNCTION_PREFIX = "Lkotlin/jvm/functions/Function"
 private const val FUNCTION0_DESCRIPTOR = "Lkotlin/jvm/functions/Function0;"
+private const val SCAFFOLD_MARKER = "scaffold_home_tabbed" // RLX
 
 /**
  * The home-nav header's nullable state is both the sibling discriminator and the value the hook
@@ -45,15 +45,6 @@ private fun homeNavStateParameterIndex(parameters: List<String>): Int? {
     )
 }
 
-private object NewXHomeTabbedScaffoldClassFingerprint : Fingerprint(
-    definingClass = "Lcom/x/home/tabbed/",
-    returnType = "V",
-    filters =
-        listOf(
-            string("scaffold_home_tabbed"),
-        ),
-)
-
 /**
  * Top bar header composable in Compose home tabbed scaffold.
  *
@@ -62,10 +53,12 @@ private object NewXHomeTabbedScaffoldClassFingerprint : Fingerprint(
  * parameter is the discriminator, and nulling that parameter is the mutation contract: the
  * header's only branch on it renders the upsell chip.
  */
+// RLX: from X 12.53 two scaffold methods share the marker, so the class is found by the marker in the custom
+// check instead of a class fingerprint, which takes a single method (backport of Piko 3.13.0-dev.4).
 private object NewXHomeNavUpsellComposableFingerprint : Fingerprint(
-    classFingerprint = NewXHomeTabbedScaffoldClassFingerprint,
+    definingClass = HOME_TABBED_SCOPE, // RLX
     returnType = "V",
-    custom = { method, _ ->
+    custom = { method, classDef -> // RLX: classDef
         val parameters = method.parameterDescriptors()
         parameters.hasComposeShape(
             required =
@@ -76,9 +69,19 @@ private object NewXHomeNavUpsellComposableFingerprint : Fingerprint(
             last = "I",
             objectFirst = true,
         ) &&
-            homeNavStateParameterIndex(parameters) != null
+            homeNavStateParameterIndex(parameters) != null &&
+            classDef.hasScaffoldMarker() // RLX
     },
 )
+
+// RLX: the class of the home tabbed scaffold, which names its root node with the marker.
+private fun com.android.tools.smali.dexlib2.iface.ClassDef.hasScaffoldMarker(): Boolean =
+    methods.any { method ->
+        method.implementation?.instructions?.any { instruction ->
+            ((instruction as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
+                as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string == SCAFFOLD_MARKER
+        } == true
+    }
 
 @Suppress("unused")
 val hidePremiumUpsellPatch =
