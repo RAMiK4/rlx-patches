@@ -358,6 +358,7 @@ Morphe patcher and library versions they build with.
 | [Piko](https://github.com/crimera/piko) | Instagram and X (NewX) patches and extensions | `apps/instagram`, `apps/x`, `extensions/instagram`, `extensions/newx`, `extensions/piko-shared` |
 | [piko-patches-library](https://github.com/crimera/piko-patches-library) | Piko's settings DSL and helpers, its in-app settings library | `apps/piko-common`, `extensions/piko-shared/extension-library` |
 | [morphe-bytecode](https://github.com/crimera/morphe-bytecode) | Piko's bytecode helpers | `apps/piko-common` |
+| Piko's mappings (piko-mappings, from the Piko repository) | The recommended flags of each Instagram version and the catalog they are generated from, bundled by `apps/instagram/build.gradle.kts` | `docs/mappings` |
 
 ### Import and sync
 
@@ -371,7 +372,8 @@ the paths of `sources/<name>/paths.txt` and moves them where RLX builds them (gi
 applies the text rules of [`sources/replace-piko.txt`](sources/replace-piko.txt), merges the rewritten
 history and records the source in the lock. The same upstream history gives the same commits, so a
 sync merges only the new upstream commits. Sync piko-patches-library and morphe-bytecode to the
-versions the new Piko release uses (its `gradle/libs.versions.toml` and `patches/build.gradle.kts`).
+versions the new Piko release uses (its `gradle/libs.versions.toml` and `patches/build.gradle.kts`). Sync piko-mappings to the same tag as Piko: it is a source of its own, so a change of Piko's mappings never rewrites
+the imported history of Piko.
 Changing `paths.txt` or the replace rules rewrites the whole imported history: only when needed.
 
 The renames keep the sources out of the names Morphe and RLX use:
@@ -419,7 +421,7 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   registered in Piko's `BuiltInSettings.java`). Strings Piko does not have at all go into
   `piko-translations/values/<app>/strings.xml` (English) and the translations next to it.
 - Instagram: *Appearance → Theme* sets Instagram's own theme (system, light or dark;
-  `app.rlx.extension.instagram.RlxDarkThemePreference`, one line in Piko's `ScreenBuilder.java`), and a
+  `app.rlx.extension.instagram.RlxDarkThemePreference`, one line in Piko's `AppearanceScreen.java`), and a
   *Piko settings* row sits at the top of Instagram's own settings (`app.rlx.extension.instagram.RlxSettingsEntry`,
   a hook on `SettingsScreenFragment.onCreateView` in Piko's settings patch, with the fingerprint in
   `apps/instagram/.../app/rlx/patches/instagram/SettingsEntry.kt`).
@@ -428,7 +430,7 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   and context menus (the constructor of `IgdsContextMenu`) as frosted glass, the dialogs of Piko too (one line
   in Piko's `InstagramDialogBox.getDialog`), and the comment box of Reels as a glass pill (the `onViewCreated`
   of Reels that finds `comment_composer_text_view`); its switch is in *Appearance* (a block in Piko's
-  `ScreenBuilder.java`), its strings in [`piko-translations`](piko-translations).
+  `AppearanceScreen.java`), its strings in [`piko-translations`](piko-translations).
 - Piko's backup and restore of the settings catch every error of the settings actions and of loading the
   settings before a backup (`SettingsRenderer.java`, `SettingsBackupRestore.java`): an error showed X's home
   screen.

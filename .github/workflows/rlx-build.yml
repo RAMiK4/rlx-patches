@@ -109,7 +109,7 @@ jobs:
                        addresources/values/instagram/strings.xml addresources/values/newx/strings.xml \
                        addresources/values/piko-shared/strings.xml \
                        notices/piko/NOTICE notices/piko/LICENSE notices/piko-patches-library/NOTICE \
-                       notices/morphe-bytecode/NOTICE; do
+                       notices/morphe-bytecode/NOTICE instagram/recommended_flags/458.0.0.58.163.json; do
             unzip -l "$mpp" | grep -q " $entry$" || { echo "::error::Missing in the bundle: $entry"; exit 1; }
           done
           for class in app/crimera/patches/instagram/ app/crimera/patches/newx/ app/crimera/patches/resources/AddResourcesPatchKt; do
