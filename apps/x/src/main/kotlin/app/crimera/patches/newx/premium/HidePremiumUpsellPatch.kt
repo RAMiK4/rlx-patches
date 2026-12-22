@@ -7,22 +7,23 @@ import app.crimera.patches.settings.injectRead
 import app.crimera.patches.settings.settingStrings
 import app.crimera.patches.newx.settings.newXToggle
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
-import app.crimera.patches.common.declaredParameterRegister
 import app.crimera.patches.common.hasComposeShape
 import app.crimera.patches.common.parameterDescriptors
 import app.crimera.patches.common.requireAtMostOne
 import app.crimera.patches.common.requireExactlyOne
+import app.crimera.patches.common.scopedMatchAll
 import app.morphe.patcher.Fingerprint
 import app.crimera.bytecode.Target
 import app.crimera.bytecode.insertHook
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.string
+import app.morphe.patcher.util.p0Register
 
 private const val HOME_STATE_SCOPE = "Lcom/x/home/"
 private const val HOME_TABBED_SCOPE = "Lcom/x/home/tabbed/"
 private const val FUNCTION_PREFIX = "Lkotlin/jvm/functions/Function"
 private const val FUNCTION0_DESCRIPTOR = "Lkotlin/jvm/functions/Function0;"
+private const val SCAFFOLD_MARKER = "scaffold_home_tabbed" // RLX
 
 /**
  * The home-nav header's nullable state is both the sibling discriminator and the value the hook
@@ -44,15 +45,6 @@ private fun homeNavStateParameterIndex(parameters: List<String>): Int? {
     )
 }
 
-private object NewXHomeTabbedScaffoldClassFingerprint : Fingerprint(
-    definingClass = HOME_TABBED_SCOPE,
-    returnType = "V",
-    filters =
-        listOf(
-            string("scaffold_home_tabbed"),
-        ),
-)
-
 /**
  * Top bar header composable in Compose home tabbed scaffold.
  *
@@ -61,9 +53,12 @@ private object NewXHomeTabbedScaffoldClassFingerprint : Fingerprint(
  * parameter is the discriminator, and nulling that parameter is the mutation contract: the
  * header's only branch on it renders the upsell chip.
  */
+// RLX: from X 12.53 two scaffold methods share the marker, so the class is found by the marker in the custom
+// check instead of a class fingerprint, which takes a single method (backport of Piko 3.13.0-dev.4).
 private object NewXHomeNavUpsellComposableFingerprint : Fingerprint(
+    definingClass = HOME_TABBED_SCOPE, // RLX
     returnType = "V",
-    custom = { method, _ ->
+    custom = { method, classDef -> // RLX: classDef
         val parameters = method.parameterDescriptors()
         parameters.hasComposeShape(
             required =
@@ -74,9 +69,19 @@ private object NewXHomeNavUpsellComposableFingerprint : Fingerprint(
             last = "I",
             objectFirst = true,
         ) &&
-            homeNavStateParameterIndex(parameters) != null
+            homeNavStateParameterIndex(parameters) != null &&
+            classDef.hasScaffoldMarker() // RLX
     },
 )
+
+// RLX: the class of the home tabbed scaffold, which names its root node with the marker.
+private fun com.android.tools.smali.dexlib2.iface.ClassDef.hasScaffoldMarker(): Boolean =
+    methods.any { method ->
+        method.implementation?.instructions?.any { instruction ->
+            ((instruction as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
+                as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string == SCAFFOLD_MARKER
+        } == true
+    }
 
 @Suppress("unused")
 val hidePremiumUpsellPatch =
@@ -92,30 +97,28 @@ val hidePremiumUpsellPatch =
             newXToggle(
                 id = "newx.content.hide_premium_upsell",
                 category = Categories.CONTENT,
-                strings = settingStrings("piko_newx_hide_premium_upsell_title", summary = "piko_newx_hide_premium_upsell_summary"),
+                strings = settingStrings("piko_newx_hide_premium_upsell"),
                 order = 200,
                 defaultValue = true,
                 rebootApp = true,
             )
 
         execute {
-            // Multiple scaffold methods share the marker, but only one class owns the header.
-            val scaffold =
-                requireExactlyOne(
-                    label = "NewX home tabbed scaffold class",
-                    candidates = NewXHomeTabbedScaffoldClassFingerprint.matchAllClasses(),
-                )
             val composeMatch =
                 requireExactlyOne(
                     label = "NewX home-nav upsell composable",
-                    candidates = NewXHomeNavUpsellComposableFingerprint.matchAll(scaffold),
+                    candidates = NewXHomeNavUpsellComposableFingerprint.scopedMatchAll(),
                 )
             composeMatch.method.apply {
                 // The fingerprint guarantees this register holds the nullable home-nav state.
                 val stateIndex =
                     homeNavStateParameterIndex(parameterDescriptors())
                         ?: throw PatchException("NewX home-nav upsell composable lost its state parameter")
-                val stateRegister = declaredParameterRegister(this, stateIndex)
+                val stateRegister =
+                    p0Register +
+                        parameterDescriptors().take(stateIndex).fold(0) { width, descriptor ->
+                            width + if (descriptor == "J" || descriptor == "D") 2 else 1
+                        }
                 val read =
                     hidePremiumUpsell.injectRead(
                         method = this,
