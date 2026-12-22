@@ -52,6 +52,8 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Select text** of video descriptions and posts (Copy text).
 - **Shorts**: playback speed and *Download* in the Shorts player menu, and *Clear Screen* and
   *Download* buttons in the Shorts player (Shorts action buttons).
+- **Restore Samples tab** (YouTube Music): the Samples tab that YouTube Music removed from the bottom
+  bar, on by default in RLX.
 - **Quick download on tap** for the external downloader, without picture-in-picture when it opens.
 - **Patch update notice**: an in-app notice when new patches are out.
 - Many fixes of these and other patches.
@@ -71,7 +73,7 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **RLX branding**: RLX app icons (red, green, layered), header logos, startup animation and app
   names, next to the original YT ones.
 - **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* (app name, icon,
-  logo, font, theme colors, settings name, language, import/export) as its first screen, and all
+  logo, font, theme colors, settings name, import/export) as its first screen, and all
   download settings in *Downloads* (YouTube). Every Morphe setting is still there, with the same
   keys, so exported settings work in both.
 - **Ready-made professional settings**: RLX's recommended settings are applied on the first
