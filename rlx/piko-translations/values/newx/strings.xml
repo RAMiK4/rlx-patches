@@ -6,4 +6,6 @@
     <string name="piko_newx_rlx_reset_confirm">All settings of the patches are set back to their defaults and X restarts. Bookmark folders are kept.</string>
     <string name="piko_newx_rlx_reset_button">Reset</string>
     <string name="piko_newx_rlx_reset_failed">Could not reset the settings</string>
+    <string name="piko_newx_rlx_glass_menus_title">Glass menus</string>
+    <string name="piko_newx_rlx_glass_menus_summary">Shows the bottom sheets of X and the sheets and dialogs of Piko as frosted glass, with the content behind them blurred. Android 12 and above</string>
 </resources>

@@ -5,7 +5,7 @@
  * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
  */
 
-package app.rlx.extension.instagram.glassmenus;
+package app.rlx.extension.piko.glass;
 
 import android.app.Activity;
 import android.content.Context;
@@ -70,6 +70,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BooleanSupplier;
 
 import app.morphe.extension.shared.Logger;
 
@@ -82,28 +83,42 @@ import app.morphe.extension.shared.Logger;
  * navigation bar of Instagram. Backgrounds inside the panel with the panel color are hidden, so they do not cover
  * the glass. A panel whose background is not one opaque color, such as a sheet Instagram blurs itself,
  * keeps its look.
+ * <p>
+ * Shared by the glass menus of Instagram and X: each app gives the panel its setting.
  */
 @RequiresApi(Build.VERSION_CODES.S)
-final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
+public final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
 
     /**
      * A bottom sheet, a view in the window of the activity. Its top corners are round, and the bottom corners
      * too if it does not reach the bottom of the screen.
      */
-    static final int KIND_SHEET = 0;
+    public static final int KIND_SHEET = 0;
     /**
      * A context menu, a popup window over the window of the activity. All its corners are round.
      */
-    static final int KIND_POPUP = 1;
+    public static final int KIND_POPUP = 1;
     /**
      * A dialog of Piko, such as the download options, a window over the window of the activity, which dims it.
      * All its corners are round.
      */
-    static final int KIND_DIALOG = 2;
+    public static final int KIND_DIALOG = 2;
     /**
      * The comment box at the bottom of Reels, a view in the window of the activity, drawn as a glass pill.
      */
-    static final int KIND_PILL = 3;
+    public static final int KIND_PILL = 3;
+    /**
+     * A bottom sheet in a window of its own over the window of the activity, such as a sheet of Piko in X, which
+     * dims the activity. Its top corners are round, and the bottom corners too if it does not reach the bottom of
+     * the screen.
+     */
+    public static final int KIND_WINDOW_SHEET = 4;
+    /**
+     * A view that fills a window of its own over the window of the activity, behind the content of that window, such
+     * as a sheet of X drawn by Compose. It draws the window of the activity blurred, without a tint, a highlight, an
+     * edge or round corners, so whatever is translucent in front of it looks like glass.
+     */
+    public static final int KIND_BACKDROP = 5;
 
     /** Blur radius of the content behind the panel. */
     private static final float BLUR_DP = 24;
@@ -144,7 +159,7 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
     private static final PorterDuffColorFilter TRANSPARENT_FILTER =
             new PorterDuffColorFilter(Color.TRANSPARENT, PorterDuff.Mode.SRC);
 
-    private static final String[] KIND_NAMES = {"sheet", "context menu", "dialog", "comment box"};
+    private static final String[] KIND_NAMES = {"sheet", "context menu", "dialog", "comment box", "window sheet", "backdrop"};
 
     /** Views drawn as glass, each keeps its panel as its attach listener. */
     private static final Set<View> panels = Collections.newSetFromMap(new WeakHashMap<>());
@@ -154,13 +169,15 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
 
     private final View view;
     private final int kind;
+    /** The setting of the app: if the glass is on. */
+    private final BooleanSupplier enabled;
     private final float density;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final RenderNode node = new RenderNode("RlxGlassMenu");
     private final GlassDrawable glass;
     private final ColorMatrix backdropColors = new ColorMatrix();
 
-    /** The background Instagram gave the panel, while the glass replaces it. */
+    /** The background the app gave the panel, while the glass replaces it. */
     @Nullable
     private Drawable originalBackground;
     @Nullable
@@ -197,15 +214,19 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
     private final int[] rootLocation = new int[2];
     private final Rect capture = new Rect();
 
-    static void apply(View view, int kind) {
+    /**
+     * Draws a panel as glass while {@code enabled} gives true, once for each view.
+     */
+    public static void apply(View view, int kind, BooleanSupplier enabled) {
         if (panels.add(view)) {
-            new GlassPanel(view, kind);
+            new GlassPanel(view, kind, enabled);
         }
     }
 
-    private GlassPanel(View view, int kind) {
+    private GlassPanel(View view, int kind, BooleanSupplier enabled) {
         this.view = view;
         this.kind = kind;
+        this.enabled = enabled;
         density = view.getResources().getDisplayMetrics().density;
         glass = new GlassDrawable();
         appDrawListener = view::postInvalidateOnAnimation;
@@ -289,7 +310,11 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
      * @return If the panel is a window of its own over the window of the activity.
      */
     private boolean isOwnWindow() {
-        return kind == KIND_POPUP || kind == KIND_DIALOG;
+        return kind == KIND_POPUP || kind == KIND_DIALOG || kind == KIND_WINDOW_SHEET || kind == KIND_BACKDROP;
+    }
+
+    private boolean isSheet() {
+        return kind == KIND_SHEET || kind == KIND_WINDOW_SHEET;
     }
 
     @Nullable
@@ -307,18 +332,18 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
     @Override
     public boolean onPreDraw() {
         try {
-            if (!GlassMenus.isEnabled()) {
+            if (!enabled.getAsBoolean()) {
                 restore();
                 return true;
             }
             if (!takeOverBackground()) {
-                // Instagram gave the panel a background that is not one color: the panel keeps its own look.
+                // The app gave the panel a background that is not one color: the panel keeps its own look.
                 if (!hiddenDrawables.isEmpty()) restore();
                 return true;
             }
 
             final long now = SystemClock.uptimeMillis();
-            if (laidOut || now - lastScan >= SCAN_INTERVAL_MS) {
+            if (kind != KIND_BACKDROP && (laidOut || now - lastScan >= SCAN_INTERVAL_MS)) {
                 laidOut = false;
                 lastScan = now;
                 hidePanelColorBackgrounds(view);
@@ -337,7 +362,7 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
     }
 
     /**
-     * Replaces the background of the panel with the glass if it is one opaque color. Instagram can set the background
+     * Replaces the background of the panel with the glass if it is one opaque color. The app can set the background
      * after the view is created, and again later.
      *
      * @return If the panel is drawn as glass.
@@ -358,11 +383,13 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
         panelColor = color | 0xFF000000;
         dark = isDark(panelColor);
         float radius = cornerRadiusOf(background);
-        if (kind == KIND_PILL) {
+        if (kind == KIND_BACKDROP) {
+            radius = 0;
+        } else if (kind == KIND_PILL) {
             // A pill: the ends are half circles.
             radius = radius <= 0 ? view.getHeight() / 2f : Math.min(radius, view.getHeight() / 2f);
         } else if (radius <= 0) {
-            radius = (kind == KIND_SHEET ? DEFAULT_SHEET_RADIUS_DP : DEFAULT_POPUP_RADIUS_DP) * density;
+            radius = (isSheet() ? DEFAULT_SHEET_RADIUS_DP : DEFAULT_POPUP_RADIUS_DP) * density;
         }
         updateBackdropColors();
         glass.setStyle(radius);
@@ -376,7 +403,8 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
 
     private void updateBackdropColors() {
         backdropColors.setSaturation(SATURATION);
-        final float scale = 0.9f;
+        // The backdrop of a sheet has the sheet and the scrim over it, which darken it enough.
+        final float scale = kind == KIND_BACKDROP ? 1f : 0.9f;
         final float offset = dark ? 0f : 0.1f * 255f;
         backdropColors.postConcat(new ColorMatrix(new float[]{
                 scale, 0, 0, 0, offset,
@@ -399,7 +427,7 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
      */
     private void updateCorners() {
         boolean bottom = true;
-        if (kind == KIND_SHEET && windowManager != null) {
+        if (isSheet() && windowManager != null) {
             view.getLocationOnScreen(location);
             final int screenBottom = windowManager.getCurrentWindowMetrics().getBounds().bottom;
             bottom = location[1] + view.getHeight() < screenBottom - Math.round(2 * density);
@@ -950,7 +978,7 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
      * @return The color, or transparent if the drawable is not one color.
      */
     @ColorInt
-    static int colorOf(@Nullable Drawable drawable, @Nullable List<Drawable> chain) {
+    public static int colorOf(@Nullable Drawable drawable, @Nullable List<Drawable> chain) {
         for (int depth = 0; drawable != null && depth <= MAX_DRAWABLE_DEPTH; depth++) {
             if (drawable instanceof DrawableContainer container) {
                 // A selector: the drawable of the current state. Only it is hidden, so the pressed state of a
@@ -1232,6 +1260,10 @@ final class GlassPanel implements View.OnAttachStateChangeListener, ViewTreeObse
                 canvas.translate(-bounds.left, -bounds.top);
             } else {
                 canvas.drawColor(panelColor);
+            }
+            if (kind == KIND_BACKDROP) {
+                canvas.restoreToCount(save);
+                return;
             }
             canvas.drawRect(bounds, tintPaint);
             canvas.drawRect(bounds.left, bounds.top, bounds.right,

@@ -438,7 +438,22 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   and context menus (the constructor of `IgdsContextMenu`) as frosted glass, the dialogs of Piko too (one line
   in Piko's `InstagramDialogBox.getDialog`), and the comment box of Reels as a glass pill (the `onViewCreated`
   of Reels that finds `comment_composer_text_view`); its switch is in *Appearance* (a block in Piko's
-  `AppearanceScreen.java`), its strings in [`piko-translations`](piko-translations).
+  `AppearanceScreen.java`), its strings in [`piko-translations`](piko-translations). The glass panel is shared with X
+  (`app.rlx.extension.piko.glass.GlassPanel` in Piko's `extension-library`).
+- X: *Glass menus*, an RLX patch (`apps/x/.../app/rlx/patches/newx/glassmenus`, `app.rlx.extension.newx.glassmenus`):
+  the bottom sheets of X are Material 3 sheets in a window of their own. Their color is made translucent: the
+  container color (`ModalBottomSheetContent`, found by `m3c_bottom_sheet_pane_title`) and the surface of X's tray
+  (`com.x.xds.tray`, the menu of a post), which draws its own surface in a transparent sheet. A backdrop behind the
+  sheet in its window (`ModalBottomSheetDialogWrapper`, found by `EdgeToEdgeFloatingDialogWindowTheme`) draws the
+  window of the activity blurred (`GlassPanel.KIND_BACKDROP`): it fades in when the window is shown and out with
+  the scrim of the sheet. X shows most trays over the screen in the window of the activity (a host in
+  `com.x.compose.core` that holds the root view), where nothing could blur the content behind them: the tray does
+  not get the host, so it opens in a sheet window as X does without the host. A tray of a fixed height (the share sheet) draws its surface in another
+  method, found by the tray settings it takes and the theme color it reads, which gets the same translucent color. The
+  sheets and dialogs of Piko are glass panels (one line each in Piko's
+  `crimera.sheet.BottomSheetView` and `crimera.ui.DialogView`, `app.rlx.extension.piko.glass.GlassDialogs`, only in
+  apps that register their setting). Its switch is in *Appearance*, its strings in
+  [`piko-translations`](piko-translations).
 - Piko's backup and restore of the settings catch every error of the settings actions and of loading the
   settings before a backup (`SettingsRenderer.java`, `SettingsBackupRestore.java`): an error showed X's home
   screen.

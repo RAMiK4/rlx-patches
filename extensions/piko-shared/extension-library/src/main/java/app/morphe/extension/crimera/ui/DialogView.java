@@ -180,6 +180,8 @@ public class DialogView {
                 );
                 window.setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
             }
+            // RLX: Glass menus.
+            app.rlx.extension.piko.glass.GlassDialogs.onDialog(mainContainer);
             mainContainer.post(this::updateScrollableDividers);
         }
     }

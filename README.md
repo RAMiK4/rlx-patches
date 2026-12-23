@@ -25,7 +25,7 @@ fixes come to RLX too.
 | **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
 | **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
 | **Instagram** | Every Piko patch | Glass navigation bar, glass menus, missing settings translations |
-| **X** | Every Piko patch of New X | Glass navigation bar, view count and video duration kept, missing settings translations |
+| **X** | Every Piko patch of New X | Glass navigation bar, glass menus, view count and video duration kept, missing settings translations |
 
 Morphe Manager shows the supported version of each app.
 
@@ -94,6 +94,9 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
   the share sheet and the comments, the long press menus and Piko's menus, such as the download
   options, as frosted glass, with the content behind them blurred, and the Reels comment box as a
   glass pill (Android 12 and newer). *Piko settings → Appearance → Glass menus*.
+- **Glass menus** (X, on by default): X's bottom sheets, such as the menu of a post and the share
+  sheet, as frosted glass with the content behind them blurred, and Piko's sheets and dialogs, such
+  as the download options (Android 12 and newer). *Piko settings → Appearance → Glass menus*.
 - **View count** (X, on by default): the view count stays in the action bar of posts, where X can
   show a Grok button instead.
 - **Video duration** (X, on by default): every video in the timelines shows its remaining time, also

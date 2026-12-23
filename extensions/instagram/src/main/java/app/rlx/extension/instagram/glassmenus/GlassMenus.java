@@ -31,6 +31,7 @@ import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
+import app.rlx.extension.piko.glass.GlassPanel;
 
 /**
  * Glass menus: Instagram's bottom sheets (the menu of a post or a reel, the share sheet, the comments and the
@@ -102,7 +103,7 @@ public final class GlassMenus {
                 Logger.printDebug(() -> "Glass menus: no panel in bottom sheet " + view);
                 return;
             }
-            GlassPanel.apply(panel, GlassPanel.KIND_SHEET);
+            GlassPanel.apply(panel, GlassPanel.KIND_SHEET, GlassMenus::isEnabled);
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: bottom sheet failure", ex);
         }
@@ -117,7 +118,7 @@ public final class GlassMenus {
         try {
             View content = popup.getContentView();
             if (content != null) {
-                GlassPanel.apply(content, GlassPanel.KIND_POPUP);
+                GlassPanel.apply(content, GlassPanel.KIND_POPUP, GlassMenus::isEnabled);
             }
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: context menu failure", ex);
@@ -175,7 +176,7 @@ public final class GlassMenus {
                     frame.setBackground(null);
                 }
             }
-            GlassPanel.apply(panel, GlassPanel.KIND_DIALOG);
+            GlassPanel.apply(panel, GlassPanel.KIND_DIALOG, GlassMenus::isEnabled);
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: dialog style failure", ex);
         }
@@ -223,7 +224,7 @@ public final class GlassMenus {
                     text.getViewTreeObserver().removeOnPreDrawListener(this);
                     View pill = findCommentPill(text);
                     if (pill != null) {
-                        GlassPanel.apply(pill, GlassPanel.KIND_PILL);
+                        GlassPanel.apply(pill, GlassPanel.KIND_PILL, GlassMenus::isEnabled);
                     } else {
                         Logger.printDebug(() -> "Glass menus: no pill around the Reels comment box");
                     }

@@ -521,6 +521,8 @@ public class BottomSheetView {
                     applyDynamicNavbarPadding(decorView);
                 }
             }
+            // RLX: Glass menus.
+            app.rlx.extension.piko.glass.GlassDialogs.onSheet(mainContainer, true);
 
             // Compose Material 3 pure slide-up entrance animation (no alpha fade)
             animateEntrance();
@@ -600,6 +602,8 @@ public class BottomSheetView {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
+        // RLX: Glass menus.
+        app.rlx.extension.piko.glass.GlassDialogs.onSheet(mainContainer, false);
         animateEntrance();
         mainContainer.post(this::updateScrollableDividers);
     }
