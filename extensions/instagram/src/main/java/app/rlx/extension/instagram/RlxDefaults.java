@@ -28,7 +28,7 @@ import app.rlx.extension.piko.RlxDefaultSettings;
 public final class RlxDefaults {
 
     /** Raise when the defaults change: settings that are not saved yet get the new ones once. */
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
 
@@ -65,6 +65,7 @@ public final class RlxDefaults {
         DEFAULTS.put("customise_story_ring_size", "80");
 
         // Feed, Reels and profiles
+        DEFAULTS.put("disable_feed_auto_refresh", true);
         DEFAULTS.put("disable_swipe_to_create", true);
         DEFAULTS.put("resume_reels_after_scrolling", true);
         DEFAULTS.put("disable_discover_people", true);

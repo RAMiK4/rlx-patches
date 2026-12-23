@@ -26,7 +26,7 @@
     "disable_playback_speed_music": true,
     "disable_shorts_resuming_on_startup": true,
     "disable_sign_in_to_tv_popup": true,
-    "enhanced_ambient_mode": true,
+    "enhanced_ambient_mode": false,
     "enhanced_ambient_mode_blur": 20,
     "enhanced_ambient_mode_dim_while_scrolling": false,
     "enhanced_ambient_mode_smoothing": 10,
@@ -152,6 +152,7 @@
     "vot_original_audio_volume": 10,
     "vot_translation_volume": 70,
     "vot_tts_voice_type": "pt-BR-ThalitaMultilingualNeural",
+    "watch_page_ambient_colors": true,
     "yandex_vot_audio_proxy_enabled": false,
     "yandex_vot_enabled": true,
     "yandex_vot_original_audio_volume": 10
@@ -197,6 +198,9 @@
   },
   "replaced": {
     "youtube": {
+      "enhanced_ambient_mode": [
+        true
+      ],
       "enhanced_ambient_mode_strength": [
         50
       ],
