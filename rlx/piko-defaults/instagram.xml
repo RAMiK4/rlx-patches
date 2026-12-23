@@ -27,6 +27,7 @@
     <boolean name="disable_double_tap_like_post" value="false" />
     <boolean name="disable_double_tap_like_reel" value="false" />
     <boolean name="disable_explore" value="false" />
+    <boolean name="disable_feed_auto_refresh" value="true" />
     <boolean name="disable_highlights" value="false" />
     <boolean name="disable_reels_scrolling" value="false" />
     <boolean name="disable_screenshot_detection" value="false" />

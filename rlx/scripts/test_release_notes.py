@@ -100,6 +100,15 @@ class FeaturesTest(unittest.TestCase):
             "**X:** Add staggered layout to download picker",
         ])
 
+    def test_piko_since(self):
+        def since(version):
+            return in_root({release_notes.PIKO_CHANGELOG: PIKO_CHANGELOG}, release_notes.piko_since, version)
+
+        self.assertEqual(since("v3.12.0"), "3.12.0")
+        self.assertIsNone(since(""))
+        with self.assertRaises(SystemExit):
+            since("3.12.5")
+
 
 class CondenseTest(unittest.TestCase):
     def test_rlx_features(self):

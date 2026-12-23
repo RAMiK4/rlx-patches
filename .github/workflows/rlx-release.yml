@@ -25,6 +25,10 @@ on:
         description: "List the new features since this earlier release instead of the last one (optional, such as v2.6.0)"
         type: string
         default: ""
+      piko_since:
+        description: "List the Piko features since this Piko version instead of the one of the last release (optional, such as 3.12.0)"
+        type: string
+        default: ""
       collapse:
         description: "Collapse RLX extras, Install and Supported versions in the GitHub notes"
         type: boolean
@@ -125,6 +129,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           MORPHE: ${{ steps.version.outputs.morphe }}
           PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+          PIKO_SINCE: ${{ inputs.piko_since }}
           EXTRA_NOTES: ${{ inputs.notes }}
           COLLAPSE: ${{ inputs.collapse }}
         run: |

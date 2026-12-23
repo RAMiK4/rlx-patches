@@ -4,7 +4,9 @@ Release notes of an RLX Patches release, written to stdout. Run from the root of
 commit that is released (with its patches-list.json).
 
 Environment: VERSION (RLX version), MORPHE (the Morphe base version), PREVIOUS_TAG (the last RLX release,
-empty for the first one; an earlier release lists the new features since that one), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
+empty for the first one; an earlier release lists the new features since that one), PIKO_SINCE (optional:
+a Piko version such as 3.12.0, lists the Piko features since that one instead of the Piko version of the last RLX
+release), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
 the last three sections on GitHub).
 
 With --manager: the notes for Morphe Manager (the "description" of patches-bundle.json): the sections as
@@ -145,6 +147,15 @@ def piko_version(ref=None):
     return json.loads(text).get("sources", {}).get("piko", {}).get("version")
 
 
+def piko_since(version):
+    """The Piko version given as PIKO_SINCE, without "v": one of Piko's changelog, so a typing error stops the
+    release instead of listing the wrong features."""
+    version = version.strip().lstrip("v")
+    if version and version not in [release for release, _ in changelog(PIKO_CHANGELOG)]:
+        sys.exit(f"No Piko release {version} in {PIKO_CHANGELOG}")
+    return version or None
+
+
 def piko_features(piko, previous):
     """New features of the Piko releases after `previous` up to `piko`, for the Instagram and X patches of
     RLX. Without `previous` (the first release with Piko): since the release before Piko's last stable one,
@@ -283,7 +294,8 @@ def main():
 
     own_youtube, own_piko = rlx_features(os.environ.get("VERSION"), start.lstrip("v") if start else None)
     youtube = condense(features(morphe, previous) + own_youtube)
-    instagram = condense(piko_features(piko, piko_version(start) if start else None) + own_piko)
+    since = piko_since(os.environ.get("PIKO_SINCE", "")) or (piko_version(start) if start else None)
+    instagram = condense(piko_features(piko, since) + own_piko)
     lines += ["## ✨ New features", ""]
     for title, new in (("YouTube and YouTube Music", youtube), ("Instagram and X", instagram)):
         if new and instagram:  # Without Piko features, the list needs no title.

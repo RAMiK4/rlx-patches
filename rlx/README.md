@@ -553,7 +553,8 @@ python3 -m unittest discover -s rlx/scripts
      RLX's own new features of the releases since the last one ([`features.md`](features.md)) are in
      the two lists too. With *since* of the workflow (a release tag such as `v2.6.0`), all three lists
      start at that release instead of the last one, so a release can repeat the features of the one
-     before it.
+     before it. *piko_since* (a Piko version such as `3.12.0`) does the same for the Piko features alone,
+     to list a whole Piko line (3.13.0-dev.1 to dev.4) when an earlier release had a part of it.
 
      The notes given when the release is started follow, then **✓ All other improvements** alone, a
      label like the two app titles: fixes are not listed, neither Morphe's (no count, no link) nor RLX's
