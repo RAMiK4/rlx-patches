@@ -19,14 +19,14 @@
       "license": "GPL-3.0",
       "kind": "library",
       "usedBy": "piko",
-      "ref": "v0.11.0-dev.1",
+      "ref": "v0.11.0-dev.2",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "9738a181ede492bfdbb9fa45033999bd1a10f4aa",
-      "version": "0.11.0-dev.1",
+      "commit": "344d8d39ea82382590a92bbfdfa6ad52eafb6863",
+      "version": "0.11.0-dev.2",
       "morphePatcher": "2.4.0",
       "morphePatchesLibrary": "2.2.0-dev.4",
-      "imported": "cc3161181f6c9591dcceb53f9007096c3d67c463",
-      "importedAt": "2026-12-08"
+      "imported": "51a1d9b963af3de9b10ac9a05070e47b483f4860",
+      "importedAt": "2026-12-22"
     },
     "piko": {
       "repository": "https://github.com/crimera/piko",
@@ -36,19 +36,32 @@
         "instagram",
         "x"
       ],
-      "ref": "v3.13.0-dev.2",
+      "ref": "v3.13.0-dev.4",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "4fa7bf222368241896781e23aec3280385d9fd5d",
-      "version": "3.13.0-dev.2",
-      "morphePatcher": "2.8.2",
+      "commit": "eb0b8584b05eb69094cc7e79169834667565676f",
+      "version": "3.13.0-dev.4",
+      "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "be52e73f692fe27078c083d14f2760b661140a06",
-      "importedAt": "2026-12-15",
+      "imported": "925c30bdc1a1290382a1a71bbb5e64a3ca66695b",
+      "importedAt": "2026-12-22",
       "testedWith": {
         "morphePatcher": "2.9.0",
         "morphePatchesLibrary": "2.5.0-dev.3",
-        "note": "Piko still builds with Morphe Patcher 2.8: RLX builds it with these versions and patches Instagram and X with them (Apps check). Its extensions use the Morphe extensions library 2.5.0-dev.2 (rlx/settings.gradle.kts)."
+        "note": "Piko builds with Morphe Patcher 2.9.1 and the Morphe patches library 2.3.3: RLX builds it with these versions and patches Instagram and X with them (Apps check). Its extensions use the Morphe extensions library 2.5.0-dev.2 (rlx/settings.gradle.kts)."
       }
+    },
+    "piko-mappings": {
+      "repository": "https://github.com/crimera/piko",
+      "license": "GPL-3.0",
+      "kind": "data",
+      "usedBy": "piko",
+      "ref": "v3.13.0-dev.4",
+      "commit": "eb0b8584b05eb69094cc7e79169834667565676f",
+      "version": "3.13.0-dev.4",
+      "morphePatcher": "2.9.1",
+      "morphePatchesLibrary": "2.3.3",
+      "imported": "7faab9b0f9514136776f0d5cf23d7f57e69c8d08",
+      "importedAt": "2026-12-22"
     }
   }
 }

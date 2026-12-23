@@ -23,7 +23,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import app.morphe.extension.instagram.constants.UI;
+import app.morphe.extension.instagram.ui.InstagramUi;
 import app.morphe.extension.instagram.settings.preference.fragments.FragmentHook;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceUtils;
@@ -86,8 +86,8 @@ public final class RlxSettingsEntry {
         row.setPadding(padding, 0, padding, 0);
         row.setClickable(true);
         row.setFocusable(true);
-        int text = colour(context, "igds_color_primary_text", UI.getThemedColour("igds_color_primary_text"));
-        int secondary = colour(context, "igds_color_secondary_icon", UI.getThemedColour("igds_color_secondary_icon"));
+        int text = colour(context, "igds_color_primary_text", InstagramUi.getThemedColor("igds_color_primary_text"));
+        int secondary = colour(context, "igds_color_secondary_icon", InstagramUi.getThemedColor("igds_color_secondary_icon"));
         row.setBackground(new RippleDrawable(ColorStateList.valueOf((text & 0x00FFFFFF) | 0x26000000),
                 null, new ColorDrawable(Color.WHITE)));
         row.setOnClickListener(ignored -> {
@@ -99,7 +99,7 @@ public final class RlxSettingsEntry {
         });
 
         ImageView icon = new ImageView(context);
-        icon.setImageDrawable(ResourceUtils.getDrawable(UI.DRAWABLE_GEAR_ICON));
+        icon.setImageDrawable(ResourceUtils.getDrawable(InstagramUi.DRAWABLE_GEAR_ICON));
         icon.setColorFilter(text);
         int iconSize = dp(context, 24);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(iconSize, iconSize);
@@ -116,7 +116,7 @@ public final class RlxSettingsEntry {
         ImageView chevron = new ImageView(context);
         chevron.setImageDrawable(ResourceUtils.getDrawable(context.getResources().getConfiguration()
                 .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                ? UI.DRAWABLE_CHEVRON_RIGHT_RTL : UI.DRAWABLE_CHEVRON_RIGHT));
+                ? InstagramUi.DRAWABLE_CHEVRON_RIGHT_RTL : InstagramUi.DRAWABLE_CHEVRON_RIGHT));
         chevron.setColorFilter(secondary);
         int chevronSize = dp(context, 16);
         row.addView(chevron, new LinearLayout.LayoutParams(chevronSize, chevronSize));

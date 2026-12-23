@@ -35,6 +35,12 @@ public final class GlassNavigationBar {
         return HEIGHT_DP;
     }
 
+    // RLX: X 12.53 collapses the bar to 56dp; it shrinks in the same ratio as the expanded height.
+    /** Collapsed bar height in dp. Replaces the stock 56dp. */
+    public static float getCollapsedHeight() {
+        return HEIGHT_DP * 56.0f / 62.0f;
+    }
+
     /** Raises the bar above its stock bottom padding. */
     public static float adjustBottomPadding(float stockDp) {
         return stockDp + BOTTOM_OFFSET_DP;
