@@ -1,0 +1,5 @@
+# git filter-repo --paths-from-file rules for crimera/piko (see rlx/README.md, "Imported sources").
+# Piko's Instagram mappings, kept as their own source so the history of the piko source stays as it is:
+# the recommended flags of each Instagram version (bundled by apps/instagram/build.gradle.kts) and the
+# catalog they are generated from (generateRecommendedFlags of extensions/instagram/build.gradle.kts).
+regex:^docs/mappings/(.*)$==>docs/mappings/\1

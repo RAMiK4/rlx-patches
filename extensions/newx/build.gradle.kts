@@ -28,11 +28,6 @@ dependencies {
     // Runtime copy is packed once in the shared extension, relocated away from X's Media3.
     compileOnly(project(path = ":extensions:piko-shared:media3", configuration = "shadowedMedia3"))
 
-    testImplementation(project(":extensions:newx:stub"))
     testImplementation(project(":extensions:piko-shared:library"))
-    testImplementation(project(":extensions:piko-shared:extension-library"))
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20250517")
-    testImplementation(project(path = ":extensions:piko-shared:media3", configuration = "shadowedMedia3"))
-    testImplementation("org.robolectric:robolectric:4.17")
 }

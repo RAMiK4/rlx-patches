@@ -6,6 +6,7 @@
 // may compile and fail while patching. Rules:
 // - app sources (their patches are bundled): the same major and minor version as RLX,
 // - libraries (built by RLX for an app source): the same major version, not newer than RLX.
+// - data (files an app source reads, such as Piko's mappings): not checked.
 // A source that upstream still builds with older versions passes if its "testedWith" in the lock (the versions RLX
 // built it with and patched the apps with, in the Apps check) meets the same rule.
 // -PrlxSkipSourcesCheck=true skips the check, for trying out a new patcher version.
@@ -40,6 +41,8 @@ val rlxSourcesCheck = tasks.register("rlxSourcesCheck") {
         val problems = mutableListOf<String>()
         sources.forEach { (name, source) ->
             val kind = source["kind"] as String
+            // Data (Piko's mappings) is not built.
+            if (kind == "data") return@forEach
             @Suppress("UNCHECKED_CAST")
             val tested = source["testedWith"] as Map<String, Any?>? ?: emptyMap()
             rlxVersions.forEach { (key, rlxVersion) ->
