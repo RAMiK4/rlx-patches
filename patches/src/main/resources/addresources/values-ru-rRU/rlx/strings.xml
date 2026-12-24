@@ -300,4 +300,39 @@
     <string name="morphe_external_downloader_quick_quality">Качество загрузки</string>
     <string name="morphe_external_downloader_quick_audio_only">Только аудио</string>
     <string name="morphe_external_downloader_quick_download">Скачать</string>
+
+    <!-- Dynamic Island. -->
+    <string name="morphe_dynamic_island_screen_title">Динамический остров</string>
+    <string name="morphe_dynamic_island_screen_summary">Видео, которое играет в фоне, вокруг камеры</string>
+    <string name="morphe_dynamic_island_title">Показывать динамический остров</string>
+    <string name="morphe_dynamic_island_summary">Вокруг камеры, пока видео играет в фоне</string>
+    <string name="morphe_dynamic_island_permission_title">Поверх других приложений</string>
+    <string name="morphe_dynamic_island_permission_summary_on">Разрешено</string>
+    <string name="morphe_dynamic_island_permission_summary_off">Не разрешено. Нажмите, чтобы разрешить: это нужно для острова</string>
+    <string name="morphe_dynamic_island_permission_message">Android показывает остров, только если %s может отображаться поверх других приложений. Найдите приложение в списке и включите разрешение.</string>
+    <string name="morphe_dynamic_island_permission_restricted">Если переключатель не включается: откройте сведения о приложении, нажмите три точки справа вверху, выберите «Разрешить ограниченные настройки» и повторите.</string>
+    <string name="morphe_dynamic_island_permission_open">Открыть настройки</string>
+    <string name="morphe_dynamic_island_permission_app_info">О приложении</string>
+    <string name="morphe_dynamic_island_placement_title">Размер и положение</string>
+    <string name="morphe_dynamic_island_placement_summary">Остров вверху экрана следует за ползунками</string>
+    <string name="morphe_dynamic_island_offset_y_title">Положение по вертикали</string>
+    <string name="morphe_dynamic_island_offset_x_title">Положение по горизонтали</string>
+    <string name="morphe_dynamic_island_height_title">Высота</string>
+    <string name="morphe_dynamic_island_width_title">Ширина</string>
+    <string name="morphe_dynamic_island_tap_area_title">Область касания под строкой состояния</string>
+    <string name="morphe_dynamic_island_indicator_title">Правая сторона острова</string>
+    <string name="morphe_dynamic_island_indicator_entry_equalizer">Эквалайзер</string>
+    <string name="morphe_dynamic_island_indicator_entry_time_left">Оставшееся время</string>
+    <string name="morphe_dynamic_island_indicator_entry_progress">Кольцо прогресса</string>
+    <string name="morphe_dynamic_island_hide_landscape_title">Скрывать в альбомной ориентации</string>
+    <string name="morphe_dynamic_island_hide_landscape_summary">Например, в играх и полноэкранных видео других приложений</string>
+    <string name="morphe_dynamic_island_paused_seconds_title">Скрывать после паузы</string>
+    <string name="morphe_dynamic_island_paused_seconds_summary">Сколько остров остаётся после паузы видео</string>
+    <string name="morphe_dynamic_island_usage_summary">• Касание: управление воспроизведением, удержание: открыть видео\n• Смахните, чтобы скрыть до следующего открытия приложения\n• Если остров не реагирует, коснитесь нижнего края или увеличьте область касания\n• Не показывается на экране блокировки</string>
+    <string name="morphe_dynamic_island_play">Воспроизвести</string>
+    <string name="morphe_dynamic_island_pause">Пауза</string>
+    <string name="morphe_dynamic_island_previous">Предыдущее</string>
+    <string name="morphe_dynamic_island_next">Следующее</string>
+    <string name="morphe_dynamic_island_close">Закрыть</string>
+    <string name="morphe_dynamic_island_open">Открыть видео</string>
 </resources>

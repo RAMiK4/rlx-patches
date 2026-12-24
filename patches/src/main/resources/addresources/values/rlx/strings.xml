@@ -339,4 +339,39 @@
     <string name="morphe_external_downloader_quick_quality">Download quality</string>
     <string name="morphe_external_downloader_quick_audio_only">Audio only</string>
     <string name="morphe_external_downloader_quick_download">Download</string>
+
+    <!-- Dynamic Island. -->
+    <string name="morphe_dynamic_island_screen_title">Dynamic Island</string>
+    <string name="morphe_dynamic_island_screen_summary">The video that plays in the background, around the camera</string>
+    <string name="morphe_dynamic_island_title">Show Dynamic Island</string>
+    <string name="morphe_dynamic_island_summary">Around the camera while a video plays in the background</string>
+    <string name="morphe_dynamic_island_permission_title">Display over other apps</string>
+    <string name="morphe_dynamic_island_permission_summary_on">Allowed</string>
+    <string name="morphe_dynamic_island_permission_summary_off">Not allowed. Tap to allow it, the island needs it</string>
+    <string name="morphe_dynamic_island_permission_message">Android only shows the island if %s may display over other apps. Find it in the list and turn the permission on.</string>
+    <string name="morphe_dynamic_island_permission_restricted">If the switch cannot be turned on: open App info, tap the three dots at the top right, choose \"Allow restricted settings\" and try again.</string>
+    <string name="morphe_dynamic_island_permission_open">Open settings</string>
+    <string name="morphe_dynamic_island_permission_app_info">App info</string>
+    <string name="morphe_dynamic_island_placement_title">Size and position</string>
+    <string name="morphe_dynamic_island_placement_summary">The island at the top of the screen follows the sliders</string>
+    <string name="morphe_dynamic_island_offset_y_title">Vertical position</string>
+    <string name="morphe_dynamic_island_offset_x_title">Horizontal position</string>
+    <string name="morphe_dynamic_island_height_title">Height</string>
+    <string name="morphe_dynamic_island_width_title">Width</string>
+    <string name="morphe_dynamic_island_tap_area_title">Touch area below the status bar</string>
+    <string name="morphe_dynamic_island_indicator_title">Right side of the island</string>
+    <string name="morphe_dynamic_island_indicator_entry_equalizer">Equalizer</string>
+    <string name="morphe_dynamic_island_indicator_entry_time_left">Time left</string>
+    <string name="morphe_dynamic_island_indicator_entry_progress">Progress ring</string>
+    <string name="morphe_dynamic_island_hide_landscape_title">Hide in landscape</string>
+    <string name="morphe_dynamic_island_hide_landscape_summary">Such as in games and full screen videos of other apps</string>
+    <string name="morphe_dynamic_island_paused_seconds_title">Hide after a pause</string>
+    <string name="morphe_dynamic_island_paused_seconds_summary">Time the island stays after the video is paused</string>
+    <string name="morphe_dynamic_island_usage_summary">• Tap for the playback controls, hold to open the video\n• Swipe to hide it until the app is opened again\n• If it does not react, touch its lower edge or make the touch area larger\n• Not shown on the lock screen</string>
+    <string name="morphe_dynamic_island_play">Play</string>
+    <string name="morphe_dynamic_island_pause">Pause</string>
+    <string name="morphe_dynamic_island_previous">Previous</string>
+    <string name="morphe_dynamic_island_next">Next</string>
+    <string name="morphe_dynamic_island_close">Close</string>
+    <string name="morphe_dynamic_island_open">Open video</string>
 </resources>

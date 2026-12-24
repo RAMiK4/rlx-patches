@@ -261,6 +261,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 | --- | --- | --- |
 | Voice over translation (Yandex), YouTube | `patches/.../app/rlx/patches/youtube/video/yandexvot/`, `extensions/youtube/.../app/rlx/extension/youtube/yandexvot/` | See below |
 | Save to device, YouTube | `patches/.../app/rlx/patches/youtube/interaction/savetodevice/`, `extensions/youtube/.../app/rlx/extension/youtube/savetodevice/` | See below |
+| Dynamic Island, YouTube | `patches/.../app/rlx/patches/youtube/misc/island/`, `extensions/shared-youtube/.../app/rlx/extension/shared/island/` | See below |
 | Quick download menu, YouTube and YouTube Music | `extensions/shared-youtube/.../app/rlx/extension/shared/downloads/`, hooks in Morphe files (above) | See below |
 
 ### Voice over translation (Yandex)
@@ -330,6 +331,23 @@ lavinhoque33. Maintained here as RLX code.
   - *Open on YouTube* without a connection plays the saved file in the built-in player.
   - Not taken: the fix for long seeks in videos over 2 GiB, which is for lavinhoque33's playback in YouTube's watch
     player; RLX plays in its own player, which seeks in 64-bit milliseconds.
+
+### Dynamic Island
+
+The islands of the phone makers (vivo, OPPO, OnePlus) only show the apps of a list, by package name, so they do not
+show `app.morphe.android.youtube`. This one is a window of the app itself: it depends on neither the package name nor
+the phone. On *RLX Customizations → Dynamic Island*, off by default (`morphe_dynamic_island*`).
+
+- Media: Morphe's `mediaSessionHookPatch` gives the metadata and the playback state, the controls go through the
+  `MediaController` of the session. Shown while no activity of the app is started (picture-in-picture counts as
+  started), until some time after a pause, and until it is swiped away.
+- Window: `TYPE_APPLICATION_OVERLAY`, with the permission to display over other apps (`SYSTEM_ALERT_WINDOW` is
+  already in the manifest of YouTube). Such a window is below the status bar, so it is seen around the camera, but
+  touches on the status bar go to the system: the window reaches a bit below it (*Touch area*). It is not shown on
+  the lock screen. Collapsed the window is as small as the island, so it takes no other touches.
+- `IslandGeometry` (sizes, from the camera cutout) and `IslandState` (when it is shown, times, color) have no Android
+  code and are unit tested; `IslandView` draws; `DynamicIsland` has the hooks and the window.
+- The code is in the extension shared with YouTube Music, which has no patch for it yet.
 
 ### Quick download menu
 

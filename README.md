@@ -22,7 +22,7 @@ fixes come to RLX too.
 
 | App | Based on | Added by RLX |
 | --- | --- | --- |
-| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
+| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, Dynamic Island, quick download menu, RLX branding and settings, ready-made professional settings |
 | **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
 | **Instagram** | Every Piko patch | Glass navigation bar, glass menus, missing settings translations |
 | **X** | Every Piko patch of New X | Glass navigation bar, glass menus, view count and video duration kept, missing settings translations |
@@ -66,6 +66,10 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Save to device**: a downloader for videos, audio, thumbnails and subtitles, with a quality
   picker, a library of the saved videos and an offline player with SponsorBlock (YouTube, off by
   default). Files go to *Download/YouTube*. Settings are in *Downloads*.
+- **Dynamic Island** (YouTube): the video that plays in the background, in an island around the camera
+  with its thumbnail and an equalizer, the time left or the progress; a tap opens the playback controls.
+  Works on every phone, with every package name; size and position are adjustable. Off by default, in
+  *RLX Customizations → Dynamic Island*.
 - **Quick download menu** for [YTindir](https://github.com/RAMiK4/ytindir) (YouTube and YouTube
   Music): the download button opens the video's qualities with frame rate, codec and file size,
   audio only (M4A or MP3) and the thumbnail; *Download* queues the marked one in YTindir, *All
