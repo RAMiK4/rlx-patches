@@ -77,6 +77,9 @@ private const val FIXED_PACKAGE_NAME_SUFFIX = "fixedname"
 
 private lateinit var packageNameOption: Option<String>
 
+/** RLX: the name without the prefix that was logged, because every use of the option checks it. */
+private var rlxLoggedPackageName: String? = null
+
 /**
  * Fixes a package name that does not follow the Android package name rules.
  * Whitespace is replaced with underscores and empty segments are removed.
@@ -154,7 +157,8 @@ private fun getPackageNameOptionValue(): String {
     // RLX: the prefix is not added, so clones with another name are still updated instead of installed as a
     // new app. MicroG works with any name, only its tokens need the prefix (rlxHasMicroGStreamSpoofing).
     val prefixedPackageName = addMorphePackageNamePrefix(fixedPackageName, packageMetadata.packageName)
-    if (prefixedPackageName != fixedPackageName) {
+    if (prefixedPackageName != fixedPackageName && rlxLoggedPackageName != fixedPackageName) {
+        rlxLoggedPackageName = fixedPackageName
         Logger.getLogger(cloneAppPatch::class.java.name).info(
             "Package name \"$fixedPackageName\" does not start with \"$MORPHE_PACKAGE_NAME_PREFIX\", which " +
                     "MicroG stream spoofing requires. The app uses \"Spoof video streams\" instead."
