@@ -135,9 +135,8 @@ internal fun addMorphePackageNamePrefix(packageName: String, originalPackageName
     }
 
 /**
- * @return The package name option value. If the user provided package name is not valid or does not
- *         have a required prefix, it is fixed, a message is logged, and the option is updated
- *         to the fixed name.
+ * @return The package name option value. If the user provided package name is not valid,
+ *         it is fixed, a warning is logged, and the option is updated to the fixed name.
  */
 private fun getPackageNameOptionValue(): String {
     val packageName = packageNameOption.value!!
@@ -152,16 +151,17 @@ private fun getPackageNameOptionValue(): String {
         packageNameOption.value = fixedPackageName
     }
 
+    // RLX: the prefix is not added, so clones with another name are still updated instead of installed as a
+    // new app. MicroG works with any name, only its tokens need the prefix (rlxHasMicroGStreamSpoofing).
     val prefixedPackageName = addMorphePackageNamePrefix(fixedPackageName, packageMetadata.packageName)
     if (prefixedPackageName != fixedPackageName) {
         Logger.getLogger(cloneAppPatch::class.java.name).info(
-            "Package name \"$fixedPackageName\" does not start with \"$MORPHE_PACKAGE_NAME_PREFIX\", " +
-                    "which MicroG requires. Using \"$prefixedPackageName\" instead."
+            "Package name \"$fixedPackageName\" does not start with \"$MORPHE_PACKAGE_NAME_PREFIX\", which " +
+                    "MicroG stream spoofing requires. The app uses \"Spoof video streams\" instead."
         )
-        packageNameOption.value = prefixedPackageName
     }
 
-    return prefixedPackageName
+    return fixedPackageName
 }
 
 /**
@@ -229,8 +229,9 @@ val cloneAppPatch = patch(
         default = "Default",
         values = mapOf("Default" to "Default"),
         title = "Package name",
-        description = "Package name to use for the cloned app. For YouTube and YouTube Music, " +
-                "\"$MORPHE_PACKAGE_NAME_PREFIX\" is added to the start if the name does not have it.",
+        // RLX: the prefix is not added, see getPackageNameOptionValue.
+        description = "Package name to use for the cloned app. For YouTube, Morphe MicroG stream spoofing " +
+                "only works if the name starts with \"$MORPHE_PACKAGE_NAME_PREFIX\".",
         required = true,
     ) {
         // Invalid package names are fixed during patching. Only reject names with no usable text.

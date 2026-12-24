@@ -20,6 +20,7 @@ import app.morphe.patches.shared.misc.settings.preference.BasePreference
 import app.morphe.patches.shared.misc.settings.preference.ListPreference
 import app.morphe.util.setExtensionIsPatchIncluded
 import app.morphe.util.toPublicAccessFlags
+import app.rlx.patches.shared.rlxHasMicroGStreamSpoofing
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
@@ -144,8 +145,9 @@ internal fun microGStreamSpoofingPatch(
 
     finalize {
         // The package name is not known before, because 'GmsCore support' depends on this patch.
-        val isRootInstall = setOrGetFallbackPackageName(originalAppPackageName) == originalAppPackageName
-        if (!isRootInstall) {
+        // RLX: only added if MicroG gives tokens to the app, see rlxHasMicroGStreamSpoofing.
+        val packageName = setOrGetFallbackPackageName(originalAppPackageName)
+        if (rlxHasMicroGStreamSpoofing(packageName, originalAppPackageName)) {
             microGStreamSpoofingPreferences.add(
                 ListPreference(
                     key = "morphe_microg_stream_spoofing",

@@ -7,6 +7,7 @@
 
 package app.rlx.extension.shared;
 
+import android.content.SharedPreferences;
 import android.os.Build;
 
 import androidx.annotation.Nullable;
@@ -14,11 +15,24 @@ import androidx.annotation.Nullable;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.SharedYouTubeSettings;
+import app.morphe.extension.shared.spoof.MicroGStreamSpoofingPatch.MicroGStreamSpoofing;
+
 /**
- * RLX: the update button of Morphe's "MicroG is outdated" dialog downloads the MicroG-RE file
+ * RLX and Morphe MicroG; see rlx/README.md.
+ * <ul>
+ * <li>The update button of Morphe's "MicroG is outdated" dialog downloads the MicroG file
  * without launcher icon for the ABI of the device ({@code microg-<version>-noicon-arm64-v8a.apk}),
- * when MicroG-RE cannot update itself, instead of the universal file with icon.
- * Hooked in {@code GmsCoreSupportPatch}; see rlx/README.md.
+ * when MicroG cannot update itself, instead of the universal file with icon.
+ * Hooked in {@code GmsCoreSupportPatch}.
+ * <li>Morphe MicroG stream spoofing only uses the tokens MicroG makes on the device. The tokens of the
+ * Morphe API are a private service of the official Morphe patches, which forks such as RLX may not use.
+ * The local tokens do not work in YouTube Music, and MicroG only gives them to apps with a package name
+ * that starts with {@code app.morphe.}. Any other app uses 'Spoof video streams'.
+ * Hooked in {@code MicroGStreamSpoofingPatch} and {@code SharedYouTubeSettings}.
+ * </ul>
  */
 @SuppressWarnings("unused")
 public final class RlxMicroG {
@@ -26,12 +40,46 @@ public final class RlxMicroG {
     @Nullable
     private static volatile String updateDownloadUrl;
 
+    /**
+     * Setting of the external PoToken provider (PotHelper), which Morphe 2.8.0-dev.5 replaced.
+     */
+    private static final String OLD_POTOKEN_PROVIDER_KEY = "morphe_external_potoken_provider";
+
     private RlxMicroG() {
     }
 
     /**
-     * Called with the latest MicroG-RE release that Morphe fetched for its update check
-     * ({@code app-release.json} of MicroG-RE, or a release of the GitHub API).
+     * Called when the settings are loaded, before Morphe checks which kind of stream spoofing is used.
+     */
+    public static void migrateStreamSpoofing() {
+        try {
+            // Settings exported from Morphe can have the API.
+            if (SharedYouTubeSettings.MICROG_STREAM_SPOOFING.get() == MicroGStreamSpoofing.API) {
+                SharedYouTubeSettings.MICROG_STREAM_SPOOFING.resetToDefault();
+                spoofVideoStreamsWithoutMicroG();
+            }
+
+            // The provider only worked with 'Spoof video streams' off. Without both, playback stops after a minute.
+            SharedPreferences preferences = Setting.preferences.preferences;
+            if (preferences.contains(OLD_POTOKEN_PROVIDER_KEY)) {
+                final boolean providerUsed = preferences.getBoolean(OLD_POTOKEN_PROVIDER_KEY, false);
+                preferences.edit().remove(OLD_POTOKEN_PROVIDER_KEY).apply();
+                if (providerUsed) spoofVideoStreamsWithoutMicroG();
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "migrateStreamSpoofing failure", ex);
+        }
+    }
+
+    private static void spoofVideoStreamsWithoutMicroG() {
+        if (!SharedYouTubeSettings.MICROG_STREAM_SPOOFING.isAvailable()) {
+            SharedYouTubeSettings.SPOOF_VIDEO_STREAMS.save(true);
+        }
+    }
+
+    /**
+     * Called with the latest MicroG release that Morphe fetched for its update check
+     * ({@code microg-release.json} of Morphe MicroG, or a release of the GitHub API).
      */
     public static void setLatestRelease(@Nullable JSONObject release) {
         updateDownloadUrl = release == null ? null : findDownload(release.optJSONArray("assets"));
@@ -63,7 +111,7 @@ public final class RlxMicroG {
             JSONObject asset = assets.optJSONObject(i);
             if (asset == null) continue;
             String name = asset.optString("name");
-            // app-release.json names the link download_url, the GitHub API browser_download_url.
+            // microg-release.json names the link download_url, the GitHub API browser_download_url.
             String url = asset.optString("download_url", asset.optString("browser_download_url"));
             if (name.endsWith(nameSuffix) && url.startsWith("https://github.com/")) {
                 return url;

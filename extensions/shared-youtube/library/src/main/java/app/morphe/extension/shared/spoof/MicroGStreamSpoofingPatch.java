@@ -68,7 +68,8 @@ public class MicroGStreamSpoofingPatch {
             if (!isMicroGSpoofingSupported()) {
                 return DISABLED;
             }
-            return IS_YOUTUBE_MUSIC ? API : LOCAL;
+            // RLX: never the Morphe API, see RlxMicroG.
+            return LOCAL;
         }
     }
 
@@ -104,23 +105,6 @@ public class MicroGStreamSpoofingPatch {
     }
 
     private static final String MORPHE_PACKAGE_NAME_PREFIX = "app.morphe.";
-
-    private static final String API_STATEMENT_KEY = "app.morphe.microg.api.statement";
-    /**
-     * Forks and derivative works must change this statement, because it is not true for them.
-     * <p>
-     * The terms of the NOTICE file (GPLv3 Section 7c) prohibit misrepresenting the origin of this code,
-     * and require that modified versions are marked as different from the original. A fork or derivative work
-     * that keeps this text claims to be the official Morphe patches, which these terms do not allow.
-     * <p>
-     * The Morphe token API is not part of this code and has no open source license. It is a private service that
-     * only the official Morphe patches may use. Forks and derivative works must use local spoofing or
-     * 'Spoof video streams' instead.
-     */
-    private static final String API_STATEMENT = "This app was patched with the official patches of "
-            + "https://github.com/MorpheApp/morphe-patches, and not with a fork or derivative work. "
-            + "I understand that the Morphe token API is a private service, is not open source, "
-            + "and must not be used by any other project.";
 
     /**
      * Error of the player if YouTube stops sending the video, because the app has no token that works.
@@ -207,13 +191,8 @@ public class MicroGStreamSpoofingPatch {
      * @param extras        What the app sends to the service.
      */
     public static void addApiStatement(@Nullable String serviceAction, Bundle extras) {
-        try {
-            if (isApiUsed(serviceAction)) {
-                extras.putString(API_STATEMENT_KEY, API_STATEMENT);
-            }
-        } catch (Exception ex) {
-            Logger.printException(() -> "addApiStatement failure", ex);
-        }
+        // RLX: the statement of Morphe says that the app has the official Morphe patches, which is not true
+        // for RLX. The Morphe API is a private service that forks may not use, so nothing is sent, see RlxMicroG.
     }
 
     static boolean isApiUsed(@Nullable String serviceAction) {
@@ -233,9 +212,11 @@ public class MicroGStreamSpoofingPatch {
     /**
      * Not supported by a root installation, which uses Google Play services,
      * or with a package name that is not of Morphe.
+     * RLX: not in YouTube Music, which only works with the Morphe API, see RlxMicroG.
      */
     private static boolean isMicroGSpoofingSupported() {
         return isPatchIncluded()
+                && !IS_YOUTUBE_MUSIC
                 && !GmsCoreSupportPatch.isPackageNameOriginal()
                 && Utils.getContext().getPackageName().startsWith(MORPHE_PACKAGE_NAME_PREFIX);
     }

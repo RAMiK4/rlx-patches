@@ -17,8 +17,8 @@
     <string name="rlx_about_ytindir_summary">Önerilen ses ve video indirici</string>
     <string name="rlx_about_notice">RLX Patches, Morphe Patches\'in bağımsız olarak geliştirilen değiştirilmiş bir sürümüdür. Morphe, Google veya YouTube ile bağlantılı değildir ve onlar tarafından desteklenmez. GNU Genel Kamu Lisansı v3.0 ve Morphe Patches NOTICE dosyasındaki GPLv3 7. bölüm ek koşulları ile lisanslanmıştır.</string>
     <string name="rlx_reset_defaults_title">RLX varsayılan ayarlarını geri yükle</string>
-    <string name="rlx_reset_defaults_summary">"Tüm ayarları RLX varsayılanlarına döndürür. Kanal beyaz listeleri, Video akışlarını taklit et ve Harici PoToken sağlayıcı korunur"</string>
-    <string name="rlx_reset_defaults_confirm">"Sizin değiştirdikleriniz de dahil tüm ayarlar RLX varsayılanlarına döndürülür. Kanal beyaz listeleri, Video akışlarını taklit et ve Harici PoToken sağlayıcı korunur."</string>
+    <string name="rlx_reset_defaults_summary">"Tüm ayarları RLX varsayılanlarına döndürür. Kanal beyaz listeleri, Video akışlarını taklit et ve Morphe MicroG akış sahteciliği korunur"</string>
+    <string name="rlx_reset_defaults_confirm">"Sizin değiştirdikleriniz de dahil tüm ayarlar RLX varsayılanlarına döndürülür. Kanal beyaz listeleri, Video akışlarını taklit et ve Morphe MicroG akış sahteciliği korunur."</string>
     <string name="rlx_reset_defaults_done">%d ayar geri yüklendi</string>
     <string name="rlx_defaults_restart_message">RLX varsayılan ayarlarını uygulamak için yeniden başlatın</string>
     <!-- Voice over translation (Yandex). -->

@@ -258,6 +258,9 @@ public class SharedYouTubeSettings extends BaseSettings {
         SeekBarPreference.register(new SeekBarConfig(GLASS_MENUS_DIM,
                 0, 80, 5, "%"));
 
+        // RLX: settings of Morphe with its API, and of earlier versions with the external PoToken provider.
+        app.rlx.extension.shared.RlxMicroG.migrateStreamSpoofing();
+
         // The settings can be different after an import, such as the ones of YouTube in YouTube Music.
         if (!MICROG_STREAM_SPOOFING.isAvailable()) {
             if (MICROG_STREAM_SPOOFING.get() != MicroGStreamSpoofing.DISABLED) {

@@ -111,7 +111,9 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
-| `extensions/shared-youtube/.../shared/patches/GmsCoreSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG-RE file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
+| `extensions/shared-youtube/.../shared/patches/GmsCoreSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
+| `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/spoof/MicroGStreamSpoofingPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, in YouTube apps with a package name that starts with `app.morphe.`: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. All other apps use *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
+| `patches/.../all/misc/clone/CloneAppPatch.kt` | `app.morphe.` is not added to the package name of YouTube and YouTube Music clones, so earlier clones are still updated |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
 
 Patches of other apps (Reddit) stay in the tree untouched and are left out of the bundle by
@@ -193,7 +195,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   updates. Settings already applied by the earlier YT Morphe builds are not applied again.
   *RLX Customizations → Restore RLX default settings* sets every setting back: to the RLX default, or
   to the Morphe default where RLX has none, also the settings the user changed. Kept: the channel
-  whitelists, *Spoof video streams*, the *External PoToken provider* and the SponsorBlock user ID
+  whitelists, *Spoof video streams*, *Morphe MicroG stream spoofing* and the SponsorBlock user ID
   (`KEPT_ON_RESET_KEYS` in `RlxDefaults`). Settings that are not in the settings export (internal
   state) are not touched.
   When RLX changes a default, the earlier value goes to the `replaced` section of
