@@ -68,8 +68,11 @@ public final class DynamicIsland {
 
     private static final Handler HANDLER = new Handler(Looper.getMainLooper());
 
-    // All below is only used on the main thread, except the session.
     private static volatile WeakReference<MediaSession> sessionRef = new WeakReference<>(null);
+    /** If the media changed while the island was turned off, so it has to be read from the session. */
+    private static volatile boolean mediaMissed;
+
+    // All below is only used on the main thread.
     private static final Set<Activity> STARTED_ACTIVITIES = Collections.newSetFromMap(new WeakHashMap<>());
     private static final IslandMedia MEDIA = new IslandMedia();
     /** Counts the artworks, so a slow one does not replace a newer one. */
@@ -143,7 +146,10 @@ public final class DynamicIsland {
     public static void onSetMetadata(MediaSession session, @Nullable MediaMetadata metadata) {
         try {
             if (sessionRef.get() != session) sessionRef = new WeakReference<>(session);
-            if (!IslandSettings.ENABLED.get()) return;
+            if (!IslandSettings.ENABLED.get()) {
+                mediaMissed = true;
+                return;
+            }
             Utils.runOnMainThreadNowOrLater(() -> {
                 setMetadata(metadata);
                 update();
@@ -158,7 +164,10 @@ public final class DynamicIsland {
      */
     public static void onSetPlaybackState(@Nullable PlaybackState state) {
         try {
-            if (!IslandSettings.ENABLED.get()) return;
+            if (!IslandSettings.ENABLED.get()) {
+                mediaMissed = true;
+                return;
+            }
             Utils.runOnMainThreadNowOrLater(() -> {
                 setPlaybackState(state);
                 update();
@@ -182,8 +191,7 @@ public final class DynamicIsland {
         public void onActivityStopped(@NonNull Activity activity) {
             STARTED_ACTIVITIES.remove(activity);
             if (!STARTED_ACTIVITIES.isEmpty() || !IslandSettings.ENABLED.get()) return;
-            // The island may have been turned on after the video started.
-            readSession();
+            readMissedMedia();
             HANDLER.removeCallbacks(UPDATE);
             HANDLER.postDelayed(UPDATE, SHOW_DELAY_MILLISECONDS);
         }
@@ -197,14 +205,16 @@ public final class DynamicIsland {
         return session == null ? null : session.getController();
     }
 
-    private static void readSession() {
+    /** The island may have been turned on after the video started. */
+    private static void readMissedMedia() {
         try {
             MediaController controller = getController();
-            if (controller == null) return;
+            if (!mediaMissed || controller == null) return;
+            mediaMissed = false;
             setMetadata(controller.getMetadata());
             setPlaybackState(controller.getPlaybackState());
         } catch (Exception ex) {
-            Logger.printException(() -> "readSession failure", ex);
+            Logger.printException(() -> "readMissedMedia failure", ex);
         }
     }
 
@@ -644,7 +654,7 @@ public final class DynamicIsland {
     static void showPreview(Placement placement) {
         previewPlacement = placement;
         if (MEDIA.title.isEmpty()) {
-            readSession();
+            readMissedMedia();
             if (MEDIA.title.isEmpty()) {
                 MEDIA.title = Utils.getApplicationName();
                 previewTitle = MEDIA.title;
