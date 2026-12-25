@@ -408,4 +408,45 @@
     <string name="piko_rlx_theme_dark">Тёмная</string>
     <string name="piko_rlx_glass_menus">Стеклянные меню</string>
     <string name="piko_rlx_glass_menus_desc">Нижние панели, меню долгого нажатия и меню Piko в виде матового стекла с размытым содержимым позади, поле комментария в Reels в виде стеклянной капсулы. Android 12 и выше</string>
+    <string name="piko_mark_story_seen_after_interaction">Отмечать истории просмотренными после взаимодействия</string>
+    <string name="piko_disable_feed_auto_refresh">Отключить автообновление ленты</string>
+    <string name="piko_hide_follow_button">Скрыть кнопку «Подписаться»</string>
+    <string name="piko_material_you_seed_title">Цвет Material You</string>
+    <string name="piko_material_you_seed_summary_system">Системный</string>
+    <string name="piko_material_you_seed_red">Красный</string>
+    <string name="piko_material_you_seed_orange">Оранжевый</string>
+    <string name="piko_material_you_seed_yellow">Жёлтый</string>
+    <string name="piko_material_you_seed_green">Зелёный</string>
+    <string name="piko_material_you_seed_cyan">Голубой</string>
+    <string name="piko_material_you_seed_blue">Синий</string>
+    <string name="piko_material_you_seed_purple">Фиолетовый</string>
+    <string name="piko_material_you_seed_pink">Розовый</string>
+    <string name="piko_material_you_seed_brown">Коричневый</string>
+    <string name="piko_material_you_seed_gray">Серый</string>
+    <string name="piko_material_you_seed_custom">Свой</string>
+    <string name="piko_material_you_seed_hue">Оттенок</string>
+    <string name="piko_material_you_seed_sv">Насыщенность и яркость</string>
+    <string name="piko_material_you_seed_levels">Насыщенность %1$d%%, яркость %2$d%%</string>
+    <string name="piko_material_you_seed_common">Использовать общий цвет</string>
+    <string name="piko_material_you_seed_modes">Цвета светлого и тёмного режимов</string>
+    <string name="piko_material_you_seed_light">Светлый режим</string>
+    <string name="piko_material_you_seed_dark">Тёмный режим</string>
+    <string name="piko_material_you_seed_white">Белый фон в светлом режиме</string>
+    <string name="piko_material_you_seed_reset">Сбросить цвета</string>
+    <string name="piko_material_you_seed_reset_confirm">Удалить сохранённые цвета, использовать системные цвета в обоих режимах и отключить белый фон?</string>
+    <string name="piko_material_you_seed_save_failed">Не удалось сохранить цвет. Попробуйте ещё раз</string>
+    <string name="piko_open_reels_on_following">Открывать Reels на вкладке «Подписки»</string>
+    <string name="piko_copy_media_comment">Копирование медиа из комментариев</string>
+    <string name="piko_copy_media_comment_desc">Добавляет кнопку для копирования изображений и GIF из комментариев к публикациям и Reels</string>
+    <string name="piko_copy_media">Копировать медиа</string>
+    <string name="piko_media_copy_failed">Не удалось скопировать медиа</string>
+    <string name="piko_enable_more_options_on_post">Включить дополнительные параметры</string>
+    <string name="piko_enable_more_options_on_post_desc">Добавляет в публикации, Reels и истории кнопку меню с дополнительными действиями, например копированием описания или имени пользователя</string>
+    <string name="piko_navigation_saved_shortcut_label">Сохранённое</string>
+    <string name="piko_back">Назад</string>
+    <string name="piko_select">Выбрать</string>
+    <string name="piko_apply">Применить</string>
+    <string name="piko_action_bar_button_saved_icon">Значок «Сохранённое»</string>
+    <string name="piko_rec_flag_68327_1_name" formatted="false">"Показывать кнопку закрытия в историях"</string>
+    <string name="piko_rec_flag_68327_1_desc" formatted="false">"Отключите, чтобы скрыть крестик в правом верхнем углу"</string>
 </resources>

@@ -577,4 +577,8 @@
     <string name="piko_newx_rlx_reset_failed">Не удалось сбросить настройки</string>
     <string name="piko_newx_rlx_glass_menus_title">Стеклянные меню</string>
     <string name="piko_newx_rlx_glass_menus_summary">Нижние панели X, панели и окна Piko в виде матового стекла с размытым содержимым позади. Android 12 и выше</string>
+    <string name="piko_newx_native_text_selection_menu_title">Системное меню выделения текста</string>
+    <string name="piko_newx_native_text_selection_menu_summary">Использует всплывающее меню выделения текста Android с системными и сторонними действиями</string>
+    <string name="piko_newx_hide_profile_grok_button_title">Скрыть кнопку Grok в профиле</string>
+    <string name="piko_newx_hide_profile_grok_button_summary">Убирает кнопку Grok из шапок профилей</string>
 </resources>
