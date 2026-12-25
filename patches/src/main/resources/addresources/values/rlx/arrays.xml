@@ -67,16 +67,4 @@
         <item>2160</item>
         <item>4320</item>
     </string-array>
-
-    <!-- Dynamic Island. -->
-    <string-array name="morphe_dynamic_island_indicator_entries">
-        <item>@string/morphe_dynamic_island_indicator_entry_equalizer</item>
-        <item>@string/morphe_dynamic_island_indicator_entry_time_left</item>
-        <item>@string/morphe_dynamic_island_indicator_entry_progress</item>
-    </string-array>
-    <string-array name="morphe_dynamic_island_indicator_entry_values">
-        <item>EQUALIZER</item>
-        <item>TIME_LEFT</item>
-        <item>PROGRESS</item>
-    </string-array>
 </resources>

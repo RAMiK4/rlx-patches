@@ -261,7 +261,6 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 | --- | --- | --- |
 | Voice over translation (Yandex), YouTube | `patches/.../app/rlx/patches/youtube/video/yandexvot/`, `extensions/youtube/.../app/rlx/extension/youtube/yandexvot/` | See below |
 | Save to device, YouTube | `patches/.../app/rlx/patches/youtube/interaction/savetodevice/`, `extensions/youtube/.../app/rlx/extension/youtube/savetodevice/` | See below |
-| Dynamic Island, YouTube and YouTube Music | `patches/.../app/rlx/patches/shared/island/`, `patches/.../app/rlx/patches/{youtube,music}/misc/island/`, `patches/src/main/resources/rlx/island/`, `extensions/shared-youtube/.../app/rlx/extension/shared/island/` | See below |
 | Quick download menu, YouTube and YouTube Music | `extensions/shared-youtube/.../app/rlx/extension/shared/downloads/`, hooks in Morphe files (above) | See below |
 
 ### Voice over translation (Yandex)
@@ -331,39 +330,6 @@ lavinhoque33. Maintained here as RLX code.
   - *Open on YouTube* without a connection plays the saved file in the built-in player.
   - Not taken: the fix for long seeks in videos over 2 GiB, which is for lavinhoque33's playback in YouTube's watch
     player; RLX plays in its own player, which seeks in 64-bit milliseconds.
-
-### Dynamic Island
-
-The islands of the phone makers (vivo, OPPO, OnePlus) only show the apps of a list, by package name, so on many
-versions they do not show `app.morphe.android.youtube`. This one is a window of the app itself: it depends on neither
-the package name nor the phone. For YouTube and YouTube Music, on *RLX Customizations → Dynamic Island*, off by
-default (`morphe_dynamic_island*`).
-
-- Media: Morphe's `mediaSessionHookPatch` gives the metadata and the playback state, the controls go through the
-  `MediaController` of the session. Shown while no activity of the app is started (picture-in-picture counts as
-  started), until some time after a pause, and until it is swiped away. Not shown while the screen is off, and on the
-  lock screen only above the status bar (*On the lock screen*).
-- *Previous* and *Next* do not depend on the actions of the playback state, as YouTube often leaves them out. In
-  YouTube the queue decides what they do, see *Previous and Next with the client side queue*.
-- The last button of the card is a button the app adds to its media session (to like a song in YouTube Music), or
-  closes the island if there is none.
-- Window, one of two (`DynamicIsland.Host`):
-  - `TYPE_ACCESSIBILITY_OVERLAY` of `IslandService`, above the status bar: the island covers its icons and gets all
-    touches. Only in apps patched with *Dynamic Island above the status bar*, which is off by default: Google Play
-    Protect can block the installation of sideloaded apps that declare an accessibility service. The service
-    (`rlx/island/service.xml`) asks for no events and not for the content of the screen. Android can turn it off by
-    itself, such as after a force stop: the app then asks for it once when it is opened, as the island would be behind
-    the icons.
-  - With an accessibility service on, YouTube can change its player for screen readers (such as additional
-    10 seconds buttons). So the app asks `IslandAccessibility` in place of Android's `AccessibilityManager`, which
-    leaves out the service of the island. YouTube apps without this patch still see the service.
-  - `TYPE_APPLICATION_OVERLAY`, with the permission to display over other apps (`SYSTEM_ALERT_WINDOW`, added to the
-    manifest of YouTube Music). It is below the status bar: the icons are drawn over the island and touches on them go
-    to the system, so the window reaches a bit below the status bar (*Touch area*).
-- Collapsed the window is as small as the island, so it takes no other touches. An island above the status bar is also
-  above the open notification panel: an app cannot see that it is open without reading the events of the system.
-- `IslandGeometry` (sizes, from the camera cutout) and `IslandState` (when it is shown, times, colors) have no Android
-  code and are unit tested; `IslandView` draws; `DynamicIsland` has the hooks and the window.
 
 ### Previous and Next with the client side queue
 
