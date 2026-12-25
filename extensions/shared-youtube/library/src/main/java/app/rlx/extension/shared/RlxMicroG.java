@@ -26,7 +26,7 @@ import app.morphe.extension.shared.spoof.MicroGStreamSpoofingPatch.MicroGStreamS
  * <li>The update button of Morphe's "MicroG is outdated" dialog downloads the MicroG file
  * without launcher icon for the ABI of the device ({@code microg-<version>-noicon-arm64-v8a.apk}),
  * when MicroG cannot update itself, instead of the universal file with icon.
- * Hooked in {@code GmsCoreSupportPatch}.
+ * Hooked in {@code MicroGSupportPatch}.
  * <li>Morphe MicroG stream spoofing only uses the tokens MicroG makes on the device. The tokens of the
  * Morphe API are a private service of the official Morphe patches, which forks such as RLX may not use.
  * The local tokens do not work in YouTube Music, and MicroG only gives them to apps with a package name

@@ -15,19 +15,16 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getFreeRegisterProvider
 import app.morphe.patcher.util.registersUsed
-import app.morphe.patches.all.misc.clone.setOrGetFallbackPackageName
 import app.morphe.patches.shared.misc.settings.preference.BasePreference
-import app.morphe.patches.shared.misc.settings.preference.ListPreference
 import app.morphe.util.setExtensionIsPatchIncluded
 import app.morphe.util.toPublicAccessFlags
-import app.rlx.patches.shared.rlxHasMicroGStreamSpoofing
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val EXTENSION_CLASS = "Lapp/morphe/extension/shared/spoof/MicroGStreamSpoofingPatch;"
 
 /**
- * Setting above the 'Spoof video streams' switch, or empty for a root installation.
+ * Setting above the 'Spoof video streams' switch, or empty if 'MicroG support' is not included.
  */
 internal val microGStreamSpoofingPreferences = mutableSetOf<BasePreference>()
 
@@ -59,7 +56,6 @@ internal fun hookTokenReceived(descriptor: String) {
  * Lets the app use tokens of Morphe MicroG, so its own video streams work without spoofing them.
  */
 internal fun microGStreamSpoofingPatch(
-    originalAppPackageName: String,
     block: PatchDefinition.() -> Unit,
 ) = patch(
     description = "microGStreamSpoofingPatch",
@@ -141,19 +137,5 @@ internal fun microGStreamSpoofingPatch(
                 invoke-static { v0 }, $EXTENSION_CLASS->onPlaybackFailed(Ljava/lang/String;)V
             """
         )
-    }
-
-    finalize {
-        // The package name is not known before, because 'GmsCore support' depends on this patch.
-        // RLX: only added if MicroG gives tokens to the app, see rlxHasMicroGStreamSpoofing.
-        val packageName = setOrGetFallbackPackageName(originalAppPackageName)
-        if (rlxHasMicroGStreamSpoofing(packageName, originalAppPackageName)) {
-            microGStreamSpoofingPreferences.add(
-                ListPreference(
-                    key = "morphe_microg_stream_spoofing",
-                    tag = "app.morphe.extension.shared.settings.preference.MicroGStreamSpoofingPreference"
-                )
-            )
-        }
     }
 }
