@@ -87,8 +87,9 @@ public final class SubscriptionsFeedPatch {
         PageFuture future = new PageFuture();
         Utils.runOnBackgroundThread(() -> {
             try {
-                Feed feed = SubscriptionsFeed.load(client);
-                future.complete(createResponse(SubscriptionsPage.create(feed).toByteArray()));
+                FeedFilter filter = Settings.SUBSCRIPTIONS_FILTER.get();
+                Feed feed = SubscriptionsFeed.load(client, filter);
+                future.complete(createResponse(SubscriptionsPage.create(feed, filter).toByteArray()));
             } catch (Exception ex) {
                 Logger.printInfo(() -> "Could not load the subscriptions page", ex);
                 // The app shows that the page could not be loaded, with a button to try again.
@@ -96,6 +97,30 @@ public final class SubscriptionsFeedPatch {
             }
         });
         return future;
+    }
+
+    /**
+     * Injection point.
+     * Called for the requests of an open page, which the app sends in another way than the ones for a new page.
+     *
+     * @param rowsReader Reads the rows of the response.
+     * @param callback   Shows the rows of the response.
+     * @return If the request is the one of a filter, which the app must not send.
+     */
+    public static boolean loadFilter(@Nullable String continuation, Object rowsReader, Object callback) {
+        FeedFilter filter = FeedFilter.fromContinuation(continuation);
+        if (filter == null) return false;
+
+        Settings.SUBSCRIPTIONS_FILTER.save(filter);
+        Utils.runOnBackgroundThread(() -> {
+            byte[] rows = SubscriptionsPage.createRows(SubscriptionsFeed.getLoadedEntries(filter)).toByteArray();
+            deliverRows(rowsReader, callback, createResponse(rows));
+        });
+        return true;
+    }
+
+    private static void deliverRows(Object rowsReader, Object callback, ClientResponse response) {
+        throw new UnsupportedOperationException(); // Modified during patching.
     }
 
     /**

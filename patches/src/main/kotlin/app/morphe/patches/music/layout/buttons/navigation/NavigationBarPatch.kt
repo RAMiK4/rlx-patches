@@ -45,6 +45,8 @@ import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPrefer
 import app.morphe.patches.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.shared.misc.settings.preference.seekBarPreference
+import app.morphe.util.ResourceGroup
+import app.morphe.util.copyResources
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstLiteralInstructionOrThrow
@@ -78,7 +80,20 @@ val navigationBarPatch = patch(
         // The page of the Subscriptions button.
         subscriptionsFeedPatch,
         fixProtoLibraryPatch,
-        versionCheckPatch
+        versionCheckPatch,
+        patch {
+            execute {
+                copyResources(
+                    "musicnavigationbar",
+                    ResourceGroup(
+                        "drawable",
+                        "morphe_music_subscriptions.xml",
+                        "morphe_music_subscriptions_fill.xml",
+                        "morphe_music_subscriptions_outline.xml"
+                    )
+                )
+            }
+        }
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
@@ -200,6 +215,7 @@ val navigationBarPatch = patch(
                     """
                         invoke-static { v$pivotTabRegister }, $EXTENSION_CLASS->hideNavigationButton(Landroid/view/View;)V
                         invoke-static { v$pivotTabRegister }, $EXTENSION_CLASS->setNavigationSettingsButton(Landroid/view/View;)V
+                        invoke-static { v$pivotTabRegister }, $EXTENSION_CLASS->setNavigationSubscriptionsButton(Landroid/view/View;)V
                         invoke-static { v$pivotTabRegister }, $EXTENSION_GLASS_CLASS->navigationTabCreated(Landroid/view/View;)V
                     """
                 )
@@ -317,17 +333,31 @@ val navigationBarPatch = patch(
             }
         }
 
-        // The glass navigation bar shows the indicator behind the button the app shows as selected.
+        // The Subscriptions button has its own icon, and the glass navigation bar shows the indicator
+        // behind the button the app shows as selected.
         NavigationButtonIconsFingerprint.let {
             it.method.apply {
+                val setIconIndex = it.instructionMatches.last().index
+                val setIconInstruction = getInstruction<FiveRegisterInstruction>(setIconIndex)
+                val iconIdRegister = setIconInstruction.registerD
+                addInstructionsAtControlFlowLabel(
+                    setIconIndex,
+                    """
+                        invoke-static { v${setIconInstruction.registerC}, v$iconIdRegister }, $EXTENSION_CLASS->getNavigationButtonIcon(Landroid/widget/ImageView;I)I
+                        move-result v$iconIdRegister
+                    """
+                )
+
                 val selectedRegister = getInstruction<OneRegisterInstruction>(it.instructionMatches[1].index).registerA
                 val iconIndex = it.instructionMatches[4].index
                 val iconRegister = getInstruction<OneRegisterInstruction>(iconIndex).registerA
 
-                addInstruction(
+                addInstructions(
                     iconIndex + 1,
-                    "invoke-static { v$iconRegister, v$selectedRegister }, " +
-                            "$EXTENSION_GLASS_CLASS->navigationButtonIconSet(Landroid/view/View;Z)V"
+                    """
+                        invoke-static { v$iconRegister, v$selectedRegister }, $EXTENSION_CLASS->setNavigationButtonSelected(Landroid/view/View;Z)V
+                        invoke-static { v$iconRegister, v$selectedRegister }, $EXTENSION_GLASS_CLASS->navigationButtonIconSet(Landroid/view/View;Z)V
+                    """
                 )
             }
         }

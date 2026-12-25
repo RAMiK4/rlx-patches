@@ -12,11 +12,17 @@ option java_outer_classname = "MusicPage";
 message Page {
     ResponseContext responseContext = 1;
     PageContents contents = 9;
+    ContinuationContents continuationContents = 10;
     PageHeader header = 13;
 }
 
 message ResponseContext {
     int32 maxAgeSeconds = 7;
+}
+
+// New rows for a page that is open.
+message ContinuationContents {
+    SectionListRenderer sectionListRenderer = 49399797;
 }
 
 message PageHeader {
@@ -65,6 +71,31 @@ message TabContent {
 
 message SectionListRenderer {
     repeated Section contents = 1;
+    SectionListHeader header = 6;
+}
+
+message SectionListHeader {
+    ChipCloudRenderer chipCloudRenderer = 90823135;
+}
+
+message ChipCloudRenderer {
+    repeated Chip chips = 1;
+    ChipSelectionBehavior selectionBehavior = 13;
+}
+
+enum ChipSelectionBehavior {
+    CHIP_SELECTION_BEHAVIOR_UNKNOWN = 0;
+    CHIP_SELECTION_BEHAVIOR_SINGLE_SELECT_ALWAYS_SELECTED = 4;
+}
+
+message Chip {
+    ChipRenderer chipRenderer = 91394224;
+}
+
+message ChipRenderer {
+    Text text = 2;
+    Command onTap = 3;
+    bool selected = 9;
 }
 
 message Section {
@@ -192,8 +223,22 @@ message Command {
         WatchPlaylistEndpoint watchPlaylistEndpoint = 52666186;
         SnackbarCommand snackbarCommand = 76623563;
         ShareEntityEndpoint shareEntityEndpoint = 90650344;
+        SectionListReloadEndpoint sectionListReloadEndpoint = 120837120;
         QueueAddEndpoint queueAddEndpoint = 163162354;
     }
+}
+
+// Replaces the rows of the page with the ones of the continuation.
+message SectionListReloadEndpoint {
+    ReloadContinuation continuation = 1;
+}
+
+message ReloadContinuation {
+    ReloadContinuationData reloadContinuationData = 60487319;
+}
+
+message ReloadContinuationData {
+    string continuation = 1;
 }
 
 message BrowseEndpoint {

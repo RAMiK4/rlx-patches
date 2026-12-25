@@ -9,6 +9,7 @@ package app.morphe.extension.music.patches.subscriptions;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.google.protobuf.CodedOutputStream;
@@ -106,7 +107,11 @@ public class SubscriptionsFeedTest {
     }
 
     private static List<String> titles(SubscribedArtist... artists) {
-        return SubscriptionsFeed.newestEntries(List.of(artists), time("2026-12-25T12:00:00+00:00")).stream()
+        return titles(FeedFilter.ALL, artists);
+    }
+
+    private static List<String> titles(FeedFilter filter, SubscribedArtist... artists) {
+        return SubscriptionsFeed.newestEntries(List.of(artists), filter, time("2026-12-25T12:00:00+00:00")).stream()
                 .map(entry -> entry.item().title())
                 .collect(Collectors.toList());
     }
@@ -191,6 +196,31 @@ public class SubscriptionsFeedTest {
                 new Video("a", "Third", time("2026-12-20T10:00:00+00:00")),
                 new Video("e", "Fourth", time("2025-01-01T00:00:00+00:00")));
         assertEquals(List.of("First", "Second", "Third", "Fourth"), titles(first, second));
+    }
+
+    @Test
+    public void filterShowsTheNewestOfItsKind() throws Exception {
+        List<Video> videos = new ArrayList<>();
+        for (int i = 0; i < FeedFilter.ALL.maxEntries; i++) videos.add(new Video("v" + i, "Video", 10_000 + i));
+        SubscribedArtist artist = artist("UCpage", videos.toArray(new Video[0]));
+        ArtistPage page = FeedRequests.parseArtistPage(new JSONObject(ARTIST_PAGE), "UCpage");
+        artist.setArtistPage(page, 2026, 0);
+        // Older than all videos the page can show.
+        artist.setReleaseTime(release(page, "Album"), 2_000);
+        artist.setReleaseTime(release(page, "Song"), 3_000);
+
+        assertFalse(titles(FeedFilter.ALL, artist).contains("Song"));
+        assertEquals(List.of("Song", "Album"), titles(FeedFilter.RELEASES, artist));
+        assertEquals(Set.of("Video"), new HashSet<>(titles(FeedFilter.VIDEOS, artist)));
+    }
+
+    @Test
+    public void onlyTheContinuationsOfTheFiltersAreHandled() {
+        for (FeedFilter filter : FeedFilter.values()) {
+            assertEquals(filter, FeedFilter.fromContinuation(filter.continuation));
+        }
+        assertNull(FeedFilter.fromContinuation("4qmFsgKhAhIMRkVtdXNpY19ob21l"));
+        assertNull(FeedFilter.fromContinuation(null));
     }
 
     @Test

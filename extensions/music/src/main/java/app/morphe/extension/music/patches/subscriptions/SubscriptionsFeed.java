@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -59,8 +60,6 @@ final class SubscriptionsFeed {
      */
     record Feed(List<Entry> entries, boolean complete) {
     }
-
-    static final int MAX_ENTRIES = 300;
 
     /**
      * Time to wait for the artists, which are all fetched the first time.
@@ -133,7 +132,7 @@ final class SubscriptionsFeed {
      *
      * @throws IOException If there is no connection, and no feed was loaded before.
      */
-    static Feed load(BrowseClient client) throws IOException {
+    static Feed load(BrowseClient client, FeedFilter filter) throws IOException {
         Utils.verifyOffMainThread();
         CompletableFuture<Void> update = startUpdate(client);
         FutureUtils.getOrNull(update, LOAD_TIMEOUT_MILLISECONDS, "Subscriptions feed");
@@ -145,7 +144,17 @@ final class SubscriptionsFeed {
             Utils.showToastLong(str("morphe_music_subscriptions_loading"));
             update.thenRun(() -> Utils.showToastLong(str("morphe_music_subscriptions_loaded")));
         }
-        return new Feed(newestEntries(artists, System.currentTimeMillis()), complete);
+        return new Feed(newestEntries(artists, filter, System.currentTimeMillis()), complete);
+    }
+
+    /**
+     * @return The entries that are loaded, without an update.
+     */
+    static List<Entry> getLoadedEntries(FeedFilter filter) {
+        Collection<SubscribedArtist> artists = getArtists();
+        return artists == null
+                ? Collections.emptyList()
+                : newestEntries(artists, filter, System.currentTimeMillis());
     }
 
     private static synchronized CompletableFuture<Void> startUpdate(BrowseClient client) {
@@ -175,8 +184,9 @@ final class SubscriptionsFeed {
 
         // Now it is known how far back the feed goes.
         while (true) {
-            List<Entry> entries = newestEntries(artists, System.currentTimeMillis());
-            final long oldestTime = entries.size() < MAX_ENTRIES ? 0 : entries.get(entries.size() - 1).item.time();
+            final long now = System.currentTimeMillis();
+            final long oldestTime = Math.min(getOldestTime(artists, FeedFilter.ALL, now),
+                    getOldestTime(artists, FeedFilter.RELEASES, now));
             List<CompletableFuture<Void>> requests = new ArrayList<>();
             for (SubscribedArtist artist : artists) {
                 for (Release release : artist.getReleasesWithoutTime(oldestTime, RELEASES_PER_REQUEST,
@@ -212,21 +222,31 @@ final class SubscriptionsFeed {
     }
 
     /**
+     * @return Time of the oldest entry shown with the filter, or zero if more entries can be shown.
+     */
+    private static long getOldestTime(Collection<SubscribedArtist> artists, FeedFilter filter, long now) {
+        List<Entry> entries = newestEntries(artists, filter, now);
+        return entries.size() < filter.maxEntries ? 0 : entries.get(entries.size() - 1).item.time();
+    }
+
+    /**
      * @return The entries of all artists, each only once if it is by more than one of the artists.
      */
-    static List<Entry> newestEntries(Collection<SubscribedArtist> artists, long now) {
+    static List<Entry> newestEntries(Collection<SubscribedArtist> artists, FeedFilter filter, long now) {
         List<Entry> entries = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (SubscribedArtist artist : artists) {
             for (FeedItem item : artist.getItems()) {
                 // Premieres are listed before they are published.
-                if (item.time() <= now && ids.add(item.id())) {
+                if (item.time() <= now && filter.includes(item) && ids.add(item.id())) {
                     entries.add(new Entry(artist, item));
                 }
             }
         }
         entries.sort(Comparator.comparingLong((Entry entry) -> entry.item.time()).reversed());
-        return entries.size() > MAX_ENTRIES ? new ArrayList<>(entries.subList(0, MAX_ENTRIES)) : entries;
+        return entries.size() > filter.maxEntries
+                ? new ArrayList<>(entries.subList(0, filter.maxEntries))
+                : entries;
     }
 
     /**

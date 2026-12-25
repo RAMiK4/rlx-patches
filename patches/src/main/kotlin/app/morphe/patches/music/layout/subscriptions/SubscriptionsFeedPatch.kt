@@ -88,6 +88,35 @@ internal val subscriptionsFeedPatch = patch(
             """
         )
 
+        val readRowsMethod = ContinuationRowsReaderFingerprint.method
+        val callbackMethod = ContinuationCallbackFingerprint.instructionMatches.single().methodReference
+        Fingerprint(definingClass = EXTENSION_CLASS, name = "deliverRows").method.addInstructions(
+            0,
+            """
+                check-cast p0, ${readRowsMethod.definingClass}
+                invoke-virtual { p0, p2 }, $readRowsMethod
+                check-cast p1, ${callbackMethod.definingClass}
+                invoke-interface { p1, p2 }, $callbackMethod
+                return-void
+            """
+        )
+
+        // The app sends the request of a filter like the one for the next rows of a page.
+        ContinuationRequestFingerprint.let {
+            it.method.addInstructions(
+                it.instructionMatches.first().index + 1,
+                """
+                    iget-object t0, p1, $continuationField
+                    invoke-static { t0, p2, p3 }, $EXTENSION_CLASS->loadFilter(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z
+                    move-result t0
+                    if-eqz t0, :send_request
+                    return-void
+                    :send_request
+                    nop
+                """
+            )
+        }
+
         // The app loads the page like a page of the server, also when the page is refreshed.
         val browseIdField = BrowseRequestIdFingerprint.instructionMatches[1].fieldReference
         PhoneBrowseRequestCallsFingerprint.instructionMatches.last().getMethodCalled().addInstructions(

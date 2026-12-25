@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.List;
 
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Release;
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Video;
@@ -28,7 +29,12 @@ import app.morphe.extension.shared.innertube.IconOuterClass.YTIconType;
 import app.morphe.extension.shared.innertube.page.MusicPage.BrowseEndpoint;
 import app.morphe.extension.shared.innertube.page.MusicPage.BrowseEndpointContext;
 import app.morphe.extension.shared.innertube.page.MusicPage.BrowseEndpointMusicConfig;
+import app.morphe.extension.shared.innertube.page.MusicPage.Chip;
+import app.morphe.extension.shared.innertube.page.MusicPage.ChipCloudRenderer;
+import app.morphe.extension.shared.innertube.page.MusicPage.ChipRenderer;
+import app.morphe.extension.shared.innertube.page.MusicPage.ChipSelectionBehavior;
 import app.morphe.extension.shared.innertube.page.MusicPage.Command;
+import app.morphe.extension.shared.innertube.page.MusicPage.ContinuationContents;
 import app.morphe.extension.shared.innertube.page.MusicPage.HeaderContent;
 import app.morphe.extension.shared.innertube.page.MusicPage.ItemMenu;
 import app.morphe.extension.shared.innertube.page.MusicPage.ItemSectionContent;
@@ -51,8 +57,12 @@ import app.morphe.extension.shared.innertube.page.MusicPage.PivotHeaderRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueAddEndpoint;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueInsertPosition;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueTarget;
+import app.morphe.extension.shared.innertube.page.MusicPage.ReloadContinuation;
+import app.morphe.extension.shared.innertube.page.MusicPage.ReloadContinuationData;
 import app.morphe.extension.shared.innertube.page.MusicPage.ResponseContext;
 import app.morphe.extension.shared.innertube.page.MusicPage.Section;
+import app.morphe.extension.shared.innertube.page.MusicPage.SectionListHeader;
+import app.morphe.extension.shared.innertube.page.MusicPage.SectionListReloadEndpoint;
 import app.morphe.extension.shared.innertube.page.MusicPage.SectionListRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.ShareEntity;
 import app.morphe.extension.shared.innertube.page.MusicPage.ShareEntityEndpoint;
@@ -105,16 +115,12 @@ final class SubscriptionsPage {
     private SubscriptionsPage() {
     }
 
-    static Page create(Feed feed) {
-        SectionListRenderer.Builder sections = SectionListRenderer.newBuilder();
-        if (feed.entries().isEmpty()) {
-            sections.addContents(Section.newBuilder().setItemSectionRenderer(ItemSectionRenderer.newBuilder()
-                    .addContents(ItemSectionContent.newBuilder().setMessageRenderer(MessageRenderer.newBuilder()
-                            .setText(text(str("morphe_music_subscriptions_empty")))))));
-        } else {
-            addShelves(sections, feed, System.currentTimeMillis());
-        }
-
+    /**
+     * @param filter The filter the entries of the feed were selected with.
+     */
+    static Page create(Feed feed, FeedFilter filter) {
+        SectionListRenderer.Builder sections = createSections(feed.entries())
+                .setHeader(SectionListHeader.newBuilder().setChipCloudRenderer(createFilterBar(filter)));
         String title = str(SubscriptionsFeedPatch.TITLE_STRING_NAME);
         return Page.newBuilder()
                 .setResponseContext(ResponseContext.newBuilder().setMaxAgeSeconds(feed.complete()
@@ -139,13 +145,50 @@ final class SubscriptionsPage {
     }
 
     /**
+     * @return The response to the request of a filter, which replaces the rows of the page.
+     */
+    static Page createRows(List<Entry> entries) {
+        return Page.newBuilder()
+                .setContinuationContents(ContinuationContents.newBuilder()
+                        .setSectionListRenderer(createSections(entries)))
+                .build();
+    }
+
+    private static ChipCloudRenderer createFilterBar(FeedFilter selectedFilter) {
+        ChipCloudRenderer.Builder filterBar = ChipCloudRenderer.newBuilder()
+                .setSelectionBehavior(ChipSelectionBehavior.CHIP_SELECTION_BEHAVIOR_SINGLE_SELECT_ALWAYS_SELECTED);
+        for (FeedFilter filter : FeedFilter.values()) {
+            Command reload = Command.newBuilder().setSectionListReloadEndpoint(SectionListReloadEndpoint.newBuilder()
+                    .setContinuation(ReloadContinuation.newBuilder()
+                            .setReloadContinuationData(ReloadContinuationData.newBuilder()
+                                    .setContinuation(filter.continuation)))).build();
+            filterBar.addChips(Chip.newBuilder().setChipRenderer(ChipRenderer.newBuilder()
+                    .setText(text(str(filter.labelName)))
+                    .setOnTap(reload)
+                    .setSelected(filter == selectedFilter)));
+        }
+        return filterBar.build();
+    }
+
+    private static SectionListRenderer.Builder createSections(List<Entry> entries) {
+        SectionListRenderer.Builder sections = SectionListRenderer.newBuilder();
+        if (entries.isEmpty()) {
+            return sections.addContents(Section.newBuilder().setItemSectionRenderer(ItemSectionRenderer.newBuilder()
+                    .addContents(ItemSectionContent.newBuilder().setMessageRenderer(MessageRenderer.newBuilder()
+                            .setText(text(str("morphe_music_subscriptions_empty")))))));
+        }
+        addShelves(sections, entries, System.currentTimeMillis());
+        return sections;
+    }
+
+    /**
      * Adds a shelf for today, for yesterday, and for each month before.
      */
-    private static void addShelves(SectionListRenderer.Builder sections, Feed feed, long now) {
+    private static void addShelves(SectionListRenderer.Builder sections, List<Entry> entries, long now) {
         LocalDate today = getDate(now);
         String shelfTitle = "";
         MusicShelfRenderer.Builder shelf = null;
-        for (Entry entry : feed.entries()) {
+        for (Entry entry : entries) {
             String title = getShelfTitle(entry.item().time(), today, now);
             if (shelf == null || !title.equals(shelfTitle)) {
                 if (shelf != null) addShelf(sections, shelf);
@@ -183,9 +226,10 @@ final class SubscriptionsPage {
                 .setMenuStyle(MenuStyle.MENU_STYLE_BUTTON)
                 .setThumbnailSize(ThumbnailSize.THUMBNAIL_SIZE_EXTRA_LARGE);
 
-        // Such as "3 hours ago", and the date if it is more than a week ago.
+        // Such as "3 hr. ago", and the date if it is more than a week ago. The row has little space for it.
         String subtitle = entry.artist().getName() + SEPARATOR
-                + DateUtils.getRelativeTimeSpanString(item.time(), now, DateUtils.MINUTE_IN_MILLIS);
+                + DateUtils.getRelativeTimeSpanString(item.time(), now, DateUtils.MINUTE_IN_MILLIS,
+                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_ABBREV_RELATIVE);
         MenuRenderer.Builder menu = MenuRenderer.newBuilder();
         if (item instanceof Release release) {
             Command play = Command.newBuilder().setWatchPlaylistEndpoint(WatchPlaylistEndpoint.newBuilder()
@@ -201,7 +245,7 @@ final class SubscriptionsPage {
                     .setSubtitle(text(subtitle + SEPARATOR + ResourceUtils.getString(release.type().labelName)))
                     .setOnTap(createBrowseCommand(release.browseId(), PageType.PAGE_TYPE_ALBUM));
             menu.addItems(createNavigationItem(ResourceUtils.getString("shuffle_play_button"),
-                    YTIconType.MUSIC_SHUFFLE, shuffle));
+                    YTIconType.SHUFFLE, shuffle));
             addQueueItems(menu, target, "play_next_toast_album", "add_to_queue_toast_album");
         } else if (item instanceof Video video) {
             Command play = Command.newBuilder().setWatchEndpoint(WatchEndpoint.newBuilder()
