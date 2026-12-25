@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">playback በሚቆምበት ጊዜ ትራኩን ከፕሮፋይልዎ ላይ ያስወግዱ</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">ሜታዳታን አጽዳ</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">እንደ \"Official Video\"፣ \"Remastered\" እና \"- Topic\" ያሉ የማይፈለጉ ጽሁፎችን ያስወግድ</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">በታነሙ ስዕሎችን አሳይ</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"የዘፈኑ የታነመ ስዕል ከበራ ወይም ቪዲዮ እየተጫወተ ከሆነ አጭር የታነመ ቅድመ-ዕይታ አሳይ
+
+በDiscord መለያዎ መግባት ያስፈልጋል"</string>
   <string name="morphe_discord_rpc_show_album_title">የአልበሙን ስም አሳይ</string>
   <string name="morphe_discord_rpc_show_album_summary">የአልበሙን ስም ከሥነ-ጥበቡ ጋር አሳይ</string>
   <string name="morphe_discord_rpc_show_buttons_summary">ትራኩን በ YouTube Music ውስጥ የሚከፍት ቁልፍ አሳይ</string>
@@ -1299,7 +1303,8 @@ Rime Wordlist ሊያነባቸው የሚገቡትን ዝርዝሮች ምልክት
 
 crossfade ማብራት እነዚህን ቅንብሮች ለእርስዎ ይቀይራል። ከቅንብሩ ሲወጡ መተግበሪያው እንደገና ይጀምራል።"</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">አብራ</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\'Spoof video streams\' በርቶ ባለበት ጊዜ የውጭ PoToken አቅራቢ (PotHelper) ጥቅም ላይ አይውልም</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\'Morphe MicroG stream spoofing\' ይጠፋል</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Crossfade ያዘጋጁ</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade \'Spoof video streams\' ፓች ያስፈልገዋል። መተግበሪያውን በዚህ ፓች በማካተት እንደገና ፓች ያድርጉት</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

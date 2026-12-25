@@ -628,6 +628,10 @@ Per mantenerlo attivo durante la riproduzione in background, imposta l'uso della
   <string name="morphe_discord_rpc_hide_when_paused_summary">Rimuovi la traccia dal tuo profilo quando la riproduzione è in pausa</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Pulisci metadati</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Rimuove elementi superflui come \"Official Video\", \"Remastered\" e \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Mostra opera animata</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Mostra l'opera animata del brano se \"Opera animata\" è attivo, oppure un'anteprima animata breve se è in riproduzione un video
+
+Richiede l'accesso con il tuo account Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Mostra nome album</string>
   <string name="morphe_discord_rpc_show_album_summary">Mostra il nome dell\'album con la copertina</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Mostra un pulsante che apre la traccia in YouTube Music</string>
@@ -1294,7 +1298,8 @@ I testi provengono da servizi di terze parti che non sono affiliati, sponsorizza
 
 L'attivazione della dissolvenza incrociata modificherà queste impostazioni per te. L'app si riavvierà quando uscirai dalle impostazioni."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Attiva</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Il provider PoToken esterno (PotHelper) non viene utilizzato quando \"Simula stream video\" è attivo</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" verrà disattivato</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Configura dissolvenza incrociata</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Il crossfade richiede la patch \"Simula stream video\". Patcha nuovamente l\'app includendola</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

@@ -628,6 +628,10 @@ crossfade-ის შეჩერებამ მუსიკალური ვ�
   <string name="morphe_discord_rpc_hide_when_paused_summary">წაშალეთ ტრეკი თქვენი პროფილებიდან დაკვრის პაუზის დროს</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">მეტამონაცემების გასუფთავება</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">წაშალეთ ზედმეტი ინფორმაცია, როგორიცაა \"Official Video\", \"Remastered\" და \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">ანიმირებული გარეკანის ჩვენება</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"აჩვენებს სიმღერის ანიმირებულ გარეკანს, თუ ჩართულია ანიმირებული გარეკანი, ან მოკლე ანიმირებულ გადახედვას, თუ უკრავს ვიდეო
+
+მოითხოვს შესვლას თქვენი Discord ანგარიშით"</string>
   <string name="morphe_discord_rpc_show_album_title">ალბომის სახელის ჩვენება</string>
   <string name="morphe_discord_rpc_show_album_summary">ალბომის სახელის ჩვენება გრაფიკასთან ერთად</string>
   <string name="morphe_discord_rpc_show_buttons_summary">ღილაკის ჩვენება, რომელიც ხსნის ტრექს YouTube Music-ში</string>
@@ -1299,7 +1303,8 @@ Spotify-ის ანგარიშის ამგვარი გამოყ
 
 Crossfade-ის ჩართვა თქვენთვის შეცვლის ამ პარამეტრებს. პარამეტრებიდან გასვლისას აპლიკაცია გადატვირთავს."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">ჩართვა</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">PoToken-ის გარე პროვაიდერი (PotHelper) არ გამოიყენება, როდესაც ჩართულია \'ვიდეო ნაკადების იმიტაცია\'</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" გამორთვება</string>
   <string name="morphe_music_crossfade_setup_dialog_title">crossfade-ის გამართვა</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade-ს სჭირდება \'ვიდეო ნაკადების იმიტაციის\' პატჩი. ხელახლა დააპატჩეთ აპლიკაცია მისი ჩართვით</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

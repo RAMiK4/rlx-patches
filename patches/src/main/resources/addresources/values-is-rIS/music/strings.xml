@@ -628,6 +628,10 @@ Til að halda þessu virku við spilun í bakgrunni, stilltu rafhlutunotkun YouT
   <string name="morphe_discord_rpc_hide_when_paused_summary">Fjarlæga lagnina af prófílnum þegar spilunin er stöðvuð</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Hreinsa lýsigögn</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Hreinsa óþarfa upplýsingar eins og \"Official Video\", \"Remastered\" og \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Sýna hreyfanlegt listaverk</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Sýna hreyfanlegt listaverk lagsins ef Hreyfanlegt listaverk er virkt, eða stutta hreyfanlega forskoðun ef myndband er í spilun
+
+Krefst innskráningar með Discord aðgangnum þínum"</string>
   <string name="morphe_discord_rpc_show_album_title">Sýna heiti albums</string>
   <string name="morphe_discord_rpc_show_album_summary">Sýna heiti albums með lomotónum</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Sýna hnapp sem opnar lagnina í YouTube Music</string>
@@ -1299,7 +1303,8 @@ Textar koma frá þjónustum þriðja aðila sem hvorki tengjast, eru styrktar n
 
 Með því að virkja crossfade breytast þessar stillingar fyrir þig. Appið endurræsir sig þegar þú yfirgefir stillingarnar."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Kveikja á</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Hinn ytra PoToken veitandi (PotHelper) er ekki notaður þegar \"Spoof video streams\" er virkt</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG straumsherming\" verður slökkuð</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Setja upp crossfade</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade þarf \"Spoof video streams\" patchið. Patchið appið aftur með því innifalið</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

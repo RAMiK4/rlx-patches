@@ -111,7 +111,8 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
-| `extensions/shared-youtube/.../shared/patches/GmsCoreSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG-RE file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
+| `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
+| `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/gms/MicroGSupportPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, only in YouTube: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. YouTube Music uses *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
 
 Patches of other apps (Reddit) stay in the tree untouched and are left out of the bundle by
@@ -193,7 +194,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   updates. Settings already applied by the earlier YT Morphe builds are not applied again.
   *RLX Customizations → Restore RLX default settings* sets every setting back: to the RLX default, or
   to the Morphe default where RLX has none, also the settings the user changed. Kept: the channel
-  whitelists, *Spoof video streams*, the *External PoToken provider* and the SponsorBlock user ID
+  whitelists, *Spoof video streams*, *Morphe MicroG stream spoofing* and the SponsorBlock user ID
   (`KEPT_ON_RESET_KEYS` in `RlxDefaults`). Settings that are not in the settings export (internal
   state) are not touched.
   When RLX changes a default, the earlier value goes to the `replaced` section of
@@ -245,7 +246,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 - **Theme**: the dark theme defaults to the custom color `#0F0F0F` (Morphe's *Modern YouTube*), which
   Morphe also gives the menus and sheets (with *App default* they keep YouTube's grey), and the light
   theme to the custom color `#F0F0F0`, with *Change foreground colors* on. A user who selected another
-  color, such as pure black, keeps it. YouTube Music (dark theme only) defaults to `#0F0F0F` too.
+  color, such as pure black, keeps it. YouTube Music defaults to `#0F0F0F` in the dark theme too, with
+  the text in `#F0F0F0` like the text of YouTube.
   The patch option *Light theme color* (Morphe Manager) also offers *Soft light* (`#F0F0F0`, an RLX hook in `BaseThemePatch.kt`), next to Morphe's *Modern
   YouTube* (`#0F0F0F`) of the dark theme; both options stay at *Change in the app* by default, so
   the colors can still be changed in the app (a color set in a patch option removes the theme
@@ -328,6 +330,13 @@ lavinhoque33. Maintained here as RLX code.
   - *Open on YouTube* without a connection plays the saved file in the built-in player.
   - Not taken: the fix for long seeks in videos over 2 GiB, which is for lavinhoque33's playback in YouTube's watch
     player; RLX plays in its own player, which seeks in 64-bit milliseconds.
+
+### Previous and Next with the client side queue
+
+RLX uses Morphe's client side queue by default (`queue_type` in `rlx/defaults.json`). Since Morphe 2.7.0 it takes over
+*Previous* and *Next* of the player and of the notification also while the queue is empty, and they do nothing then.
+`UnusedLocalQueue` leaves them to YouTube until a video waits in the queue or plays from it. Small hooks in Morphe's
+`LocalQueuePatch` and `NativePlaylistQueuePatch`, marked with `RLX:`.
 
 ### Quick download menu
 

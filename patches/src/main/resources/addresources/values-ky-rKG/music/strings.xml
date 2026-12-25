@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">Ойнотуу токтотулганда тректи профилиңизден алып салыңыз</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Метамаалыматтарды тазалоо</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">\"Official Video\", \"Remastered\" жана \"- Topic\" сыяктуу керексиз маалыматтарды алып салыңыз</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Анимациялуу сүрөттү көрсөтүү</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Эгер анимациялуу сүрөт иштетилген болсо, ырдын анимациялуу сүрөтүн, ал эми видео ойнотулуп жатканда кыска анимациялуу алдын ала көрүүнү көрсөтөт
+
+Discord эсебиңиз менен кирүү талап кылынат"</string>
   <string name="morphe_discord_rpc_show_album_title">Альбомдун аттарын көрсөтүү</string>
   <string name="morphe_discord_rpc_show_album_summary">Альбомдун атын сүрөтү менен көрсөтүү</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Тректи YouTube Music\'те ача турган баскычты көрсөтүү</string>
@@ -1299,7 +1303,8 @@ SponsorBlock сегментинин жазылышы үчүн төмөндү э�
 
 Кросфейдди күйгүзүү бул жөндөөлөрдү сиз үчүн өзгөртөт. Жөндөөлөрдөн чыкканда тиркеме кайра иштейт."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Күйгүзүү</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\'Видео агымдарын имитациялоо\' күйгүзүлгөндө тышкы PoToken sağlayıcısı (PotHelper) колдонулбайт</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG стрим spoofing\" өчүрүлөт</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Кросфейдди жөндөө</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade үчүн \'Видео агымдарын имитациялоо\' патчы керек. Тиркемени бул патч менен кайра патчтаңыз</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

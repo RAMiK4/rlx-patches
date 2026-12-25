@@ -43,6 +43,7 @@ import app.morphe.extension.youtube.patches.utils.requests.InnertubeRequests;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
+import app.rlx.extension.youtube.queue.UnusedLocalQueue;
 
 @SuppressWarnings("unused")
 public final class LocalQueuePatch {
@@ -210,6 +211,9 @@ public final class LocalQueuePatch {
     public static boolean onPlayerControlPressed(boolean next) {
         if (!isEnabled() || ShortsPlayerState.isOpen()
                 || PlayerType.getCurrent() == PlayerType.INLINE_MINIMAL) return false;
+
+        // RLX: an unused queue leaves the buttons to YouTube.
+        if (!isAdvanceGuardActive() && UnusedLocalQueue.leavesToYouTube(next)) return false;
 
         if (!isAdvanceGuardActive() && canNavigate(next)) {
             if (next) {
@@ -434,7 +438,8 @@ public final class LocalQueuePatch {
                     return true;
                 }
                 if (items.isEmpty()) {
-                    return true;
+                    // RLX: an unused queue leaves the button to YouTube.
+                    return isAdvanceGuardActive() || !UnusedLocalQueue.leavesToYouTube(true);
                 }
                 videoId = items.get(0).videoId;
                 pendingNotificationVideoId = videoId;

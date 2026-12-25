@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">प्लेबॅक पॉज असताना तुमच्या प्रोफाइलवरून ट्रॅक काढून टाका</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">मेटाडेटा स्वच्छ करा</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">\"Official Video\", \"Remastered\" आणि \"- Topic\" सारखा अनावश्यक मजकूर काढून टाका</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">ॲनिमेटेड आर्टवर्क दाखवा</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"ॲनिमेटेड आर्टवर्क चालू असल्यास गाण्याचे ॲनिमेटेड आर्टवर्क दाखवा, किंवा व्हिडिओ चालू असल्यास लहान ॲनिमेटेड पूर्वावलोकन दाखवा
+
+Discord खात्याने लॉग इन करणे आवश्यक आहे"</string>
   <string name="morphe_discord_rpc_show_album_title">अल्बमचे नाव दाखवा</string>
   <string name="morphe_discord_rpc_show_album_summary">Artwork सह अल्बमचे नाव दाखवा</string>
   <string name="morphe_discord_rpc_show_buttons_summary">YouTube Music मध्ये ट्रॅक उघडणारे बटण दाखवा</string>
@@ -694,6 +698,8 @@ Second \"item\" text"</string>
   <string name="morphe_music_animated_artwork_priority_entry_spotify_canvas">Spotify Canvas</string>
   <string name="morphe_music_animated_artwork_priority_entry_apple_music">Apple Music</string>
   <string name="morphe_music_animated_artwork_priority_entry_yandex_music">Yandex Music</string>
+  <string name="morphe_music_glass_action_buttons_title">ग्लास क्रिया बटणे</string>
+  <string name="morphe_music_glass_action_buttons_summary">प्लेयरची क्रिया बटणे, जसे की लाइक आणि शेअर, काचेच्या शैलीत दाखवते, जेणेकरून ॲनिमेटेड कलाकृतींवर ती वाचण्यास सोपी राहतील</string>
   <string name="morphe_music_sharp_album_art_corners_title">अल्बम आर्टचे टोकदार कोपरे</string>
   <string name="morphe_music_sharp_album_art_corners_summary">गोल कोपऱ्यांऐवजी प्लेयरचे अल्बम आर्ट चौकोनी कोपऱ्यांसह दर्शवते</string>
   <string name="morphe_music_fullscreen_animated_player_title">फुल-स्क्रीन प्लेयर</string>
@@ -1297,7 +1303,8 @@ SponsorBlock विभाग रेकॉर्ड करण्यासाठ�
 
 क्रॉसफेड चालू केल्याने तुमच्यासाठी या सेटिंग्ज बदलल्या जातात. तुम्ही सेटिंग्जमधून बाहेर पडल्यावर ॲप रीस्टार्ट होईल."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">चालू करा</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\'Spoof video streams\' सुरू असताना बाह्य PoToken प्रदाता (PotHelper) वापरला जात नाही</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\'Morphe MicroG stream spoofing\' बंद केले जाईल</string>
   <string name="morphe_music_crossfade_setup_dialog_title">क्रॉसफेड सेटअप करा</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade साठी \'Spoof video streams\' पॅचची आवश्यकता आहे. तो समाविष्ट करून पुन्हा ॲप पॅच करा</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

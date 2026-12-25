@@ -34,7 +34,6 @@
     "external_downloader_name": "com.rl.ytindr",
     "external_downloader_overlay_button": true,
     "external_downloader_quick_menu": true,
-    "external_potoken_provider": true,
     "feed_card_layout": "default",
     "feed_glass_badges": true,
     "feed_view_count": true,
@@ -135,6 +134,7 @@
     "shorts_copy_link_flyout_button": false,
     "shorts_quality_default_mobile": 1080,
     "shorts_quality_default_wifi": 1080,
+    "shorts_view_count": true,
     "show_watch_later_button": true,
     "splash_screen_style": "morphe_color",
     "swipe_left_zone": "brightness",
@@ -164,7 +164,6 @@
     "external_downloader_menu": true,
     "external_downloader_name": "com.rl.ytindr",
     "external_downloader_quick_menu": true,
-    "external_potoken_provider": true,
     "glass_menus": true,
     "header_logo": "rlx_red",
     "music_auto_song_version": true,
@@ -194,7 +193,8 @@
     "settings_search_history": false,
     "splash_screen_style": "morphe_color",
     "theme_color_dark": "custom",
-    "theme_color_dark_custom": "#0F0F0F"
+    "theme_color_dark_custom": "#0F0F0F",
+    "theme_color_dark_foreground": "#F0F0F0"
   },
   "replaced": {
     "youtube": {

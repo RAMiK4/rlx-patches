@@ -79,7 +79,7 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Ready-made professional settings**: RLX's recommended settings are applied on the first
   start, for a clean experience right away, and you can change them; your settings are kept on
   updates. *Restore RLX default settings* sets all settings back to them (channel whitelists,
-  Spoof video streams and the PoToken provider are kept).
+  Spoof video streams and Morphe MicroG stream spoofing are kept).
 - **Theme colors**: dark `#0F0F0F` and light `#F0F0F0` by default (YouTube Music: dark `#0F0F0F`),
   from the startup screen on; any other color, pure black too, can be selected in the app.
 - **About page** with the RLX, Morphe and app versions, update check and in-app update notice of
@@ -131,7 +131,7 @@ was published.
 | | |
 | --- | --- |
 | [Morphe](https://github.com/MorpheApp/morphe-patches) by [0xrxL](https://github.com/0xrxL), [LisoUseInAIKyrios](https://github.com/LisoUseInAIKyrios), [ILoveOpenSourceApplications](https://github.com/ILoveOpenSourceApplications) and contributors | Morphe Patches, which RLX is based on |
-| [MicroG RE](https://github.com/MorpheApp/MicroG-RE) | Google services for the patched apps |
+| [Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) | Google services for the patched apps |
 | [MarcaDian](https://github.com/MarcaDian) | Morphe design, voice over translation |
 | [inotia00](https://github.com/inotia00) | Spoof video streams, PotHelper |
 | [sashade8](https://github.com/sashade8-ship-it) | Voice over translation (Yandex) |

@@ -29,8 +29,8 @@
 
     <!-- Default settings. -->
     <string name="rlx_reset_defaults_title">Restore RLX default settings</string>
-    <string name="rlx_reset_defaults_summary">Sets all settings back to the RLX defaults. Channel whitelists, Spoof video streams and the external PoToken provider are kept</string>
-    <string name="rlx_reset_defaults_confirm">All settings are set back to the RLX defaults, also the ones you changed. Channel whitelists, Spoof video streams and the external PoToken provider are kept.</string>
+    <string name="rlx_reset_defaults_summary">Sets all settings back to the RLX defaults. Channel whitelists, Spoof video streams and Morphe MicroG stream spoofing are kept</string>
+    <string name="rlx_reset_defaults_confirm">All settings are set back to the RLX defaults, also the ones you changed. Channel whitelists, Spoof video streams and Morphe MicroG stream spoofing are kept.</string>
     <string name="rlx_reset_defaults_done">%d settings restored</string>
     <string name="rlx_defaults_restart_message">Restart to apply the RLX default settings</string>
 
