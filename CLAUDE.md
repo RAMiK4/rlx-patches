@@ -23,6 +23,8 @@
   Code" line and no session link, here or in any other text Claude writes.
 - Before merging, merge the latest `main` (Morphe releases are merged into it) into the branch, build and
   validate it again.
+- After a sync, list the settings Morphe added since the last RLX release and let the owner choose their defaults
+  from options; choices other than Morphe's default go into `rlx/defaults.json`.
 - RLX code goes into `app.rlx` packages and RLX strings into `addresources/*/rlx/strings.xml`, so merges from
   Morphe (`rlx/README.md`) do not conflict. Change Morphe files only when there is no other way.
 
