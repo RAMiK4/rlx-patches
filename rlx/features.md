@@ -22,8 +22,6 @@ features of the next release under its version.
 * **X - Glass menus:** Bottom sheets and Piko menus as frosted glass, with the content behind them blurred
 * **Instagram:** Play Store updates disabled, so the official app does not replace the patched one
 * **Instagram:** Disable feed auto-refresh on by default
-* **X:** Play Store updates disabled, so the official app does not replace the patched one
-* **X:** Blur effects on by default
 * **X - Show view count:** The view count stays in the action bar of posts, where X can show a Grok button instead
 * **X - Show video duration:** Videos in the timelines show their remaining time, also on posts with a single video
 

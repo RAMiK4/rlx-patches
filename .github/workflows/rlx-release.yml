@@ -26,7 +26,7 @@ on:
         type: string
         default: ""
       piko_since:
-        description: "List the Piko features since this Piko version instead of the one of the last release (optional, such as 3.12.0)"
+        description: "List the Instagram and X features (Piko, RLX) since this Piko version instead of the one of the last release (optional, such as 3.12.0)"
         type: string
         default: ""
       collapse:

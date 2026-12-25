@@ -5,8 +5,8 @@ commit that is released (with its patches-list.json).
 
 Environment: VERSION (RLX version), MORPHE (the Morphe base version), PREVIOUS_TAG (the last RLX release,
 empty for the first one; an earlier release lists the new features since that one), PIKO_SINCE (optional:
-a Piko version such as 3.12.0, lists the Piko features since that one instead of the Piko version of the last RLX
-release), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
+a Piko version such as 3.12.0, lists the Instagram and X features, of Piko and of RLX, since that one instead of
+the Piko version of the last RLX release), EXTRA_NOTES (optional Markdown, after the new features), COLLAPSE ("true" collapses
 the last three sections on GitHub).
 
 With --manager: the notes for Morphe Manager (the "description" of patches-bundle.json): the sections as
@@ -209,17 +209,25 @@ def merge_similar(texts):
     return merged
 
 
-def rlx_features(version, previous):
+def rlx_features(version, previous, since=None):
     """RLX's own new features of the RLX releases after `previous` up to `version`, as (YouTube and
-    YouTube Music, Instagram and X)."""
+    YouTube Music, Instagram and X). With `since` (PIKO_SINCE), those of Instagram and X also of the earlier
+    RLX releases with a newer Piko version than it, like Piko's own features."""
     youtube, piko = [], []
     if not os.path.exists(os.path.join(ROOT, RLX_FEATURES)):
         return youtube, piko
     for release, section in changelog(RLX_FEATURES):
-        if version and key(release) > key(version) or previous and key(release) <= key(previous):
+        if version and key(release) > key(version):
             continue
+        earlier = previous and key(release) <= key(previous)
+        if earlier:
+            its_piko = piko_version(f"v{release}") if since else None
+            if not its_piko or key(its_piko) <= key(since):
+                continue
         for entry in feature_entries(section):
             target = piko if app_order(split(entry)[0]) >= 3 else youtube
+            if earlier and target is youtube:
+                continue
             if entry not in target:
                 target.append(entry)
     return youtube, piko
@@ -292,9 +300,10 @@ def main():
         based += f" and **Piko {piko}**"
     lines = [based, ""]
 
-    own_youtube, own_piko = rlx_features(os.environ.get("VERSION"), start.lstrip("v") if start else None)
+    since = piko_since(os.environ.get("PIKO_SINCE", ""))
+    own_youtube, own_piko = rlx_features(os.environ.get("VERSION"), start.lstrip("v") if start else None, since)
     youtube = condense(features(morphe, previous) + own_youtube)
-    since = piko_since(os.environ.get("PIKO_SINCE", "")) or (piko_version(start) if start else None)
+    since = since or (piko_version(start) if start else None)
     instagram = condense(piko_features(piko, since) + own_piko)
     lines += ["## ✨ New features", ""]
     for title, new in (("YouTube and YouTube Music", youtube), ("Instagram and X", instagram)):
