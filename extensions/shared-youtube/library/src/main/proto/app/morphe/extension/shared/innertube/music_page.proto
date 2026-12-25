@@ -71,6 +71,7 @@ message TabContent {
 
 message SectionListRenderer {
     repeated Section contents = 1;
+    repeated Continuation continuations = 2;
     SectionListHeader header = 6;
 }
 
@@ -230,12 +231,30 @@ message Command {
 
 // Replaces the rows of the page with the ones of the continuation.
 message SectionListReloadEndpoint {
-    ReloadContinuation continuation = 1;
+    Continuation continuation = 1;
 }
 
-message ReloadContinuation {
-    ReloadContinuationData reloadContinuationData = 60487319;
+message Continuation {
+    oneof data {
+        NextContinuationData nextContinuationData = 52047593;
+        ReloadContinuationData reloadContinuationData = 60487319;
+    }
 }
+
+// Adds rows at the end of the page.
+message NextContinuationData {
+    string continuation = 1;
+    // If the rows are requested before the end of the page is reached.
+    bool preload = 7;
+    oneof preloadTime {
+        // As soon as the page is shown.
+        bool preloadImmediately = 8;
+        // When only this many rows are left.
+        int32 preloadRemainingRows = 9;
+    }
+}
+
+// Replaces all rows of the page.
 
 message ReloadContinuationData {
     string continuation = 1;

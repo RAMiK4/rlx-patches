@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Release;
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Video;
 import app.morphe.extension.music.patches.subscriptions.FeedRequests.ArtistPage;
+import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Entry;
 import app.morphe.extension.shared.TestEnvironment;
 
 /**
@@ -201,7 +202,7 @@ public class SubscriptionsFeedTest {
     @Test
     public void filterShowsTheNewestOfItsKind() throws Exception {
         List<Video> videos = new ArrayList<>();
-        for (int i = 0; i < FeedFilter.ALL.maxEntries; i++) videos.add(new Video("v" + i, "Video", 10_000 + i));
+        for (int i = 0; i < SubscriptionsFeed.MIN_ENTRIES; i++) videos.add(new Video("v" + i, "Video", 10_000 + i));
         SubscribedArtist artist = artist("UCpage", videos.toArray(new Video[0]));
         ArtistPage page = FeedRequests.parseArtistPage(new JSONObject(ARTIST_PAGE), "UCpage");
         artist.setArtistPage(page, 2026, 0);
@@ -215,12 +216,54 @@ public class SubscriptionsFeedTest {
     }
 
     @Test
-    public void onlyTheContinuationsOfTheFiltersAreHandled() {
+    public void feedHasTheEntriesOfTheLastMonths() throws Exception {
+        final int newVideos = SubscriptionsFeed.MIN_ENTRIES + 10;
+        final long newest = time("2026-12-25T00:00:00+00:00");
+        List<Video> videos = new ArrayList<>();
+        for (int i = 0; i < newVideos; i++) videos.add(new Video("new" + i, "New", newest - i));
+        videos.add(new Video("old", "Old", time("2026-08-01T00:00:00+00:00")));
+
+        List<String> titles = titles(artist("UCpage", videos.toArray(new Video[0])));
+        assertEquals(newVideos, titles.size());
+        assertFalse(titles.contains("Old"));
+    }
+
+    @Test
+    public void onlyTheRequestsOfThePageAreHandled() {
         for (FeedFilter filter : FeedFilter.values()) {
-            assertEquals(filter, FeedFilter.fromContinuation(filter.continuation));
+            for (RowsRequest request : List.of(RowsRequest.filter(filter), RowsRequest.refresh(filter),
+                    RowsRequest.next(filter, entries("a:b", 5), 9), RowsRequest.next(filter, List.of(), 9))) {
+                assertEquals(request, RowsRequest.fromContinuation(request.toContinuation()));
+            }
         }
-        assertNull(FeedFilter.fromContinuation("4qmFsgKhAhIMRkVtdXNpY19ob21l"));
-        assertNull(FeedFilter.fromContinuation(null));
+        assertNull(RowsRequest.fromContinuation("4qmFsgKhAhIMRkVtdXNpY19ob21l"));
+        assertNull(RowsRequest.fromContinuation(null));
+    }
+
+    @Test
+    public void nextRowsFollowTheLastRow() {
+        List<Entry> rows = entries("a", 9, "b", 7);
+        RowsRequest next = RowsRequest.next(FeedFilter.ALL, rows, 10);
+
+        assertEquals(entries("c", 7, "d", 5), next.select(entries("a", 9, "b", 7, "c", 7, "d", 5)));
+        // There are new entries above the page.
+        assertEquals(entries("c", 7), next.select(entries("new", 9, "a", 9, "b", 7, "c", 7)));
+        // The artist of the last row is no longer subscribed to.
+        assertEquals(entries("d", 5), next.select(entries("a", 9, "d", 5)));
+        assertEquals(List.of(), next.select(rows));
+
+        assertEquals(rows, RowsRequest.refresh(FeedFilter.ALL).select(rows));
+        assertEquals(rows, RowsRequest.next(FeedFilter.ALL, List.of(), 10).select(rows));
+    }
+
+    @Test
+    public void dotIsShownForEntriesThatWereNotSeen() {
+        List<String> ids = List.of("c", "b", "a");
+        assertFalse(NewEntriesDot.hasNewEntries(ids, ""));
+        assertFalse(NewEntriesDot.hasNewEntries(ids, "c,b,a"));
+        assertTrue(NewEntriesDot.hasNewEntries(ids, "b,a"));
+        // The artist of the newest entry is no longer subscribed to.
+        assertFalse(NewEntriesDot.hasNewEntries(ids, "d,c,b,a"));
     }
 
     @Test
@@ -286,6 +329,17 @@ public class SubscriptionsFeedTest {
 
     private static Release release(ArtistPage page, String title) {
         return page.releases().stream().filter(release -> release.title().equals(title)).findFirst().orElseThrow();
+    }
+
+    /**
+     * @param idsAndTimes Id and time of each entry.
+     */
+    private static List<Entry> entries(Object... idsAndTimes) {
+        List<Entry> entries = new ArrayList<>();
+        for (int i = 0; i < idsAndTimes.length; i += 2) {
+            entries.add(new Entry(null, new Video((String) idsAndTimes[i], "Video", (Integer) idsAndTimes[i + 1])));
+        }
+        return entries;
     }
 
     private static SubscribedArtist artist(String id, Video... videos) throws Exception {

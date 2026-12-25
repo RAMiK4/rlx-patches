@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import app.morphe.extension.music.patches.subscriptions.NewEntriesDot;
 import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeedPatch;
 import app.morphe.extension.music.settings.MusicActivityHook;
 import app.morphe.extension.music.settings.Settings;
@@ -78,6 +79,10 @@ public class NavigationBarPatch {
         if (Settings.HIDE_NAVIGATION_BAR.get() && view.getParent() != null) {
             Utils.hideViewUnderCondition(true, (View) view.getParent());
             return;
+        }
+
+        if (NavigationButton.HOME.ytEnumNames.contains(lastYTNavigationEnumName)) {
+            homeButton = new WeakReference<>(view);
         }
 
         // Hide navigation buttons based on their type.
@@ -335,6 +340,7 @@ public class NavigationBarPatch {
         ImageView icon = view.findViewById(BUTTON_ICON_ID);
         icon.setImageResource(SUBSCRIPTIONS_ICON_ID);
         subscriptionsIcon = new WeakReference<>(icon);
+        NewEntriesDot.setButtonIcon(icon);
     }
 
     /**
@@ -342,7 +348,10 @@ public class NavigationBarPatch {
      * Called for the icon of every navigation button when the app shows which button is selected.
      */
     public static void setNavigationButtonSelected(View icon, boolean selected) {
-        if (icon == subscriptionsIcon.get()) icon.setSelected(selected);
+        if (icon != subscriptionsIcon.get()) return;
+
+        icon.setSelected(selected);
+        if (selected) NewEntriesDot.update();
     }
 
     /**
@@ -463,6 +472,77 @@ public class NavigationBarPatch {
             this.ytEnumNames = ytEnumNames;
             this.hidden = hidden;
         }
+    }
+
+    //
+    // Back
+    //
+
+    /**
+     * Added to the class that has the back callback of the app.
+     */
+    public interface BackCallback {
+        /**
+         * Enables the callback if back opens a page. Otherwise back closes the app.
+         */
+        void patch_updateBackCallback();
+    }
+
+    private static final boolean BACK_OPENS_HOME = Settings.BACK_OPENS_HOME.get();
+
+    private static WeakReference<BackCallback> backCallback = new WeakReference<>(null);
+
+    private static WeakReference<View> homeButton = new WeakReference<>(null);
+
+    private static boolean homeButtonSelected = true;
+
+    /**
+     * Injection point.
+     * Called when the app shows which button is selected, also if it was not tapped.
+     *
+     * @param id Pivot identifier of the button.
+     */
+    public static void setSelectedButton(@Nullable String id) {
+        if (!BACK_OPENS_HOME) return;
+
+        homeButtonSelected = id == null || id.startsWith(HOME_BUTTON_BROWSE_ID);
+        // After the app closed the pages of the last tab.
+        Utils.runOnMainThread(() -> {
+            BackCallback callback = backCallback.get();
+            if (callback != null) callback.patch_updateBackCallback();
+        });
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param enabled If there is a page to go back to.
+     */
+    public static boolean isBackCallbackEnabled(BackCallback callback, boolean enabled) {
+        backCallback = new WeakReference<>(callback);
+        return enabled || getHomeTab() != null;
+    }
+
+    /**
+     * Injection point.
+     * Called on back if there is no page to go back to.
+     *
+     * @return If the Home tab was opened.
+     */
+    public static boolean openHomeTab() {
+        View homeTab = getHomeTab();
+        return homeTab != null && homeTab.performClick();
+    }
+
+    /**
+     * @return The view of the Home tab that opens it, or null if back does not open the Home tab.
+     */
+    @Nullable
+    private static View getHomeTab() {
+        if (!BACK_OPENS_HOME || homeButtonSelected || Settings.HIDE_NAVIGATION_BAR_HOME_BUTTON.get()) return null;
+
+        View button = homeButton.get();
+        return button != null && button.getParent() instanceof View tab ? tab : null;
     }
 
     //

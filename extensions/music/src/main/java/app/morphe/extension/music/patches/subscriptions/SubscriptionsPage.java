@@ -22,7 +22,6 @@ import java.util.List;
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Release;
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Video;
 import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Entry;
-import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Feed;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.innertube.IconOuterClass.YTIconType;
@@ -34,6 +33,7 @@ import app.morphe.extension.shared.innertube.page.MusicPage.ChipCloudRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.ChipRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.ChipSelectionBehavior;
 import app.morphe.extension.shared.innertube.page.MusicPage.Command;
+import app.morphe.extension.shared.innertube.page.MusicPage.Continuation;
 import app.morphe.extension.shared.innertube.page.MusicPage.ContinuationContents;
 import app.morphe.extension.shared.innertube.page.MusicPage.HeaderContent;
 import app.morphe.extension.shared.innertube.page.MusicPage.ItemMenu;
@@ -49,6 +49,7 @@ import app.morphe.extension.shared.innertube.page.MusicPage.MessageRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MusicHeaderRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MusicShelfRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MusicThumbnailRenderer;
+import app.morphe.extension.shared.innertube.page.MusicPage.NextContinuationData;
 import app.morphe.extension.shared.innertube.page.MusicPage.Page;
 import app.morphe.extension.shared.innertube.page.MusicPage.PageContents;
 import app.morphe.extension.shared.innertube.page.MusicPage.PageHeader;
@@ -57,7 +58,6 @@ import app.morphe.extension.shared.innertube.page.MusicPage.PivotHeaderRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueAddEndpoint;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueInsertPosition;
 import app.morphe.extension.shared.innertube.page.MusicPage.QueueTarget;
-import app.morphe.extension.shared.innertube.page.MusicPage.ReloadContinuation;
 import app.morphe.extension.shared.innertube.page.MusicPage.ReloadContinuationData;
 import app.morphe.extension.shared.innertube.page.MusicPage.ResponseContext;
 import app.morphe.extension.shared.innertube.page.MusicPage.Section;
@@ -116,14 +116,25 @@ final class SubscriptionsPage {
     }
 
     /**
-     * @param filter The filter the entries of the feed were selected with.
+     * Rows that are added to the page at a time.
      */
-    static Page create(Feed feed, FeedFilter filter) {
-        SectionListRenderer.Builder sections = createSections(feed.entries())
+    static final int ROWS_PER_REQUEST = 50;
+
+    /**
+     * The next rows are added when only this many rows are left, so there is no end of the page while scrolling.
+     */
+    private static final int PRELOAD_REMAINING_ROWS = 25;
+
+    /**
+     * @param entries  All entries of the filter. The page starts with the first ones.
+     * @param complete If the entries are not only a part of the first update.
+     */
+    static Page create(FeedFilter filter, List<Entry> entries, boolean complete) {
+        SectionListRenderer.Builder sections = createSections(RowsRequest.filter(filter), entries)
                 .setHeader(SectionListHeader.newBuilder().setChipCloudRenderer(createFilterBar(filter)));
         String title = str(SubscriptionsFeedPatch.TITLE_STRING_NAME);
         return Page.newBuilder()
-                .setResponseContext(ResponseContext.newBuilder().setMaxAgeSeconds(feed.complete()
+                .setResponseContext(ResponseContext.newBuilder().setMaxAgeSeconds(complete
                         ? MAX_AGE_SECONDS
                         : INCOMPLETE_MAX_AGE_SECONDS))
                 .setHeader(PageHeader.newBuilder().setMusicHeaderRenderer(MusicHeaderRenderer.newBuilder()
@@ -145,12 +156,13 @@ final class SubscriptionsPage {
     }
 
     /**
-     * @return The response to the request of a filter, which replaces the rows of the page.
+     * @param entries All entries of the filter.
+     * @return The response to the request of the app.
      */
-    static Page createRows(List<Entry> entries) {
+    static Page createRows(RowsRequest request, List<Entry> entries) {
         return Page.newBuilder()
                 .setContinuationContents(ContinuationContents.newBuilder()
-                        .setSectionListRenderer(createSections(entries)))
+                        .setSectionListRenderer(createSections(request, entries)))
                 .build();
     }
 
@@ -159,9 +171,7 @@ final class SubscriptionsPage {
                 .setSelectionBehavior(ChipSelectionBehavior.CHIP_SELECTION_BEHAVIOR_SINGLE_SELECT_ALWAYS_SELECTED);
         for (FeedFilter filter : FeedFilter.values()) {
             Command reload = Command.newBuilder().setSectionListReloadEndpoint(SectionListReloadEndpoint.newBuilder()
-                    .setContinuation(ReloadContinuation.newBuilder()
-                            .setReloadContinuationData(ReloadContinuationData.newBuilder()
-                                    .setContinuation(filter.continuation)))).build();
+                    .setContinuation(createReloadContinuation(RowsRequest.filter(filter)))).build();
             filterBar.addChips(Chip.newBuilder().setChipRenderer(ChipRenderer.newBuilder()
                     .setText(text(str(filter.labelName)))
                     .setOnTap(reload)
@@ -170,32 +180,64 @@ final class SubscriptionsPage {
         return filterBar.build();
     }
 
-    private static SectionListRenderer.Builder createSections(List<Entry> entries) {
+    private static Continuation createReloadContinuation(RowsRequest request) {
+        return Continuation.newBuilder().setReloadContinuationData(ReloadContinuationData.newBuilder()
+                .setContinuation(request.toContinuation())).build();
+    }
+
+    private static SectionListRenderer.Builder createSections(RowsRequest request, List<Entry> entries) {
         SectionListRenderer.Builder sections = SectionListRenderer.newBuilder();
-        if (entries.isEmpty()) {
-            return sections.addContents(Section.newBuilder().setItemSectionRenderer(ItemSectionRenderer.newBuilder()
+        final long now = System.currentTimeMillis();
+        final boolean firstRows = request.type() != RowsRequest.Type.NEXT;
+        List<Entry> rows = request.select(entries);
+        final boolean hasMoreRows = rows.size() > ROWS_PER_REQUEST;
+        if (hasMoreRows) rows = rows.subList(0, ROWS_PER_REQUEST);
+
+        if (firstRows && rows.isEmpty()) {
+            sections.addContents(Section.newBuilder().setItemSectionRenderer(ItemSectionRenderer.newBuilder()
                     .addContents(ItemSectionContent.newBuilder().setMessageRenderer(MessageRenderer.newBuilder()
                             .setText(text(str("morphe_music_subscriptions_empty")))))));
+        } else {
+            addShelves(sections, request, rows, now);
         }
-        addShelves(sections, entries, System.currentTimeMillis());
+
+        // Requested when the page is pulled down.
+        sections.addContinuations(createReloadContinuation(RowsRequest.refresh(request.filter())));
+        // The next rows are always requested after the first ones, as the request has the list of the open page.
+        if (firstRows || hasMoreRows) {
+            NextContinuationData.Builder next = NextContinuationData.newBuilder()
+                    .setContinuation(RowsRequest.next(request.filter(), rows, now).toContinuation())
+                    .setPreload(true);
+            if (firstRows) {
+                next.setPreloadImmediately(true);
+            } else {
+                next.setPreloadRemainingRows(PRELOAD_REMAINING_ROWS);
+            }
+            sections.addContinuations(Continuation.newBuilder().setNextContinuationData(next));
+        }
         return sections;
     }
 
     /**
      * Adds a shelf for today, for yesterday, and for each month before.
      */
-    private static void addShelves(SectionListRenderer.Builder sections, List<Entry> entries, long now) {
+    private static void addShelves(SectionListRenderer.Builder sections, RowsRequest request, List<Entry> entries,
+                                   long now) {
         LocalDate today = getDate(now);
-        String shelfTitle = "";
+        // The first rows can continue the last shelf of the page, which already has the title.
+        String shelfTitle = request.type() == RowsRequest.Type.NEXT ? getShelfTitle(request.time(), today, now) : "";
         MusicShelfRenderer.Builder shelf = null;
         for (Entry entry : entries) {
             String title = getShelfTitle(entry.item().time(), today, now);
-            if (shelf == null || !title.equals(shelfTitle)) {
+            final boolean newTitle = !title.equals(shelfTitle);
+            if (shelf == null || newTitle) {
                 if (shelf != null) addShelf(sections, shelf);
-                shelfTitle = title;
-                shelf = MusicShelfRenderer.newBuilder().setTitle(text(title))
-                        .setDivider(ShelfDivider.newBuilder()
-                                .setShelfDividerRenderer(ShelfDividerRenderer.newBuilder().setHidden(true)));
+                shelf = MusicShelfRenderer.newBuilder().setDivider(ShelfDivider.newBuilder()
+                        .setShelfDividerRenderer(ShelfDividerRenderer.newBuilder().setHidden(true)));
+                if (newTitle) {
+                    shelfTitle = title;
+                    shelf.setTitle(text(title));
+                }
             }
             shelf.addContents(ShelfContent.newBuilder().setTwoColumnItemRenderer(createRow(entry, now)));
         }

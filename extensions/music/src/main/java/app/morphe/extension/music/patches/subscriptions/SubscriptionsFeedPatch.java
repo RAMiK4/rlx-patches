@@ -7,17 +7,22 @@
 
 package app.morphe.extension.music.patches.subscriptions;
 
+import static app.morphe.extension.shared.StringRef.str;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.protobuf.MessageLite;
 
+import java.lang.ref.WeakReference;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
-import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Feed;
+import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Entry;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -44,6 +49,16 @@ public final class SubscriptionsFeedPatch {
         MessageLite patch_getMessage();
     }
 
+    /**
+     * Added to the class that reads the rows for a list of the app.
+     */
+    public interface RowsReader {
+        /**
+         * Does the same as pulling down the list.
+         */
+        void patch_refreshList();
+    }
+
     private static final class PageFuture extends CompletableFuture<ClientResponse>
             implements ListenableFuture<ClientResponse> {
         @Override
@@ -63,9 +78,19 @@ public final class SubscriptionsFeedPatch {
     public static final String TITLE_STRING_NAME = "morphe_change_start_page_entry_subscriptions";
 
     /**
-     * If the feed was prepared after the start of the app, which the first page of the app does.
+     * The list of the page that was opened last, known when it requested its next rows.
      */
-    private static final AtomicBoolean prepared = new AtomicBoolean();
+    private static volatile WeakReference<RowsReader> openList = new WeakReference<>(null);
+
+    /**
+     * Ids of the first entries in the list of the page that was opened last.
+     */
+    private static volatile List<String> firstShownIds = Collections.emptyList();
+
+    /**
+     * If the list is refreshed to show new entries, which are loaded already. Only used on the main thread.
+     */
+    private static boolean showingNewEntries;
 
     private SubscriptionsFeedPatch() {
     }
@@ -78,18 +103,23 @@ public final class SubscriptionsFeedPatch {
     @Nullable
     public static ListenableFuture<ClientResponse> getPage(BrowseClient client, @Nullable String browseId) {
         if (!BROWSE_ID.equals(browseId)) {
-            if (Settings.SHOW_NAVIGATION_BAR_SUBSCRIPTIONS_BUTTON.get() && !prepared.getAndSet(true)) {
-                SubscriptionsFeed.prepare(client);
+            if (Settings.SHOW_NAVIGATION_BAR_SUBSCRIPTIONS_BUTTON.get()) {
+                SubscriptionsFeed.updateIfOld(client);
             }
             return null;
         }
 
+        // The list of the new page is not known yet.
+        openList = new WeakReference<>(null);
         PageFuture future = new PageFuture();
         Utils.runOnBackgroundThread(() -> {
             try {
+                final boolean complete = SubscriptionsFeed.load(client);
+                if (!complete) Utils.showToastLong(str("morphe_music_subscriptions_loading"));
+
                 FeedFilter filter = Settings.SUBSCRIPTIONS_FILTER.get();
-                Feed feed = SubscriptionsFeed.load(client, filter);
-                future.complete(createResponse(SubscriptionsPage.create(feed, filter).toByteArray()));
+                List<Entry> entries = getFirstEntries(filter);
+                future.complete(createResponse(SubscriptionsPage.create(filter, entries, complete).toByteArray()));
             } catch (Exception ex) {
                 Logger.printInfo(() -> "Could not load the subscriptions page", ex);
                 // The app shows that the page could not be loaded, with a button to try again.
@@ -105,18 +135,75 @@ public final class SubscriptionsFeedPatch {
      *
      * @param rowsReader Reads the rows of the response.
      * @param callback   Shows the rows of the response.
-     * @return If the request is the one of a filter, which the app must not send.
+     * @return If the request is for rows of the page, which the app must not send.
      */
-    public static boolean loadFilter(@Nullable String continuation, Object rowsReader, Object callback) {
-        FeedFilter filter = FeedFilter.fromContinuation(continuation);
-        if (filter == null) return false;
+    public static boolean loadRows(BrowseClient client, @Nullable String continuation,
+                                   Object rowsReader, Object callback) {
+        RowsRequest request = RowsRequest.fromContinuation(continuation);
+        if (request == null) return false;
 
-        Settings.SUBSCRIPTIONS_FILTER.save(filter);
+        openList = new WeakReference<>((RowsReader) rowsReader);
+        if (request.type() == RowsRequest.Type.FILTER) {
+            Settings.SUBSCRIPTIONS_FILTER.save(request.filter());
+            NewEntriesDot.update();
+        }
+        final boolean update = request.type() == RowsRequest.Type.REFRESH && !showingNewEntries;
         Utils.runOnBackgroundThread(() -> {
-            byte[] rows = SubscriptionsPage.createRows(SubscriptionsFeed.getLoadedEntries(filter)).toByteArray();
-            deliverRows(rowsReader, callback, createResponse(rows));
+            if (update) SubscriptionsFeed.updateAndWait(client);
+
+            final boolean nextRows = request.type() == RowsRequest.Type.NEXT;
+            List<Entry> entries = nextRows
+                    ? SubscriptionsFeed.getEntries(request.filter())
+                    : getFirstEntries(request.filter());
+            ClientResponse response = createResponse(SubscriptionsPage.createRows(request, entries).toByteArray());
+            // The app changes the list on the thread that has the response.
+            Utils.runOnMainThread(() -> deliverRows(rowsReader, callback, response));
+
+            // The feed can be updated before the list is known.
+            if (nextRows && !SubscriptionsFeed.isUpdating()) showNewEntries();
         });
         return true;
+    }
+
+    /**
+     * @return All entries of the filter, of which the first ones are shown now.
+     */
+    private static List<Entry> getFirstEntries(FeedFilter filter) {
+        List<Entry> entries = SubscriptionsFeed.getEntries(filter);
+        firstShownIds = getFirstIds(entries);
+        return entries;
+    }
+
+    private static List<String> getFirstIds(List<Entry> entries) {
+        return entries.stream()
+                .limit(SubscriptionsPage.ROWS_PER_REQUEST)
+                .map(entry -> entry.item().id())
+                .collect(Collectors.toList());
+    }
+
+    static void feedUpdated() {
+        NewEntriesDot.update();
+        showNewEntries();
+    }
+
+    /**
+     * Refreshes the open page if there are entries it does not show yet.
+     */
+    private static void showNewEntries() {
+        RowsReader list = openList.get();
+        if (list == null) return;
+
+        List<String> firstIds = getFirstIds(SubscriptionsFeed.getEntries(Settings.SUBSCRIPTIONS_FILTER.get()));
+        if (firstIds.equals(firstShownIds)) return;
+
+        Utils.runOnMainThread(() -> {
+            showingNewEntries = true;
+            try {
+                list.patch_refreshList();
+            } finally {
+                showingNewEntries = false;
+            }
+        });
     }
 
     private static void deliverRows(Object rowsReader, Object callback, ClientResponse response) {

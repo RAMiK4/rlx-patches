@@ -8,6 +8,7 @@
 package app.morphe.patches.music.layout.subscriptions
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -63,6 +64,47 @@ internal object ContinuationRowsReaderFingerprint : Fingerprint(
     isStatic = false,
     returnType = "V",
     parameters = listOf("Ljava/lang/Object;")
+)
+
+/**
+ * Lets the list of the page read its rows, in the reader of the lists.
+ * The first filter is the field with the list.
+ */
+internal object ListRowsReaderFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("L"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("L"),
+            returnType = "Ljava/lang/Object;",
+            location = MatchAfterImmediately()
+        )
+    ),
+    custom = { _, classDef ->
+        classDef.superclass == ContinuationRowsReaderFingerprint.originalMethod.definingClass
+    }
+)
+
+/** Refreshes the list like pulling it down, with its reload continuation. */
+internal object RefreshListFingerprint : Fingerprint(
+    definingClass = { ListRowsReaderFingerprint.instructionMatches.first().fieldReference.type },
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = emptyList(),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+        opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = "this",
+            parameters = listOf("L", "L"),
+            returnType = "V",
+            location = MatchAfterWithin(2)
+        )
+    )
 )
 
 /** Hands the response to the callback of the request. */

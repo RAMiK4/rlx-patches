@@ -28,6 +28,8 @@ private const val EXTENSION_CLASS =
     "Lapp/morphe/extension/music/patches/subscriptions/SubscriptionsFeedPatch;"
 private const val BROWSE_CLIENT_INTERFACE =
     $$"Lapp/morphe/extension/music/patches/subscriptions/SubscriptionsFeedPatch$BrowseClient;"
+private const val ROWS_READER_INTERFACE =
+    $$"Lapp/morphe/extension/music/patches/subscriptions/SubscriptionsFeedPatch$RowsReader;"
 private const val CLIENT_RESPONSE_INTERFACE =
     $$"Lapp/morphe/extension/music/patches/subscriptions/SubscriptionsFeedPatch$ClientResponse;"
 
@@ -101,13 +103,24 @@ internal val subscriptionsFeedPatch = patch(
             """
         )
 
-        // The app sends the request of a filter like the one for the next rows of a page.
+        // The reader of the rows has the list, which the extension refreshes if there are new rows.
+        mutableClassDefBy(ListRowsReaderFingerprint.originalMethod.definingClass).addPatchInterface(
+            ROWS_READER_INTERFACE,
+            "patch_refreshList",
+            """
+                iget-object v0, p0, ${ListRowsReaderFingerprint.instructionMatches.first().fieldReference}
+                invoke-virtual { v0 }, ${RefreshListFingerprint.originalMethod}
+                return-void
+            """
+        )
+
+        // The app sends all requests for other rows of an open page here.
         ContinuationRequestFingerprint.let {
             it.method.addInstructions(
                 it.instructionMatches.first().index + 1,
                 """
                     iget-object t0, p1, $continuationField
-                    invoke-static { t0, p2, p3 }, $EXTENSION_CLASS->loadFilter(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z
+                    invoke-static { p0, t0, p2, p3 }, $EXTENSION_CLASS->loadRows(${BROWSE_CLIENT_INTERFACE}Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z
                     move-result t0
                     if-eqz t0, :send_request
                     return-void

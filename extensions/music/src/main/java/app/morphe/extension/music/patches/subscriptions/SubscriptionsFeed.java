@@ -7,8 +7,6 @@
 
 package app.morphe.extension.music.patches.subscriptions;
 
-import static app.morphe.extension.shared.StringRef.str;
-
 import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
 
@@ -55,16 +53,24 @@ final class SubscriptionsFeed {
     }
 
     /**
-     * @param entries  The newest first.
-     * @param complete False if some artists are not up to date yet. They are still loading.
+     * Entries that are older are left out, as the time of each release needs a request.
      */
-    record Feed(List<Entry> entries, boolean complete) {
-    }
+    private static final long MAX_ENTRY_AGE_MILLISECONDS = 92 * 24 * 60 * 60 * 1000L;
 
     /**
-     * Time to wait for the artists, which are all fetched the first time.
+     * With few subscriptions there are not many newer entries, so older ones are shown too.
      */
-    private static final long LOAD_TIMEOUT_MILLISECONDS = 12_000;
+    static final int MIN_ENTRIES = 50;
+
+    /**
+     * Time to wait for the artists the first time, when none are saved.
+     */
+    private static final long LOAD_TIMEOUT_MILLISECONDS = 6_000;
+
+    /**
+     * Time to wait for an update when the page is pulled down.
+     */
+    private static final long UPDATE_TIMEOUT_MILLISECONDS = 15_000;
 
     /**
      * The server leaves out the releases in about half of the responses.
@@ -86,9 +92,9 @@ final class SubscriptionsFeed {
     private static final int FILE_VERSION = 1;
 
     /**
-     * The feed is not prepared again before it is opened if it was updated within this time.
+     * The feed is updated after this time while it is not opened.
      */
-    private static final long PREPARE_INTERVAL_MILLISECONDS = 60 * 60 * 1000L;
+    private static final long UPDATE_INTERVAL_MILLISECONDS = 60 * 60 * 1000L;
 
     /**
      * The artists of the last feed by id, or null if there was none yet.
@@ -98,6 +104,16 @@ final class SubscriptionsFeed {
     private static Map<String, SubscribedArtist> savedArtists;
     @GuardedBy("SubscriptionsFeed.class")
     private static boolean fileRead;
+
+    /**
+     * If there are entries of an earlier update, and not only of the first one while it is running.
+     */
+    private static volatile boolean loaded;
+
+    /**
+     * When it was checked last if the feed must be updated while it is not opened.
+     */
+    private static volatile long lastUpdateCheck;
 
     /**
      * The running or the last update. Only one runs at a time.
@@ -117,49 +133,65 @@ final class SubscriptionsFeed {
     }
 
     /**
-     * Updates the feed before the page is opened, as the first update of many subscriptions takes some time.
+     * Updates the feed from time to time before the page is opened, as the first update of many subscriptions
+     * takes some time, and to show if there are new entries.
      */
-    static void prepare(BrowseClient client) {
+    static void updateIfOld(BrowseClient client) {
+        final long now = System.currentTimeMillis();
+        if (Math.abs(now - lastUpdateCheck) < UPDATE_INTERVAL_MILLISECONDS) return;
+
+        lastUpdateCheck = now;
         Utils.runOnBackgroundThread(() -> {
-            if (System.currentTimeMillis() - getFile().lastModified() > PREPARE_INTERVAL_MILLISECONDS) {
+            if (Math.abs(now - getFile().lastModified()) > UPDATE_INTERVAL_MILLISECONDS) {
                 startUpdate(client);
             }
         });
     }
 
     /**
+     * Updates the feed, and waits for the first entries if there are none of an earlier update.
      * Must not be called from the main thread.
      *
+     * @return False if the first update is still running.
      * @throws IOException If there is no connection, and no feed was loaded before.
      */
-    static Feed load(BrowseClient client, FeedFilter filter) throws IOException {
+    static boolean load(BrowseClient client) throws IOException {
         Utils.verifyOffMainThread();
         CompletableFuture<Void> update = startUpdate(client);
-        FutureUtils.getOrNull(update, LOAD_TIMEOUT_MILLISECONDS, "Subscriptions feed");
-        final boolean complete = update.isDone();
-        Collection<SubscribedArtist> artists = getArtists();
-        if (artists == null) throw new IOException("Subscriptions could not be loaded");
+        getArtists();
+        if (loaded) return true;
 
-        if (!complete) {
-            Utils.showToastLong(str("morphe_music_subscriptions_loading"));
-            update.thenRun(() -> Utils.showToastLong(str("morphe_music_subscriptions_loaded")));
-        }
-        return new Feed(newestEntries(artists, filter, System.currentTimeMillis()), complete);
+        FutureUtils.getOrNull(update, LOAD_TIMEOUT_MILLISECONDS, "Subscriptions feed");
+        if (getArtists() == null) throw new IOException("Subscriptions could not be loaded");
+        return update.isDone();
     }
 
     /**
-     * @return The entries that are loaded, without an update.
+     * Must not be called from the main thread.
      */
-    static List<Entry> getLoadedEntries(FeedFilter filter) {
+    static void updateAndWait(BrowseClient client) {
+        Utils.verifyOffMainThread();
+        FutureUtils.getOrNull(startUpdate(client), UPDATE_TIMEOUT_MILLISECONDS, "Subscriptions feed");
+    }
+
+    /**
+     * @return The loaded entries, the newest first.
+     */
+    static List<Entry> getEntries(FeedFilter filter) {
         Collection<SubscribedArtist> artists = getArtists();
         return artists == null
                 ? Collections.emptyList()
                 : newestEntries(artists, filter, System.currentTimeMillis());
     }
 
+    static synchronized boolean isUpdating() {
+        return lastUpdate != null && !lastUpdate.isDone();
+    }
+
     private static synchronized CompletableFuture<Void> startUpdate(BrowseClient client) {
-        if (lastUpdate == null || lastUpdate.isDone()) {
+        if (!isUpdating()) {
             lastUpdate = CompletableFuture.runAsync(() -> update(client), Utils::runOnBackgroundThread);
+            lastUpdate.thenRun(SubscriptionsFeedPatch::feedUpdated);
         }
         return lastUpdate;
     }
@@ -172,6 +204,7 @@ final class SubscriptionsFeed {
         if (artists == null) return;
 
         update(artists);
+        loaded = true;
         Logger.printDebug(() -> "Updated the subscriptions feed of " + artists.size() + " artists in "
                 + (System.currentTimeMillis() - startTime) + "ms");
     }
@@ -184,9 +217,7 @@ final class SubscriptionsFeed {
 
         // Now it is known how far back the feed goes.
         while (true) {
-            final long now = System.currentTimeMillis();
-            final long oldestTime = Math.min(getOldestTime(artists, FeedFilter.ALL, now),
-                    getOldestTime(artists, FeedFilter.RELEASES, now));
+            final long oldestTime = getOldestReleaseTime(artists, System.currentTimeMillis());
             List<CompletableFuture<Void>> requests = new ArrayList<>();
             for (SubscribedArtist artist : artists) {
                 for (Release release : artist.getReleasesWithoutTime(oldestTime, RELEASES_PER_REQUEST,
@@ -222,11 +253,13 @@ final class SubscriptionsFeed {
     }
 
     /**
-     * @return Time of the oldest entry shown with the filter, or zero if more entries can be shown.
+     * @return Releases that are older are not in the feed.
      */
-    private static long getOldestTime(Collection<SubscribedArtist> artists, FeedFilter filter, long now) {
-        List<Entry> entries = newestEntries(artists, filter, now);
-        return entries.size() < filter.maxEntries ? 0 : entries.get(entries.size() - 1).item.time();
+    private static long getOldestReleaseTime(Collection<SubscribedArtist> artists, long now) {
+        List<Entry> releases = newestEntries(artists, FeedFilter.RELEASES, now);
+        return releases.size() < MIN_ENTRIES
+                ? 0
+                : Math.min(releases.get(releases.size() - 1).item.time(), now - MAX_ENTRY_AGE_MILLISECONDS);
     }
 
     /**
@@ -244,9 +277,11 @@ final class SubscriptionsFeed {
             }
         }
         entries.sort(Comparator.comparingLong((Entry entry) -> entry.item.time()).reversed());
-        return entries.size() > filter.maxEntries
-                ? new ArrayList<>(entries.subList(0, filter.maxEntries))
-                : entries;
+        int count = entries.size();
+        while (count > MIN_ENTRIES && entries.get(count - 1).item.time() < now - MAX_ENTRY_AGE_MILLISECONDS) {
+            count--;
+        }
+        return entries.subList(0, count);
     }
 
     /**
@@ -257,6 +292,7 @@ final class SubscriptionsFeed {
         if (!fileRead) {
             fileRead = true;
             savedArtists = read();
+            loaded = savedArtists != null;
         }
         return savedArtists == null ? null : new ArrayList<>(savedArtists.values());
     }
