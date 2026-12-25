@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">Премахва песента от вашия профил, докато възпроизвеждането е спряно</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Почистване на метаданните</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Премахване на излишни елементи като \"Official Video\", \"Remastered\" и \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Показване на анимирана графика</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Показва анимираната графика на песента, ако е включена опцията „Анимирана графика“, или кратко анимирано визуализиране, ако се възпроизвежда видео
+
+Изисква вход във вашия акаунт в Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Показване на името на албума</string>
   <string name="morphe_discord_rpc_show_album_summary">Показване на името на албума заедно с обложката</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Показване на бутон, който отваря песента в YouTube Music</string>
@@ -1299,7 +1303,8 @@ Second \"item\" text"</string>
 
 Активирането на преливането променя тези настройки за вас. Приложението се рестартира, когато напуснете настройките."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Включване</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Външният доставчик на PoToken (PotHelper) не се използва, докато опцията \"Spoof video streams\" е включена</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" ще бъде изключено</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Настройка на преливане</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">За Crossfade е необходимият пач \"Spoof video streams\". Пачнете приложението отново, като го включите</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

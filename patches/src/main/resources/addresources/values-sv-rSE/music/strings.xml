@@ -628,6 +628,10 @@ För att det ska fortsätta fungera under uppspelning i bakgrunden, ställ in ba
   <string name="morphe_discord_rpc_hide_when_paused_summary">Ta bort låten från din profil när uppspelningen är pausad</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Rensa metadata</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Ta bort onödig text som \"Official Video\", \"Remastered\" och \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Visa animerat konstverk</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Visa det animerade konstverket för låten om Animerat konstverk är aktiverat, eller en kort animerad förhandsvisning om en video spelas
+
+Kräver inloggning med ditt Discord-konto"</string>
   <string name="morphe_discord_rpc_show_album_title">Visa albuminamn</string>
   <string name="morphe_discord_rpc_show_album_summary">Visa albuminamnet tillsammans med omslagskonsten</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Visa en knapp som öppnar spåret i YouTube Music</string>
@@ -1294,7 +1298,8 @@ Låttexter kommer från tredjeparts tjänster som inte är anslutna till, sponsr
 
 Att aktivera övertoningar ändrar dessa inställningar åt dig. Appen startas om när du lämnar inställningarna."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Slå på</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Den externa PoToken-leverantören (PotHelper) används inte när \"Spoof video streams\" är aktiverad</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" kommer att stängas av</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Konfigurera övertoningar</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade kräver patchen \"Spoof video streams\". Patcha appen igen med den inkluderad</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

@@ -628,6 +628,10 @@ Fade-ийн хугацаанаас богино дуунууд crossfade хий�
   <string name="morphe_discord_rpc_hide_when_paused_summary">Тоглуулалт түр зогссон үед трекийг профайлаас устгах</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Мета өгөгдлийг цэвэрлэх</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">\"Official Video\", \"Remastered\" болон \"- Topic\" гэх мэт илүүц мэдээллийг устгах</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Хөдөлгөөнт зураг харуулах</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Хэрэв хөдөлгөөнт зураг идэвхтэй бол дууны хөдөлгөөнт зургийг, видео тоглуулж байгаа бол богино хөдөлгөөнт урьдчилан харахыг харуулна
+
+Discord бүртгэлээрээ нэвтрэх шаардлагатай"</string>
   <string name="morphe_discord_rpc_show_album_title">Цомгийн нэрийг харуулах</string>
   <string name="morphe_discord_rpc_show_album_summary">Цомгийн нэрийг зургийн хамт харуулах</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Дууг YouTube Music дээр нээх товчийг харуулах</string>
@@ -1299,7 +1303,8 @@ SponsorBlock хэсгийг бүртгэхийн тулд доорх хэсэг�
 
 Crossfade-ийг идэвхжүүлснээр эдгээр тохиргоог автоматаар өөрчилнө. Та тохиргооноос гарах үед апп дахин ачаална."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Асаах</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\'Видео урсгалыг дуурайх\' тохиргоо идэвхтэй үед гадаад PoToken нийлүүлэгчийг (PotHelper) ашиглахгүй</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" функцийг унтраана</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Crossfade-ийг тохируулах</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade-д \'Видео урсгалыг дуурайх\' патч шаардлагатай. Тухайн патчийг багтааж апп-ыг дахин патчлаарай</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

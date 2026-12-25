@@ -628,6 +628,10 @@ Om dit tijdens het afspelen op de achtergrond te laten werken, moet het batterij
   <string name="morphe_discord_rpc_hide_when_paused_summary">Verwijder het nummer van je profiel wanneer het afspelen is gepauzeerd</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Metadata opschonen</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Verwijder onnodige tekst zoals \"Official Video\", \"Remastered\" en \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Animaties-kunstwerk tonen</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Toon het geanimeerde kunstwerk van het nummer als Geanimeerd kunstwerk is ingeschakeld, of een korte geanimeerde voorvertoning als er een video wordt afgespeeld
+
+Vereist aanmelden met je Discord-account"</string>
   <string name="morphe_discord_rpc_show_album_title">Toon albumnaam</string>
   <string name="morphe_discord_rpc_show_album_summary">Toon de albumnaam met de artwork</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Toon een knop die het nummer opent in YouTube Music</string>
@@ -1299,7 +1303,8 @@ Songteksten komen van derde-dienstverleners die niet gelieerd zijn aan, gesponso
 
 Het inschakelen van crossfade wijzigt deze instellingen voor je. De app start opnieuw op wanneer je de instellingen verlaat."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Aanzetten</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">De externe PoToken-provider (PotHelper) wordt niet gebruikt wanneer \"Videostreams spoofen\" is ingeschakeld</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" wordt uitgeschakeld</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Crossfade instellen</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade vereist de patch \"Videostreams spoofen\". Patch de app opnieuw inclusief deze optie</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

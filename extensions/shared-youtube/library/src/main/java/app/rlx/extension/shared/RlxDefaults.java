@@ -85,7 +85,7 @@ public final class RlxDefaults {
 
     /**
      * Settings that "Restore RLX default settings" keeps: the channel whitelists, the settings of
-     * Spoof video streams and of the PoToken provider, and the SponsorBlock user ID (an account,
+     * Spoof video streams and of Morphe MicroG stream spoofing, and the SponsorBlock user ID (an account,
      * not a setting).
      */
     private static final String[] KEPT_ON_RESET_KEYS = {
@@ -97,7 +97,7 @@ public final class RlxDefaults {
     };
     private static final String[] KEPT_ON_RESET_KEY_PREFIXES = {
             "morphe_spoof_video_streams",
-            "morphe_external_potoken_provider",
+            "morphe_microg_stream_spoofing",
     };
 
     private static final long FIRST_RUN_RESTART_DELAY_MS = 10_000;
@@ -169,8 +169,8 @@ public final class RlxDefaults {
 
     /**
      * Sets every setting back to the RLX default, or to the Morphe default if RLX does not change it,
-     * also the settings the user has changed. The channel whitelists, Spoof video streams and the
-     * PoToken provider are kept ({@link #KEPT_ON_RESET_KEYS}).
+     * also the settings the user has changed. The channel whitelists, Spoof video streams and Morphe
+     * MicroG stream spoofing are kept ({@link #KEPT_ON_RESET_KEYS}).
      */
     public static Changes applyAll(Context context) throws Exception {
         loadSettingsClasses();

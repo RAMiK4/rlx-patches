@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">Удалять трек из профиля, когда воспроизведение приостановлено</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Очистка метаданных</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Удалять лишнее, например, \"Official Video\", \"Remastered\" и \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Показывать анимированное оформление</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Показывать анимированное оформление песни, если включено анимированное оформление, или короткое анимированное превью, если воспроизводится видео
+
+Требуется вход в аккаунт Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Показывать название альбома</string>
   <string name="morphe_discord_rpc_show_album_summary">Показывать название альбома вместе с обложкой</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Показывать кнопку, открывающую трек в YouTube Music</string>
@@ -1299,7 +1303,8 @@ Second \"item\" text"</string>
 
 Включение плавного перехода изменит эти настройки за вас. Приложение перезапустится, когда вы выйдете из настроек."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Включить</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Внешний поставщик PoToken (PotHelper) не используется, когда включена \"Подмена видеопотоков\"</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Спуфинг потока Morphe MicroG\" будет отключен</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Настройка плавного перехода</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Для плавного перехода нужен патч \"Spoof video streams\". Пропатчите приложение заново, включив его</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">تراکەکە لە پرۆفایلت لابەرە کاتێک لێدانەکە وەستاوە</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">پاککردنەوەی داتای ناوەڕۆک</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">لابردنی شتە زیادەکانی وەک \"Official Video\" و \"Remastered\" و \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">نیشاندانی هونەری ئەنیمەیشن</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"هونەری ئەنیمەیشنی گۆرانی نیشان بدە ئەگەر هونەری ئەنیمەیشن چالاک بێت، یان پێشبینینێکی کورتی ئەنیمەیشن ئەگەر ڤیدیۆیەک لێدەدرێت.
+
+پێویستە بە هەژماری Discord ەکەت بچیتە ژوورەوە"</string>
   <string name="morphe_discord_rpc_show_album_title">ناوی ئەلبومی نیشان بدە</string>
   <string name="morphe_discord_rpc_show_album_summary">ناوی ئەلبومەکە لەگەڵ وێنەکەی نیشان بدە</string>
   <string name="morphe_discord_rpc_show_buttons_summary">دوگمەیەک نیشان بدە کە گۆرانییەکە لە YouTube Music بکاتەوە</string>
@@ -1299,7 +1303,8 @@ Second \"item\" text"</string>
 
 چالاککردنی پەڕاندنەوەی یەکتربڕ ئەم ڕێکخستنانە بۆ تۆ دەگۆڕێت. ئەپەکە دووبارە دەستپێدەکاتەوە کاتێک ڕێکخستنەکان جێبهێڵیت."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">چالاککردن</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">دابینکەری دەرەکی PoToken (PotHelper) بەکارناکرێت کاتێک \'Spoof video streams\' چالاک بێت</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\'Morphe MicroG stream spoofing\' کوژاندەweitەوە دەکرێت</string>
   <string name="morphe_music_crossfade_setup_dialog_title">ڕێکخستنی پەڕاندنەوەی یەکتربڕ</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade پێویستی بە پاتچی \'Spoof video streams\' هەیە. جارێکی تر ئەپەکە پاتچ بکە و لەگەڵیدا بینێرە</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

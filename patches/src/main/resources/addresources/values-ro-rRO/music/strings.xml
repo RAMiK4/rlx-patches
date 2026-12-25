@@ -628,6 +628,10 @@ Pentru a menține funcționarea în timpul redării în fundal, setează utiliza
   <string name="morphe_discord_rpc_hide_when_paused_summary">Elimină piesa de pe profilul tău în timp ce redarea este în pauză</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Curăță metadatele</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Elimină elementele inutile precum \"Official Video\", \"Remastered\" și \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Afișează opera de artă animată</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Afișează opera de artă animată a melodiei dacă este activată opera de artă animată sau o previzualizare animată scurtă dacă se redă un videoclip
+
+Necesită autentificarea cu contul tău Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Afișează numele albumului</string>
   <string name="morphe_discord_rpc_show_album_summary">Afișează numele albumului împreună cu coperta</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Afișează un buton care deschide piesa în YouTube Music</string>
@@ -1294,7 +1298,8 @@ Versurile provin de la servicii terțe care nu sunt afiliate, sponsorizate sau s
 
 Activarea crossfade modifică aceste setări pentru tine. Aplicația va reporni când părăsești setările."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Activare</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Providerul extern de PoToken (PotHelper) nu este utilizat în timp ce \"Spoof video streams\" este activ</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" va fi dezactivat</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Configurare crossfade</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade necesită patch-ul \"Spoof video streams\". Patchuieți aplicația din nou cu acesta inclus</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

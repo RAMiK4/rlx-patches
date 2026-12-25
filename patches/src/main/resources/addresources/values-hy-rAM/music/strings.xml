@@ -628,6 +628,10 @@ Crossfade-ի դադարեցումը տեսահոլովակը դիտելու հա
   <string name="morphe_discord_rpc_hide_when_paused_summary">Հեռացնել թրեքը ձեր պրոֆիլից, երբ նվագումը դադարեցված է</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Մաքրել մետատվյալները</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Հեռացնել ավելորդ տեքստերը, ինչպիսիք են \"Official Video\"-ն, \"Remastered\"-ը և \"- Topic\"-ը</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Ցուցադրել անիմացիոն արտwork-ը</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Ցուցադրել երգի անիմացիոն արտwork-ը, եթե միացված է Animated artwork-ը, կամ կարճ անիմացիոն նախադիտում, եթե նվագարկվում է տեսանյութ
+
+Պահանջում է մուտք գործել ձեր Discord հաշիվ"</string>
   <string name="morphe_discord_rpc_show_album_title">Ցուցադրել ալբոմի անվանումը</string>
   <string name="morphe_discord_rpc_show_album_summary">Ցուցադրել ալբոմի անվանումը նկարի հետ միասին</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Ցուցադրել կոճակ, որը բացում է թրեկը YouTube Music-ում</string>
@@ -1299,7 +1303,8 @@ Lyrics-ները տրամադրվում են երրորդ կողմի ծառայո
 
 Crossfade-ի միացումը փոխում է այս կարգավորումները ձեր փոխարեն: Հավելվածը կվերագործարկվի, երբ դուրս գաք կարգավորումներից։"</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Միացնել</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Արտաքին PoToken պրովայդերը (PotHelper)-ը չի օգտագործվում, երբ միացված է \"Spoof video streams\"-ը</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\"-ը կանջատվի</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Կարգավորել crossfade-ը</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade-ին անհրաժեշտ է \"Spoof video streams\" փաթեթը: Փաթեթավորեք հավելվածը նորից՝ ներառելով այն</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

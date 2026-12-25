@@ -628,6 +628,10 @@ Fon səsləndirmə zamanı analiz sinxronlaşdırılmasına əmin olmaq üçün 
   <string name="morphe_discord_rpc_hide_when_paused_summary">Oynatma dayandırılarkən treki profilinizdən silin</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Şərhi məlumatı təmizlə</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">\"Official Video\", \"Remastered\" və \"- Topic\" kimi artıq əlavələri sil</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Animasiyalı rəsmi göstər</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Animasiyalı rəsm aktivdirsə, mahnının animasiyalı rəsmini, video oynanılırsa isə qısa animasiyalı önizləmə göstərin
+
+Discord hesabınızla daxil olmağı tələb edir"</string>
   <string name="morphe_discord_rpc_show_album_title">Albom adını göstər</string>
   <string name="morphe_discord_rpc_show_album_summary">Albom adını üzlük ilə göstər</string>
   <string name="morphe_discord_rpc_show_buttons_summary">YouTube Music-də treki açan düyməni göstər</string>
@@ -1298,7 +1302,8 @@ Mahnı sözləri Morphe ilə əlaqəsi, sponsorluğu və ya təsdiqi olmayan ü�
 
 ​Çarpaz soldurma açmaq bu tənzimləmələri sizin üçün dəyişdirir. Tənzimləmələrdən çıxdıqda tətbiq yenidən başladılır."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Aktivləşdir</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\'Video yayımlarını saxtalaşdır\' aktiv olduqda xarici PoToken provayderi (PotHelper) istifadə edilmir</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG axın saxtakarlığı\" söndürüləcək</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Çarpaz soldurmanı tənzimlə</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Çarpaz soldurma \'Spoof video streams\' yamağı tələb edir. Tətbiqi bu daxil olmaqla təkrar yamaqla</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->
