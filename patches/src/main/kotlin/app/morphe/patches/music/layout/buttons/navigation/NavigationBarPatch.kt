@@ -24,6 +24,7 @@ import app.morphe.patcher.resource.resourceId
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patches.music.layout.miniplayer.miniplayerColorHookPatch
+import app.morphe.patches.music.layout.subscriptions.subscriptionsFeedPatch
 import app.morphe.patches.music.misc.extension.sharedExtensionPatch
 import app.morphe.patches.music.misc.playservice.is_9_38_or_greater
 import app.morphe.patches.music.misc.playservice.is_9_39_or_greater
@@ -74,6 +75,8 @@ val navigationBarPatch = patch(
         miniplayerColorHookPatch,
         // If a song plays, for the spinning artwork of the glass miniplayer.
         mediaSessionHookPatch,
+        // The page of the Subscriptions button.
+        subscriptionsFeedPatch,
         fixProtoLibraryPatch,
         versionCheckPatch
     )
@@ -97,6 +100,7 @@ val navigationBarPatch = patch(
                             SwitchPreference("morphe_music_hide_navigation_bar_library_button"),
                             SwitchPreference("morphe_music_hide_navigation_bar_upgrade_button"),
                             SwitchPreference("morphe_music_restore_navigation_bar_samples_tab", summary = true),
+                            SwitchPreference("morphe_music_show_navigation_bar_subscriptions_button", summary = true),
                             SwitchPreference("morphe_music_show_navigation_bar_downloads_button"),
                             SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
                             SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
@@ -220,7 +224,7 @@ val navigationBarPatch = patch(
             }
         }
 
-        // Region for the Samples, Downloads and Settings buttons in the navigation bar.
+        // Region for the Samples, Subscriptions, Downloads and Settings buttons in the navigation bar.
         // The buttons are created with the factory of the buttons shown before the guide response is loaded.
         val navigationButtonFactory = DefaultNavigationButtonsFingerprint.instructionMatches.last().getMethodCalled()
         val factoryType = navigationButtonFactory.definingClass

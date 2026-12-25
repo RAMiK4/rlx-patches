@@ -184,6 +184,7 @@
     "music_play_album_songs": true,
     "music_player_view_count": true,
     "music_restore_navigation_bar_samples_tab": true,
+    "music_show_navigation_bar_subscriptions_button": true,
     "music_video_effect_menu": false,
     "patches_update_notice": "stable",
     "ryd_estimated_like": false,

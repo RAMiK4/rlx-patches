@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeedPatch;
 import app.morphe.extension.music.settings.MusicActivityHook;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.music.shared.ToolbarButton;
@@ -87,7 +88,7 @@ public class NavigationBarPatch {
     }
 
     //
-    // Samples, Downloads and Settings buttons, and the order of the buttons
+    // Samples, Subscriptions, Downloads and Settings buttons, and the order of the buttons
     //
 
     private static final String HOME_BUTTON_BROWSE_ID = "FEmusic_home";
@@ -166,8 +167,8 @@ public class NavigationBarPatch {
 
     /**
      * Injection point.
-     * Adds the Samples button after the Home button, the Downloads and Settings buttons after the other
-     * buttons of the navigation bar, and sorts the buttons in the order of the order setting.
+     * Adds the Samples button after the Home button, the Subscriptions, Downloads and Settings buttons after
+     * the other buttons of the navigation bar, and sorts the buttons in the order of the order setting.
      *
      * @param buttonFactory The object that holds the list of navigation buttons. Since 9.50 it
      *                      also creates the navigation button protos.
@@ -176,6 +177,7 @@ public class NavigationBarPatch {
     public static List<Object> addNavigationButtons(Object buttonFactory, List<Object> buttons) {
         final boolean restoreSamples = Settings.RESTORE_NAVIGATION_BAR_SAMPLES_TAB.get()
                 && !Settings.HIDE_NAVIGATION_BAR_SAMPLES_BUTTON.get();
+        final boolean showSubscriptions = Settings.SHOW_NAVIGATION_BAR_SUBSCRIPTIONS_BUTTON.get();
         final boolean showDownloads = Settings.SHOW_NAVIGATION_BAR_DOWNLOADS_BUTTON.get();
         final boolean showSettings = SHOW_NAVIGATION_BAR_SETTINGS_BUTTON;
 
@@ -183,6 +185,10 @@ public class NavigationBarPatch {
             List<Object> newButtons = new ArrayList<>(buttons);
             if (restoreSamples) {
                 addSamplesButton(buttonFactory, newButtons);
+            }
+            if (showSubscriptions) {
+                newButtons.add(createNavigationButton(buttonFactory, SubscriptionsFeedPatch.BROWSE_ID,
+                        str(SubscriptionsFeedPatch.TITLE_STRING_NAME), YTIconType.SUBSCRIPTIONS_VALUE));
             }
             if (showDownloads) {
                 newButtons.add(createNavigationButton(buttonFactory, DOWNLOADS_BUTTON_BROWSE_ID,
