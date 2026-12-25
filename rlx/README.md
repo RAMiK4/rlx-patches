@@ -343,8 +343,8 @@ default (`morphe_dynamic_island*`).
   `MediaController` of the session. Shown while no activity of the app is started (picture-in-picture counts as
   started), until some time after a pause, and until it is swiped away. Not shown while the screen is off, and on the
   lock screen only above the status bar (*On the lock screen*).
-- *Previous* and *Next* do not depend on the actions of the playback state: YouTube often leaves them out, but always
-  carries them out.
+- *Previous* and *Next* do not depend on the actions of the playback state, as YouTube often leaves them out. In
+  YouTube the queue decides what they do, see *Previous and Next with the client side queue*.
 - The last button of the card is a button the app adds to its media session (to like a song in YouTube Music), or
   closes the island if there is none.
 - Window, one of two (`DynamicIsland.Host`):
@@ -354,6 +354,9 @@ default (`morphe_dynamic_island*`).
     (`rlx/island/service.xml`) asks for no events and not for the content of the screen. Android can turn it off by
     itself, such as after a force stop: the app then asks for it once when it is opened, as the island would be behind
     the icons.
+  - With an accessibility service on, YouTube can change its player for screen readers (such as additional
+    10 seconds buttons). So the app asks `IslandAccessibility` in place of Android's `AccessibilityManager`, which
+    leaves out the service of the island. YouTube apps without this patch still see the service.
   - `TYPE_APPLICATION_OVERLAY`, with the permission to display over other apps (`SYSTEM_ALERT_WINDOW`, added to the
     manifest of YouTube Music). It is below the status bar: the icons are drawn over the island and touches on them go
     to the system, so the window reaches a bit below the status bar (*Touch area*).

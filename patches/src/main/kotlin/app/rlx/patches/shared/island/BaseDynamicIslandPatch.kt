@@ -9,10 +9,13 @@ package app.rlx.patches.shared.island
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patches.all.misc.resources.addResourcesPatch
 import app.morphe.patches.shared.misc.mediasession.addSetMetadataWithSessionHook
 import app.morphe.patches.shared.misc.mediasession.addSetPlaybackStateHook
@@ -25,10 +28,15 @@ import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.shared.misc.settings.preference.bulletPointPreference
 import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import app.morphe.patches.shared.misc.settings.preference.seekBarPreference
+import app.morphe.util.fiveRegisters
 import app.rlx.patches.shared.writeResource
 
 private const val EXTENSION_PACKAGE = "app.rlx.extension.shared.island"
 private const val EXTENSION_CLASS = "Lapp/rlx/extension/shared/island/DynamicIsland;"
+private const val EXTENSION_ACCESSIBILITY_CLASS = "Lapp/rlx/extension/shared/island/IslandAccessibility;"
+private const val ACCESSIBILITY_MANAGER = "Landroid/view/accessibility/AccessibilityManager;"
+private const val ACCESSIBILITY_STATE_CHANGE_LISTENER =
+    $$"Landroid/view/accessibility/AccessibilityManager$AccessibilityStateChangeListener;"
 private const val OVERLAY_PERMISSION = "android.permission.SYSTEM_ALERT_WINDOW"
 
 /**
@@ -158,6 +166,31 @@ internal fun baseDynamicIslandServicePatch(
                     setAttribute("android:name", "android.accessibilityservice")
                     setAttribute("android:resource", "@xml/rlx_dynamic_island_service")
                 }
+            }
+        }
+
+        // The app changes for screen readers if any accessibility service is on, such as the player of YouTube.
+        // Every question of the app about them is answered without the service of the island.
+        listOf(
+            Triple("isEnabled", "", "Z"),
+            Triple("isTouchExplorationEnabled", "", "Z"),
+            Triple("getEnabledAccessibilityServiceList", "I", "Ljava/util/List;"),
+            Triple("addAccessibilityStateChangeListener", ACCESSIBILITY_STATE_CHANGE_LISTENER, "Z"),
+            Triple("removeAccessibilityStateChangeListener", ACCESSIBILITY_STATE_CHANGE_LISTENER, "Z"),
+        ).forEach { (name, parameter, returnType) ->
+            Fingerprint(
+                filters = listOf(
+                    methodCall(definingClass = ACCESSIBILITY_MANAGER, name = name),
+                ),
+                custom = { _, classDef ->
+                    !classDef.type.startsWith("Lapp/rlx/extension") && !classDef.type.startsWith("Lapp/morphe/extension")
+                },
+            ).matchAllMethodIndicesForEach { index ->
+                replaceInstruction(
+                    index,
+                    "invoke-static { ${fiveRegisters(index)} }, " +
+                            "$EXTENSION_ACCESSIBILITY_CLASS->$name($ACCESSIBILITY_MANAGER$parameter)$returnType",
+                )
             }
         }
     }
