@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import release_notes
 
@@ -124,6 +125,12 @@ class CondenseTest(unittest.TestCase):
                                  (["**YouTube:** Add a button"], ["**Instagram:** Add a theme setting"]))
                 self.assertEqual(release_notes.rlx_features("2.7.6", "2.6.0")[1],
                                  ["**Instagram:** Add a theme setting", "**X:** Earlier"])
+                # PIKO_SINCE: Instagram and X also of the earlier releases with a newer Piko, not YouTube.
+                with mock.patch.object(release_notes, "piko_version", {"v2.7.6": "3.13.0-dev.2"}.get):
+                    self.assertEqual(release_notes.rlx_features("2.7.7", "2.7.6", "3.12.0"),
+                                     ([], ["**X:** Later", "**Instagram:** Add a theme setting"]))
+                    self.assertEqual(release_notes.rlx_features("2.7.7", "2.7.6", "3.13.0-dev.2"),
+                                     ([], ["**X:** Later"]))
             finally:
                 release_notes.ROOT = old
 
