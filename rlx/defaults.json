@@ -134,6 +134,7 @@
     "shorts_copy_link_flyout_button": false,
     "shorts_quality_default_mobile": 1080,
     "shorts_quality_default_wifi": 1080,
+    "shorts_view_count": true,
     "show_watch_later_button": true,
     "splash_screen_style": "morphe_color",
     "swipe_left_zone": "brightness",
