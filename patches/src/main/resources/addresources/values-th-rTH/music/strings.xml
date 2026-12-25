@@ -628,6 +628,10 @@ Second \"item\" text"</string>
   <string name="morphe_discord_rpc_hide_when_paused_summary">นำแทร็กออกจากโปรไฟล์ของคุณในขณะที่หยุดการเล่นชั่วคราว</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">ล้างข้อมูลเมตา</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">ลบส่วนเกิน เช่น \"Official Video\", \"Remastered\" และ \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">แสดงงานศิลปะเคลื่อนไหว</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"แสดงงานศิลปะเคลื่อนไหวของเพลงเมื่อเปิดใช้งานงานศิลปะเคลื่อนไหวอยู่ หรือแสดงตัวอย่างเคลื่อนไหวสั้นๆ เมื่อกำลังเล่นวิดีโอ
+
+ต้องเข้าสู่ระบบด้วยบัญชี Discord ของคุณ"</string>
   <string name="morphe_discord_rpc_show_album_title">แสดงชื่ออัลบั้ม</string>
   <string name="morphe_discord_rpc_show_album_summary">แสดงชื่ออัลบั้มพร้อมกับภาพหน้าปก</string>
   <string name="morphe_discord_rpc_show_buttons_summary">แสดงปุ่มที่เปิดแทร็กใน YouTube Music</string>
@@ -1299,7 +1303,8 @@ Second \"item\" text"</string>
 
 การเปิดการจางไขว้จะเปลี่ยนการตั้งค่าเหล่านี้ให้คุณ แอปจะรีสตาร์ทเมื่อคุณออกจากหน้าการตั้งค่า"</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">เปิด</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">ผู้ให้บริการ PoToken ภายนอก (PotHelper) จะไม่ถูกใช้งานในขณะที่เปิด \'ปลอมแปลงสตรีมวิดีโอ\' อยู่</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\'Morphe MicroG stream spoofing\' จะถูกปิดใช้งาน</string>
   <string name="morphe_music_crossfade_setup_dialog_title">ตั้งค่าการจางไขว้</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">การจางไขว้จำเป็นต้องใช้แพตช์ \'ปลอมแปลงสตรีมวิดีโอ\' กรุณาแพตช์แอปอีกครั้งโดยรวมแพตช์นี้เข้าด้วยกัน</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

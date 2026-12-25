@@ -628,6 +628,10 @@ Ji bo ku di lîstkirina li piştperde de bekar bimîne, bikaranîna bataryayê y
   <string name="morphe_discord_rpc_hide_when_paused_summary">Dema lîstina trackî hatibû rawestandin, trackê ji profîla xwe rake</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Metadata paqij bike</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Têkiliyên bêwexe wekî \"Official Video\", \"Remastered\" û \"- Topic\" rake</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Nîşandana huner a anîmasyonî</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Hunera anîmasyonî ya strana nîşan bide heke Hunera anîmasyonî çalak be, an jî pêşdîtineke kurt a anîmasyonî heke vîdyo tê lêdan
+
+Pêdivî bi têketina bi hesabê xwe yê Discordê heye"</string>
   <string name="morphe_discord_rpc_show_album_title">Navê albûmê nîşan bide</string>
   <string name="morphe_discord_rpc_show_album_summary">Navê albûmê bi wêneya wê re nîşan bide</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Bişkokekê nîşan bide ku trackê di YouTube Music de veke</string>
@@ -1299,7 +1303,8 @@ Gotinên stranê ji xizmetên third-party tên ku bi Morphe ve girêdayî nîn i
 
 Veşandina crossfade van mîhengên ji bo we diguhert. App wê vefireye gava hûn ji mîhengan derkevin."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Veşande</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Dema \'Spoof video streams\' veye, daberê PoToken ê derve (PotHelper) nayê bikaranîn</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\'Morphe MicroG stream spoofing\' dê were guhertin\' \'</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Crossfade saz bike</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Ji bo Crossfade patcha \'Spoof video streams\' pêwîst e. Appê dîsa bi wê re patch bike</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

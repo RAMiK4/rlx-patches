@@ -628,6 +628,10 @@ Nếu bản nhạc không hiển thị, hãy bật \"Chia sẻ các hoạt độ
   <string name="morphe_discord_rpc_hide_when_paused_summary">Xóa bản nhạc khỏi hồ sơ của bạn khi tạm dừng phát</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Dọn dẹp siêu dữ liệu</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Loại bỏ các nội dung gây nhiễu như \"Official Video\", \"Remastered\" và \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Hiển thị ảnh bìa động</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Hiển thị ảnh bìa động của bài hát nếu tính năng Ảnh bìa động được bật, hoặc xem trước động ngắn nếu đang phát video
+
+Yêu cầu đăng nhập bằng tài khoản Discord của bạn"</string>
   <string name="morphe_discord_rpc_show_album_title">Hiển thị tên album</string>
   <string name="morphe_discord_rpc_show_album_summary">Hiển thị tên album cùng với ảnh bìa</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Hiển thị nút mở bài hát trong YouTube Music</string>
@@ -1299,7 +1303,8 @@ Lời bài hát đến từ các dịch vụ bên thứ ba không liên quan, t�
 
 Bật hiệu ứng chuyển bài sẽ thay đổi các cài đặt này cho bạn. Ứng dụng sẽ khởi động lại khi bạn thoát khỏi cài đặt."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Bật</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">Nhà cung cấp PoToken bên ngoài (PotHelper) không được sử dụng khi \'Giả lập luồng video\' đang bật</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" sẽ bị tắt</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Thiết lập hiệu ứng chuyển bài</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade cần bản vá \'Giả lập luồng video\'. Hãy vá lại ứng dụng bao gồm cả bản vá này</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

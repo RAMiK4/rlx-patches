@@ -111,7 +111,7 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
-| `extensions/shared-youtube/.../shared/patches/GmsCoreSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG-RE file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
+| `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG-RE file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
 
 Patches of other apps (Reddit) stay in the tree untouched and are left out of the bundle by

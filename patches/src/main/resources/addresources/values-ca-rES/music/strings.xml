@@ -628,6 +628,10 @@ Perquè segueixi funcionant durant la reproducció en segon pla, configura l'ús
   <string name="morphe_discord_rpc_hide_when_paused_summary">Elimina la pista del teu perfil mentre la reproducció està en pausa</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Netejar metadades</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Elimina elements superfluos com \"Official Video\", \"Remastered\" i \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Mostra l\'obra animada</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Mostra l'obra animada de la cançó si l'obra animada està activada, o una breu vista prèvia animada si es reprodueix un vídeo
+
+Cal iniciar sessió amb el vostre compte de Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Mostra el nom de l\'àlbum</string>
   <string name="morphe_discord_rpc_show_album_summary">Mostra el nom de l\'àlbum amb la portada</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Mostra un botó que obre la cançó a YouTube Music</string>
@@ -1299,7 +1303,8 @@ Les lletres provenen de serveis de tercers que no estan afiliats, patrocinats ni
 
 Activar el crossfade canvia aquests ajusts per a tu. L'aplicació es reiniciarà quan surtis dels ajusts."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Activa</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">El proveïdor extern de PoToken (PotHelper) no s\'utilitza mentre l\'opció \"Simular fluxos de vídeo\" està activada</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" s\'estarà desactivant</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Configura el crossfade</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">El crossfade requereix el patch \"Simular fluxos de vídeo\". Torneu a aplicar el patch a l\'aplicació incloent-lo</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

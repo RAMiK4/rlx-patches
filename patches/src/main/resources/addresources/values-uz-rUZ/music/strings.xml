@@ -628,6 +628,10 @@ Fondagi ijro paytida ishlashini ta'minlash uchun YouTube Music'ning batareya sar
   <string name="morphe_discord_rpc_hide_when_paused_summary">Ijro to\'xtatilganda trekni profilingizdan olib tashlash</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Metama´lumotlarni tozalash</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">\"Official Video\", \"Remastered\" va \"- Topic\" kabi ortiqcha yozuvlarni olib tashlash</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Animated artwork\'ni ko\'rsatish</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Agar Animated artwork yoqilgan bo'lsa, qo'shiqning animatsiyali muqovasini, video ijro etilayotgan bo'lsa, qisqa animatsiyali oldindan ko'rishni ko'rsatadi
+
+Discord hisobingiz bilan kirishni talab qiladi"</string>
   <string name="morphe_discord_rpc_show_album_title">Albom nomini ko\'rsatish</string>
   <string name="morphe_discord_rpc_show_album_summary">Albom nomini muqovasi bilan ko\'rsatish</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Trekni YouTube Music\'da ochadigan tugmani ko\'rsatish</string>
@@ -1299,7 +1303,8 @@ Matnlar Morphe bilan bog'liq bo'lmagan, u tomonidan homiylik qilinmagan yoki tas
 
 Silliq ulashni yoqish ushbu sozlamalarni siz uchun o'zgartiradi. Sozlamalardan chiqqaningizda ilova qayta ishga tushadi."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Yoqish</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">\"Spoof video streams\" yoqilganda tashqi PoToken provayderi (PotHelper) ishlatilmaydi</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" o\"chiriladi</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Silliq ulashni sozlash</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">Crossfade uchun \"Spoof video streams\" patchi kerak. Ilovani ushbu patch bilan qayta patchlang</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->

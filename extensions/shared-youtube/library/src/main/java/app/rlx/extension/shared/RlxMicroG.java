@@ -18,7 +18,7 @@ import org.json.JSONObject;
  * RLX: the update button of Morphe's "MicroG is outdated" dialog downloads the MicroG-RE file
  * without launcher icon for the ABI of the device ({@code microg-<version>-noicon-arm64-v8a.apk}),
  * when MicroG-RE cannot update itself, instead of the universal file with icon.
- * Hooked in {@code GmsCoreSupportPatch}; see rlx/README.md.
+ * Hooked in {@code MicroGSupportPatch}; see rlx/README.md.
  */
 @SuppressWarnings("unused")
 public final class RlxMicroG {

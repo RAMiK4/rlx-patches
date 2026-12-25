@@ -628,6 +628,10 @@ Para mantê-lo funcionando durante a reprodução em segundo plano, defina o uso
   <string name="morphe_discord_rpc_hide_when_paused_summary">Remove a faixa do seu perfil enquanto a reprodução estiver pausada</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_title">Limpar metadados</string>
   <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Remover excessos como \"Official Video\", \"Remastered\" e \"- Topic\"</string>
+  <string name="morphe_discord_rpc_animated_artwork_title">Mostrar obra de arte animada</string>
+  <string name="morphe_discord_rpc_animated_artwork_summary">"Mostra a obra de arte animada da música se a Obra de arte animada estiver ativada, ou uma prévia animada curta se um vídeo estiver em reprodução
+
+Requer login com sua conta do Discord"</string>
   <string name="morphe_discord_rpc_show_album_title">Mostrar nome do álbum</string>
   <string name="morphe_discord_rpc_show_album_summary">Mostrar o nome do álbum com a arte da capa</string>
   <string name="morphe_discord_rpc_show_buttons_summary">Exibir um botão que abre a faixa no YouTube Music</string>
@@ -1294,7 +1298,8 @@ As letras vêm de serviços de terceiros que não estão afiliados, patrocinados
 
 Ativar o crossfade altera essas configurações para você. O aplicativo reinicia quando você sai das configurações."</string>
   <string name="morphe_music_crossfade_setup_dialog_confirm">Ativar</string>
-  <string name="morphe_music_crossfade_setup_dialog_potoken">O provedor externo PoToken (PotHelper) não é utilizado enquanto \'Mascarar fluxo de vídeo\' estiver ligado</string>
+  <!-- 'Morphe MicroG stream spoofing' must use the same translation as morphe_microg_stream_spoofing_title -->
+  <string name="morphe_music_crossfade_setup_dialog_microg">\"Morphe MicroG stream spoofing\" será desativado</string>
   <string name="morphe_music_crossfade_setup_dialog_title">Configurar crossfade</string>
   <string name="morphe_music_crossfade_setup_unavailable_message">O Crossfade precisa da modificação \'Spoof video streams\'. Modifique o aplicativo novamente com ele incluído</string>
   <!-- misc.musiclinks.openMusicLinksPatch -->
