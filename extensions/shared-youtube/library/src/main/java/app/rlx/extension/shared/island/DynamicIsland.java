@@ -68,6 +68,8 @@ public final class DynamicIsland {
     /** So the island does not flash when the app opens another of its screens. */
     private static final long SHOW_DELAY_MILLISECONDS = 350;
     private static final long COLLAPSE_DELAY_MILLISECONDS = 6000;
+    /** Android connects the service after the app is started. */
+    private static final long ASK_DELAY_MILLISECONDS = 3000;
     private static final long NOT_CONTINUED = Long.MIN_VALUE / 2;
     private static final int CARD_MARGIN = Dim.dp8;
     private static final int CARD_MAX_WIDTH = Dim.dp(400);
@@ -152,6 +154,7 @@ public final class DynamicIsland {
     public static void initialize(Activity activity) {
         try {
             IslandSettings.load();
+            HANDLER.postDelayed(() -> askForService(activity), ASK_DELAY_MILLISECONDS);
             if (registered) return;
             registered = true;
             activity.getApplication().registerActivityLifecycleCallbacks(new AppVisibility());
@@ -198,6 +201,25 @@ public final class DynamicIsland {
     }
 
     // endregion
+
+    /**
+     * Without the service, the icons of the status bar are over the island and take most of the touches on it. Android
+     * also turns the service off by itself, such as when the app is force stopped. Asks once each time.
+     */
+    private static void askForService(Activity activity) {
+        try {
+            if (!IslandSettings.ENABLED.get() || !IslandService.isDeclared(activity)) return;
+            if (IslandService.isOn()) {
+                if (IslandSettings.SERVICE_ASKED.get()) IslandSettings.SERVICE_ASKED.save(false);
+            } else if (!IslandSettings.SERVICE_ASKED.get() && STARTED_ACTIVITIES.contains(activity)
+                    && !IslandService.isTurnedOn(activity)) {
+                IslandPermission.requestService(activity, () -> {
+                });
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "askForService failure", ex);
+        }
+    }
 
     /** Called when {@link IslandService} is turned on or off, so the island moves to its other window. */
     static void onWindowChanged() {
@@ -373,7 +395,7 @@ public final class DynamicIsland {
                 show(savedPlacement());
                 if (!MEDIA.playing) HANDLER.postDelayed(UPDATE, pausedLimit - paused);
             } else if (conditions.locked()) {
-                // Animations wait for the screen, so the island would be seen for a moment on the lock screen.
+                // Animations wait for the screen, so the island would be seen for a moment when it is turned on.
                 remove();
             } else {
                 hide();
@@ -383,10 +405,13 @@ public final class DynamicIsland {
         }
     }
 
+    /** If the screen is off, or locked and the island is not shown there. */
     private static boolean isScreenLocked() {
         Context context = Utils.getContext();
-        return !context.getSystemService(PowerManager.class).isInteractive()
-                || context.getSystemService(KeyguardManager.class).isKeyguardLocked();
+        if (!context.getSystemService(PowerManager.class).isInteractive()) return true;
+        // Android hides windows below the status bar on the lock screen.
+        final boolean shownOnLockScreen = IslandService.isOn() && IslandSettings.ON_LOCK_SCREEN.get();
+        return !shownOnLockScreen && context.getSystemService(KeyguardManager.class).isKeyguardLocked();
     }
 
     private static void show(Placement placement) {

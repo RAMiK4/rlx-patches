@@ -12,6 +12,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.view.accessibility.AccessibilityEvent;
 
 import androidx.annotation.Nullable;
@@ -56,6 +57,18 @@ public final class IslandService extends AccessibilityService {
             }
         }
         return declared;
+    }
+
+    /** If the user turned the service on in Android, also while Android does not run it. */
+    static boolean isTurnedOn(Context context) {
+        String services = Settings.Secure.getString(context.getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (services == null) return false;
+        ComponentName component = getComponent(context);
+        for (String service : services.split(":")) {
+            if (component.equals(ComponentName.unflattenFromString(service))) return true;
+        }
+        return false;
     }
 
     @Override

@@ -41,6 +41,11 @@ final class IslandPermission {
         return IslandService.isOn() || canDrawOverlays(context);
     }
 
+    /** If the island has the better one of the windows this app can have. */
+    static boolean isBestGranted(Context context) {
+        return IslandService.isOn() || !IslandService.isDeclared(context) && canDrawOverlays(context);
+    }
+
     static boolean canDrawOverlays(Context context) {
         return Settings.canDrawOverlays(context);
     }
@@ -73,6 +78,7 @@ final class IslandPermission {
      * @param onReturn Called when the user is back in the app.
      */
     static void requestService(Context context, Runnable onReturn) {
+        IslandSettings.SERVICE_ASKED.save(true);
         // Android has no way for apps to open the page of the service. This marks it in the list, where supported.
         String component = IslandService.getComponent(context).flattenToString();
         Bundle arguments = new Bundle();

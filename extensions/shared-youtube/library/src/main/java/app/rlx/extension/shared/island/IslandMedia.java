@@ -86,14 +86,6 @@ final class IslandMedia {
         positionUpdatedAt = SystemClock.elapsedRealtime();
     }
 
-    boolean canSkipToNext() {
-        return (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0;
-    }
-
-    boolean canSkipToPrevious() {
-        return (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0;
-    }
-
     boolean canSeek() {
         return duration > 0 && (actions & PlaybackState.ACTION_SEEK_TO) != 0;
     }

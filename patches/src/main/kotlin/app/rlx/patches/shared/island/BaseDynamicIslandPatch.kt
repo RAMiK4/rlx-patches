@@ -86,6 +86,7 @@ internal fun baseDynamicIslandPatch(
                             selectable = true,
                         ),
                         ListPreference("morphe_dynamic_island_indicator"),
+                        SwitchPreference("morphe_dynamic_island_lock_screen", summary = true),
                         SwitchPreference("morphe_dynamic_island_hide_landscape", summary = true),
                         seekBarPreference("morphe_dynamic_island_paused_seconds", selectable = true),
                     ),

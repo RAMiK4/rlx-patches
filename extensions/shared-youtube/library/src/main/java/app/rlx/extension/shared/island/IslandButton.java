@@ -67,12 +67,6 @@ final class IslandButton extends View {
     }
 
     @Override
-    public void setEnabled(boolean enabled) {
-        super.setEnabled(enabled);
-        setAlpha(enabled ? 1 : 0.35f);
-    }
-
-    @Override
     protected void onDraw(Canvas canvas) {
         if (picture != null) {
             final int left = Math.round((getWidth() - iconSize) / 2), top = Math.round((getHeight() - iconSize) / 2);

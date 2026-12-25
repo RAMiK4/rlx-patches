@@ -27,7 +27,7 @@ final class IslandState {
             long pausedMilliseconds,
             long pausedLimitMilliseconds,
             boolean dismissed,
-            /* If the screen is off or locked, where the system shows its own controls. */
+            /* If the screen is off, or locked and the island is not shown there. */
             boolean locked,
             boolean landscape,
             boolean hideInLandscape
@@ -36,7 +36,7 @@ final class IslandState {
             return isWaiting() && !locked && !(landscape && hideInLandscape);
         }
 
-        /** If the island is shown as soon as the screen is unlocked and in portrait. */
+        /** If the island is shown as soon as the screen is on, unlocked and in portrait. */
         boolean isWaiting() {
             return enabled && windowAllowed && !appVisible && hasMedia && !dismissed
                     && (playing || pausedMilliseconds < pausedLimitMilliseconds);

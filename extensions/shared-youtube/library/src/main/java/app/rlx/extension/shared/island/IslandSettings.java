@@ -9,6 +9,7 @@ package app.rlx.extension.shared.island;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
+import static app.morphe.extension.shared.settings.Setting.ImportExport;
 import static app.morphe.extension.shared.settings.Setting.parent;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -56,12 +57,20 @@ public final class IslandSettings {
     public static final IntegerSetting TAP_AREA =
             new IntegerSetting("morphe_dynamic_island_tap_area", 12, parent(ENABLED));
 
+    /** Only above the status bar, as Android has no other window above the lock screen for an app. */
+    public static final BooleanSetting ON_LOCK_SCREEN =
+            new BooleanSetting("morphe_dynamic_island_lock_screen", TRUE, parent(ENABLED));
+
     public static final BooleanSetting HIDE_IN_LANDSCAPE =
             new BooleanSetting("morphe_dynamic_island_hide_landscape", TRUE, parent(ENABLED));
 
     /** Seconds the island stays after playback is paused. */
     public static final IntegerSetting PAUSED_SECONDS =
             new IntegerSetting("morphe_dynamic_island_paused_seconds", 30, parent(ENABLED));
+
+    /** If the user was asked for the accessibility service since it was last turned on. */
+    static final BooleanSetting SERVICE_ASKED =
+            new BooleanSetting("morphe_dynamic_island_service_asked", FALSE, false, ImportExport.EXCLUDE);
 
     static {
         SeekBarPreference.register(new SeekBarConfig(WIDTH, 100, 340, 2, " dp"));

@@ -31,8 +31,9 @@ public class IslandServicePreference extends Preference {
     @Override
     public CharSequence getSummary() {
         if (!IslandService.isDeclared(getContext())) return str("morphe_dynamic_island_service_summary_missing");
-        return str(IslandService.isOn()
-                ? "morphe_dynamic_island_service_summary_on"
+        if (IslandService.isOn()) return str("morphe_dynamic_island_service_summary_on");
+        return str(IslandService.isTurnedOn(getContext())
+                ? "morphe_dynamic_island_service_summary_stopped"
                 : "morphe_dynamic_island_service_summary_off");
     }
 

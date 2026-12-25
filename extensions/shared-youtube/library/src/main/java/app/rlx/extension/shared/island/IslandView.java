@@ -131,9 +131,7 @@ final class IslandView extends ViewGroup {
     private final TextView elapsedView;
     private final TextView durationView;
     private final SeekBar seekBar;
-    private final IslandButton previousButton;
     private final IslandButton playButton;
-    private final IslandButton nextButton;
     private final IslandButton appButton;
     /** The button of the app, or to close the island if it has none. */
     private final IslandButton lastButton;
@@ -214,11 +212,13 @@ final class IslandView extends ViewGroup {
 
         LinearLayout buttons = createRow();
         buttons.setGravity(Gravity.CENTER);
-        previousButton = new IslandButton(context, IslandButton.Icon.PREVIOUS,
+        // Always enabled: YouTube often does not announce these actions, but carries them out. Without a previous video
+        // it starts the current one again.
+        IslandButton previousButton = new IslandButton(context, IslandButton.Icon.PREVIOUS,
                 str("morphe_dynamic_island_previous"), Dim.dp20, listener::onPrevious);
         playButton = new IslandButton(context, IslandButton.Icon.PLAY,
                 str("morphe_dynamic_island_play"), Dim.dp20, listener::onPlayPause);
-        nextButton = new IslandButton(context, IslandButton.Icon.NEXT,
+        IslandButton nextButton = new IslandButton(context, IslandButton.Icon.NEXT,
                 str("morphe_dynamic_island_next"), Dim.dp20, listener::onNext);
         appButton = new IslandButton(context, IslandButton.Icon.CLOSE,
                 str("morphe_dynamic_island_open"), Dim.dp24, listener::onOpenApp);
@@ -308,8 +308,6 @@ final class IslandView extends ViewGroup {
     void updatePlayback() {
         playButton.setIcon(media.playing ? IslandButton.Icon.PAUSE : IslandButton.Icon.PLAY,
                 str(media.playing ? "morphe_dynamic_island_pause" : "morphe_dynamic_island_play"));
-        previousButton.setEnabled(media.canSkipToPrevious());
-        nextButton.setEnabled(media.canSkipToNext());
         seekBar.setEnabled(media.canSeek());
 
         final int timeVisibility = media.duration > 0 ? VISIBLE : INVISIBLE;
