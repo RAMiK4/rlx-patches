@@ -38,6 +38,7 @@ import app.morphe.extension.shared.innertube.page.MusicPage.MenuIcon;
 import app.morphe.extension.shared.innertube.page.MusicPage.MenuItem;
 import app.morphe.extension.shared.innertube.page.MusicPage.MenuItemRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MenuRenderer;
+import app.morphe.extension.shared.innertube.page.MusicPage.MenuStyle;
 import app.morphe.extension.shared.innertube.page.MusicPage.MessageRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MusicHeaderRenderer;
 import app.morphe.extension.shared.innertube.page.MusicPage.MusicShelfRenderer;
@@ -87,6 +88,7 @@ final class SubscriptionsPage {
      * The app loads the page again if it is opened after this time.
      */
     private static final int MAX_AGE_SECONDS = 5 * 60;
+    private static final int INCOMPLETE_MAX_AGE_SECONDS = 1;
 
     private static final int PIVOT_HEADER_STYLE = 2;
     private static final int SHARE_PANEL_TYPE_UNIFIED = 1;
@@ -115,7 +117,9 @@ final class SubscriptionsPage {
 
         String title = str(SubscriptionsFeedPatch.TITLE_STRING_NAME);
         return Page.newBuilder()
-                .setResponseContext(ResponseContext.newBuilder().setMaxAgeSeconds(MAX_AGE_SECONDS))
+                .setResponseContext(ResponseContext.newBuilder().setMaxAgeSeconds(feed.complete()
+                        ? MAX_AGE_SECONDS
+                        : INCOMPLETE_MAX_AGE_SECONDS))
                 .setHeader(PageHeader.newBuilder().setMusicHeaderRenderer(MusicHeaderRenderer.newBuilder()
                         .setTitle(text(title))
                         .setContent(HeaderContent.newBuilder().setPivotHeaderRenderer(PivotHeaderRenderer.newBuilder()
@@ -176,6 +180,7 @@ final class SubscriptionsPage {
         FeedItem item = entry.item();
         TwoColumnItemRenderer.Builder row = TwoColumnItemRenderer.newBuilder()
                 .setTitle(text(item.title()))
+                .setMenuStyle(MenuStyle.MENU_STYLE_BUTTON)
                 .setThumbnailSize(ThumbnailSize.THUMBNAIL_SIZE_EXTRA_LARGE);
 
         // Such as "3 hours ago", and the date if it is more than a week ago.

@@ -47,8 +47,9 @@ final class FeedRequests {
      * @param channelId Channel with the videos of the artist. This is not the channel the artist page is
      *                  opened with if YouTube created that one.
      * @param releases  The newest albums and the newest singles first.
+     * @param complete  False if the server left out some of the page, such as the releases.
      */
-    record ArtistPage(String name, String channelId, List<Release> releases) {
+    record ArtistPage(String name, String channelId, List<Release> releases, boolean complete) {
     }
 
     /**
@@ -63,11 +64,12 @@ final class FeedRequests {
             + "header(musicImmersiveHeaderRenderer(title.runs.text,subscriptionButton.subscribeButtonRenderer.channelId),"
             + "musicVisualHeaderRenderer.title.runs.text),"
             + "contents.singleColumnBrowseResultsRenderer.tabs.tabRenderer.content.sectionListRenderer.contents"
-            + ".musicCarouselShelfRenderer.contents.musicTwoRowItemRenderer(title.runs.text,subtitle.runs.text,"
+            + "(musicShelfRenderer.title.runs.text,"
+            + "musicCarouselShelfRenderer.contents.musicTwoRowItemRenderer(title.runs.text,subtitle.runs.text,"
             + "thumbnailRenderer.musicThumbnailRenderer.thumbnail.thumbnails.url,"
             + "navigationEndpoint.browseEndpoint.browseId,"
             + "thumbnailOverlay.musicItemThumbnailOverlayRenderer.content.musicPlayButtonRenderer"
-            + ".playNavigationEndpoint.watchPlaylistEndpoint.playlistId)";
+            + ".playNavigationEndpoint.watchPlaylistEndpoint.playlistId))";
 
     private static final String CHANNEL_ID_PREFIX = "UC";
 
@@ -80,11 +82,6 @@ final class FeedRequests {
 
     private static final int CONNECT_TIMEOUT_MILLISECONDS = 5_000;
     private static final int READ_TIMEOUT_MILLISECONDS = 8_000;
-
-    /**
-     * The server often leaves out the releases of an artist, and sends them if the page is requested again.
-     */
-    private static final int MAX_ARTIST_PAGE_ATTEMPTS = 4;
 
     /**
      * Songs are uploaded up to some days after their release date. Songs uploaded later are older songs,
@@ -104,28 +101,14 @@ final class FeedRequests {
 
     /**
      * @param channelId Id the artist page is opened with.
-     * @return The artist, without releases if the server did not send any.
      */
     static ArtistPage fetchArtistPage(String channelId) throws Exception {
-        for (int attempt = 1; ; attempt++) {
-            JSONObject response = WebRequests.requestWebRemix(ARTIST_URL,
-                    new JSONObject().put("browseId", channelId));
-            ArtistPage page = parseArtistPage(response, channelId);
-            // Other channels have no releases.
-            final boolean isArtist = getArtistHeader(response) != null;
-            if (!page.releases.isEmpty() || !isArtist || attempt >= MAX_ARTIST_PAGE_ATTEMPTS) {
-                return page;
-            }
-        }
-    }
-
-    @Nullable
-    private static JSONObject getArtistHeader(JSONObject response) {
-        return JsonUtils.findObject(response, "header", "musicImmersiveHeaderRenderer");
+        JSONObject response = WebRequests.requestWebRemix(ARTIST_URL, new JSONObject().put("browseId", channelId));
+        return parseArtistPage(response, channelId);
     }
 
     static ArtistPage parseArtistPage(JSONObject response, String channelId) throws JSONException {
-        JSONObject artistHeader = getArtistHeader(response);
+        JSONObject artistHeader = JsonUtils.findObject(response, "header", "musicImmersiveHeaderRenderer");
         JSONObject header = artistHeader != null
                 ? artistHeader
                 : JsonUtils.findObject(response, "header", "musicVisualHeaderRenderer");
@@ -136,18 +119,25 @@ final class FeedRequests {
         List<JSONObject> shelves = new ArrayList<>();
         WebRequests.collectRenderers(response, "musicCarouselShelfRenderer", shelves);
         List<List<Release>> shelfReleases = new ArrayList<>();
+        boolean hasSimilarArtists = false;
         for (JSONObject shelf : shelves) {
             List<JSONObject> items = new ArrayList<>();
             WebRequests.collectRenderers(shelf, "musicTwoRowItemRenderer", items);
+            hasSimilarArtists |= items.stream().anyMatch(item -> getBrowseId(item).startsWith(CHANNEL_ID_PREFIX));
             shelfReleases.add(items.stream()
                     .map(FeedRequests::parseRelease)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList()));
         }
-        List<Release> releases = interleave(shelfReleases);
 
-        return new ArtistPage(joinRuns(header, "title"),
-                videosChannelId == null ? channelId : videosChannelId, releases);
+        // The server often leaves out the songs, releases and similar artists, always all of them.
+        // Other channels have none of them.
+        List<JSONObject> songs = new ArrayList<>();
+        WebRequests.collectRenderers(response, "musicShelfRenderer", songs);
+        final boolean complete = artistHeader == null || !songs.isEmpty() || hasSimilarArtists;
+
+        return new ArtistPage(joinRuns(header, "title"), videosChannelId == null ? channelId : videosChannelId,
+                interleave(shelfReleases), complete);
     }
 
     /**
@@ -169,7 +159,7 @@ final class FeedRequests {
      */
     @Nullable
     private static Release parseRelease(JSONObject item) {
-        String browseId = JsonUtils.findString(item, "navigationEndpoint", "browseEndpoint", "browseId");
+        String browseId = getBrowseId(item);
         String playlistId = JsonUtils.findString(item, "thumbnailOverlay", "musicItemThumbnailOverlayRenderer",
                 "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchPlaylistEndpoint", "playlistId");
         JSONArray thumbnails = JsonUtils.findArray(item, "thumbnailRenderer", "musicThumbnailRenderer",
@@ -177,7 +167,7 @@ final class FeedRequests {
         // The last thumbnail is the largest one.
         JSONObject thumbnail = JsonUtils.findObject(thumbnails, thumbnails == null ? 0 : thumbnails.length() - 1);
         String title = joinRuns(item, "title");
-        if (browseId == null || !browseId.startsWith(RELEASE_BROWSE_ID_PREFIX) || playlistId == null
+        if (!browseId.startsWith(RELEASE_BROWSE_ID_PREFIX) || playlistId == null
                 || thumbnail == null || title.isEmpty()) {
             return null;
         }
@@ -190,6 +180,11 @@ final class FeedRequests {
         Matcher year = YEAR.matcher(subtitle);
         return new Release(playlistId, browseId, title, type, year.find() ? Integer.parseInt(year.group()) : 0,
                 thumbnail.optString("url"), 0);
+    }
+
+    private static String getBrowseId(JSONObject item) {
+        String browseId = JsonUtils.findString(item, "navigationEndpoint", "browseEndpoint", "browseId");
+        return browseId == null ? "" : browseId;
     }
 
     private static String joinRuns(@Nullable JSONObject json, String name) {

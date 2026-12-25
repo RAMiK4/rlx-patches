@@ -110,7 +110,15 @@ message TwoColumnItemRenderer {
     Text subtitle = 4;
     Command onTap = 5;
     ItemMenu menu = 9;
+    MenuStyle menuStyle = 13;
     ThumbnailSize thumbnailSize = 23;
+}
+
+// The menu always opens with a long press on the row.
+enum MenuStyle {
+    MENU_STYLE_DEFAULT = 0;
+    MENU_STYLE_TOP_LEVEL_BUTTONS = 1;
+    MENU_STYLE_BUTTON = 2;
 }
 
 enum ThumbnailSize {

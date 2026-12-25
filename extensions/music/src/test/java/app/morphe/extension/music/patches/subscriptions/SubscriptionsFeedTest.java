@@ -8,6 +8,7 @@
 package app.morphe.extension.music.patches.subscriptions;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.google.protobuf.CodedOutputStream;
@@ -20,7 +21,10 @@ import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Release;
@@ -118,13 +122,25 @@ public class SubscriptionsFeedTest {
                 new Release("OLAK5uy_old", "MPREb_old", "Old album", Release.Type.ALBUM, 2016, "large", 0),
                 new Release("OLAK5uy_ep", "MPREb_ep", "Songs", Release.Type.EP, 2025, "large", 0)
         ), page.releases());
+        // With a similar artist.
+        assertTrue(page.complete());
     }
 
     @Test
     public void channelWithoutArtistPageUsesItsOwnVideos() throws Exception {
         ArtistPage page = FeedRequests.parseArtistPage(new JSONObject(
                 "{\"header\":{\"musicVisualHeaderRenderer\":{\"title\":{\"runs\":[{\"text\":\"Channel\"}]}}}}"), "UCpage");
-        assertEquals(new ArtistPage("Channel", "UCpage", List.of()), page);
+        assertEquals(new ArtistPage("Channel", "UCpage", List.of(), true), page);
+    }
+
+    @Test
+    public void artistPageWithoutSongsIsIncomplete() throws Exception {
+        String header = "{\"header\":{\"musicImmersiveHeaderRenderer\":{}},\"contents\":[%s]}";
+        String videos = "{\"musicCarouselShelfRenderer\":{\"contents\":[{\"musicTwoRowItemRenderer\":{}}]}}";
+        String songs = "{\"musicShelfRenderer\":{\"title\":{\"runs\":[{\"text\":\"Top songs\"}]}}}";
+        assertFalse(FeedRequests.parseArtistPage(new JSONObject(header.formatted(videos)), "UCpage").complete());
+        assertTrue(FeedRequests.parseArtistPage(new JSONObject(header.formatted(songs + "," + videos)), "UCpage")
+                .complete());
     }
 
     @Test
@@ -184,9 +200,9 @@ public class SubscriptionsFeedTest {
         artist.setArtistPage(page, 2026, 0);
         assertTrue(artist.getItems().isEmpty());
 
-        artist.setReleaseTime(page.releases().get(0), 2_000);
-        artist.setReleaseTime(page.releases().get(1), 3_000);
-        artist.setArtistPage(new ArtistPage("Artist", "UCvideos", List.of()), 2026, 0);
+        artist.setReleaseTime(release(page, "Album"), 2_000);
+        artist.setReleaseTime(release(page, "Song"), 3_000);
+        artist.setArtistPage(new ArtistPage("Artist", "UCvideos", List.of(), false), 2026, 0);
         assertEquals(List.of("Song", "Album"), titles(artist));
 
         // The time is not requested again.
@@ -195,11 +211,32 @@ public class SubscriptionsFeedTest {
     }
 
     @Test
+    public void onlyReleasesInTheTimeOfTheFeedAreRequested() throws Exception {
+        SubscribedArtist artist = new SubscribedArtist("UCpage");
+        List<Release> releases = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            releases.add(new Release("album" + i, "", "Album " + i, Release.Type.ALBUM, 2026, "", 0));
+            releases.add(new Release("single" + i, "", "Single " + i, Release.Type.SINGLE, 2026, "", 0));
+        }
+        artist.setArtistPage(new ArtistPage("Artist", "UCvideos", releases, true), 2026, 0);
+
+        Set<String> requested = new HashSet<>();
+        assertEquals(List.of(releases.get(0), releases.get(1)), artist.getReleasesWithoutTime(0, 1, requested));
+        // The time was not found.
+        assertEquals(List.of(releases.get(2), releases.get(3)), artist.getReleasesWithoutTime(0, 1, requested));
+
+        artist.setReleaseTime(releases.get(0), 1_000);
+        artist.setReleaseTime(releases.get(1), 3_000);
+        assertEquals(List.of(releases.get(3), releases.get(5)),
+                artist.getReleasesWithoutTime(2_000, 4, new HashSet<>()));
+    }
+
+    @Test
     public void artistIsSavedAndRead() throws Exception {
         SubscribedArtist artist = artist("UCpage", new Video("a", "Video", 1_000));
         ArtistPage page = FeedRequests.parseArtistPage(new JSONObject(ARTIST_PAGE), "UCpage");
         artist.setArtistPage(page, 2026, 5_000);
-        artist.setReleaseTime(page.releases().get(1), 3_000);
+        artist.setReleaseTime(release(page, "Song"), 3_000);
 
         SubscribedArtist read = SubscribedArtist.fromJson(new JSONObject(artist.toJson().toString()));
         assertEquals("Artist", read.getName());
@@ -215,6 +252,10 @@ public class SubscriptionsFeedTest {
                 message(browseEndpoint, message(3, "params".getBytes()), message(2, "UCsecond".getBytes())))));
         assertEquals(List.of("UCfirst", "UCsecond"), SubscriptionsList.findStrings(page, browseEndpoint, 2));
         assertEquals(List.of(), SubscriptionsList.findStrings(page, 52047593, 1));
+    }
+
+    private static Release release(ArtistPage page, String title) {
+        return page.releases().stream().filter(release -> release.title().equals(title)).findFirst().orElseThrow();
     }
 
     private static SubscribedArtist artist(String id, Video... videos) throws Exception {

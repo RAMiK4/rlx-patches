@@ -7,8 +7,6 @@
 
 package app.morphe.extension.music.patches.subscriptions;
 
-import static app.morphe.extension.shared.StringRef.str;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -17,8 +15,10 @@ import com.google.protobuf.MessageLite;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeed.Feed;
+import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 
@@ -62,6 +62,11 @@ public final class SubscriptionsFeedPatch {
      */
     public static final String TITLE_STRING_NAME = "morphe_change_start_page_entry_subscriptions";
 
+    /**
+     * If the feed was prepared after the start of the app, which the first page of the app does.
+     */
+    private static final AtomicBoolean prepared = new AtomicBoolean();
+
     private SubscriptionsFeedPatch() {
     }
 
@@ -72,16 +77,18 @@ public final class SubscriptionsFeedPatch {
      */
     @Nullable
     public static ListenableFuture<ClientResponse> getPage(BrowseClient client, @Nullable String browseId) {
-        if (!BROWSE_ID.equals(browseId)) return null;
+        if (!BROWSE_ID.equals(browseId)) {
+            if (Settings.SHOW_NAVIGATION_BAR_SUBSCRIPTIONS_BUTTON.get() && !prepared.getAndSet(true)) {
+                SubscriptionsFeed.prepare(client);
+            }
+            return null;
+        }
 
         PageFuture future = new PageFuture();
         Utils.runOnBackgroundThread(() -> {
             try {
                 Feed feed = SubscriptionsFeed.load(client);
                 future.complete(createResponse(SubscriptionsPage.create(feed).toByteArray()));
-                if (!feed.complete()) {
-                    Utils.showToastLong(str("morphe_music_subscriptions_loading"));
-                }
             } catch (Exception ex) {
                 Logger.printInfo(() -> "Could not load the subscriptions page", ex);
                 // The app shows that the page could not be loaded, with a button to try again.

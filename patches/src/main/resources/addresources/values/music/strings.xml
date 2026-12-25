@@ -750,7 +750,8 @@ The database is licensed under the ODC Open Database License (ODbL). Entries fro
 
     <!-- layout.subscriptions.subscriptionsFeedPatch -->
     <string name="morphe_music_subscriptions_empty">New videos, albums and singles of the artists and channels you subscribe to appear here</string>
-    <string name="morphe_music_subscriptions_loading">Some of your subscriptions are still loading. Pull down in a moment to show them</string>
+    <string name="morphe_music_subscriptions_loading">Loading the rest of your subscriptions</string>
+    <string name="morphe_music_subscriptions_loaded">All subscriptions are loaded. Pull down to show them</string>
     <!-- 'Go to artist' should be translated using the same localized wording YouTube Music displays for the menu item. -->
     <string name="morphe_music_subscriptions_go_to_artist">Go to artist</string>
 

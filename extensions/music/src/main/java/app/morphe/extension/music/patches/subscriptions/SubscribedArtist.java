@@ -15,10 +15,10 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import app.morphe.extension.music.patches.subscriptions.FeedItem.Release;
@@ -35,9 +35,9 @@ final class SubscribedArtist {
     private static final long VIDEOS_LIFETIME_MILLISECONDS = 5 * 60 * 1000L;
     private static final long RELEASES_LIFETIME_MILLISECONDS = 3 * 60 * 60 * 1000L;
     /**
-     * If the server did not send any release, which can also be an incomplete page.
+     * If the server left out the releases each time.
      */
-    private static final long NO_RELEASES_LIFETIME_MILLISECONDS = 30 * 60 * 1000L;
+    private static final long INCOMPLETE_RELEASES_LIFETIME_MILLISECONDS = 30 * 60 * 1000L;
 
     /**
      * Older releases are left out, as the time of each release needs a request.
@@ -59,21 +59,15 @@ final class SubscribedArtist {
     private String channelId = "";
     @GuardedBy("this")
     private List<Video> videos = Collections.emptyList();
+    /**
+     * The newest albums and the newest singles first.
+     */
     @GuardedBy("this")
     private List<Release> releases = Collections.emptyList();
     @GuardedBy("this")
     private long videosExpireTime;
     @GuardedBy("this")
     private long releasesExpireTime;
-
-    /**
-     * Only one update runs at a time. Not the lock of the fields, which are read during the requests.
-     */
-    private final Object updateLock = new Object();
-
-    private interface Request {
-        void run() throws Exception;
-    }
 
     SubscribedArtist(String id) {
         this.id = id;
@@ -95,44 +89,73 @@ final class SubscribedArtist {
     }
 
     /**
-     * Fetches the videos and releases if they are out of date. If a request fails the last result is kept,
+     * Fetches the releases and the videos if they are out of date. If a request fails the last result is kept,
      * and the next update tries it again.
+     *
+     * @param lastAttempt If the releases are not requested again now if the server leaves them out.
+     * @return True if the server left out the releases, and sends them if this is called again.
      */
-    void update(int currentYear) {
-        synchronized (updateLock) {
-            final long now = System.currentTimeMillis();
-            // First, as the page has the channel of the videos.
-            if (isExpired(getReleasesExpireTime(), RELEASES_LIFETIME_MILLISECONDS, now)) {
-                request(() -> setArtistPage(FeedRequests.fetchArtistPage(id), currentYear, now));
-            }
-            if (isExpired(getVideosExpireTime(), VIDEOS_LIFETIME_MILLISECONDS, now)) {
-                String channel = getChannelId();
-                if (!channel.isEmpty()) {
-                    request(() -> setVideos(FeedRequests.fetchVideos(channel), now));
-                }
+    boolean update(int currentYear, boolean lastAttempt) {
+        final long now = System.currentTimeMillis();
+        boolean incomplete = false;
+        // First, as the page has the channel of the videos.
+        if (isExpired(getReleasesExpireTime(), RELEASES_LIFETIME_MILLISECONDS, now)) {
+            try {
+                ArtistPage page = FeedRequests.fetchArtistPage(id);
+                incomplete = !page.complete() && !lastAttempt;
+                setArtistPage(page, currentYear, incomplete ? now : now + (page.complete()
+                        ? RELEASES_LIFETIME_MILLISECONDS
+                        : INCOMPLETE_RELEASES_LIFETIME_MILLISECONDS));
+            } catch (Exception ex) {
+                logFailure(ex);
             }
         }
+        String channel = getChannelId();
+        if (!channel.isEmpty() && isExpired(getVideosExpireTime(), VIDEOS_LIFETIME_MILLISECONDS, now)) {
+            try {
+                setVideos(FeedRequests.fetchVideos(channel), now + VIDEOS_LIFETIME_MILLISECONDS);
+            } catch (Exception ex) {
+                logFailure(ex);
+            }
+        }
+        return incomplete;
     }
 
     /**
-     * @return A request for each release without a time, the newest releases first.
+     * Each release needs a request, which is why only releases that can be in the feed are requested.
+     *
+     * @param oldestTime Time of the oldest item in the feed.
+     * @param count      Number of the albums, and of the other releases.
+     * @param requested  Ids of all releases requested by this update, also if their time was not found.
+     * @return The newest releases without a time, up to the first one that is older than the feed.
      */
-    synchronized List<Runnable> getReleaseTimeRequests() {
-        List<Runnable> requests = new ArrayList<>();
-        for (Release release : releases) {
-            if (release.time() == 0) {
-                requests.add(() -> request(() -> setReleaseTime(release, FeedRequests.fetchReleaseTime(release))));
+    synchronized List<Release> getReleasesWithoutTime(long oldestTime, int count, Set<String> requested) {
+        List<Release> newestReleases = new ArrayList<>();
+        for (boolean albums : new boolean[]{true, false}) {
+            int remaining = count;
+            for (Release release : releases) {
+                if ((release.type() == Release.Type.ALBUM) != albums) continue;
+                if (release.time() != 0) {
+                    if (release.time() < oldestTime) break;
+                } else if (requested.add(release.id())) {
+                    newestReleases.add(release);
+                    if (--remaining == 0) break;
+                }
             }
         }
-        return requests;
+        return newestReleases;
     }
 
-    private void request(Request request) {
+    void updateReleaseTime(Release release) {
         try {
-            request.run();
+            setReleaseTime(release, FeedRequests.fetchReleaseTime(release));
         } catch (Exception ex) {
-            RequestErrors.log("Subscribed artist " + id, ex);
+            logFailure(ex);
         }
+    }
+
+    private void logFailure(Exception ex) {
+        RequestErrors.log("Subscribed artist " + id, ex);
     }
 
     private static boolean isExpired(long expireTime, long lifetime, long now) {
@@ -153,35 +176,31 @@ final class SubscribedArtist {
     }
 
     /**
-     * Adds the releases of the page to the known ones, as the server can leave out releases.
+     * @param page Its releases are added to the known ones, as the server can leave out releases.
      */
-    synchronized void setArtistPage(ArtistPage page, int currentYear, long now) {
+    synchronized void setArtistPage(ArtistPage page, int currentYear, long expireTime) {
         if (!page.name().isEmpty()) name = page.name();
         channelId = page.channelId();
+        releasesExpireTime = expireTime;
 
-        Map<String, Release> known = releases.stream()
-                .collect(Collectors.toMap(Release::id, Function.identity(), (first, second) -> first));
+        Map<String, Release> known = new LinkedHashMap<>();
+        for (Release release : releases) known.put(release.id(), release);
         List<Release> newReleases = new ArrayList<>();
         for (Release release : page.releases()) {
             if (release.year() != 0 && release.year() < currentYear - MAX_RELEASE_AGE_YEARS) continue;
             Release knownRelease = known.remove(release.id());
             newReleases.add(knownRelease == null ? release : release.withTime(knownRelease.time()));
         }
+        // The other ones are older, as the page has the newest releases.
         newReleases.addAll(known.values());
-        // Releases without a time are new, and stay in the order of the page.
-        newReleases.sort(Comparator.comparingLong((Release release) ->
-                release.time() == 0 ? Long.MAX_VALUE : release.time()).reversed());
         releases = newReleases.size() > MAX_RELEASES
                 ? new ArrayList<>(newReleases.subList(0, MAX_RELEASES))
                 : newReleases;
-        releasesExpireTime = now + (page.releases().isEmpty()
-                ? NO_RELEASES_LIFETIME_MILLISECONDS
-                : RELEASES_LIFETIME_MILLISECONDS);
     }
 
-    synchronized void setVideos(List<Video> newVideos, long now) {
+    synchronized void setVideos(List<Video> newVideos, long expireTime) {
         videos = newVideos;
-        videosExpireTime = now + VIDEOS_LIFETIME_MILLISECONDS;
+        videosExpireTime = expireTime;
     }
 
     synchronized void setReleaseTime(Release release, long time) {
