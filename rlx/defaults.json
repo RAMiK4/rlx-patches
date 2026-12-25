@@ -192,7 +192,8 @@
     "settings_search_history": false,
     "splash_screen_style": "morphe_color",
     "theme_color_dark": "custom",
-    "theme_color_dark_custom": "#0F0F0F"
+    "theme_color_dark_custom": "#0F0F0F",
+    "theme_color_dark_foreground": "#F0F0F0"
   },
   "replaced": {
     "youtube": {
