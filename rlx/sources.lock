@@ -36,17 +36,17 @@
         "instagram",
         "x"
       ],
-      "ref": "v3.13.0-dev.4",
+      "ref": "v3.13.0",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "eb0b8584b05eb69094cc7e79169834667565676f",
-      "version": "3.13.0-dev.4",
+      "commit": "6cde4acca8dea302d0ec2ac4d1a7ed7f2230e421",
+      "version": "3.13.0",
       "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "925c30bdc1a1290382a1a71bbb5e64a3ca66695b",
-      "importedAt": "2026-12-22",
+      "imported": "d0a1bf1c9ccf756e2ccee4862594b532089ca0c8",
+      "importedAt": "2026-12-25",
       "testedWith": {
         "morphePatcher": "2.9.0",
-        "morphePatchesLibrary": "2.5.0-dev.3",
+        "morphePatchesLibrary": "2.5.0-dev.4",
         "note": "Piko builds with Morphe Patcher 2.9.1 and the Morphe patches library 2.3.3: RLX builds it with these versions and patches Instagram and X with them (Apps check). Its extensions use the Morphe extensions library 2.5.0-dev.2 (rlx/settings.gradle.kts)."
       }
     },
@@ -55,13 +55,13 @@
       "license": "GPL-3.0",
       "kind": "data",
       "usedBy": "piko",
-      "ref": "v3.13.0-dev.4",
-      "commit": "eb0b8584b05eb69094cc7e79169834667565676f",
-      "version": "3.13.0-dev.4",
+      "ref": "v3.13.0",
+      "commit": "6cde4acca8dea302d0ec2ac4d1a7ed7f2230e421",
+      "version": "3.13.0",
       "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "7faab9b0f9514136776f0d5cf23d7f57e69c8d08",
-      "importedAt": "2026-12-22"
+      "imported": "2f9bc96d41a451204fbf96c28427923acd99945d",
+      "importedAt": "2026-12-25"
     }
   }
 }
