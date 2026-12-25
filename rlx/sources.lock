@@ -55,13 +55,13 @@
       "license": "GPL-3.0",
       "kind": "data",
       "usedBy": "piko",
-      "ref": "v3.13.0-dev.4",
-      "commit": "eb0b8584b05eb69094cc7e79169834667565676f",
-      "version": "3.13.0-dev.4",
+      "ref": "v3.13.0",
+      "commit": "6cde4acca8dea302d0ec2ac4d1a7ed7f2230e421",
+      "version": "3.13.0",
       "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "7faab9b0f9514136776f0d5cf23d7f57e69c8d08",
-      "importedAt": "2026-12-22"
+      "imported": "2f9bc96d41a451204fbf96c28427923acd99945d",
+      "importedAt": "2026-12-25"
     }
   }
 }
