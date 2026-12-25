@@ -330,6 +330,13 @@ lavinhoque33. Maintained here as RLX code.
   - Not taken: the fix for long seeks in videos over 2 GiB, which is for lavinhoque33's playback in YouTube's watch
     player; RLX plays in its own player, which seeks in 64-bit milliseconds.
 
+### Previous and Next with the client side queue
+
+RLX uses Morphe's client side queue by default (`queue_type` in `rlx/defaults.json`). Since Morphe 2.7.0 it takes over
+*Previous* and *Next* of the player and of the notification also while the queue is empty, and they do nothing then.
+`UnusedLocalQueue` leaves them to YouTube until a video waits in the queue or plays from it. Small hooks in Morphe's
+`LocalQueuePatch` and `NativePlaylistQueuePatch`, marked with `RLX:`.
+
 ### Quick download menu
 
 The quick download menu with qualities and file sizes of YT Morphe 2.2.0 (`addons/morphe/quick-download-quality-menu.patch`

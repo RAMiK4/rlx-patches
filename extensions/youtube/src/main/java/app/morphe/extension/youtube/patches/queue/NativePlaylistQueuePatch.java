@@ -60,6 +60,7 @@ import app.morphe.extension.youtube.patches.utils.requests.ChannelIdRequest;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
+import app.rlx.extension.youtube.queue.UnusedLocalQueue;
 
 @SuppressWarnings("unused")
 public final class NativePlaylistQueuePatch {
@@ -2090,6 +2091,8 @@ public final class NativePlaylistQueuePatch {
     public static int notificationNavigationAvailability(NotificationControls controls) {
         try {
             if (LocalQueuePatch.isEnabled()) {
+                // RLX: an unused queue leaves the buttons to YouTube.
+                if (UnusedLocalQueue.leavesToYouTube(true)) return -1;
                 return (LocalQueuePatch.canNavigate(false) ? 1 : 0)
                         | (LocalQueuePatch.canNavigate(true) ? 2 : 0);
             }
@@ -2117,7 +2120,9 @@ public final class NativePlaylistQueuePatch {
             if (LocalQueuePatch.isEnabled()) {
                 // Keep both controls in the player even when the Local Queue has no
                 // adjacent video. Presses are consumed by onPlayerControlPressed().
-                return (ShortsPlayerState.isOpen() || PlayerType.getCurrent() == PlayerType.INLINE_MINIMAL)
+                return (ShortsPlayerState.isOpen() || PlayerType.getCurrent() == PlayerType.INLINE_MINIMAL
+                        // RLX: an unused queue leaves the buttons to YouTube.
+                        || UnusedLocalQueue.leavesToYouTube(next))
                         ? original : true;
             }
 
