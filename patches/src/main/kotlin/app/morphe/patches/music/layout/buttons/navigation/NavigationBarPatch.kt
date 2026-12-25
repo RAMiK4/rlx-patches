@@ -370,8 +370,8 @@ val navigationBarPatch = patch(
             }
         }
 
-        // Back opens the Home tab before it closes the app. The first page of a tab has no page to go back to,
-        // so the back callback of the app is enabled for it, and opens the Home tab.
+        // Back opens the Home tab, and closes the app from there if it is used again. The first page of a tab
+        // has no page to go back to, so the back callback of the app is enabled for it.
         val isFirstPageMethod = UpdateBackCallbackFingerprint.instructionMatches.first().methodReference
 
         UpdateBackCallbackFingerprint.let {
@@ -409,8 +409,7 @@ val navigationBarPatch = patch(
                     """
                         invoke-interface { v$pagesRegister }, $isFirstPageMethod
                         move-result t0
-                        if-eqz t0, :open_previous_page
-                        invoke-static { }, $EXTENSION_CLASS->openHomeTab()Z
+                        invoke-static { t0 }, $EXTENSION_CLASS->onBack(Z)Z
                         move-result t0
                         if-eqz t0, :open_previous_page
                         return-void

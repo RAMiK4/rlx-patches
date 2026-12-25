@@ -78,6 +78,11 @@ public final class SubscriptionsFeedPatch {
     public static final String TITLE_STRING_NAME = "morphe_change_start_page_entry_subscriptions";
 
     /**
+     * Kept until the app is closed.
+     */
+    private static volatile FeedFilter selectedFilter = FeedFilter.RELEASES;
+
+    /**
      * The list of the page that was opened last, known when it requested its next rows.
      */
     private static volatile WeakReference<RowsReader> openList = new WeakReference<>(null);
@@ -117,7 +122,7 @@ public final class SubscriptionsFeedPatch {
                 final boolean complete = SubscriptionsFeed.load(client);
                 if (!complete) Utils.showToastLong(str("morphe_music_subscriptions_loading"));
 
-                FeedFilter filter = Settings.SUBSCRIPTIONS_FILTER.get();
+                FeedFilter filter = selectedFilter;
                 List<Entry> entries = getFirstEntries(filter);
                 future.complete(createResponse(SubscriptionsPage.create(filter, entries, complete).toByteArray()));
             } catch (Exception ex) {
@@ -144,8 +149,7 @@ public final class SubscriptionsFeedPatch {
 
         openList = new WeakReference<>((RowsReader) rowsReader);
         if (request.type() == RowsRequest.Type.FILTER) {
-            Settings.SUBSCRIPTIONS_FILTER.save(request.filter());
-            NewEntriesDot.update();
+            selectedFilter = request.filter();
         }
         final boolean update = request.type() == RowsRequest.Type.REFRESH && !showingNewEntries;
         Utils.runOnBackgroundThread(() -> {
@@ -174,9 +178,12 @@ public final class SubscriptionsFeedPatch {
         return entries;
     }
 
+    /**
+     * @return Ids of the rows that are always loaded, as the page requests the second ones at once.
+     */
     private static List<String> getFirstIds(List<Entry> entries) {
         return entries.stream()
-                .limit(SubscriptionsPage.ROWS_PER_REQUEST)
+                .limit(2 * SubscriptionsPage.ROWS_PER_REQUEST)
                 .map(entry -> entry.item().id())
                 .collect(Collectors.toList());
     }
@@ -193,7 +200,7 @@ public final class SubscriptionsFeedPatch {
         RowsReader list = openList.get();
         if (list == null) return;
 
-        List<String> firstIds = getFirstIds(SubscriptionsFeed.getEntries(Settings.SUBSCRIPTIONS_FILTER.get()));
+        List<String> firstIds = getFirstIds(SubscriptionsFeed.getEntries(selectedFilter));
         if (firstIds.equals(firstShownIds)) return;
 
         Utils.runOnMainThread(() -> {

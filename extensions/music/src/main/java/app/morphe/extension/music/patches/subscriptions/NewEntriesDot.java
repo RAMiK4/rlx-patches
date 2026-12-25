@@ -62,7 +62,7 @@ public final class NewEntriesDot {
      */
     public static void update() {
         Utils.runOnBackgroundThread(() -> {
-            List<String> ids = SubscriptionsFeed.getEntries(Settings.SUBSCRIPTIONS_FILTER.get()).stream()
+            List<String> ids = SubscriptionsFeed.getEntries(FeedFilter.ALL).stream()
                     .limit(SEEN_ENTRIES)
                     .map(entry -> entry.item().id())
                     .collect(Collectors.toList());
