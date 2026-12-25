@@ -28,7 +28,7 @@ import app.rlx.extension.piko.RlxDefaultSettings;
 public final class RlxDefaults {
 
     /** Raise when the defaults change: settings that are not saved yet get the new ones once. */
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
 
@@ -51,6 +51,7 @@ public final class RlxDefaults {
         // Ghost mode
         DEFAULTS.put("view_stories_anonymously", true);
         DEFAULTS.put("view_live_anonymously", true);
+        DEFAULTS.put("mark_story_seen_after_interaction", true);
 
         // Messages
         DEFAULTS.put("save_deleted_messages", true);

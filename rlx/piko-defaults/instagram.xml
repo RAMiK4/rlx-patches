@@ -105,6 +105,7 @@
     <boolean name="limit_following_feed" value="false" />
     <boolean name="loop_story" value="true" />
     <boolean name="mark_as_read_after_reply" value="false" />
+    <boolean name="mark_story_seen_after_interaction" value="true" />
     <boolean name="material_you_theme" value="false" />
     <boolean name="more_profile_options_action_bar_toggle" value="true" />
     <string name="navigation_tabs">v2|home:1,reels:1,search:1,messages:1,profile:1,notifications:0,create:0|home</string>
