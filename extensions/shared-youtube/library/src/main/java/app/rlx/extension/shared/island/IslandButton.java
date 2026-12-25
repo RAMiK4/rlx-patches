@@ -14,25 +14,31 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
+
+import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.ui.Dim;
 
 /**
- * A round button of the expanded island. The icons are drawn, so the island needs no resources of the app.
+ * A round button of the expanded island. Its own icons are drawn, so the island needs no resources of the app.
  */
 @SuppressLint("ViewConstructor")
 final class IslandButton extends View {
 
     enum Icon {
-        PLAY, PAUSE, NEXT, PREVIOUS, CLOSE, OPEN
+        PLAY, PAUSE, NEXT, PREVIOUS, CLOSE
     }
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final float iconSize;
     private Icon icon;
+    /** Shown instead of the icon, such as the icon of the app. */
+    @Nullable
+    private Drawable picture;
 
     /**
      * @param iconSize Size of the icon in pixels.
@@ -47,8 +53,15 @@ final class IslandButton extends View {
     }
 
     void setIcon(Icon icon, String description) {
-        if (this.icon == icon) return;
+        if (this.icon == icon && picture == null) return;
         this.icon = icon;
+        picture = null;
+        setContentDescription(description);
+        invalidate();
+    }
+
+    void setPicture(Drawable picture, String description) {
+        this.picture = picture;
         setContentDescription(description);
         invalidate();
     }
@@ -61,6 +74,12 @@ final class IslandButton extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (picture != null) {
+            final int left = Math.round((getWidth() - iconSize) / 2), top = Math.round((getHeight() - iconSize) / 2);
+            picture.setBounds(left, top, left + Math.round(iconSize), top + Math.round(iconSize));
+            picture.draw(canvas);
+            return;
+        }
         paint.setColor(Color.WHITE);
         drawIcon(canvas, icon, getWidth() / 2f, getHeight() / 2f, iconSize, paint, path);
     }
@@ -97,14 +116,6 @@ final class IslandButton extends View {
                 path.lineTo(centerX + half * 0.6f, centerY + half * 0.6f);
                 path.moveTo(centerX + half * 0.6f, centerY - half * 0.6f);
                 path.lineTo(centerX - half * 0.6f, centerY + half * 0.6f);
-            }
-            case OPEN -> {
-                asLines(paint);
-                path.moveTo(centerX - half * 0.6f, centerY + half * 0.6f);
-                path.lineTo(centerX + half * 0.6f, centerY - half * 0.6f);
-                path.moveTo(centerX - half * 0.25f, centerY - half * 0.6f);
-                path.lineTo(centerX + half * 0.6f, centerY - half * 0.6f);
-                path.lineTo(centerX + half * 0.6f, centerY + half * 0.25f);
             }
         }
         canvas.drawPath(path, paint);

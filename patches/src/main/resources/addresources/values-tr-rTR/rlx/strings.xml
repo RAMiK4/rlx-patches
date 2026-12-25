@@ -299,9 +299,16 @@
 
     <!-- Dynamic Island. -->
     <string name="morphe_dynamic_island_screen_title">Dinamik Ada</string>
-    <string name="morphe_dynamic_island_screen_summary">Arka planda oynayan video, kameranın çevresinde</string>
+    <string name="morphe_dynamic_island_screen_summary">Arka planda çalan içerik, kameranın çevresinde</string>
     <string name="morphe_dynamic_island_title">Dinamik Adayı göster</string>
-    <string name="morphe_dynamic_island_summary">Video arka planda oynarken kameranın çevresinde</string>
+    <string name="morphe_dynamic_island_summary">Uygulama arka planda çalarken kameranın çevresinde</string>
+    <string name="morphe_dynamic_island_permission_summary_not_needed">Gerekmiyor, ada durum çubuğunun üstünde</string>
+    <string name="morphe_dynamic_island_service_title">Durum çubuğunun üstünde</string>
+    <string name="morphe_dynamic_island_service_summary_on">Açık. Ada, durum çubuğu simgelerini örter</string>
+    <string name="morphe_dynamic_island_service_summary_off">Kapalı. Durum çubuğu simgeleri adanın üzerine çizilir. Açmak için dokunun</string>
+    <string name="morphe_dynamic_island_service_summary_missing">Bu uygulamada yok. Eklemek için \"Dynamic Island above the status bar\" yamasıyla yamalayın</string>
+    <string name="morphe_dynamic_island_service_message">Android, durum çubuğunu uygulama pencerelerinin üzerine çizer. Yalnızca bir erişilebilirlik hizmetinin penceresi onun üstünde olabilir.\n\nListede, çoğu telefonda \"İndirilen uygulamalar\" altında, \"%s\" öğesini bulup açın.\n\nHizmet yalnızca adayı gösterir. Ekranı okuyamaz ve diğer uygulamalar hakkında bilgi almaz.</string>
+    <string name="morphe_dynamic_island_service_description">Uygulama arka planda çalarken Dinamik Adayı durum çubuğunun üstünde gösterir. Hizmet yalnızca adayı gösterir: ekranı okuyamaz ve diğer uygulamalar hakkında bilgi almaz.</string>
     <string name="morphe_dynamic_island_permission_title">Diğer uygulamaların üzerinde göster</string>
     <string name="morphe_dynamic_island_permission_summary_on">İzin verildi</string>
     <string name="morphe_dynamic_island_permission_summary_off">İzin verilmedi. Ada için gerekli, izin vermek için dokunun</string>
@@ -323,12 +330,12 @@
     <string name="morphe_dynamic_island_hide_landscape_title">Yatay ekranda gizle</string>
     <string name="morphe_dynamic_island_hide_landscape_summary">Örneğin oyunlarda ve diğer uygulamaların tam ekran videolarında</string>
     <string name="morphe_dynamic_island_paused_seconds_title">Duraklatınca gizle</string>
-    <string name="morphe_dynamic_island_paused_seconds_summary">Video duraklatıldıktan sonra adanın kalma süresi</string>
-    <string name="morphe_dynamic_island_usage_summary">• Oynatma denetimleri için dokunun, videoyu açmak için basılı tutun\n• Kaydırınca, uygulama yeniden açılana kadar gizlenir\n• Tepki vermezse alt kenarına dokunun veya dokunma alanını büyütün\n• Kilit ekranında gösterilmez</string>
+    <string name="morphe_dynamic_island_paused_seconds_summary">Duraklattıktan sonra adanın kalma süresi</string>
+    <string name="morphe_dynamic_island_usage_summary">• Oynatma denetimleri için dokunun, uygulamayı açmak için basılı tutun\n• Kaydırınca, uygulama yeniden açılana kadar gizlenir\n• Durum çubuğu simgelerini örtmesi için \"Durum çubuğunun üstünde\" seçeneğini açın\n• Bu seçenek kapalıyken adanın alt kenarına dokunun\n• Kilit ekranında gösterilmez</string>
     <string name="morphe_dynamic_island_play">Oynat</string>
     <string name="morphe_dynamic_island_pause">Duraklat</string>
     <string name="morphe_dynamic_island_previous">Önceki</string>
     <string name="morphe_dynamic_island_next">Sonraki</string>
     <string name="morphe_dynamic_island_close">Kapat</string>
-    <string name="morphe_dynamic_island_open">Videoyu aç</string>
+    <string name="morphe_dynamic_island_open">Uygulamayı aç</string>
 </resources>

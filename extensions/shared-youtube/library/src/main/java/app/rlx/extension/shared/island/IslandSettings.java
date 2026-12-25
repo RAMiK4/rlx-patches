@@ -36,7 +36,7 @@ public final class IslandSettings {
             new EnumSetting<>("morphe_dynamic_island_indicator", Indicator.EQUALIZER, parent(ENABLED));
 
     public static final IntegerSetting WIDTH =
-            new IntegerSetting("morphe_dynamic_island_width", 170, parent(ENABLED));
+            new IntegerSetting("morphe_dynamic_island_width", 128, parent(ENABLED));
 
     public static final IntegerSetting HEIGHT =
             new IntegerSetting("morphe_dynamic_island_height", 32, parent(ENABLED));
@@ -49,7 +49,10 @@ public final class IslandSettings {
     public static final IntegerSetting OFFSET_Y =
             new IntegerSetting("morphe_dynamic_island_offset_y", 0, parent(ENABLED));
 
-    /** Android gives touches on the status bar to the system, so the island also reacts right below it. */
+    /**
+     * Android gives touches on the status bar to the system, so the island also reacts right below it. Not used while
+     * the island is above the status bar.
+     */
     public static final IntegerSetting TAP_AREA =
             new IntegerSetting("morphe_dynamic_island_tap_area", 12, parent(ENABLED));
 

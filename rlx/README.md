@@ -261,7 +261,7 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 | --- | --- | --- |
 | Voice over translation (Yandex), YouTube | `patches/.../app/rlx/patches/youtube/video/yandexvot/`, `extensions/youtube/.../app/rlx/extension/youtube/yandexvot/` | See below |
 | Save to device, YouTube | `patches/.../app/rlx/patches/youtube/interaction/savetodevice/`, `extensions/youtube/.../app/rlx/extension/youtube/savetodevice/` | See below |
-| Dynamic Island, YouTube | `patches/.../app/rlx/patches/youtube/misc/island/`, `extensions/shared-youtube/.../app/rlx/extension/shared/island/` | See below |
+| Dynamic Island, YouTube and YouTube Music | `patches/.../app/rlx/patches/shared/island/`, `patches/.../app/rlx/patches/{youtube,music}/misc/island/`, `patches/src/main/resources/rlx/island/`, `extensions/shared-youtube/.../app/rlx/extension/shared/island/` | See below |
 | Quick download menu, YouTube and YouTube Music | `extensions/shared-youtube/.../app/rlx/extension/shared/downloads/`, hooks in Morphe files (above) | See below |
 
 ### Voice over translation (Yandex)
@@ -334,20 +334,28 @@ lavinhoque33. Maintained here as RLX code.
 
 ### Dynamic Island
 
-The islands of the phone makers (vivo, OPPO, OnePlus) only show the apps of a list, by package name, so they do not
-show `app.morphe.android.youtube`. This one is a window of the app itself: it depends on neither the package name nor
-the phone. On *RLX Customizations → Dynamic Island*, off by default (`morphe_dynamic_island*`).
+The islands of the phone makers (vivo, OPPO, OnePlus) only show the apps of a list, by package name, so on many
+versions they do not show `app.morphe.android.youtube`. This one is a window of the app itself: it depends on neither
+the package name nor the phone. For YouTube and YouTube Music, on *RLX Customizations → Dynamic Island*, off by
+default (`morphe_dynamic_island*`).
 
 - Media: Morphe's `mediaSessionHookPatch` gives the metadata and the playback state, the controls go through the
   `MediaController` of the session. Shown while no activity of the app is started (picture-in-picture counts as
-  started), until some time after a pause, and until it is swiped away.
-- Window: `TYPE_APPLICATION_OVERLAY`, with the permission to display over other apps (`SYSTEM_ALERT_WINDOW` is
-  already in the manifest of YouTube). Such a window is below the status bar, so it is seen around the camera, but
-  touches on the status bar go to the system: the window reaches a bit below it (*Touch area*). It is not shown on
-  the lock screen. Collapsed the window is as small as the island, so it takes no other touches.
-- `IslandGeometry` (sizes, from the camera cutout) and `IslandState` (when it is shown, times, color) have no Android
+  started), until some time after a pause, and until it is swiped away. Not shown while the screen is off or locked.
+- The last button of the card is a button the app adds to its media session (to like a song in YouTube Music), or
+  closes the island if there is none.
+- Window, one of two (`DynamicIsland.Host`):
+  - `TYPE_ACCESSIBILITY_OVERLAY` of `IslandService`, above the status bar: the island covers its icons and gets all
+    touches. Only in apps patched with *Dynamic Island above the status bar*, which is off by default: Google Play
+    Protect can block the installation of sideloaded apps that declare an accessibility service. The service
+    (`rlx/island/service.xml`) asks for no events and not for the content of the screen.
+  - `TYPE_APPLICATION_OVERLAY`, with the permission to display over other apps (`SYSTEM_ALERT_WINDOW`, added to the
+    manifest of YouTube Music). It is below the status bar: the icons are drawn over the island and touches on them go
+    to the system, so the window reaches a bit below the status bar (*Touch area*).
+- Collapsed the window is as small as the island, so it takes no other touches. An island above the status bar is also
+  above the open notification panel: an app cannot see that it is open without reading the events of the system.
+- `IslandGeometry` (sizes, from the camera cutout) and `IslandState` (when it is shown, times, colors) have no Android
   code and are unit tested; `IslandView` draws; `DynamicIsland` has the hooks and the window.
-- The code is in the extension shared with YouTube Music, which has no patch for it yet.
 
 ### Quick download menu
 

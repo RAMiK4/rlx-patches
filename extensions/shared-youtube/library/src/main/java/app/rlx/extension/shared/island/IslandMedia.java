@@ -14,6 +14,9 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * What the island shows of the media session. Only used on the main thread.
  */
@@ -26,7 +29,12 @@ final class IslandMedia {
     long duration;
     @Nullable
     Bitmap artwork;
-    int accentColor = 0xFFFFFFFF;
+    /** The colors of the left and of the right half of the artwork. */
+    int accentColor = IslandState.NO_COLOR;
+    int secondAccentColor = IslandState.NO_COLOR;
+    /** A button of the app, such as to like a song. */
+    @Nullable
+    PlaybackState.CustomAction customAction;
 
     /** If the media plays or is about to, such as while it loads. */
     boolean playing;
@@ -52,6 +60,15 @@ final class IslandMedia {
             speed = state.getPlaybackSpeed();
             actions = state.getActions();
         }
+        customAction = state == null ? null : preferredAction(state.getCustomActions());
+    }
+
+    @Nullable
+    private static PlaybackState.CustomAction preferredAction(List<PlaybackState.CustomAction> actions) {
+        List<String> names = new ArrayList<>();
+        for (PlaybackState.CustomAction action : actions) names.add(action.getAction());
+        final int index = IslandState.preferredAction(names);
+        return index < 0 ? null : actions.get(index);
     }
 
     long position() {

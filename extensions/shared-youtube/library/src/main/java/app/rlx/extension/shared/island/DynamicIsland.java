@@ -8,13 +8,20 @@
 package app.rlx.extension.shared.island;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.hardware.display.DisplayManager;
 import android.media.MediaMetadata;
@@ -24,8 +31,8 @@ import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.view.ContextThemeWrapper;
 import android.view.Display;
 import android.view.DisplayCutout;
@@ -52,7 +59,8 @@ import app.rlx.extension.shared.island.IslandGeometry.Placement;
  * An island around the camera with the playback of the app while it plays in the background.
  * <p>
  * The islands of the phone makers only show the apps of a list, by their package name. This one is a window of the
- * app itself, so it needs the permission to display over other apps and works on every phone.
+ * app itself, so it works on every phone. The window belongs to {@link IslandService} if it is turned on, which is
+ * above the status bar, and else needs the permission to display over other apps, which is below the status bar.
  */
 @SuppressWarnings("unused")
 public final class DynamicIsland {
@@ -61,8 +69,8 @@ public final class DynamicIsland {
     private static final long SHOW_DELAY_MILLISECONDS = 350;
     private static final long COLLAPSE_DELAY_MILLISECONDS = 6000;
     private static final long NOT_CONTINUED = Long.MIN_VALUE / 2;
-    private static final int CARD_MARGIN = Dim.dp10;
-    private static final int CARD_MAX_WIDTH = Dim.dp(420);
+    private static final int CARD_MARGIN = Dim.dp8;
+    private static final int CARD_MAX_WIDTH = Dim.dp(400);
     /** Larger than the thumbnail is shown on any screen. */
     private static final int ARTWORK_MAX_WIDTH = 480;
 
@@ -87,14 +95,16 @@ public final class DynamicIsland {
     /** The title of a preview without media, which is not shown as media later. */
     @Nullable
     private static String previewTitle;
+    /** The host of windows below the status bar, which also knows the size of the screen. */
     @Nullable
-    private static Context windowContext;
+    private static Host overlayHost;
+    /** The host of {@link #view}. */
     @Nullable
-    private static WindowManager windowManager;
+    private static Host viewHost;
     @Nullable
     private static IslandView view;
     @Nullable
-    private static Bitmap placeholder;
+    private static Bitmap appIcon;
     private static boolean hiding;
 
     private static final Runnable UPDATE = DynamicIsland::update;
@@ -114,10 +124,20 @@ public final class DynamicIsland {
             if (displayId != Display.DEFAULT_DISPLAY) return;
             if (view != null) view.onDisplayChanged();
             // Also called for the brightness and the refresh rate.
-            if (!Screen.read(getWindowContext()).equals(shownScreen)) update();
+            if (!Screen.read().equals(shownScreen)) update();
         }
     };
-    private static boolean listeningToDisplay;
+    /** The screen is turned on or off, or unlocked. */
+    private static final BroadcastReceiver SCREEN_RECEIVER = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            update();
+        }
+    };
+    private static boolean listeningToScreen;
+    /** Has to be unregistered with the context it was registered with, and the one of the app can change. */
+    @Nullable
+    private static Context receiverContext;
     @Nullable
     private static Screen shownScreen;
 
@@ -179,6 +199,14 @@ public final class DynamicIsland {
 
     // endregion
 
+    /** Called when {@link IslandService} is turned on or off, so the island moves to its other window. */
+    static void onWindowChanged() {
+        // Also turned on by Android when the phone starts, before the app was opened or plays anything.
+        if (!registered && getController() == null) return;
+        remove();
+        update();
+    }
+
     private static final class AppVisibility extends ActivityLifecycleAdapter {
         @Override
         public void onActivityStarted(@NonNull Activity activity) {
@@ -234,7 +262,7 @@ public final class DynamicIsland {
                 MediaMetadata.METADATA_KEY_DISPLAY_ICON);
         if (artwork == null) {
             // The thumbnail of a video often comes after its title. The old one stays only for the same video.
-            if (!MEDIA.title.equals(oldTitle)) setArtwork(null, 0xFFFFFFFF);
+            if (!MEDIA.title.equals(oldTitle)) setArtwork(null, IslandState.NO_COLOR, IslandState.NO_COLOR);
             return;
         }
 
@@ -244,10 +272,10 @@ public final class DynamicIsland {
                 Bitmap small = Bitmap.createScaledBitmap(copy, 16, 16, true);
                 int[] pixels = new int[16 * 16];
                 small.getPixels(pixels, 0, 16, 0, 0, 16, 16);
-                final int accentColor = IslandState.accentColor(pixels);
+                final int[] colors = IslandState.accentColors(pixels, 16);
                 Utils.runOnMainThread(() -> {
                     if (id != artworkId) return;
-                    setArtwork(copy, accentColor);
+                    setArtwork(copy, colors[0], colors[1]);
                 });
             } catch (Exception ex) {
                 Logger.printException(() -> "Could not read the artwork", ex);
@@ -255,9 +283,10 @@ public final class DynamicIsland {
         });
     }
 
-    private static void setArtwork(@Nullable Bitmap artwork, int accentColor) {
+    private static void setArtwork(@Nullable Bitmap artwork, int accentColor, int secondAccentColor) {
         MEDIA.artwork = artwork;
         MEDIA.accentColor = accentColor;
+        MEDIA.secondAccentColor = secondAccentColor;
         showMedia();
     }
 
@@ -311,37 +340,41 @@ public final class DynamicIsland {
             HANDLER.removeCallbacks(UPDATE);
             if (view == null && previewPlacement == null
                     && (!STARTED_ACTIVITIES.isEmpty() || !IslandSettings.ENABLED.get())) {
-                listenToDisplay(false);
+                listenToScreen(false);
                 return;
             }
-            Context context = getWindowContext();
+            final boolean allowed = IslandPermission.isGranted(Utils.getContext());
 
             if (previewPlacement != null) {
-                if (Settings.canDrawOverlays(context)) show(previewPlacement);
+                if (allowed) show(previewPlacement);
                 return;
             }
 
             final long pausedLimit = IslandSettings.PAUSED_SECONDS.get() * 1000L;
             final long paused = MEDIA.playing ? 0 : SystemClock.elapsedRealtime() - pausedAt;
-            Screen screen = Screen.read(context);
+            Screen screen = Screen.read();
             IslandState.Conditions conditions = new IslandState.Conditions(
                     IslandSettings.ENABLED.get(),
-                    Settings.canDrawOverlays(context),
+                    allowed,
                     !STARTED_ACTIVITIES.isEmpty(),
                     !MEDIA.title.isEmpty() && getController() != null,
                     MEDIA.playing,
                     paused,
                     pausedLimit,
                     dismissed,
+                    isScreenLocked(),
                     screen.width > screen.height,
                     IslandSettings.HIDE_IN_LANDSCAPE.get()
             );
 
-            // Comes back when the screen is turned to portrait.
-            listenToDisplay(conditions.isShownInPortrait());
+            // Comes back when the screen is unlocked or turned to portrait.
+            listenToScreen(conditions.isWaiting());
             if (conditions.isShown()) {
                 show(savedPlacement());
                 if (!MEDIA.playing) HANDLER.postDelayed(UPDATE, pausedLimit - paused);
+            } else if (conditions.locked()) {
+                // Animations wait for the screen, so the island would be seen for a moment on the lock screen.
+                remove();
             } else {
                 hide();
             }
@@ -350,8 +383,13 @@ public final class DynamicIsland {
         }
     }
 
+    private static boolean isScreenLocked() {
+        Context context = Utils.getContext();
+        return !context.getSystemService(PowerManager.class).isInteractive()
+                || context.getSystemService(KeyguardManager.class).isKeyguardLocked();
+    }
+
     private static void show(Placement placement) {
-        Context context = getWindowContext();
         if (view != null && !hiding) {
             layout(placement);
             return;
@@ -359,7 +397,8 @@ public final class DynamicIsland {
         // Hidden a moment ago and still on the screen.
         remove();
 
-        view = new IslandView(context, new Controls());
+        viewHost = IslandService.isOn() ? Host.ofService(IslandService.get()) : getOverlayHost();
+        view = new IslandView(viewHost.context, new Controls());
         showMedia();
         layout(placement);
         view.animateAppearance(true, null);
@@ -376,44 +415,83 @@ public final class DynamicIsland {
     }
 
     private static void remove() {
+        HANDLER.removeCallbacks(COLLAPSE);
         IslandView removed = view;
+        Host host = viewHost;
         view = null;
+        viewHost = null;
         hiding = false;
         shownScreen = null;
-        if (removed == null) return;
+        if (removed == null || host == null) return;
         try {
-            if (removed.getParent() != null) getWindowManager().removeViewImmediate(removed);
+            if (removed.getParent() != null) host.windowManager.removeViewImmediate(removed);
         } catch (Exception ex) {
             Logger.printException(() -> "Could not remove the island", ex);
         }
     }
 
-    private static void listenToDisplay(boolean listen) {
-        if (listeningToDisplay == listen) return;
-        listeningToDisplay = listen;
+    private static void listenToScreen(boolean listen) {
+        if (listeningToScreen == listen) return;
+        listeningToScreen = listen;
         if (listen) {
             getDisplayManager().registerDisplayListener(DISPLAY_LISTENER, HANDLER);
+            IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_ON);
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            filter.addAction(Intent.ACTION_USER_PRESENT);
+            // Only Android can send these, so the receiver needs no flag that says if it is exported.
+            receiverContext = Utils.getContext();
+            receiverContext.registerReceiver(SCREEN_RECEIVER, filter);
         } else {
             getDisplayManager().unregisterDisplayListener(DISPLAY_LISTENER);
+            if (receiverContext != null) receiverContext.unregisterReceiver(SCREEN_RECEIVER);
+            receiverContext = null;
         }
     }
 
     private static void showMedia() {
-        if (view != null) view.setMedia(MEDIA, IslandSettings.INDICATOR.get(), getPlaceholder());
+        if (view != null) view.setMedia(MEDIA, IslandSettings.INDICATOR.get(), getAppIcon());
     }
 
-    /** The icon of the app, for media without a thumbnail. */
-    private static Bitmap getPlaceholder() {
-        if (placeholder == null) {
-            final int size = Dim.dp(64);
-            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+    /** The round icon of the app, which opens it, and is shown for media without a thumbnail. */
+    private static Bitmap getAppIcon() {
+        if (appIcon == null) {
             Context context = Utils.getContext();
-            Drawable icon = context.getApplicationInfo().loadIcon(context.getPackageManager());
-            icon.setBounds(0, 0, size, size);
-            icon.draw(new Canvas(bitmap));
-            placeholder = bitmap;
+            appIcon = drawRound(loadAppIcon(context), Dim.dp(64));
         }
-        return placeholder;
+        return appIcon;
+    }
+
+    /** The icon the launcher shows, which can be another one than the icon of the application. */
+    private static Drawable loadAppIcon(Context context) {
+        PackageManager manager = context.getPackageManager();
+        try {
+            Intent launch = manager.getLaunchIntentForPackage(context.getPackageName());
+            if (launch != null && launch.getComponent() != null) return manager.getActivityIcon(launch.getComponent());
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not load the launcher icon", ex);
+        }
+        return manager.getApplicationIcon(context.getApplicationInfo());
+    }
+
+    private static Bitmap drawRound(Drawable icon, int size) {
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Path circle = new Path();
+        circle.addCircle(size / 2f, size / 2f, size / 2f, Path.Direction.CW);
+        canvas.clipPath(circle);
+        if (icon instanceof AdaptiveIconDrawable adaptive) {
+            // The launcher cuts the layers to its own shape. They are larger than the icon on each side.
+            final int extra = Math.round(size * AdaptiveIconDrawable.getExtraInsetFraction());
+            for (Drawable layer : new Drawable[]{adaptive.getBackground(), adaptive.getForeground()}) {
+                if (layer == null) continue;
+                layer.setBounds(-extra, -extra, size + extra, size + extra);
+                layer.draw(canvas);
+            }
+        } else {
+            icon.setBounds(0, 0, size, size);
+            icon.draw(canvas);
+        }
+        return bitmap;
     }
 
     // endregion
@@ -422,21 +500,23 @@ public final class DynamicIsland {
 
     /** The size of the screen and what is at its top, in pixels. */
     record Screen(int width, int height, int statusBarHeight, @Nullable Box camera) {
-        static Screen read(Context context) {
+        static Screen read() {
             Display display = getDisplayManager().getDisplay(Display.DEFAULT_DISPLAY);
             Point size = new Point();
             display.getRealSize(size);
-            return new Screen(size.x, size.y, readStatusBarHeight(context), readCamera(display));
+            return new Screen(size.x, size.y, readStatusBarHeight(), readCamera(display));
         }
 
-        private static int readStatusBarHeight(Context context) {
+        private static int readStatusBarHeight() {
+            Host host = getOverlayHost();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                final int height = getWindowManager().getMaximumWindowMetrics().getWindowInsets()
+                final int height = host.windowManager.getMaximumWindowMetrics().getWindowInsets()
                         .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top;
                 if (height > 0) return height;
             }
-            final int id = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
-            return id == 0 ? Dim.dp24 : context.getResources().getDimensionPixelSize(id);
+            Resources resources = host.context.getResources();
+            final int id = resources.getIdentifier("status_bar_height", "dimen", "android");
+            return id == 0 ? Dim.dp24 : resources.getDimensionPixelSize(id);
         }
 
         @Nullable
@@ -461,13 +541,16 @@ public final class DynamicIsland {
 
     private static void layout(Placement placement) {
         IslandView island = view;
-        if (island == null) return;
+        if (island == null || viewHost == null) return;
 
-        Screen screen = Screen.read(getWindowContext());
+        final boolean aboveStatusBar = viewHost.aboveStatusBar();
+        Screen screen = Screen.read();
         shownScreen = screen;
         Box camera = screen.camera;
         Box collapsed = IslandGeometry.collapsed(screen.width, screen.statusBarHeight, camera, placement);
-        final int cardTop = IslandGeometry.expandedContentTop(collapsed, screen.statusBarHeight, camera, Dim.dp12);
+        final int cardTop = aboveStatusBar
+                ? IslandGeometry.contentTopOverStatusBar(collapsed, camera, Dim.dp24, Dim.dp4)
+                : IslandGeometry.contentTopBelowStatusBar(collapsed, screen.statusBarHeight, camera, Dim.dp12);
         final int cardWidth = IslandGeometry.expanded(
                 screen.width, collapsed, CARD_MAX_WIDTH, 0, CARD_MARGIN).width();
         Box expanded = IslandGeometry.expanded(screen.width, collapsed, CARD_MAX_WIDTH,
@@ -475,17 +558,18 @@ public final class DynamicIsland {
 
         island.setBoxes(collapsed, expanded, cardTop,
                 IslandGeometry.spaceRightOfCamera(collapsed, camera));
-        setWindow(island, island.isExpanded()
+        Box window = island.isExpanded()
                 ? expanded
-                : IslandGeometry.collapsedWindow(collapsed, screen.statusBarHeight, placement), island.isExpanded());
+                : IslandGeometry.collapsedWindow(collapsed, screen.statusBarHeight, aboveStatusBar, placement);
+        setWindow(viewHost, island, window, island.isExpanded());
     }
 
-    private static void setWindow(IslandView island, Box box, boolean expanded) {
+    private static void setWindow(Host host, IslandView island, Box box, boolean expanded) {
         island.setWindow(box);
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 box.width(), box.height(), box.left(), box.top(),
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                host.windowType,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -504,29 +588,43 @@ public final class DynamicIsland {
         }
 
         if (island.getParent() == null) {
-            getWindowManager().addView(island, params);
+            host.windowManager.addView(island, params);
         } else {
-            getWindowManager().updateViewLayout(island, params);
+            host.windowManager.updateViewLayout(island, params);
         }
     }
 
-    private static Context getWindowContext() {
-        if (windowContext == null) {
+    /** What a window is added with. */
+    private record Host(Context context, WindowManager windowManager, int windowType) {
+        static Host of(Context context, int windowType) {
+            return new Host(
+                    new ContextThemeWrapper(context, android.R.style.Theme_Material_NoActionBar),
+                    context.getSystemService(WindowManager.class),
+                    windowType
+            );
+        }
+
+        static Host ofService(IslandService service) {
+            // The window manager of the service adds its windows with the token Android gave to the service.
+            return of(service, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
+        }
+
+        boolean aboveStatusBar() {
+            return windowType == WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+        }
+    }
+
+    private static Host getOverlayHost() {
+        if (overlayHost == null) {
             Context context = Utils.getContext();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 context = context
                         .createDisplayContext(getDisplayManager().getDisplay(Display.DEFAULT_DISPLAY))
                         .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
             }
-            windowManager = context.getSystemService(WindowManager.class);
-            windowContext = new ContextThemeWrapper(context, android.R.style.Theme_Material_NoActionBar);
+            overlayHost = Host.of(context, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
         }
-        return windowContext;
-    }
-
-    private static WindowManager getWindowManager() {
-        getWindowContext();
-        return windowManager;
+        return overlayHost;
     }
 
     private static DisplayManager getDisplayManager() {
@@ -622,6 +720,12 @@ public final class DynamicIsland {
         @Override
         public void onNext() {
             control(MediaController.TransportControls::skipToNext);
+        }
+
+        @Override
+        public void onCustomAction() {
+            PlaybackState.CustomAction action = MEDIA.customAction;
+            if (action != null) control(controls -> controls.sendCustomAction(action, action.getExtras()));
         }
 
         @Override

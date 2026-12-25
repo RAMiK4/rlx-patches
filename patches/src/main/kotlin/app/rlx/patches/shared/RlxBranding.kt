@@ -55,11 +55,11 @@ private val settingsIcons = listOf(
     "morphe_settings_icon_bold_dark",
 )
 
-private fun bundled(path: String): ByteArray =
+internal fun bundled(path: String): ByteArray =
     RlxBuildInfo::class.java.classLoader.getResourceAsStream(path)?.use { it.readBytes() }
         ?: throw PatchException("Missing bundled resource: $path")
 
-private fun writeResource(path: String, bundledPath: String) {
+internal fun writeResource(path: String, bundledPath: String) {
     val file = resourceFile(path, false)
     file.parentFile.mkdirs()
     file.writeBytes(bundled(bundledPath))

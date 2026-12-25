@@ -16,6 +16,8 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import java.util.Arrays;
+
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.IntegerSetting;
 import app.morphe.extension.shared.settings.preference.SeekBarsPreviewPreference;
@@ -51,14 +53,19 @@ public class IslandPlacementPreference extends SeekBarsPreviewPreference {
         super(context, attrs);
     }
 
+    /** The last one, the touch area, is only needed for a window below the status bar. */
+    private static int count() {
+        return IslandService.isOn() ? SETTINGS.length - 1 : SETTINGS.length;
+    }
+
     @Override
     protected IntegerSetting[] getSettings() {
-        return SETTINGS;
+        return Arrays.copyOf(SETTINGS, count());
     }
 
     @Override
     protected String[] getTitleKeys() {
-        return TITLES;
+        return Arrays.copyOf(TITLES, count());
     }
 
     @Override
@@ -85,7 +92,8 @@ public class IslandPlacementPreference extends SeekBarsPreviewPreference {
         }
 
         private Placement placement() {
-            return DynamicIsland.placement(values[3], values[2], values[1], values[0], values[4]);
+            return DynamicIsland.placement(values[3], values[2], values[1], values[0],
+                    values.length > 4 ? values[4] : 0);
         }
 
         void update() {
@@ -114,11 +122,12 @@ public class IslandPlacementPreference extends SeekBarsPreviewPreference {
         protected void onDraw(@NonNull Canvas canvas) {
             drawPreviewScreen(canvas, paint, rect, getWidth(), getHeight(), 1);
 
-            Screen screen = Screen.read(getContext());
+            Screen screen = Screen.read();
             Placement placement = placement();
             Box island = IslandGeometry.collapsed(
                     screen.width(), screen.statusBarHeight(), screen.camera(), placement);
-            Box window = IslandGeometry.collapsedWindow(island, screen.statusBarHeight(), placement);
+            Box window = IslandGeometry.collapsedWindow(
+                    island, screen.statusBarHeight(), IslandService.isOn(), placement);
 
             final int save = canvas.save();
             final float scale = (float) getWidth() / screen.width();

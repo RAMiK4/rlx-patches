@@ -4,7 +4,7 @@ like the mod features of YT Morphe. Features only, no fixes; update it when RLX 
 -->
 * **Voice-over translation (Yandex)**: plays a Yandex voice-over translation of the video, next to Morphe's own translation (YouTube)
 * **Save to device**: built-in downloader for videos, audio, thumbnails and subtitles, with a library and an offline player with SponsorBlock (YouTube)
-* **Dynamic Island**: the video that plays in the background, in an island around the camera with playback controls, on every phone, with adjustable size and position (YouTube)
+* **Dynamic Island**: what plays in the background, in an island around the camera with playback controls, on every phone, with adjustable size and position (YouTube and YouTube Music)
 * **Quick download menu** for [YTindir](https://github.com/RAMiK4/ytindir): qualities with codec and file size, audio (M4A, MP3) and the thumbnail (YouTube and YouTube Music)
 * **Glass navigation bar**: a floating, translucent glass bottom bar (Instagram and X)
 * **Glass menus**: bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box (Instagram); bottom sheets and Piko menus as frosted glass (X)

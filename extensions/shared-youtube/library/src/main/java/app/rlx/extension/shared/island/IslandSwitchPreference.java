@@ -26,7 +26,7 @@ public class IslandSwitchPreference extends BooleanSettingPreference {
     protected void onClick() {
         super.onClick();
         if (isChecked() && !IslandPermission.isGranted(getContext())) {
-            // Also updates the preference below, which shows if the permission is given.
+            // Also updates the preferences below, which show if the permissions are given.
             IslandPermission.request(getContext(), this::notifyChanged);
         }
     }

@@ -25,13 +25,14 @@ public class IslandPermissionPreference extends Preference {
 
     @Override
     public CharSequence getSummary() {
-        return str(IslandPermission.isGranted(getContext())
+        if (IslandService.isOn()) return str("morphe_dynamic_island_permission_summary_not_needed");
+        return str(IslandPermission.canDrawOverlays(getContext())
                 ? "morphe_dynamic_island_permission_summary_on"
                 : "morphe_dynamic_island_permission_summary_off");
     }
 
     @Override
     protected void onClick() {
-        IslandPermission.request(getContext(), this::notifyChanged);
+        IslandPermission.requestOverlay(getContext(), this::notifyChanged);
     }
 }

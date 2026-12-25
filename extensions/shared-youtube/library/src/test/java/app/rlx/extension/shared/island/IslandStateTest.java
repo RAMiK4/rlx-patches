@@ -14,17 +14,18 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 import app.rlx.extension.shared.island.IslandState.Conditions;
 
 public final class IslandStateTest {
 
     private static Conditions playing() {
-        return new Conditions(true, true, false, true, true, 0, 30_000, false, false, true);
+        return new Conditions(true, true, false, true, true, 0, 30_000, false, false, false, true);
     }
 
     private static Conditions paused(long milliseconds, long limit) {
-        return new Conditions(true, true, false, true, false, milliseconds, limit, false, false, true);
+        return new Conditions(true, true, false, true, false, milliseconds, limit, false, false, false, true);
     }
 
     @Test
@@ -34,19 +35,26 @@ public final class IslandStateTest {
 
     @Test
     public void hiddenIfAnyConditionIsMissing() {
-        assertFalse(new Conditions(false, true, false, true, true, 0, 30_000, false, false, true).isShown());
-        assertFalse(new Conditions(true, false, false, true, true, 0, 30_000, false, false, true).isShown());
-        assertFalse(new Conditions(true, true, true, true, true, 0, 30_000, false, false, true).isShown());
-        assertFalse(new Conditions(true, true, false, false, true, 0, 30_000, false, false, true).isShown());
-        assertFalse(new Conditions(true, true, false, true, true, 0, 30_000, true, false, true).isShown());
+        assertFalse(new Conditions(false, true, false, true, true, 0, 30_000, false, false, false, true).isShown());
+        assertFalse(new Conditions(true, false, false, true, true, 0, 30_000, false, false, false, true).isShown());
+        assertFalse(new Conditions(true, true, true, true, true, 0, 30_000, false, false, false, true).isShown());
+        assertFalse(new Conditions(true, true, false, false, true, 0, 30_000, false, false, false, true).isShown());
+        assertFalse(new Conditions(true, true, false, true, true, 0, 30_000, true, false, false, true).isShown());
     }
 
     @Test
     public void landscape_hidesOnlyIfSet() {
-        Conditions landscape = new Conditions(true, true, false, true, true, 0, 30_000, false, true, true);
+        Conditions landscape = new Conditions(true, true, false, true, true, 0, 30_000, false, false, true, true);
         assertFalse(landscape.isShown());
-        assertTrue(landscape.isShownInPortrait());
-        assertTrue(new Conditions(true, true, false, true, true, 0, 30_000, false, true, false).isShown());
+        assertTrue(landscape.isWaiting());
+        assertTrue(new Conditions(true, true, false, true, true, 0, 30_000, false, false, true, false).isShown());
+    }
+
+    @Test
+    public void locked_waitsForTheUnlockedScreen() {
+        Conditions locked = new Conditions(true, true, false, true, true, 0, 30_000, false, true, false, true);
+        assertFalse(locked.isShown());
+        assertTrue(locked.isWaiting());
     }
 
     @Test
@@ -87,6 +95,43 @@ public final class IslandStateTest {
         assertEquals("0:05", IslandState.formatTime(5_999));
         assertEquals("12:34", IslandState.formatTime(754_000));
         assertEquals("1:02:03", IslandState.formatTime(3_723_000));
+
+        assertEquals("00:05", IslandState.formatPaddedTime(5_999));
+        assertEquals("12:34", IslandState.formatPaddedTime(754_000));
+        assertEquals("1:02:03", IslandState.formatPaddedTime(3_723_000));
+    }
+
+    @Test
+    public void preferredAction_isToLike() {
+        assertEquals(-1, IslandState.preferredAction(List.of()));
+        assertEquals(0, IslandState.preferredAction(List.of("shuffle", "repeat")));
+        assertEquals(1, IslandState.preferredAction(
+                List.of("music_notification_dislike_video", "music_notification_like_video")));
+        assertEquals(1, IslandState.preferredAction(List.of("THUMB_DOWN", "THUMB_UP")));
+        // Only a button to dislike is still a button of the app.
+        assertEquals(0, IslandState.preferredAction(List.of("dislike")));
+    }
+
+    @Test
+    public void accentColors_areOfTheTwoHalves() {
+        int[] pixels = new int[16 * 16];
+        for (int i = 0; i < pixels.length; i++) pixels[i] = i % 16 < 8 ? 0xFFFF0000 : 0xFF0000FF;
+        int[] colors = IslandState.accentColors(pixels, 16);
+        assertEquals(0xFFFF4040, colors[0]);
+        assertEquals(0xFF4040FF, colors[1]);
+
+        // A gray half gets the color of the other one.
+        for (int i = 0; i < pixels.length; i++) pixels[i] = i % 16 < 8 ? 0xFF808080 : 0xFF0000FF;
+        colors = IslandState.accentColors(pixels, 16);
+        assertEquals(0xFF4040FF, colors[0]);
+        assertEquals(0xFF4040FF, colors[1]);
+    }
+
+    @Test
+    public void blend() {
+        assertEquals(0xFFFF0000, IslandState.blend(0xFFFF0000, 0xFF0000FF, 0));
+        assertEquals(0xFF0000FF, IslandState.blend(0xFFFF0000, 0xFF0000FF, 1));
+        assertEquals(0xFF800080, IslandState.blend(0xFFFF0000, 0xFF0000FF, 0.5f));
     }
 
     @Test

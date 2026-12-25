@@ -80,14 +80,31 @@ public final class IslandGeometryTest {
     public void window_reachesBelowTheStatusBar() {
         Placement placement = placement(510, 96, 0, 0, 36);
         Box island = IslandGeometry.collapsed(SCREEN, STATUS_BAR, HOLE, placement);
-        Box window = IslandGeometry.collapsedWindow(island, STATUS_BAR, placement);
+        Box window = IslandGeometry.collapsedWindow(island, STATUS_BAR, false, placement);
         assertEquals(island.top(), window.top());
         assertEquals(STATUS_BAR + 36, window.bottom());
 
         // An island that is below the status bar can be touched as it is.
         Placement below = placement(510, 96, 0, 200, 36);
         Box belowIsland = IslandGeometry.collapsed(SCREEN, STATUS_BAR, HOLE, below);
-        assertEquals(belowIsland, IslandGeometry.collapsedWindow(belowIsland, STATUS_BAR, below));
+        assertEquals(belowIsland, IslandGeometry.collapsedWindow(belowIsland, STATUS_BAR, false, below));
+    }
+
+    @Test
+    public void windowAboveTheStatusBar_isTheIsland() {
+        Placement placement = placement(510, 96, 0, 0, 36);
+        Box island = IslandGeometry.collapsed(SCREEN, STATUS_BAR, HOLE, placement);
+        assertEquals(island, IslandGeometry.collapsedWindow(island, STATUS_BAR, true, placement));
+    }
+
+    @Test
+    public void expandedContentOverTheStatusBar_isOnlyBelowTheCamera() {
+        Box island = new Box(285, 12, 510, 96);
+        // The status bar is covered, the text starts at the bottom of the camera.
+        assertEquals(100 - 12 - 10, IslandGeometry.contentTopOverStatusBar(island, HOLE, 72, 10));
+        assertEquals(84, IslandGeometry.contentTopOverStatusBar(island, HOLE, 84, 10));
+        assertEquals(72, IslandGeometry.contentTopOverStatusBar(island, null, 72, 10));
+        assertEquals(72, IslandGeometry.contentTopOverStatusBar(new Box(285, 300, 510, 96), HOLE, 72, 10));
     }
 
     @Test
@@ -116,10 +133,10 @@ public final class IslandGeometryTest {
     @Test
     public void expandedContent_isBelowTheCameraAndTheStatusBar() {
         Box island = new Box(285, 12, 510, 96);
-        assertEquals(100 - 12 + 36, IslandGeometry.expandedContentTop(island, STATUS_BAR, HOLE, 36));
-        assertEquals(160 - 12 + 36, IslandGeometry.expandedContentTop(
+        assertEquals(100 - 12 + 36, IslandGeometry.contentTopBelowStatusBar(island, STATUS_BAR, HOLE, 36));
+        assertEquals(160 - 12 + 36, IslandGeometry.contentTopBelowStatusBar(
                 island, STATUS_BAR, new Box(500, 80, 80, 80), 36));
-        assertEquals(36, IslandGeometry.expandedContentTop(new Box(285, 300, 510, 96), STATUS_BAR, HOLE, 36));
+        assertEquals(36, IslandGeometry.contentTopBelowStatusBar(new Box(285, 300, 510, 96), STATUS_BAR, HOLE, 36));
     }
 
     @Test

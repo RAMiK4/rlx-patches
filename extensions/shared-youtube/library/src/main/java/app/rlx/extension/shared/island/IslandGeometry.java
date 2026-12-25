@@ -87,10 +87,12 @@ final class IslandGeometry {
     }
 
     /**
-     * @return The window of the collapsed island. It reaches below the status bar, because Android gives touches
-     *         on the status bar to the system and not to other windows.
+     * @param aboveStatusBar If the window is above the status bar, so it gets all touches on the island.
+     * @return The window of the collapsed island. Below the status bar it is higher than the island, because Android
+     *         gives touches on the status bar to the system and not to the windows below it.
      */
-    static Box collapsedWindow(Box collapsed, int statusBarHeight, Placement placement) {
+    static Box collapsedWindow(Box collapsed, int statusBarHeight, boolean aboveStatusBar, Placement placement) {
+        if (aboveStatusBar) return collapsed;
         final int bottom = Math.max(collapsed.bottom(), statusBarHeight + placement.tapArea);
         // Below the status bar all of the island can be touched.
         return new Box(collapsed.left, collapsed.top, collapsed.width,
@@ -98,11 +100,22 @@ final class IslandGeometry {
     }
 
     /**
-     * @return The top of the content of the expanded island, from its own top: below the camera and the status bar.
+     * @return The top of the content of the expanded island, from its own top, if the status bar is drawn over the
+     *         island: below the camera and the status bar.
      */
-    static int expandedContentTop(Box collapsed, int statusBarHeight, @Nullable Box camera, int padding) {
+    static int contentTopBelowStatusBar(Box collapsed, int statusBarHeight, @Nullable Box camera, int padding) {
         final int cameraBottom = camera == null ? 0 : camera.bottom();
         return Math.max(Math.max(cameraBottom, statusBarHeight) - collapsed.top, 0) + padding;
+    }
+
+    /**
+     * @param padding   Smallest space above the content.
+     * @param textInset Space between the top of the content and its text. Only the text has to be below the camera.
+     * @return The same for an island that covers the status bar.
+     */
+    static int contentTopOverStatusBar(Box collapsed, @Nullable Box camera, int padding, int textInset) {
+        final int cameraBottom = camera == null ? 0 : camera.bottom();
+        return Math.max(cameraBottom - collapsed.top - textInset, padding);
     }
 
     /**

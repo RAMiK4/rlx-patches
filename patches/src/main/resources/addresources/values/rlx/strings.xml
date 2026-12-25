@@ -342,9 +342,16 @@
 
     <!-- Dynamic Island. -->
     <string name="morphe_dynamic_island_screen_title">Dynamic Island</string>
-    <string name="morphe_dynamic_island_screen_summary">The video that plays in the background, around the camera</string>
+    <string name="morphe_dynamic_island_screen_summary">What plays in the background, around the camera</string>
     <string name="morphe_dynamic_island_title">Show Dynamic Island</string>
-    <string name="morphe_dynamic_island_summary">Around the camera while a video plays in the background</string>
+    <string name="morphe_dynamic_island_summary">Around the camera while the app plays in the background</string>
+    <string name="morphe_dynamic_island_permission_summary_not_needed">Not needed, the island is above the status bar</string>
+    <string name="morphe_dynamic_island_service_title">Above the status bar</string>
+    <string name="morphe_dynamic_island_service_summary_on">On. The island covers the icons of the status bar</string>
+    <string name="morphe_dynamic_island_service_summary_off">Off. The icons of the status bar are drawn over the island. Tap to turn it on</string>
+    <string name="morphe_dynamic_island_service_summary_missing">Not in this app. Patch it with \"Dynamic Island above the status bar\" to get it</string>
+    <string name="morphe_dynamic_island_service_message">Android draws the status bar over the windows of apps. Only an accessibility service can have a window above it.\n\nFind \"%s\" in the list, on many phones below \"Downloaded apps\", and turn it on.\n\nThe service only shows the island. It cannot read the screen and learns nothing of other apps.</string>
+    <string name="morphe_dynamic_island_service_description">Shows the Dynamic Island above the status bar while the app plays in the background. The service only shows the island: it cannot read the screen and learns nothing of other apps.</string>
     <string name="morphe_dynamic_island_permission_title">Display over other apps</string>
     <string name="morphe_dynamic_island_permission_summary_on">Allowed</string>
     <string name="morphe_dynamic_island_permission_summary_off">Not allowed. Tap to allow it, the island needs it</string>
@@ -366,12 +373,12 @@
     <string name="morphe_dynamic_island_hide_landscape_title">Hide in landscape</string>
     <string name="morphe_dynamic_island_hide_landscape_summary">Such as in games and full screen videos of other apps</string>
     <string name="morphe_dynamic_island_paused_seconds_title">Hide after a pause</string>
-    <string name="morphe_dynamic_island_paused_seconds_summary">Time the island stays after the video is paused</string>
-    <string name="morphe_dynamic_island_usage_summary">• Tap for the playback controls, hold to open the video\n• Swipe to hide it until the app is opened again\n• If it does not react, touch its lower edge or make the touch area larger\n• Not shown on the lock screen</string>
+    <string name="morphe_dynamic_island_paused_seconds_summary">Time the island stays after a pause</string>
+    <string name="morphe_dynamic_island_usage_summary">• Tap for the playback controls, hold to open the app\n• Swipe to hide it until the app is opened again\n• To cover the icons of the status bar, turn on \"Above the status bar\"\n• Without it, touch the lower edge of the island\n• Not shown on the lock screen</string>
     <string name="morphe_dynamic_island_play">Play</string>
     <string name="morphe_dynamic_island_pause">Pause</string>
     <string name="morphe_dynamic_island_previous">Previous</string>
     <string name="morphe_dynamic_island_next">Next</string>
     <string name="morphe_dynamic_island_close">Close</string>
-    <string name="morphe_dynamic_island_open">Open video</string>
+    <string name="morphe_dynamic_island_open">Open app</string>
 </resources>
