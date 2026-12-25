@@ -362,6 +362,13 @@ default (`morphe_dynamic_island*`).
 - `IslandGeometry` (sizes, from the camera cutout) and `IslandState` (when it is shown, times, colors) have no Android
   code and are unit tested; `IslandView` draws; `DynamicIsland` has the hooks and the window.
 
+### Previous and Next with the client side queue
+
+RLX uses Morphe's client side queue by default (`queue_type` in `rlx/defaults.json`). Since Morphe 2.7.0 it takes over
+*Previous* and *Next* of the player and of the notification also while the queue is empty, and they do nothing then.
+`UnusedLocalQueue` leaves them to YouTube until a video waits in the queue or plays from it. Small hooks in Morphe's
+`LocalQueuePatch` and `NativePlaylistQueuePatch`, marked with `RLX:`.
+
 ### Quick download menu
 
 The quick download menu with qualities and file sizes of YT Morphe 2.2.0 (`addons/morphe/quick-download-quality-menu.patch`
