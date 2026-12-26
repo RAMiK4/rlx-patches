@@ -25,7 +25,8 @@ public class SharedSettings extends BaseSettings {
     public static final BooleanSetting SETTINGS_SEARCH_BAR = new BooleanSetting("morphe_settings_search_bar", TRUE, true);
     public static final StringSetting SETTINGS_SEARCH_ENTRIES = new StringSetting("morphe_settings_search_entries", "");
     /** What settings search uses to also find settings by meaning. Used by the Settings assistant patch. */
-    public static final EnumSetting<AiSearchType> SETTINGS_AI_SEARCH_TYPE = new EnumSetting<>("morphe_settings_ai_search_type", AiSearchType.DEFAULT, new AiSearchAvailability());
+    // RLX: off by default, also after an import or a reset of this setting (Morphe: AiSearchType.DEFAULT).
+    public static final EnumSetting<AiSearchType> SETTINGS_AI_SEARCH_TYPE = new EnumSetting<>("morphe_settings_ai_search_type", AiSearchType.NONE, new AiSearchAvailability());
     /** If the user closed the AI search guide under the search bar. Not in the UI, but exported so it stays hidden after an import. */
     public static final BooleanSetting SETTINGS_AI_SEARCH_GUIDE_DISMISSED = new BooleanSetting("morphe_settings_ai_search_guide_dismissed", FALSE);
 

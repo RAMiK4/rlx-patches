@@ -5,7 +5,9 @@
     "Each setting is applied once, on the first start of a build that has it, and only if the",
     "user has not changed it. Later changes of the user are kept, also across updates.",
     "'replaced' lists earlier RLX defaults of a setting. A setting that still has one of them gets",
-    "the current default once, so users of earlier builds get it too."
+    "the current default once, so users of earlier builds get it too.",
+    "'renamed' lists the earlier key of a setting that Morphe replaced. If the RLX default of the",
+    "earlier key was applied, Morphe has moved the value of the user, and it is kept."
   ],
   "youtube": {
     "ads_channel_whitelist_flyout_menu": true,
@@ -21,7 +23,6 @@
     "disable_auto_feed_refresh": true,
     "disable_auto_hide_navigation_bar": true,
     "disable_drc_audio_stream": true,
-    "disable_hdr_video": true,
     "disable_loudness_normalization": true,
     "disable_playback_speed_music": true,
     "disable_shorts_resuming_on_startup": true,
@@ -42,6 +43,7 @@
     "force_original_audio": false,
     "glass_menus": true,
     "glass_player_control_buttons": true,
+    "hdr_video": "disable",
     "header_logo": "rlx_red",
     "hide_comments_channel_guidelines": false,
     "hide_comments_community_guidelines": false,
@@ -122,7 +124,7 @@
     "remember_playback_speed_last_selected": true,
     "remember_playback_speed_last_selected_toast": false,
     "ryd_estimated_like": false,
-    "ryd_feed_like_count": true,
+    "ryd_feed_likes": "count",
     "ryd_toast_on_connection_error": false,
     "sb_enabled": false,
     "seekbar_custom_color": true,
@@ -140,11 +142,12 @@
     "swipe_left_zone": "brightness",
     "swipe_right_zone": "volume",
     "swipe_top_zone": "speed",
-    "theme_color_change_foreground": true,
     "theme_color_dark": "custom",
     "theme_color_dark_custom": "#0F0F0F",
+    "theme_color_dark_foreground": "#F0F0F0",
     "theme_color_light": "custom",
     "theme_color_light_custom": "#F0F0F0",
+    "theme_color_light_foreground": "#0F0F0F",
     "video_effect_button_flyout": false,
     "video_quality_dialog_button": true,
     "vot_enabled": true,
@@ -167,7 +170,7 @@
     "glass_menus": true,
     "header_logo": "rlx_red",
     "music_auto_song_version": true,
-    "music_change_miniplayer_color": true,
+    "music_back_opens_home": true,
     "music_enable_audio_video_switch": true,
     "music_enable_forced_miniplayer": true,
     "music_hide_cast_button": true,
@@ -177,6 +180,7 @@
     "music_hide_flyout_menu_unpin_from_speed_dial": true,
     "music_hide_navigation_bar_labels": true,
     "music_lyrics_enabled": false,
+    "music_miniplayer_color": "match_player",
     "music_miniplayer_glass": true,
     "music_miniplayer_glass_album_tint": true,
     "music_navigation_bar_glass": true,
@@ -194,7 +198,10 @@
     "splash_screen_style": "morphe_color",
     "theme_color_dark": "custom",
     "theme_color_dark_custom": "#0F0F0F",
-    "theme_color_dark_foreground": "#F0F0F0"
+    "theme_color_dark_foreground": "#F0F0F0",
+    "theme_color_light": "custom",
+    "theme_color_light_custom": "#F0F0F0",
+    "theme_color_light_foreground": "#0F0F0F"
   },
   "replaced": {
     "youtube": {
@@ -236,6 +243,17 @@
       "splash_screen_style": [
         "fps_60_one_second"
       ]
+    }
+  },
+  "renamed": {
+    "youtube": {
+      "hdr_video": "disable_hdr_video",
+      "ryd_feed_likes": "ryd_feed_like_count",
+      "theme_color_dark_foreground": "theme_color_change_foreground",
+      "theme_color_light_foreground": "theme_color_change_foreground"
+    },
+    "music": {
+      "music_miniplayer_color": "music_change_miniplayer_color"
     }
   }
 }

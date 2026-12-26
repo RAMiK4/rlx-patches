@@ -58,6 +58,7 @@ import app.morphe.extension.shared.ui.ColorDot;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.SinglePaintDrawable;
+import app.rlx.extension.shared.RlxDefaults;
 
 /**
  * One dialog for the theme: the background, the text and the accent color of the dark and the light theme,
@@ -698,12 +699,13 @@ public class ThemeColorPreference extends Preference {
         }
 
         private void reset() {
-            listed[DARK] = SharedYouTubeSettings.THEME_COLOR_DARK.defaultValue;
-            listed[LIGHT] = SharedYouTubeSettings.THEME_COLOR_LIGHT.defaultValue;
+            // RLX: the RLX default colors, see RlxDefaults.
+            listed[DARK] = RlxDefaults.defaultOf(SharedYouTubeSettings.THEME_COLOR_DARK);
+            listed[LIGHT] = RlxDefaults.defaultOf(SharedYouTubeSettings.THEME_COLOR_LIGHT);
             for (int theme = DARK; theme <= LIGHT; theme++) {
-                customs[theme] = Color.parseColor(CUSTOM_SETTINGS[theme].defaultValue);
-                foregrounds[theme] = Color.parseColor(FOREGROUND_SETTINGS[theme].defaultValue);
-                accents[theme] = Color.parseColor(ACCENT_SETTINGS[theme].defaultValue);
+                customs[theme] = Color.parseColor(RlxDefaults.defaultOf(CUSTOM_SETTINGS[theme]));
+                foregrounds[theme] = Color.parseColor(RlxDefaults.defaultOf(FOREGROUND_SETTINGS[theme]));
+                accents[theme] = Color.parseColor(RlxDefaults.defaultOf(ACCENT_SETTINGS[theme]));
                 systemColors[FOREGROUND][theme] = null;
                 systemColors[ACCENT][theme] = null;
             }

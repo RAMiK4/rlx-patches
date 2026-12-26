@@ -111,6 +111,8 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
+| `extensions/shared/.../shared/settings/SharedSettings.java` | *AI search* of the settings is off by default (*Non AI search*), so an import or a reset of the setting does not turn it on and download the model |
+| `extensions/shared-youtube/.../shared/theme/ThemeColorPreference.java` | *Reset* of the theme colors dialog sets the RLX default colors (`RlxDefaults.defaultOf`) |
 | `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/gms/MicroGSupportPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, only in YouTube: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. YouTube Music uses *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
@@ -130,8 +132,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   screen), in groups:
   1. *App name*, *App icon*, *Header logo*, *Startup animation* (and its duration), *Notification icon*
   2. *Font* (and the font file)
-  3. *Dark theme* and *Light theme* colors (and their custom colors, and Morphe's switch to also change
-     the foreground)
+  3. *Theme colors*: Morphe's dialog of the background, text and accent colors. Its *Reset* sets the RLX
+     default colors (`RlxDefaults.defaultOf`, hook in `ThemeColorPreference`)
   4. *RLX settings name*, *Import / export*, *Restore RLX default settings*
 
   A setting is found by its key (by its title without a key) and taken out of its category; a setting
@@ -194,11 +196,14 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   updates. Settings already applied by the earlier YT Morphe builds are not applied again.
   *RLX Customizations → Restore RLX default settings* sets every setting back: to the RLX default, or
   to the Morphe default where RLX has none, also the settings the user changed. Kept: the channel
-  whitelists, *Spoof video streams*, *Morphe MicroG stream spoofing* and the SponsorBlock user ID
-  (`KEPT_ON_RESET_KEYS` in `RlxDefaults`). Settings that are not in the settings export (internal
+  whitelists and the SponsorBlock user ID (`KEPT_ON_RESET_KEYS` in `RlxDefaults`). Stream spoofing is turned
+  on again: *Morphe MicroG stream spoofing* with local tokens in YouTube (*Spoof video streams* if the installed
+  MicroG has none), *Spoof video streams* with the TV client in YouTube Music (`RlxMicroG.onSettingsReset`). Settings that are not in the settings export (internal
   state) are not touched.
   When RLX changes a default, the earlier value goes to the `replaced` section of
   `defaults.json`: a setting that still has an earlier RLX default gets the new one once.
+  When Morphe replaces a setting with one of another key (such as switches combined into a list) and moves
+  its value, the earlier key goes to the `renamed` section, so a value the user changed is kept.
 - **Channel whitelists**: importing settings keeps the ad, playback speed and SponsorBlock
   channel whitelists when the imported text does not contain them (preset files), instead of
   clearing them (`RlxWhitelistKeeper`, an import/export callback of Morphe's `Setting`).
@@ -245,9 +250,10 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
     not need the font.
 - **Theme**: the dark theme defaults to the custom color `#0F0F0F` (Morphe's *Modern YouTube*), which
   Morphe also gives the menus and sheets (with *App default* they keep YouTube's grey), and the light
-  theme to the custom color `#F0F0F0`, with *Change foreground colors* on. A user who selected another
-  color, such as pure black, keeps it. YouTube Music defaults to `#0F0F0F` in the dark theme too, with
-  the text in `#F0F0F0` like the text of YouTube.
+  theme to the custom color `#F0F0F0`, with the text of each theme in the background color of the other. A user who selected another
+  color, such as pure black, keeps it. YouTube Music has the same
+  colors, also for its light theme, which stays off by default. The accent stays at Morphe's
+  default `#FF0000`, the red of the app: with another accent the text on it (such as the notification count) turns dark.
   The patch option *Light theme color* (Morphe Manager) also offers *Soft light* (`#F0F0F0`, an RLX hook in `BaseThemePatch.kt`), next to Morphe's *Modern
   YouTube* (`#0F0F0F`) of the dark theme; both options stay at *Change in the app* by default, so
   the colors can still be changed in the app (a color set in a patch option removes the theme

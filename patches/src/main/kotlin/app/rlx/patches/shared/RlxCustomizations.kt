@@ -45,11 +45,7 @@ private val customizations = listOf(
     ),
     // Theme.
     listOf(
-        "morphe_theme_color_dark",
-        "morphe_theme_color_dark_custom",
-        "morphe_theme_color_light",
-        "morphe_theme_color_light_custom",
-        "morphe_theme_color_change_foreground",
+        "morphe_theme_colors",
     ),
     // Settings. "Restore RLX default settings" is added at the end.
     listOf(

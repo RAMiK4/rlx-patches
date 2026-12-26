@@ -37,11 +37,25 @@ class DefaultsTest(unittest.TestCase):
                     self.assertIsInstance(value, (bool, int, float, str), f"{app}: {key}")
                     self.assertNotEqual(str(value).lower(), current, f"{app}: {key}")
 
+    def test_renamed(self):
+        # The earlier key of a setting that Morphe replaced: only the current key has a default.
+        for app, settings in self.defaults.get("renamed", {}).items():
+            self.assertIn(app, APPS)
+            for key, earlier in settings.items():
+                self.assertIn(key, self.defaults[app], f"{app}: {key} has no current default")
+                self.assertNotIn(earlier, self.defaults[app], f"{app}: {earlier} was replaced by {key}")
+
     def test_theme_color(self):
         # Menus in #0F0F0F as well; a user who selected another color, such as pure black, keeps it.
-        youtube = self.defaults["youtube"]
-        self.assertEqual(youtube["theme_color_dark"], "custom")
-        self.assertEqual(youtube["theme_color_dark_custom"], "#0F0F0F")
+        for app in APPS:
+            defaults = self.defaults[app]
+            for theme, background, text in (("dark", "#0F0F0F", "#F0F0F0"), ("light", "#F0F0F0", "#0F0F0F")):
+                key = f"theme_color_{theme}"
+                self.assertEqual(defaults[key], "custom", app)
+                self.assertEqual(defaults[f"{key}_custom"], background, app)
+                self.assertEqual(defaults[f"{key}_foreground"], text, app)
+                # With an accent of its own, the text on it (the notification count) turns dark.
+                self.assertNotIn(f"{key}_accent", defaults, app)
 
     def test_patches_update_notice(self):
         # The notice tells about RLX releases (RlxUpdateNotice), so it is on; earlier RLX builds had it off, when it
