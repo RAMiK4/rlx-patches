@@ -111,6 +111,7 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared/.../shared/patches/ExperimentalAppNoticePatch.java` | no experimental app version notice on the first start (`RLX_NO_EXPERIMENTAL_NOTICE`) |
 | `extensions/shared-youtube/.../shared/settings/preference/ExternalDownloaderPreference.java` | quick download menu: `launchExternalDownloader` with the extras of the menu |
 | `extensions/youtube/.../videoplayer/ExternalDownloadButton.java` | quick download menu with qualities for YTindir (`showQualityMenu`) |
+| `extensions/shared/.../shared/settings/SharedSettings.java` | *AI search* of the settings is off by default (*Non AI search*), so an import or a reset of the setting does not turn it on and download the model |
 | `extensions/shared-youtube/.../shared/theme/ThemeColorPreference.java` | *Reset* of the theme colors dialog sets the RLX default colors (`RlxDefaults.defaultOf`) |
 | `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/gms/MicroGSupportPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, only in YouTube: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. YouTube Music uses *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
@@ -250,8 +251,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
 - **Theme**: the dark theme defaults to the custom color `#0F0F0F` (Morphe's *Modern YouTube*), which
   Morphe also gives the menus and sheets (with *App default* they keep YouTube's grey), and the light
   theme to the custom color `#F0F0F0`, with the text of each theme in the background color of the other. A user who selected another
-  color, such as pure black, keeps it. YouTube Music defaults to `#0F0F0F` in the dark theme too, with
-  the text in `#F0F0F0` like the text of YouTube.
+  color, such as pure black, keeps it. YouTube Music has the same
+  colors, also for its light theme, which stays off by default. The accent of both themes is RLX red `#FF0040`.
   The patch option *Light theme color* (Morphe Manager) also offers *Soft light* (`#F0F0F0`, an RLX hook in `BaseThemePatch.kt`), next to Morphe's *Modern
   YouTube* (`#0F0F0F`) of the dark theme; both options stay at *Change in the app* by default, so
   the colors can still be changed in the app (a color set in a patch option removes the theme

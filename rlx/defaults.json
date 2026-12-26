@@ -143,9 +143,11 @@
     "swipe_right_zone": "volume",
     "swipe_top_zone": "speed",
     "theme_color_dark": "custom",
+    "theme_color_dark_accent": "#FF0040",
     "theme_color_dark_custom": "#0F0F0F",
     "theme_color_dark_foreground": "#F0F0F0",
     "theme_color_light": "custom",
+    "theme_color_light_accent": "#FF0040",
     "theme_color_light_custom": "#F0F0F0",
     "theme_color_light_foreground": "#0F0F0F",
     "video_effect_button_flyout": false,
@@ -197,8 +199,13 @@
     "settings_search_history": false,
     "splash_screen_style": "morphe_color",
     "theme_color_dark": "custom",
+    "theme_color_dark_accent": "#FF0040",
     "theme_color_dark_custom": "#0F0F0F",
-    "theme_color_dark_foreground": "#F0F0F0"
+    "theme_color_dark_foreground": "#F0F0F0",
+    "theme_color_light": "custom",
+    "theme_color_light_accent": "#FF0040",
+    "theme_color_light_custom": "#F0F0F0",
+    "theme_color_light_foreground": "#0F0F0F"
   },
   "replaced": {
     "youtube": {
