@@ -88,9 +88,8 @@ public final class RlxDefaults {
     private static final String MORPHE_KEY_PREFIX = "morphe_";
 
     /**
-     * Settings that "Restore RLX default settings" keeps: the channel whitelists, the settings of
-     * Spoof video streams and of Morphe MicroG stream spoofing, and the SponsorBlock user ID (an account,
-     * not a setting).
+     * Settings that "Restore RLX default settings" keeps: the channel whitelists and the SponsorBlock
+     * user ID (an account, not a setting).
      */
     private static final String[] KEPT_ON_RESET_KEYS = {
             "morphe_ads_channel_whitelist",
@@ -98,10 +97,6 @@ public final class RlxDefaults {
             "morphe_sb_channel_whitelist",
             "morphe_sb_private_user_id_Do_Not_Share",
             "sb_private_user_id_Do_Not_Share",
-    };
-    private static final String[] KEPT_ON_RESET_KEY_PREFIXES = {
-            "morphe_spoof_video_streams",
-            "morphe_microg_stream_spoofing",
     };
 
     private static final long FIRST_RUN_RESTART_DELAY_MS = 10_000;
@@ -173,8 +168,8 @@ public final class RlxDefaults {
 
     /**
      * Sets every setting back to the RLX default, or to the Morphe default if RLX does not change it,
-     * also the settings the user has changed. The channel whitelists, Spoof video streams and Morphe
-     * MicroG stream spoofing are kept ({@link #KEPT_ON_RESET_KEYS}).
+     * also the settings the user has changed. The channel whitelists are kept ({@link #KEPT_ON_RESET_KEYS}).
+     * The stream spoofing is turned on again, with MicroG where it works ({@link RlxMicroG#onSettingsReset}).
      */
     public static Changes applyAll(Context context) throws Exception {
         loadSettingsClasses();
@@ -194,6 +189,7 @@ public final class RlxDefaults {
             }
         }
         apply(context, true);
+        RlxMicroG.onSettingsReset(context);
 
         Changes result = new Changes();
         for (Map.Entry<Setting<?>, Object> entry : before.entrySet()) {
@@ -210,9 +206,6 @@ public final class RlxDefaults {
     private static boolean keptOnReset(String key) {
         for (String kept : KEPT_ON_RESET_KEYS) {
             if (kept.equals(key)) return true;
-        }
-        for (String prefix : KEPT_ON_RESET_KEY_PREFIXES) {
-            if (key.startsWith(prefix)) return true;
         }
         return false;
     }
@@ -294,6 +287,32 @@ public final class RlxDefaults {
         final int changed = result.changed;
         Logger.printInfo(() -> "Applied " + changed + " RLX default settings");
         return result;
+    }
+
+    /**
+     * @return The RLX default of the setting, or the Morphe default if RLX does not change it.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T defaultOf(Setting<T> setting) {
+        try {
+            JSONObject defaults = sectionOfThisApp(defaultsJson(), null);
+            String key = setting.key.startsWith(MORPHE_KEY_PREFIX)
+                    ? setting.key.substring(MORPHE_KEY_PREFIX.length())
+                    : setting.key;
+            if (!defaults.has(key)) return setting.defaultValue;
+
+            final String value = defaults.getString(key);
+            if (setting.defaultValue instanceof String) return (T) value;
+            if (setting.defaultValue instanceof Enum<?> morpheDefault) {
+                for (Enum<?> constant : morpheDefault.getDeclaringClass().getEnumConstants()) {
+                    if (constant.name().equalsIgnoreCase(value)) return (T) constant;
+                }
+            }
+            Logger.printException(() -> "No RLX default of this type: " + setting.key);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not read the RLX default of " + setting.key, ex);
+        }
+        return setting.defaultValue;
     }
 
     private static JSONObject defaultsJson() throws Exception {

@@ -17,8 +17,8 @@
     <string name="rlx_about_ytindir_summary">Рекомендуемый загрузчик аудио и видео</string>
     <string name="rlx_about_notice">RLX Patches — независимо созданная изменённая версия Morphe Patches. Проект не связан с Morphe, Google или YouTube и не одобрен ими. Распространяется по лицензии GNU General Public License v3.0 с дополнительными условиями раздела 7 GPLv3 из файла NOTICE Morphe Patches.</string>
     <string name="rlx_reset_defaults_title">Восстановить настройки RLX по умолчанию</string>
-    <string name="rlx_reset_defaults_summary">Возвращает все настройки к значениям RLX по умолчанию. Белые списки каналов, подмена видеопотоков и подмена потоков Morphe MicroG сохраняются</string>
-    <string name="rlx_reset_defaults_confirm">Все настройки, в том числе измененные вами, возвращаются к значениям RLX по умолчанию. Белые списки каналов, подмена видеопотоков и подмена потоков Morphe MicroG сохраняются.</string>
+    <string name="rlx_reset_defaults_summary">Возвращает все настройки к значениям RLX по умолчанию. Подмена видеопотоков снова включается с рекомендуемыми настройками. Белые списки каналов сохраняются</string>
+    <string name="rlx_reset_defaults_confirm">Все настройки, в том числе измененные вами, возвращаются к значениям RLX по умолчанию. Подмена видеопотоков снова включается с рекомендуемыми настройками. Белые списки каналов сохраняются.</string>
     <string name="rlx_reset_defaults_done">Восстановлено настроек: %d</string>
     <string name="rlx_defaults_restart_message">Перезапустите, чтобы применить настройки RLX по умолчанию</string>
 

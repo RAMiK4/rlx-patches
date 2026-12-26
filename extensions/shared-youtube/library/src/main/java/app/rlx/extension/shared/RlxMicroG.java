@@ -7,6 +7,7 @@
 
 package app.rlx.extension.shared;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
@@ -16,8 +17,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.patches.MicroGSupportPatch;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
+import app.morphe.extension.shared.spoof.MicroGStreamSpoofingPatch;
 import app.morphe.extension.shared.spoof.MicroGStreamSpoofingPatch.MicroGStreamSpoofing;
 
 /**
@@ -45,6 +48,11 @@ public final class RlxMicroG {
      */
     private static final String OLD_POTOKEN_PROVIDER_KEY = "morphe_external_potoken_provider";
 
+    /**
+     * The service of MicroG that makes the tokens on the device, {@link MicroGStreamSpoofing#LOCAL}.
+     */
+    private static final String LOCAL_TOKEN_SERVICE = "app.morphe.microg.local.potokens.service.START";
+
     private RlxMicroG() {
     }
 
@@ -68,6 +76,23 @@ public final class RlxMicroG {
             }
         } catch (Exception ex) {
             Logger.printException(() -> "migrateStreamSpoofing failure", ex);
+        }
+    }
+
+    /**
+     * Called when "Restore RLX default settings" has set the stream spoofing back to its defaults: MicroG with
+     * local tokens in YouTube, 'Spoof video streams' (with the TV client) in YouTube Music. With an installed
+     * MicroG that has no local tokens, YouTube uses 'Spoof video streams' too.
+     */
+    static void onSettingsReset(Context context) {
+        if (!MicroGStreamSpoofingPatch.useMicroGSpoofing()) return;
+
+        if (MicroGSupportPatch.hasService(context, LOCAL_TOKEN_SERVICE)) {
+            // Always off while MicroG is used, see SharedYouTubeSettings.
+            SharedYouTubeSettings.SPOOF_VIDEO_STREAMS.save(false);
+        } else {
+            SharedYouTubeSettings.MICROG_STREAM_SPOOFING.save(MicroGStreamSpoofing.DISABLED);
+            SharedYouTubeSettings.SPOOF_VIDEO_STREAMS.save(true);
         }
     }
 

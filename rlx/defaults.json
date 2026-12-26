@@ -142,11 +142,12 @@
     "swipe_left_zone": "brightness",
     "swipe_right_zone": "volume",
     "swipe_top_zone": "speed",
-    "theme_color_change_foreground": true,
     "theme_color_dark": "custom",
     "theme_color_dark_custom": "#0F0F0F",
+    "theme_color_dark_foreground": "#F0F0F0",
     "theme_color_light": "custom",
     "theme_color_light_custom": "#F0F0F0",
+    "theme_color_light_foreground": "#0F0F0F",
     "video_effect_button_flyout": false,
     "video_quality_dialog_button": true,
     "vot_enabled": true,
@@ -244,7 +245,9 @@
   "renamed": {
     "youtube": {
       "hdr_video": "disable_hdr_video",
-      "ryd_feed_likes": "ryd_feed_like_count"
+      "ryd_feed_likes": "ryd_feed_like_count",
+      "theme_color_dark_foreground": "theme_color_change_foreground",
+      "theme_color_light_foreground": "theme_color_change_foreground"
     },
     "music": {
       "music_miniplayer_color": "music_change_miniplayer_color"
