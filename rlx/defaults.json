@@ -169,6 +169,7 @@
     "glass_menus": true,
     "header_logo": "rlx_red",
     "music_auto_song_version": true,
+    "music_back_opens_home": true,
     "music_enable_audio_video_switch": true,
     "music_enable_forced_miniplayer": true,
     "music_hide_cast_button": true,
