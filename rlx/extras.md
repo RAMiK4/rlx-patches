@@ -12,6 +12,6 @@ like the mod features of YT Morphe. Features only, no fixes; update it when RLX 
 * **Glass menus**: bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box (Instagram); bottom sheets and Piko menus as frosted glass (X)
 * **View count and video duration**: the view count stays in the action bar of posts, and every video in the timelines shows its remaining time (X)
 * **RLX branding**: app icons, header logos, startup animation and app names, next to the original ones
-* **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* for the app name, icon, logo, font, theme colors (Amoled, Material You and more) and import / export
+* **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* for the app name, icon, logo, font, theme colors (Original, Amoled, Material You and more) and import / export
 * **Ready-made professional settings** from the first start, kept on updates and restorable (YouTube, YouTube Music, Instagram and X)
 * **About page** with the RLX, Morphe and app versions, update check, notice of new RLX releases, release notes and credits
