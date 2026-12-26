@@ -296,4 +296,10 @@
     <string name="morphe_external_downloader_quick_quality">İndirme kalitesi</string>
     <string name="morphe_external_downloader_quick_audio_only">Yalnızca ses</string>
     <string name="morphe_external_downloader_quick_download">İndir</string>
+
+    <!-- Test patch: log of the share button (app.rlx.patches.youtube.misc.sharelog). -->
+    <string name="rlx_share_log_title">Paylaş düğmesi kaydını kopyala</string>
+    <string name="rlx_share_log_summary">Test: birkaç video ve Shorts aç, sonra buraya dokun. Kayıtta düğmelerin yazıları ve sayıları ile video kimlikleri var, hesap bilgisi ve yorum yok</string>
+    <string name="rlx_share_log_empty">Henüz kayıt yok: önce bir video veya Shorts aç</string>
+    <string name="rlx_share_log_copied">Kayıt kopyalandı (%d kayıt)</string>
 </resources>

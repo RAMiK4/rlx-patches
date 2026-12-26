@@ -339,4 +339,10 @@
     <string name="morphe_external_downloader_quick_quality">Download quality</string>
     <string name="morphe_external_downloader_quick_audio_only">Audio only</string>
     <string name="morphe_external_downloader_quick_download">Download</string>
+
+    <!-- Test patch: log of the share button (app.rlx.patches.youtube.misc.sharelog). -->
+    <string name="rlx_share_log_title">Copy the share button log</string>
+    <string name="rlx_share_log_summary">Test: open some videos and Shorts, then tap here. The log has the texts and numbers of the action buttons and the video ids, no account data or comments</string>
+    <string name="rlx_share_log_empty">No log yet: open a video or a Short first</string>
+    <string name="rlx_share_log_copied">Log copied (%d entries)</string>
 </resources>
