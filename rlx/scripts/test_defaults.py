@@ -37,6 +37,14 @@ class DefaultsTest(unittest.TestCase):
                     self.assertIsInstance(value, (bool, int, float, str), f"{app}: {key}")
                     self.assertNotEqual(str(value).lower(), current, f"{app}: {key}")
 
+    def test_renamed(self):
+        # The earlier key of a setting that Morphe replaced: only the current key has a default.
+        for app, settings in self.defaults.get("renamed", {}).items():
+            self.assertIn(app, APPS)
+            for key, earlier in settings.items():
+                self.assertIn(key, self.defaults[app], f"{app}: {key} has no current default")
+                self.assertNotIn(earlier, self.defaults[app], f"{app}: {earlier} was replaced by {key}")
+
     def test_theme_color(self):
         # Menus in #0F0F0F as well; a user who selected another color, such as pure black, keeps it.
         youtube = self.defaults["youtube"]

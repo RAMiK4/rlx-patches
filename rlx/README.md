@@ -199,6 +199,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   state) are not touched.
   When RLX changes a default, the earlier value goes to the `replaced` section of
   `defaults.json`: a setting that still has an earlier RLX default gets the new one once.
+  When Morphe replaces a setting with one of another key (such as switches combined into a list) and moves
+  its value, the earlier key goes to the `renamed` section, so a value the user changed is kept.
 - **Channel whitelists**: importing settings keeps the ad, playback speed and SponsorBlock
   channel whitelists when the imported text does not contain them (preset files), instead of
   clearing them (`RlxWhitelistKeeper`, an import/export callback of Morphe's `Setting`).

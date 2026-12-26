@@ -43,6 +43,10 @@ import app.morphe.extension.shared.ui.CustomDialog;
  * <p>
  * When RLX changes a default, the earlier RLX defaults of the setting are listed in the
  * "replaced" section. A setting that still has one of them gets the new default once.
+ * <p>
+ * When Morphe replaces a setting with one of another key and moves its value, the earlier key is listed in
+ * the "renamed" section. The default counts as applied if it was applied to the earlier key, so a value the
+ * user changed there is kept.
  */
 @SuppressWarnings("unused")
 public final class RlxDefaults {
@@ -223,6 +227,7 @@ public final class RlxDefaults {
         JSONObject defaults = sectionOfThisApp(json, null);
         if (defaults.length() == 0) return result;
         JSONObject replaced = sectionOfThisApp(json, "replaced");
+        JSONObject renamed = sectionOfThisApp(json, "renamed");
 
         SharedPreferences preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
         Set<String> applied = new HashSet<>(preferences.getStringSet(APPLIED_KEYS, new HashSet<>()));
@@ -241,6 +246,14 @@ public final class RlxDefaults {
             String key = keys.next();
             final String value = String.valueOf(defaults.get(key));
             final String appliedValue = key + "=" + value;
+            if (!all && !applied.contains(key) && applied.contains(renamed.optString(key))) {
+                // Morphe has moved the value of the earlier key, also one the user has changed.
+                applied.add(key);
+                appliedValues.add(appliedValue);
+                appliedChanged = true;
+                continue;
+            }
+
             final boolean replacesEarlier = !all && applied.contains(key)
                     && !appliedValues.contains(appliedValue) && replaced.has(key);
             if (!all && applied.contains(key) && !replacesEarlier) continue;
