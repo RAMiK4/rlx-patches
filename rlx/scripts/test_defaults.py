@@ -54,7 +54,8 @@ class DefaultsTest(unittest.TestCase):
                 self.assertEqual(defaults[key], "custom", app)
                 self.assertEqual(defaults[f"{key}_custom"], background, app)
                 self.assertEqual(defaults[f"{key}_foreground"], text, app)
-                self.assertEqual(defaults[f"{key}_accent"], "#FF0040", app)
+                # With an accent of its own, the text on it (the notification count) turns dark.
+                self.assertNotIn(f"{key}_accent", defaults, app)
 
     def test_patches_update_notice(self):
         # The notice tells about RLX releases (RlxUpdateNotice), so it is on; earlier RLX builds had it off, when it

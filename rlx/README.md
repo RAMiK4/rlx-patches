@@ -252,7 +252,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
   Morphe also gives the menus and sheets (with *App default* they keep YouTube's grey), and the light
   theme to the custom color `#F0F0F0`, with the text of each theme in the background color of the other. A user who selected another
   color, such as pure black, keeps it. YouTube Music has the same
-  colors, also for its light theme, which stays off by default. The accent of both themes is RLX red `#FF0040`.
+  colors, also for its light theme, which stays off by default. The accent stays at Morphe's
+  default `#FF0000`, the red of the app: with another accent the text on it (such as the notification count) turns dark.
   The patch option *Light theme color* (Morphe Manager) also offers *Soft light* (`#F0F0F0`, an RLX hook in `BaseThemePatch.kt`), next to Morphe's *Modern
   YouTube* (`#0F0F0F`) of the dark theme; both options stay at *Change in the app* by default, so
   the colors can still be changed in the app (a color set in a patch option removes the theme
