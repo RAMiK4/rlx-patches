@@ -161,6 +161,7 @@ import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProv
 import app.morphe.extension.youtube.videoplayer.PlayAllButton.PlaylistIDPrefix;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.morphe.extension.youtube.yandex.YandexServer;
+import app.morphe.extension.youtube.yandex.YandexSettingsImport;
 import app.morphe.extension.youtube.yandex.YandexVoice;
 
 @SuppressWarnings("unused")
@@ -567,6 +568,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting BACK_BUTTON_ALWAYS_EXITS_FEED = new BooleanSetting("morphe_back_button_always_exits_feed", TRUE, true);
     public static final BooleanSetting DISABLE_SCROLLING_SPEED = new BooleanSetting("morphe_disable_scrolling_speed_limit", TRUE, true);
     public static final BooleanSetting REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS = new BooleanSetting("morphe_remove_background_playback_restrictions", TRUE, true);
+    public static final BooleanSetting MEDIA_NOTIFICATION_ONLY_IN_BACKGROUND = new BooleanSetting("morphe_media_notification_only_in_background", FALSE);
     public static final EnumSetting<AutoPauseOnLockMode> AUTO_PAUSE_ON_LOCK = new EnumSetting<>("morphe_auto_pause_on_screen_lock", AutoPauseOnLockMode.OFF);
     public static final BooleanSetting DEBUG_SAVE_PUSH_NOTIFICATIONS = new BooleanSetting("morphe_debug_save_push_notifications", FALSE);
     public static final BooleanSetting DEBUG_RENDER_NEXT = new BooleanSetting("morphe_debug_render_next", FALSE, false, "morphe_debug_render_next_user_dialog_message", parentNot(DEBUG_LEVEL, DebugLevel.DISABLED));
@@ -1189,6 +1191,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SB_USER_IS_VIP = new BooleanSetting("morphe_sb_user_is_vip", FALSE);
     public static final IntegerSetting SB_LOCAL_TIME_SAVED_NUMBER_SEGMENTS = new IntegerSetting("morphe_sb_local_time_saved_number_segments", 0, parent(SB_ENABLED));
     public static final LongSetting SB_LOCAL_TIME_SAVED_MILLISECONDS = new LongSetting("morphe_sb_local_time_saved_milliseconds", 0L, parent(SB_ENABLED));
+    public static final StringSetting SB_DOWNVOTED_SEGMENTS = new StringSetting("morphe_sb_downvoted_segments", "", false, ImportExport.EXCLUDE);
     public static final LongSetting SB_LAST_VIP_CHECK = new LongSetting("morphe_sb_last_vip_check", 0L, false, ImportExport.EXCLUDE);
     public static final BooleanSetting SB_HIDE_EXPORT_WARNING = new BooleanSetting("morphe_sb_hide_export_warning", FALSE, false, ImportExport.EXCLUDE);
     public static final BooleanSetting SB_SEEN_GUIDELINES = new BooleanSetting("morphe_sb_seen_guidelines", FALSE, false, ImportExport.EXCLUDE);
@@ -1314,12 +1317,13 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting VOT_OPENROUTER_MODEL = new StringSetting("morphe_vot_openrouter_model", "mistralai/mistral-nemo", new OpenRouterServiceAvailability());
     public static final StringSetting VOT_MYMEMORY_EMAIL = new StringSetting("morphe_vot_mymemory_email", "", new MyMemoryServiceAvailability());
     public static final BooleanSetting VOT_USE_NATIVE_TTS = new BooleanSetting("morphe_vot_use_native_tts", FALSE, parent(VOT_ENABLED));
-    public static final EnumSetting<YandexVoice> VOT_YANDEX_VOICE = new EnumSetting<>("morphe_vot_yandex_voice", YandexVoice.OFF, ImportExport.EXCLUDE, parent(VOT_ENABLED));
-    public static final EnumSetting<YandexServer> VOT_YANDEX_SERVER = new EnumSetting<>("morphe_vot_yandex_server", YandexServer.DIRECT, false, ImportExport.EXCLUDE, "morphe_vot_yandex_server_user_dialog_message", parent(VOT_ENABLED));
-    public static final StringSetting VOT_YANDEX_CUSTOM_SERVER = new StringSetting("morphe_vot_yandex_custom_server", "", ImportExport.EXCLUDE, parentsAll(parent(VOT_ENABLED), VOT_YANDEX_SERVER.availability(YandexServer.CUSTOM)));
-    public static final StringSetting VOT_YANDEX_TOKEN = new StringSetting("morphe_vot_yandex_token", "", false, ImportExport.EXCLUDE);
-    public static final LongSetting VOT_YANDEX_TOKEN_EXPIRY = new LongSetting("morphe_vot_yandex_token_expiry", 0L, false, ImportExport.EXCLUDE);
-    public static final StringSetting VOT_YANDEX_ACCOUNT_NAME = new StringSetting("morphe_vot_yandex_account_name", "", false, ImportExport.EXCLUDE);
+    public static final EnumSetting<YandexVoice> VOT_YANDEX_VOICE = new EnumSetting<>("morphe_vot_yandex_voice", YandexVoice.OFF, parent(VOT_ENABLED));
+    public static final BooleanSetting VOT_YANDEX_FALLBACK = new BooleanSetting("morphe_vot_yandex_fallback", TRUE, parentsAll(parent(VOT_ENABLED), parentNot(VOT_YANDEX_VOICE, YandexVoice.OFF)));
+    public static final EnumSetting<YandexServer> VOT_YANDEX_SERVER = new EnumSetting<>("morphe_vot_yandex_server", YandexServer.DIRECT, false, "morphe_vot_yandex_server_user_dialog_message", parent(VOT_ENABLED));
+    public static final StringSetting VOT_YANDEX_CUSTOM_SERVER = new StringSetting("morphe_vot_yandex_custom_server", "", parentsAll(parent(VOT_ENABLED), VOT_YANDEX_SERVER.availability(YandexServer.CUSTOM)));
+    public static final StringSetting VOT_YANDEX_TOKEN = new StringSetting("morphe_vot_yandex_token", "", false, ImportExport.INCLUDE_SENSITIVE);
+    public static final LongSetting VOT_YANDEX_TOKEN_EXPIRY = new LongSetting("morphe_vot_yandex_token_expiry", 0L);
+    public static final StringSetting VOT_YANDEX_ACCOUNT_NAME = new StringSetting("morphe_vot_yandex_account_name", "");
     public static final BooleanSetting VOT_SHOW_HTTP_ERROR_DIALOG = new BooleanSetting("morphe_vot_show_http_error_dialog", TRUE);
 
     // Migration
@@ -1672,6 +1676,7 @@ public class Settings extends SharedYouTubeSettings {
 
         Setting.addImportExportCallback(SponsorBlockSettings.SB_IMPORT_EXPORT_CALLBACK);
         Setting.addImportExportCallback(PlaybackInFeedsPatch.IMPORT_EXPORT_CALLBACK);
+        Setting.addImportExportCallback(new YandexSettingsImport());
         Setting.addImportExportCallback(new Setting.ImportExportCallback() {
             @Override
             public void settingsImported(@Nullable Activity context) {
