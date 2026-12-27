@@ -75,10 +75,11 @@ private fun groupDownloads() {
 
 /**
  * Video → Audio → Voice over translation: Yandex (RLX) and Morphe's translation of the captions, which keeps its key
- * and settings and gets a title that tells the two apart.
+ * and settings and gets a title that tells the two apart. Without the RLX patch, which is not selected by default,
+ * Morphe's translation stays as it is.
  */
 private fun groupVoiceOverTranslation() {
-    val yandex = takeSetting(PreferenceScreen.VIDEO, "rlx_yandex_vot_screen")
+    val yandex = takeSetting(PreferenceScreen.VIDEO, "rlx_yandex_vot_screen") ?: return
     val morphe = (takeSetting(PreferenceScreen.VIDEO, "morphe_vot_screen") as? PreferenceScreenPreference)?.let {
         PreferenceScreenPreference(
             key = it.key,
@@ -90,7 +91,6 @@ private fun groupVoiceOverTranslation() {
         )
     }
     val screens = listOfNotNull(yandex, morphe)
-    if (screens.isEmpty()) return
 
     PreferenceScreen.VIDEO_AUDIO.addPreferences(
         PreferenceScreenPreference(

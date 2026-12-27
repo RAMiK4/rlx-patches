@@ -124,7 +124,11 @@ internal object AudioTrackSetVolumeMethodFingerprint : Fingerprint(
 val yandexVoiceOverTranslationPatch = patch(
     name = "Voice over translation (Yandex)",
     description = "Adds a player button that plays a Yandex voice over translation of the video. " +
-            "Settings are in Video > Voice over translation.",
+            "Settings are in Video > Voice over translation. " +
+            "Not needed with the \"Voice over translation\" patch, which has the voices of Yandex as well.",
+    // Morphe has the voices of Yandex in its own voice over translation. Two of them would have two player buttons
+    // and both lower the original audio.
+    default = false,
 ) {
     compatibleWith(COMPATIBILITY_YOUTUBE)
 

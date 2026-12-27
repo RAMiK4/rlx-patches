@@ -22,7 +22,7 @@ fixes come to RLX too.
 
 | App | Based on | Added by RLX |
 | --- | --- | --- |
-| **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
+| **YouTube** | Every Morphe patch | Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
 | **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
 | **Instagram** | Every Piko patch | Glass navigation bar, glass menus, missing settings translations |
 | **X** | Every Piko patch of New X | Glass navigation bar, glass menus, view count and video duration kept, missing settings translations |
@@ -60,9 +60,6 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 
 ### ⭐ Only in RLX: YouTube and YouTube Music
 
-- **Voice over translation (Yandex)**, built in: a player button that plays a Yandex voice-over
-  translation of the video (YouTube). Settings are in *Video → Audio → Voice over translation*, next to
-  Morphe's own voice over translation of the captions.
 - **Save to device**: a downloader for videos, audio, thumbnails and subtitles, with a quality
   picker, a library of the saved videos and an offline player with SponsorBlock (YouTube, off by
   default). Files go to *Download/YouTube*. Settings are in *Downloads*.

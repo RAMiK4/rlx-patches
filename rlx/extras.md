@@ -2,7 +2,6 @@
 What RLX adds to Morphe Patches, listed in every release under "🌟 RLX extras" (rlx/scripts/release_notes.py),
 like the mod features of YT Morphe. Features only, no fixes; update it when RLX adds or removes a feature.
 -->
-* **Voice-over translation (Yandex)**: plays a Yandex voice-over translation of the video, next to Morphe's own translation (YouTube)
 * **Save to device**: built-in downloader for videos, audio, thumbnails and subtitles, with a library and an offline player with SponsorBlock (YouTube)
 * **Quick download menu** for [YTindir](https://github.com/RAMiK4/ytindir): qualities with codec and file size, audio (M4A, MP3) and the thumbnail (YouTube and YouTube Music)
 * **Glass design** from the first start: menus, player buttons, thumbnail badges and the navigation bar (YouTube); menus, the miniplayer and the navigation bar (YouTube Music)

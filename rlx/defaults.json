@@ -155,10 +155,8 @@
     "vot_original_audio_volume": 10,
     "vot_translation_volume": 70,
     "vot_tts_voice_type": "pt-BR-ThalitaMultilingualNeural",
-    "watch_page_ambient_colors": true,
-    "yandex_vot_audio_proxy_enabled": false,
-    "yandex_vot_enabled": true,
-    "yandex_vot_original_audio_volume": 10
+    "vot_yandex_voice": "regular",
+    "watch_page_ambient_colors": true
   },
   "music": {
     "debug_toast_on_error": false,

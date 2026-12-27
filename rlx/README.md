@@ -115,6 +115,7 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared-youtube/.../shared/theme/ThemeColorPreference.java` | *Reset* of the theme colors dialog sets the RLX default colors (`RlxDefaults.defaultOf`) |
 | `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/gms/MicroGSupportPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, only in YouTube: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. YouTube Music uses *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
+| `extensions/youtube/.../patches/voiceovertranslation/VoiceOverTranslationPatch.java` | *Voice over translation* is turned off when another video opens, so it only speaks in the video it was turned on for (`newVideoLoaded`) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
 
 Patches of other apps (Reddit) stay in the tree untouched and are left out of the bundle by
@@ -148,8 +149,8 @@ Patches of other apps (Reddit) stay in the tree untouched and are left out of th
      then left out), *Download post images* (from *Feed*), then *Save to device*.
   3. Screens in no section (such as *Updates* of the YT Morphe builds, which Morphe would show above all sections)
      go to the end of *App*, after *Privacy & links*.
-  4. *Video → Audio → Voice over translation* (YouTube): *Voice over translation
-     (Yandex)* and Morphe's translation of the captions, titled *Captions read aloud (Morphe)*.
+  4. Only with the patch *Voice over translation (Yandex)*, which is not selected by default: *Video → Audio → Voice
+     over translation* (YouTube) holds it and Morphe's translation, titled *Captions read aloud (Morphe)*.
 
   Morphe keeps its sections, the list of screens and the categories of a screen private, so RLX reads them by
   reflection; if Morphe changes them, a warning is logged and the Morphe order is kept. Morphe screens are moved as
@@ -276,6 +277,11 @@ work of Jav1x (original patch and Morphe port), anddea (revanced-patches port), 
 YaVoT add-on) and RAMiK4 (RLX). Timing and coordination with Morphe's own voice over translation
 come from the Dual VoT maintainers; the API client follows vot.js (FOSWLY) and Voice Over
 Translation (ilyhalight). Maintained here as RLX code, not as a subtree.
+
+Not selected by default since Morphe has the voices of Yandex in its own *Voice over translation*: two of them would
+have two player buttons and both lower the original audio. RLX sets no defaults for its settings,
+and selects the voice *Yandex* of Morphe instead (`vot_yandex_voice`; other languages than those of Yandex keep the
+text-to-speech voices).
 
 - Built into the bundle instead of loaded as an add-on bundle: it subscribes to the player hooks
   of Morphe's `AddOnApi` (a public contract of Morphe Patches) from the main activity, and only
