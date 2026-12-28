@@ -494,48 +494,8 @@ val backgroundPlaybackPatch = patch(
 
             hookFragment(ReelWatchFragmentOnResumeFingerprint, "onShortsPlayerResumed")
 
-            // The Shorts player has its own transition to the background, which the app can reject
-            // for other reasons than the background playback of the video.
-            fun Fingerprint.overrideMethodCallResult(matchIndex: Int, extensionMethodName: String) {
-                method.apply {
-                    val index = instructionMatches[matchIndex].index + 1
-                    val register = getInstruction<OneRegisterInstruction>(index).registerA
-
-                    addInstructions(
-                        index + 1,
-                        """
-                            invoke-static { v$register }, $EXTENSION_CLASS->$extensionMethodName(Z)Z
-                            move-result v$register
-                        """
-                    )
-                }
-            }
-
-            // Test build only (21.51.370).
-            listOf(
-                Triple("Lausl;", "aT", listOf("Z", "I")),
-                Triple("Lausl;", "aU", listOf("Z", "I")),
-                Triple("Lausl;", "aX", listOf("Z")),
-                Triple("Lausl;", "w", listOf()),
-                Triple("Lavci;", "ay", listOf("I")),
-                Triple("Lavci;", "ad", listOf()),
-                Triple("Lavci;", "R", listOf()),
-            ).forEach { (type, methodName, methodParameters) ->
-                Fingerprint(
-                    definingClass = type,
-                    name = methodName,
-                    returnType = "V",
-                    parameters = methodParameters
-                ).method.addInstruction(
-                    0,
-                    "invoke-static { }, Lapp/morphe/extension/youtube/patches/ShortsBackgroundTrace;->onPlayerCall()V"
-                )
-            }
-
-            BackgroundTransitionFingerprint.overrideMethodCallResult(0, "isBackgroundTransitionBlocked")
-
-            BackgroundPlaybackRestrictionFingerprint.overrideMethodCallResult(1, "isBackgroundPlaybackRestricted")
-
+            // The Shorts player has its own transition to the background, which the app rejects
+            // if the background player service is turned off for Shorts, as it is for some accounts.
             ShortsBackgroundServiceFingerprint.method.apply {
                 findInstructionIndicesReversedOrThrow(Opcode.RETURN).forEach { index ->
                     val register = getInstruction<OneRegisterInstruction>(index).registerA

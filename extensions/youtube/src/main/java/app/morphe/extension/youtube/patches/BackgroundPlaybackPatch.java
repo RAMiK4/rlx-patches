@@ -99,11 +99,6 @@ public class BackgroundPlaybackPatch {
     private static volatile boolean shortsInBackground;
 
     /**
-     * If the Shorts player is starting its transition to the background. Main thread only.
-     */
-    private static boolean movingShortToBackground;
-
-    /**
      * The Shorts player that kept its listeners when the main activity paused. Main thread only.
      */
     private static WeakReference<ReelWatchFragment> fragmentWithListeners = new WeakReference<>(null);
@@ -290,7 +285,6 @@ public class BackgroundPlaybackPatch {
      * In the PiP window the activity only starts again when the screen is unlocked, without resuming.
      */
     public static void onMainActivityStarted() {
-        ShortsBackgroundTrace.add("start");
         shortsInBackground = false;
     }
 
@@ -299,7 +293,6 @@ public class BackgroundPlaybackPatch {
      */
     public static void onMainActivityPaused() {
         mainActivityPaused = true;
-        ShortsBackgroundTrace.activityPaused();
     }
 
     /**
@@ -308,7 +301,6 @@ public class BackgroundPlaybackPatch {
     public static void onMainActivityResumed() {
         mainActivityPaused = false;
         shortsInBackground = false;
-        ShortsBackgroundTrace.activityResumed();
     }
 
     /**
@@ -324,10 +316,6 @@ public class BackgroundPlaybackPatch {
                     && !activity.isChangingConfigurations()
                     && isAppInBackground(activity);
             Logger.printDebug(() -> "Shorts in background: " + shortsInBackground);
-            ActivityManager.RunningAppProcessInfo info = new ActivityManager.RunningAppProcessInfo();
-            ActivityManager.getMyMemoryState(info);
-            ShortsBackgroundTrace.activityStopped(activity,
-                    activity.getSystemService(PowerManager.class).isInteractive(), info.importance, shortsInBackground);
         } catch (Exception ex) {
             Logger.printException(() -> "onMainActivityStopped failure", ex);
         }
@@ -362,15 +350,7 @@ public class BackgroundPlaybackPatch {
 
         try {
             if (shortsInBackground) {
-                ShortsBackgroundTrace.fragment(fragment, "move");
-                movingShortToBackground = true;
-                try {
-                    shortsInBackground = fragment.patch_moveToBackground();
-                } finally {
-                    movingShortToBackground = false;
-                }
-                ShortsBackgroundTrace.fragment(fragment, "moved=" + shortsInBackground);
-                ShortsBackgroundTrace.watch();
+                shortsInBackground = fragment.patch_moveToBackground();
             }
 
             if (shortsInBackground) {
@@ -439,42 +419,14 @@ public class BackgroundPlaybackPatch {
     }
 
     /**
-     * @return If a Short plays in the background, or its background playback is prepared.
-     */
-    private static boolean isShortsBackgroundPlayback() {
-        return shortsInBackground || (KEEP_PLAYING_SHORTS && ShortsPlayerState.isOpen()
-                && FixMediaSessionStopPatch.isPreparingBackgroundPlayback());
-    }
-
-    /**
      * Injection point.
      *
      * @param original If the background player service and the media notification are used for Shorts.
      *                 Some accounts have them turned off.
      */
     public static boolean isShortsBackgroundServiceAllowed(boolean original) {
-        ShortsBackgroundTrace.add("service=" + original);
-        return original || isShortsBackgroundPlayback();
-    }
-
-    /**
-     * Injection point.
-     *
-     * @param original If the video has its own restriction of the background playback.
-     */
-    public static boolean isBackgroundPlaybackRestricted(boolean original) {
-        ShortsBackgroundTrace.add("restricted=" + original);
-        return original && !isShortsBackgroundPlayback();
-    }
-
-    /**
-     * Injection point.
-     *
-     * @param original If the player has no video to play in the background.
-     */
-    public static boolean isBackgroundTransitionBlocked(boolean original) {
-        ShortsBackgroundTrace.add("blocked=" + original);
-        return original && !movingShortToBackground;
+        return original || shortsInBackground || (KEEP_PLAYING_SHORTS && ShortsPlayerState.isOpen()
+                && FixMediaSessionStopPatch.isPreparingBackgroundPlayback());
     }
 
     /**
