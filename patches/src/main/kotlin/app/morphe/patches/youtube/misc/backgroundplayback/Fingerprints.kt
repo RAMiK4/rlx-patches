@@ -476,7 +476,40 @@ internal object BackgroundTransitionFingerprint : Fingerprint(
     classFingerprint = BackgroundPlaybackStopFingerprint,
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL, AccessFlags.DECLARED_SYNCHRONIZED),
     returnType = "L",
-    parameters = listOf()
+    parameters = listOf(),
+    filters = listOf(
+        // If the player has no video to play in the background.
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, parameters = listOf(), returnType = "Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately())
+    )
+)
+
+/**
+ * If a video can play in the background: the playability status of [BackgroundPlaybackManagerFingerprint]
+ * allows it, and the player config of the video does not restrict it.
+ */
+internal object BackgroundPlaybackRestrictionFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "Z",
+    parameters = listOf("L"),
+    filters = listOf(
+        methodCall(reference = { BackgroundPlaybackManagerFingerprint.originalMethod }),
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, parameters = listOf(), returnType = "Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately())
+    )
+)
+
+/**
+ * If the Shorts player uses the background player service and the media notification.
+ */
+internal object ShortsBackgroundServiceFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Z",
+    parameters = listOf(),
+    filters = listOf(
+        literal(45840961L),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z")
+    )
 )
 
 /**

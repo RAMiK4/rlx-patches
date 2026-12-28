@@ -31,6 +31,7 @@ import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.misc.fix.bitmap.fixRecycledBitmapPatch
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnPauseFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnResumeFingerprint
+import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStartFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStopFingerprint
 import app.morphe.patches.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
@@ -356,6 +357,11 @@ val backgroundPlaybackPatch = patch(
         // The watch player asks to continue in the background when the app is closed, but the Shorts player
         // always pauses. The Short now goes to the background the same way as the video of the watch player.
         if (is_21_51_or_greater) {
+            MainActivityOnStartFingerprint.method.addInstruction(
+                0,
+                "invoke-static { }, $EXTENSION_CLASS->onMainActivityStarted()V"
+            )
+
             MainActivityOnResumeFingerprint.method.addInstruction(
                 0,
                 "invoke-static { }, $EXTENSION_CLASS->onMainActivityResumed()V"
@@ -487,6 +493,62 @@ val backgroundPlaybackPatch = patch(
             }
 
             hookFragment(ReelWatchFragmentOnResumeFingerprint, "onShortsPlayerResumed")
+
+            // The Shorts player has its own transition to the background, which the app can reject
+            // for other reasons than the background playback of the video.
+            fun Fingerprint.overrideMethodCallResult(matchIndex: Int, extensionMethodName: String) {
+                method.apply {
+                    val index = instructionMatches[matchIndex].index + 1
+                    val register = getInstruction<OneRegisterInstruction>(index).registerA
+
+                    addInstructions(
+                        index + 1,
+                        """
+                            invoke-static { v$register }, $EXTENSION_CLASS->$extensionMethodName(Z)Z
+                            move-result v$register
+                        """
+                    )
+                }
+            }
+
+            // Test build only (21.51.370).
+            listOf(
+                Triple("Lausl;", "aT", listOf("Z", "I")),
+                Triple("Lausl;", "aU", listOf("Z", "I")),
+                Triple("Lausl;", "aX", listOf("Z")),
+                Triple("Lausl;", "w", listOf()),
+                Triple("Lavci;", "ay", listOf("I")),
+                Triple("Lavci;", "ad", listOf()),
+                Triple("Lavci;", "R", listOf()),
+            ).forEach { (type, methodName, methodParameters) ->
+                Fingerprint(
+                    definingClass = type,
+                    name = methodName,
+                    returnType = "V",
+                    parameters = methodParameters
+                ).method.addInstruction(
+                    0,
+                    "invoke-static { }, Lapp/morphe/extension/youtube/patches/ShortsBackgroundTrace;->onPlayerCall()V"
+                )
+            }
+
+            BackgroundTransitionFingerprint.overrideMethodCallResult(0, "isBackgroundTransitionBlocked")
+
+            BackgroundPlaybackRestrictionFingerprint.overrideMethodCallResult(1, "isBackgroundPlaybackRestricted")
+
+            ShortsBackgroundServiceFingerprint.method.apply {
+                findInstructionIndicesReversedOrThrow(Opcode.RETURN).forEach { index ->
+                    val register = getInstruction<OneRegisterInstruction>(index).registerA
+
+                    addInstructionsAtControlFlowLabel(
+                        index,
+                        """
+                            invoke-static { v$register }, $EXTENSION_CLASS->isShortsBackgroundServiceAllowed(Z)Z
+                            move-result v$register
+                        """
+                    )
+                }
+            }
         }
 
         // Fix PiP buttons not working after locking/unlocking device screen.
