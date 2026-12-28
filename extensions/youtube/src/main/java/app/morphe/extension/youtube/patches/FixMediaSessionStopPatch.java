@@ -18,7 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
+import app.morphe.extension.youtube.shared.ShortsPlayerState;
 
 /**
  * All players share one media session and one background playback. The player that starts the session
@@ -33,6 +35,9 @@ import app.morphe.extension.youtube.shared.PlayerType;
  * The app does not start the session when the watch player takes over the playback of a feed video
  * that played inline (the playback keeps the inline parameters, that disable the session).
  * The session is started while the main activity pauses, if the watch player is playing a video.
+ * <p>
+ * With the media notification only in the background, the background playback is not prepared when the video
+ * starts playing, but only while the main activity pauses, and it is stopped when the activity resumes.
  */
 @SuppressWarnings("unused")
 public final class FixMediaSessionStopPatch {
@@ -106,9 +111,19 @@ public final class FixMediaSessionStopPatch {
     private static boolean movingToForegroundWhilePaused;
 
     /**
+     * If the background playback is prepared while the main activity pauses.
+     */
+    private static volatile boolean preparingBackgroundPlayback;
+
+    /**
      * If the service was in the foreground when the first transition was prepared. Main thread only.
      */
     private static boolean serviceWasInForeground;
+
+    /**
+     * If the main activity is resumed. Main thread only.
+     */
+    private static boolean mainActivityResumed;
 
     private static volatile WeakReference<MediaSession> mediaSessionRef = new WeakReference<>(null);
 
@@ -224,8 +239,47 @@ public final class FixMediaSessionStopPatch {
 
     /**
      * Injection point.
+     * <p>
+     * The media notification of the app takes the place of the notification of a music app, also while the video
+     * plays in the foreground (<a href="https://github.com/MorpheApp/morphe-patches/issues/4206">issue 4206</a>).
+     *
+     * @return If the background playback can be prepared, which shows the media notification.
+     */
+    public static boolean isBackgroundPlaybackPrepareAllowed() {
+        return !mainActivityResumed || !Settings.MEDIA_NOTIFICATION_ONLY_IN_BACKGROUND.get();
+    }
+
+    /**
+     * @return If the background playback is prepared while the main activity pauses,
+     *         for a video that continues in the background after the activity stops.
+     */
+    public static boolean isPreparingBackgroundPlayback() {
+        return preparingBackgroundPlayback;
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onMainActivityResumed() {
+        mainActivityResumed = true;
+        if (!Settings.MEDIA_NOTIFICATION_ONLY_IN_BACKGROUND.get()) return;
+
+        try {
+            preparedWhilePaused.clear();
+            // Also if the video was paused in the background.
+            for (BackgroundPlayback playback : getBackgroundPlaybacks(false)) {
+                if (playback.patch_isIdle()) playback.patch_stop();
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onMainActivityResumed failure", ex);
+        }
+    }
+
+    /**
+     * Injection point.
      */
     public static void onMainActivityPaused(Activity activity) {
+        mainActivityResumed = false;
         try {
             // The app closes.
             if (activity.isFinishing()) {
@@ -242,8 +296,11 @@ public final class FixMediaSessionStopPatch {
 
             startMediaSessionOfWatchPlayer(playerType);
 
-            // The activity stays visible if the video plays in the picture in picture window.
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA || activity.isInPictureInPictureMode()) {
+            // The activity stays visible if the video plays in the picture in picture window. A Short is prepared
+            // also then, because the background playback of Shorts is not prepared when the Short starts playing.
+            if (!Settings.MEDIA_NOTIFICATION_ONLY_IN_BACKGROUND.get()
+                    && (Build.VERSION.SDK_INT <= Build.VERSION_CODES.BAKLAVA
+                    || (activity.isInPictureInPictureMode() && !ShortsPlayerState.isOpen()))) {
                 return;
             }
 
@@ -258,18 +315,20 @@ public final class FixMediaSessionStopPatch {
             // and the app has not gone to the background since (another activity of the app was opened,
             // or the main activity resumed without stopping): the app can have stopped the service since then.
             boolean prepared = false;
-            for (BackgroundPlayback playback : getPlayingBackgroundPlaybacks()) {
+            for (BackgroundPlayback playback : getBackgroundPlaybacks(true)) {
                 if (playback.patch_isIdle()) {
                     // The app decides if the video can play in the background.
                     // Binds the service and shows the media notification, as when the video starts playing.
-                    playback.patch_prepare();
-
-                    // Moves the service to the foreground, as when the app goes to the background.
-                    movingToForegroundWhilePaused = true;
+                    preparingBackgroundPlayback = true;
                     try {
+                        playback.patch_prepare();
+
+                        // Moves the service to the foreground, as when the app goes to the background.
+                        movingToForegroundWhilePaused = true;
                         playback.patch_moveToForeground();
                     } finally {
                         movingToForegroundWhilePaused = false;
+                        preparingBackgroundPlayback = false;
                     }
                     if (!preparedWhilePaused.contains(playback)) {
                         preparedWhilePaused.add(playback);
@@ -295,7 +354,7 @@ public final class FixMediaSessionStopPatch {
         }
 
         MediaSession session = mediaSessionRef.get();
-        if (session == null || session.patch_isActive() || getPlayingBackgroundPlaybacks().isEmpty()) {
+        if (session == null || session.patch_isActive() || getBackgroundPlaybacks(true).isEmpty()) {
             return;
         }
 
@@ -304,17 +363,17 @@ public final class FixMediaSessionStopPatch {
         session.patch_start();
     }
 
-    private static List<BackgroundPlayback> getPlayingBackgroundPlaybacks() {
-        List<BackgroundPlayback> playing = new ArrayList<>();
+    private static List<BackgroundPlayback> getBackgroundPlaybacks(boolean onlyPlaying) {
+        List<BackgroundPlayback> playbacks = new ArrayList<>();
         synchronized (backgroundPlaybacks) {
             for (WeakReference<BackgroundPlayback> ref : backgroundPlaybacks) {
                 BackgroundPlayback playback = ref.get();
-                if (playback != null && playback.patch_isPlaying()) {
-                    playing.add(playback);
+                if (playback != null && (!onlyPlaying || playback.patch_isPlaying())) {
+                    playbacks.add(playback);
                 }
             }
         }
-        return playing;
+        return playbacks;
     }
 
     @SuppressWarnings("deprecation")

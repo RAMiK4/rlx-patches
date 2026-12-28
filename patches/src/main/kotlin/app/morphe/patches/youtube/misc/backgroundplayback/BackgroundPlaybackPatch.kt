@@ -15,6 +15,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addPatchInterface
@@ -27,6 +29,9 @@ import app.morphe.patches.shared.misc.settings.preference.ListPreference
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.misc.fix.bitmap.fixRecycledBitmapPatch
+import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnPauseFingerprint
+import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnResumeFingerprint
+import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStopFingerprint
 import app.morphe.patches.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.misc.playservice.is_20_29_or_greater
@@ -48,12 +53,14 @@ import app.morphe.patches.youtube.video.information.onCreateHook
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.indexOfFirstInstructionOrThrow
+import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import app.morphe.util.insertLiteralOverride
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.util.MethodUtil
 
@@ -62,6 +69,9 @@ private const val EXTENSION_CLASS =
 
 private const val EXTENSION_BACKGROUND_PLAYBACK_SETTING_INTERFACE =
     $$"Lapp/morphe/extension/youtube/patches/BackgroundPlaybackPatch$BackgroundPlaybackSetting;"
+
+private const val EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE =
+    $$"Lapp/morphe/extension/youtube/patches/BackgroundPlaybackPatch$ReelWatchFragment;"
 
 val backgroundPlaybackPatch = patch(
     name = "Remove background playback restrictions",
@@ -86,6 +96,7 @@ val backgroundPlaybackPatch = patch(
 
         PreferenceScreen.PLAYER_BACKGROUND.addPreferences(
             SwitchPreference("morphe_remove_background_playback_restrictions"),
+            SwitchPreference("morphe_media_notification_only_in_background", summary = true),
             ListPreference("morphe_auto_pause_on_screen_lock")
         )
 
@@ -340,6 +351,143 @@ val backgroundPlaybackPatch = patch(
 
         // Force allowing background play for Shorts.
         ShortsBackgroundPlaybackFeatureFlagFingerprint.addFeatureFlagOverride("enableFeatureFlag")
+
+        // Keep playing Shorts when the app goes to the background and the screen is turned off.
+        // The watch player asks to continue in the background when the app is closed, but the Shorts player
+        // always pauses. The Short now goes to the background the same way as the video of the watch player.
+        if (is_21_51_or_greater) {
+            MainActivityOnResumeFingerprint.method.addInstruction(
+                0,
+                "invoke-static { }, $EXTENSION_CLASS->onMainActivityResumed()V"
+            )
+
+            MainActivityOnPauseFingerprint.method.addInstruction(
+                0,
+                "invoke-static { }, $EXTENSION_CLASS->onMainActivityPaused()V"
+            )
+
+            // Before the fragments of the activity stop. The fragment of the watch player uses the same player,
+            // and also pauses it if the video cannot play in the background.
+            MainActivityOnStopFingerprint.method.addInstruction(
+                0,
+                "invoke-static { p0 }, $EXTENSION_CLASS->onMainActivityStopped(Landroid/app/Activity;)V"
+            )
+
+            fun hookFragment(fingerprint: Fingerprint, extensionMethodName: String) {
+                fingerprint.method.addInstruction(
+                    0,
+                    "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->" +
+                            "$extensionMethodName($EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE)V"
+                )
+            }
+
+            ReelWatchFragmentOnStopFingerprint.let {
+                val removeListenersMethod = it.instructionMatches[1].methodReference
+                val pauseIndex = it.instructionMatches[2].index
+                val playerType = it.instructionMatches[2].methodReference.definingClass
+                val isInBackgroundMethod = it.instructionMatches.last().getMethodCalled().run {
+                    // The player is not detached from the activity if it is in the background.
+                    getInstruction(
+                        indexOfFirstInstructionOrThrow(
+                            methodCall(definingClass = playerType, parameters = listOf(), returnType = "Z")
+                        )
+                    ).getReference<MethodReference>()
+                }
+
+                it.method.apply {
+                    val playerField = getInstruction(
+                        indexOfFirstInstructionReversedOrThrow(
+                            pauseIndex,
+                            fieldAccess(opcode = Opcode.IGET_OBJECT, type = playerType)
+                        )
+                    ).getReference<FieldReference>()
+
+                    it.classDef.apply {
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_moveToBackground",
+                            """
+                                iget-object v0, p0, $playerField
+                                invoke-virtual { v0 }, ${PlayerMoveToBackgroundFingerprint.method}
+                                invoke-virtual { v0 }, $isInBackgroundMethod
+                                move-result v0
+                                return v0
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_removeListeners",
+                            """
+                                invoke-direct { p0 }, $removeListenersMethod
+                                return-void
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_updateRepeat",
+                            ReelWatchFragmentUpdateRepeatFingerprint.method
+                        )
+                    }
+
+                    addInstructions(
+                        pauseIndex,
+                        """
+                            invoke-static { }, $EXTENSION_CLASS->isShortPlayingInBackground()Z
+                            move-result t0
+                            if-nez t0, :playing_in_background
+                        """,
+                        ExternalLabel("playing_in_background", getInstruction(pauseIndex + 1))
+                    )
+
+                    insertLiteralOverride(
+                        it.instructionMatches.first().index,
+                        "$EXTENSION_CLASS->isShortsListenersRemovalAllowed(Z)Z"
+                    )
+                }
+
+                hookFragment(it, "onShortsPlayerStopped")
+            }
+
+            // The listeners that play the next Short are removed when the activity pauses, before it is known
+            // if the Short continues in the background. They are now removed when the fragment stops or resumes.
+            ReelWatchFragmentOnPauseFingerprint.let {
+                it.method.apply {
+                    fun overrideRegister(index: Int, insertIndex: Int, extensionMethodName: String) {
+                        val register = getInstruction<TwoRegisterInstruction>(index).registerA
+
+                        addInstructionsAtControlFlowLabel(
+                            insertIndex,
+                            """
+                                invoke-static { v$register }, $EXTENSION_CLASS->$extensionMethodName(Z)Z
+                                move-result v$register
+                            """
+                        )
+                    }
+
+                    val listenersRemovedIndex = it.instructionMatches.last().index
+                    val pictureInPictureIndex = it.instructionMatches[1].index
+
+                    overrideRegister(
+                        listenersRemovedIndex,
+                        listenersRemovedIndex,
+                        "isShortsListenersRemoved"
+                    )
+                    overrideRegister(
+                        pictureInPictureIndex,
+                        pictureInPictureIndex + 1,
+                        "isShortsListenersKept"
+                    )
+                    insertLiteralOverride(
+                        it.instructionMatches.first().index,
+                        "$EXTENSION_CLASS->isShortsListenersKept(Z)Z"
+                    )
+                }
+
+                hookFragment(it, "onShortsPlayerPaused")
+            }
+
+            hookFragment(ReelWatchFragmentOnResumeFingerprint, "onShortsPlayerResumed")
+        }
 
         // Fix PiP buttons not working after locking/unlocking device screen.
         if (!is_21_21_or_greater) {

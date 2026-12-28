@@ -21,6 +21,9 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.string
+import app.morphe.patches.youtube.layout.hide.shorts.ReelWatchFragmentClassFingerprint
+import app.morphe.patches.youtube.layout.shortsautoplay.ReelEnumConstructorFingerprint
+import app.morphe.patches.youtube.misc.fix.mediasession.BackgroundPlaybackStopFingerprint
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
@@ -391,4 +394,99 @@ internal object MediaSessionArtworkStateFingerprint : Fingerprint(
     custom = { _, classDef ->
         classDef.interfaces.isNotEmpty()
     }
+)
+
+/**
+ * If the Shorts player keeps its listeners in the picture in picture window.
+ */
+internal const val SHORTS_KEEP_LISTENERS_FEATURE_FLAG = 45621798L
+
+/**
+ * onPause of the Shorts watch fragment. Removes the listeners of the Shorts player,
+ * except in the picture in picture window.
+ */
+internal object ReelWatchFragmentOnPauseFingerprint : Fingerprint(
+    classFingerprint = ReelWatchFragmentClassFingerprint,
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        literal(SHORTS_KEEP_LISTENERS_FEATURE_FLAG),
+        // Picture in picture window.
+        fieldAccess(opcode = Opcode.IGET_BOOLEAN, definingClass = "this", type = "Z"),
+        // Removes the listeners.
+        methodCall(opcode = Opcode.INVOKE_DIRECT, definingClass = "this", parameters = listOf(), returnType = "V"),
+        // If the listeners are added again when the picture in picture window opens.
+        fieldAccess(opcode = Opcode.IPUT_BOOLEAN, definingClass = "this", type = "Z")
+    )
+)
+
+/**
+ * onStop of the Shorts watch fragment. Always pauses the Short.
+ */
+internal object ReelWatchFragmentOnStopFingerprint : Fingerprint(
+    classFingerprint = ReelWatchFragmentClassFingerprint,
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        literal(SHORTS_KEEP_LISTENERS_FEATURE_FLAG),
+        // Removes the listeners.
+        methodCall(opcode = Opcode.INVOKE_DIRECT, definingClass = "this", parameters = listOf(), returnType = "V"),
+        // Pauses the player.
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf("Z", "I"), returnType = "V"),
+        methodCall(smali = "Landroid/app/Activity;->isFinishing()Z"),
+        // Detaches the player from the activity.
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf("Z"), returnType = "V")
+    )
+)
+
+/**
+ * onResume of the Shorts watch fragment.
+ */
+internal object ReelWatchFragmentOnResumeFingerprint : Fingerprint(
+    classFingerprint = ReelWatchFragmentClassFingerprint,
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        string("r_fr")
+    )
+)
+
+/**
+ * Sets if the player repeats the Short.
+ */
+internal object ReelWatchFragmentUpdateRepeatFingerprint : Fingerprint(
+    classFingerprint = ReelWatchFragmentClassFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(
+            definingClass = "this",
+            parameters = listOf("L", "L"),
+            returnType = { ReelEnumConstructorFingerprint.originalClassDef.type }
+        ),
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, parameters = listOf("Z"), returnType = "V")
+    )
+)
+
+/**
+ * Starts the transition of the playback to the background, if the video can play in the background.
+ */
+internal object BackgroundTransitionFingerprint : Fingerprint(
+    classFingerprint = BackgroundPlaybackStopFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL, AccessFlags.DECLARED_SYNCHRONIZED),
+    returnType = "L",
+    parameters = listOf()
+)
+
+/**
+ * Method of the player that calls [BackgroundTransitionFingerprint].
+ */
+internal object PlayerMoveToBackgroundFingerprint : Fingerprint(
+    definingClass = { ReelWatchFragmentOnStopFingerprint.instructionMatches[2].methodReference.definingClass },
+    returnType = "L",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(reference = { BackgroundTransitionFingerprint.originalMethod })
+    )
 )

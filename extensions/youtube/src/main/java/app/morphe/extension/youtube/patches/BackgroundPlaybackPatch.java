@@ -10,6 +10,8 @@
 
 package app.morphe.extension.youtube.patches;
 
+import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -49,6 +51,9 @@ public class BackgroundPlaybackPatch {
     private static final boolean REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS_SHORTS
             = !Settings.DISABLE_SHORTS_BACKGROUND_PLAYBACK.get();
 
+    private static final boolean KEEP_PLAYING_SHORTS
+            = REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS && REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS_SHORTS;
+
     public interface BackgroundPlaybackSetting {
         /**
          * @return If the background playback setting of YouTube allows background playback now.
@@ -56,10 +61,47 @@ public class BackgroundPlaybackPatch {
         boolean patch_isBackgroundPlaybackAllowed();
     }
 
+    /**
+     * Fragment of the Shorts player.
+     */
+    public interface ReelWatchFragment {
+        /**
+         * Starts the transition of the playback to the background, as the watch player does when the app is closed.
+         *
+         * @return If the player is in the background.
+         */
+        boolean patch_moveToBackground();
+
+        /**
+         * Removes the listeners of the Shorts player, as the app does when the fragment pauses.
+         */
+        void patch_removeListeners();
+
+        /**
+         * Sets again if the player repeats the Short.
+         */
+        void patch_updateRepeat();
+    }
+
     private static boolean receiverRegistered;
 
     @Nullable
     private static volatile BackgroundPlaybackSetting backgroundPlaybackSetting;
+
+    /**
+     * If the main activity is paused, or is pausing. Main thread only.
+     */
+    private static boolean mainActivityPaused;
+
+    /**
+     * If the app is in the background and the Shorts player is open.
+     */
+    private static volatile boolean shortsInBackground;
+
+    /**
+     * The Shorts player that kept its listeners when the main activity paused. Main thread only.
+     */
+    private static WeakReference<ReelWatchFragment> fragmentWithListeners = new WeakReference<>(null);
 
     private static boolean pendingAutoPause;
 
@@ -218,8 +260,12 @@ public class BackgroundPlaybackPatch {
         // 7. Close the Short
         // 8. Resume playing the regular video
         // 9. Minimize the app (PiP should appear)
+        //
+        // A Short can play in the background only after the app went to the background. While the Short is visible,
+        // also in the PiP window, the app would replace the previous Short button of PiP with the background button.
         if (ShortsPlayerState.isOpen()) {
-            return false;
+            return shortsInBackground
+                    || (KEEP_PLAYING_SHORTS && FixMediaSessionStopPatch.isPreparingBackgroundPlayback());
         }
 
         // Check if the video player is opened and it's not playing in the feed.
@@ -232,6 +278,145 @@ public class BackgroundPlaybackPatch {
      */
     public static boolean isBackgroundShortsPlaybackAllowed(boolean original) {
         return REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS_SHORTS;
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onMainActivityPaused() {
+        mainActivityPaused = true;
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onMainActivityResumed() {
+        mainActivityPaused = false;
+        shortsInBackground = false;
+    }
+
+    /**
+     * Injection point.
+     * Called before the fragments of the activity stop.
+     */
+    public static void onMainActivityStopped(Activity activity) {
+        if (!KEEP_PLAYING_SHORTS) return;
+
+        try {
+            shortsInBackground = ShortsPlayerState.isOpen()
+                    && !activity.isFinishing()
+                    && !activity.isChangingConfigurations()
+                    && isAppInBackground(activity);
+            Logger.printDebug(() -> "Shorts in background: " + shortsInBackground);
+        } catch (Exception ex) {
+            Logger.printException(() -> "onMainActivityStopped failure", ex);
+        }
+    }
+
+    /**
+     * @return False if another activity of the app is visible.
+     */
+    private static boolean isAppInBackground(Context context) {
+        PowerManager powerManager = context.getSystemService(PowerManager.class);
+        if (powerManager != null && !powerManager.isInteractive()) return true;
+
+        ActivityManager.RunningAppProcessInfo process = new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(process);
+        return process.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onShortsPlayerPaused(ReelWatchFragment fragment) {
+        if (!KEEP_PLAYING_SHORTS || !mainActivityPaused) return;
+
+        fragmentWithListeners = new WeakReference<>(fragment);
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onShortsPlayerStopped(ReelWatchFragment fragment) {
+        if (!KEEP_PLAYING_SHORTS) return;
+
+        try {
+            if (shortsInBackground) {
+                shortsInBackground = fragment.patch_moveToBackground();
+            }
+
+            if (shortsInBackground) {
+                // Autoplay has a different setting in the background.
+                fragment.patch_updateRepeat();
+            } else {
+                removeListeners(fragment);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onShortsPlayerStopped failure", ex);
+        }
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void onShortsPlayerResumed(ReelWatchFragment fragment) {
+        if (!KEEP_PLAYING_SHORTS) return;
+
+        try {
+            // The app adds the listeners again.
+            if (removeListeners(fragment)) {
+                fragment.patch_updateRepeat();
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onShortsPlayerResumed failure", ex);
+        }
+    }
+
+    /**
+     * @return If the fragment kept its listeners when the main activity paused.
+     */
+    private static boolean removeListeners(ReelWatchFragment fragment) {
+        if (fragmentWithListeners.get() != fragment) return false;
+
+        fragmentWithListeners = new WeakReference<>(null);
+        fragment.patch_removeListeners();
+        return true;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param original If the app keeps the listeners of the Shorts player when the fragment pauses.
+     */
+    public static boolean isShortsListenersKept(boolean original) {
+        return original || fragmentWithListeners.get() != null;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param original If the app adds the listeners of the Shorts player when the PiP window opens.
+     */
+    public static boolean isShortsListenersRemoved(boolean original) {
+        return original && fragmentWithListeners.get() == null;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param original If the app removes the listeners of the Shorts player when the fragment stops.
+     */
+    public static boolean isShortsListenersRemovalAllowed(boolean original) {
+        return original && !shortsInBackground;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @return If a Short is playing in the background without the PiP window.
+     */
+    public static boolean isShortPlayingInBackground() {
+        return shortsInBackground;
     }
 
     /**
