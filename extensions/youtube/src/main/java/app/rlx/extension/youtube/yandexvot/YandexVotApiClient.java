@@ -297,15 +297,6 @@ public class YandexVotApiClient {
     public static TranslationResult requestTranslation(
             String videoUrl, double duration,
             String sourceLang, String targetLang,
-            String videoTitle
-    ) {
-        return requestTranslation(videoUrl, duration, sourceLang, targetLang, videoTitle,
-                YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.get(), true);
-    }
-
-    public static TranslationResult requestTranslation(
-            String videoUrl, double duration,
-            String sourceLang, String targetLang,
             String videoTitle, boolean useLiveVoices
     ) {
         return requestTranslation(videoUrl, duration, sourceLang, targetLang, videoTitle,

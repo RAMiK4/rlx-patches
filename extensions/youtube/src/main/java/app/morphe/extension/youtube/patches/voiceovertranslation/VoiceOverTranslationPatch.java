@@ -200,6 +200,7 @@ public class VoiceOverTranslationPatch {
         if (videoId.equals(currentVideoId)) return;
 
         Logger.printDebug(() -> "preloadTranslations newVideoLoaded");
+        deactivateTranslation(); // RLX: the voice over is only for the video it was turned on for.
         cancelTranscript();
         YandexVoiceOver.close();
         stopTts();
