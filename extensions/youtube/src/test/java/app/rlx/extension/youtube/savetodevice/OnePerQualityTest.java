@@ -16,7 +16,7 @@ import java.util.List;
 public class OnePerQualityTest {
 
     private static OfflineFormats.Stream video(int height, String codec) {
-        return new OfflineFormats.Stream("", 0, "", 0, height, 30, codec, 0, true, false, false);
+        return new OfflineFormats.Stream("", 0, "", 0, height, 30, codec, 0, true, false, false, "");
     }
 
     private static List<String> labels(List<OfflineFormats.Stream> streams) {
