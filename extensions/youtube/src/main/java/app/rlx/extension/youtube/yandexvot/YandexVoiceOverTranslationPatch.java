@@ -155,6 +155,13 @@ public class YandexVoiceOverTranslationPatch {
     /** True when user started translation and original audio should be ducked before translated audio starts. */
     public static volatile boolean translationStarting = false;
 
+    /** The video that plays with the standard voice because its live voice is not available, or empty. */
+    private static volatile String standardVoiceVideoId = "";
+    /** If the user selected the live voice for the current video, and it is not only left from an earlier one. */
+    private static volatile boolean liveVoiceRequested = false;
+    /** If the current translation has no live voice because the user is not signed in. */
+    private static volatile boolean liveVoiceNeedsSignIn = false;
+
     /** Remaining seconds while waiting for translation. -1 when not waiting. Updated for BottomSheet countdown. */
     public static volatile int waitingTimeSeconds = -1;
     private static volatile long waitingDeadlineMs = -1;
@@ -187,7 +194,11 @@ public class YandexVoiceOverTranslationPatch {
             setWaitingTimeSeconds(-1);
             translationStarting = false;
             refreshOriginalAudioVolume();
-            showTranslationErrorToast(str(messageKey));
+            // Neither voice is available, and signing in can give the live voice.
+            final boolean needsSignIn = liveVoiceNeedsSignIn
+                    && !"morphe_yandex_vot_network_error".equals(messageKey);
+            resetVoiceOfVideo();
+            showTranslationErrorToast(str(needsSignIn ? "morphe_yandex_vot_auth_required" : messageKey));
         });
     }
 
@@ -195,6 +206,67 @@ public class YandexVoiceOverTranslationPatch {
     private static void failWithStatus(long generation, int status) {
         failTranslation(generation, status == YandexVotApiClient.STATUS_FAILED
                 ? "morphe_yandex_vot_server_error" : "morphe_yandex_vot_response_error");
+    }
+
+    private static void resetVoiceOfVideo() {
+        standardVoiceVideoId = "";
+        liveVoiceRequested = false;
+        liveVoiceNeedsSignIn = false;
+    }
+
+    /** If the current video is translated with the live voice, and not with the standard voice in its place. */
+    public static boolean isLiveVoiceUsed() {
+        return isLiveVoiceUsed(pendingVideoId);
+    }
+
+    private static boolean isLiveVoiceUsed(String videoId) {
+        return YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.get()
+                && (videoId.isEmpty() || !videoId.equals(standardVoiceVideoId));
+    }
+
+    /** Called when the user selects a voice. */
+    public static void selectVoice(boolean live) {
+        YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.save(live);
+        resetVoiceOfVideo();
+        liveVoiceRequested = live;
+        restartTranslationIfActive();
+    }
+
+    /** Called when the user has signed in, so the live voice is tried again. */
+    public static void onSignedIn() {
+        resetVoiceOfVideo();
+    }
+
+    /**
+     * Translates the video with the standard voice, because the live voice is not available for it. The setting is
+     * kept, so the next video is tried with the live voice again.
+     *
+     * @param needsSignIn If the live voice is not available because the user is not signed in. The user is only told
+     *                    if they selected the live voice for this video, or if the standard voice fails as well.
+     */
+    private static void retryWithStandardVoice(
+            String videoId, String videoTitle,
+            String sourceLang, String targetLang,
+            double durationSeconds, long generation, boolean needsSignIn
+    ) {
+        if (translationGeneration != generation) return;
+        Logger.printDebug(() -> "VOT live voice not available, using the standard voice. needsSignIn: " + needsSignIn);
+
+        standardVoiceVideoId = videoId;
+        liveVoiceNeedsSignIn = needsSignIn;
+        final boolean tellUser = needsSignIn && liveVoiceRequested;
+        liveVoiceRequested = false;
+        runOnUiIfCurrentGen(generation, () -> {
+            setWaitingTimeSeconds(-1);
+            if (tellUser) Utils.showToastLong(str("morphe_yandex_vot_auth_required"));
+            notifyTranslationStateChanged();
+        });
+
+        isTranslating.set(false);
+        Utils.runOnBackgroundThread(() -> {
+            if (translationGeneration != generation) return;
+            requestTranslation(videoId, videoTitle, sourceLang, targetLang, durationSeconds, false);
+        });
     }
 
     /** Stops local playback and invalidates every in-flight translation callback. */
@@ -342,6 +414,7 @@ public class YandexVoiceOverTranslationPatch {
             translationStarting = false;
             setWaitingTimeSeconds(-1);
             resetAudioUploadRequestState();
+            resetVoiceOfVideo();
         }
         if (!newId.equals(currentTranslatedVideoId.get())) {
             stopAudioPlayback();
@@ -489,7 +562,10 @@ public class YandexVoiceOverTranslationPatch {
     public static void restartTranslationIfActive() {
         if (!YandexVotSettings.YANDEX_VOT_ENABLED.get()) return;
         if (!isTranslationActive()) return;
-        String videoId = currentTranslatedVideoId.get();
+        String translatedVideoId = currentTranslatedVideoId.get();
+        // Nothing is played yet while the translation is requested.
+        final String videoId = translatedVideoId == null || translatedVideoId.isEmpty()
+                ? pendingVideoId : translatedVideoId;
         if (videoId == null || videoId.isEmpty()) return;
         if (pendingIsLive) return;
         if (pendingVideoLength > 4 * 60 * 60 * 1000L) return;
@@ -498,6 +574,10 @@ public class YandexVoiceOverTranslationPatch {
         if (!sourceLang.isEmpty() && !"auto".equalsIgnoreCase(sourceLang) && sourceLang.equals(targetLang)) return;
 
         stopAudioPlayback();
+        resetAudioUploadRequestState();
+        isTranslating.set(false);
+        translationStarting = true;
+        notifyTranslationStateChanged();
         YandexVotApiClient.clearTranslationCache(); // force fresh request after settings change
         double durationSeconds = pendingVideoLength / 1000.0;
         Utils.runOnBackgroundThread(() -> requestTranslation(
@@ -575,7 +655,7 @@ public class YandexVoiceOverTranslationPatch {
             double durationSeconds
     ) {
         requestTranslation(videoId, videoTitle, sourceLang, targetLang,
-                durationSeconds, YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.get());
+                durationSeconds, isLiveVoiceUsed(videoId));
     }
 
     private static void requestTranslation(
@@ -607,35 +687,15 @@ public class YandexVoiceOverTranslationPatch {
             } else if (status == YandexVotApiClient.STATUS_FAILED || status == YandexVotProtobuf.STATUS_MISSING) {
                 if (useLiveVoices && YandexVotApiClient.isLivelyVoiceUnavailableError(result.message())) {
                     // Live voices unavailable for this language pair – fallback to standard voices.
-                    Logger.printDebug(() -> "VOT live voices unavailable, retrying with standard voices");
-                    isTranslating.set(false);
-                    Utils.runOnBackgroundThread(() -> {
-                        if (translationGeneration != generation) return;
-                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, durationSeconds, false);
-                    });
+                    retryWithStandardVoice(videoId, videoTitle, sourceLang, targetLang, durationSeconds,
+                            generation, false);
                     return;
                 }
                 failWithStatus(generation, status);
             } else if (status == YandexVotApiClient.STATUS_SESSION_REQUIRED) {
                 if (useLiveVoices) {
-                    String oauthToken = YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.get();
-                    if (oauthToken == null || oauthToken.isEmpty()) {
-                        // No OAuth token configured for live voices — tell user to add one.
-                        runOnUiIfCurrentGen(generation, () -> {
-                            setWaitingTimeSeconds(-1);
-                            translationStarting = false;
-                            refreshOriginalAudioVolume();
-                            showToastShort(str("morphe_yandex_vot_auth_required"));
-                        });
-                        return;
-                    }
-                    // Token is set but live voices session still failed — fallback to standard voices.
-                    Logger.printDebug(() -> "Yandex VoT live voices session failed, retrying with standard voices");
-                    isTranslating.set(false);
-                    Utils.runOnBackgroundThread(() -> {
-                        if (translationGeneration != generation) return;
-                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, durationSeconds, false);
-                    });
+                    retryWithStandardVoice(videoId, videoTitle, sourceLang, targetLang, durationSeconds,
+                            generation, YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.get().isEmpty());
                     return;
                 }
                 // Standard voices session failed — cannot proceed.
@@ -727,31 +787,16 @@ public class YandexVoiceOverTranslationPatch {
                 return;
             } else if (status == YandexVotApiClient.STATUS_FAILED || status == YandexVotProtobuf.STATUS_MISSING) {
                 if (useLiveVoices && YandexVotApiClient.isLivelyVoiceUnavailableError(result.message())) {
-                    Logger.printDebug(() -> "VOT live voices unavailable (poll), retrying with standard voices");
-                    Utils.runOnBackgroundThread(() -> {
-                        if (translationGeneration != generation) return;
-                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, duration, false);
-                    });
+                    retryWithStandardVoice(videoId, videoTitle, sourceLang, targetLang, duration,
+                            generation, false);
                     return;
                 }
                 failWithStatus(generation, status);
                 return;
             } else if (status == YandexVotApiClient.STATUS_SESSION_REQUIRED) {
                 if (useLiveVoices) {
-                    String oauthToken = YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.get();
-                    if (oauthToken == null || oauthToken.isEmpty()) {
-                        runOnUiIfCurrentGen(generation, () -> {
-                            translationStarting = false;
-                            refreshOriginalAudioVolume();
-                            showToastShort(str("morphe_yandex_vot_auth_required"));
-                        });
-                        return;
-                    }
-                    Logger.printDebug(() -> "VOT live voices session failed (poll), retrying with standard voices");
-                    Utils.runOnBackgroundThread(() -> {
-                        if (translationGeneration != generation) return;
-                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, duration, false);
-                    });
+                    retryWithStandardVoice(videoId, videoTitle, sourceLang, targetLang, duration,
+                            generation, YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.get().isEmpty());
                     return;
                 }
                 failTranslation(generation, "morphe_yandex_vot_session_error");
@@ -871,9 +916,17 @@ public class YandexVoiceOverTranslationPatch {
                 return;
             }
             final Context ctxFinal = ctx;
+            final long generation = translationGeneration;
             Utils.runOnBackgroundThread(() -> {
                 String localPath = fetchProxyAudioToTemp(audioUrl, ctxFinal);
                 Utils.runOnMainThread(() -> {
+                    if (translationGeneration != generation) {
+                        // Another video or voice was selected during the download.
+                        if (localPath != null && !new File(localPath).delete()) {
+                            Logger.printDebug(() -> "VOT temp proxy file cleanup failed");
+                        }
+                        return;
+                    }
                     if (localPath != null) {
                         startAudioPlaybackFromFile(videoId, localPath);
                     } else if (fallbackUrl != null && !fallbackUrl.isEmpty()) {

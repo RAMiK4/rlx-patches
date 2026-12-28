@@ -154,7 +154,7 @@
     "vot_max_speech_rate": 12,
     "vot_original_audio_volume": 10,
     "vot_translation_volume": 70,
-    "vot_tts_voice_type": "pt-BR-ThalitaMultilingualNeural",
+    "vot_tts_voice_type": "en-AU-WilliamMultilingualNeural",
     "watch_page_ambient_colors": true,
     "yandex_vot_audio_proxy_enabled": false,
     "yandex_vot_enabled": true,
@@ -227,7 +227,7 @@
         "app_default"
       ],
       "vot_tts_voice_type": [
-        "en-AU-WilliamMultilingualNeural"
+        "pt-BR-ThalitaMultilingualNeural"
       ]
     },
     "music": {

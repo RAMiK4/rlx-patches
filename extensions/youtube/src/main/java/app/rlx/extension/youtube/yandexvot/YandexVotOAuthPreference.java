@@ -281,6 +281,7 @@ public class YandexVotOAuthPreference extends Preference implements Preference.O
 
             // Save the token
             YandexVotSettings.YANDEX_VOT_OAUTH_TOKEN.save(token);
+            YandexVoiceOverTranslationPatch.onSignedIn();
 
             // Load profile info
             String displayName = fetchDisplayName(token);

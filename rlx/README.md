@@ -115,6 +115,7 @@ Hooks in Morphe files, each marked with an `RLX` comment:
 | `extensions/shared-youtube/.../shared/theme/ThemeColorPreference.java` | *Reset* of the theme colors dialog sets the RLX default colors (`RlxDefaults.defaultOf`) |
 | `extensions/shared-youtube/.../shared/patches/MicroGSupportPatch.java` | the update button of the "MicroG is outdated" dialog downloads the MicroG file without icon for the device (`microg-<version>-noicon-arm64-v8a.apk`, `RlxMicroG`) instead of the download page (universal file with icon) |
 | `extensions/shared-youtube/.../shared/spoof/MicroGStreamSpoofingPatch.java`, `extensions/shared-youtube/.../shared/settings/SharedYouTubeSettings.java`, `patches/.../shared/misc/gms/MicroGSupportPatch.kt` | *Morphe MicroG stream spoofing* only with the local tokens of MicroG, only in YouTube: the Morphe API is a private service that forks may not use, so its option (`values/rlx-youtube/arrays.xml`) and the statement sent to it are removed. YouTube Music uses *Spoof video streams* (`RlxMicroG`, `rlxHasMicroGStreamSpoofing`) |
+| `extensions/youtube/.../patches/voiceovertranslation/VoiceOverTranslationPatch.java` | *Voice over translation* is turned off when another video opens, so it only speaks in the video it was turned on for (`newVideoLoaded`) |
 | `extensions/music/.../patches/DownloadsPatch.java`, `extensions/music/.../settings/Settings.java`, `patches/.../music/interaction/downloads/DownloadsPatch.kt` | quick download menu of YouTube Music: Download of a song, setting `morphe_external_downloader_quick_menu` |
 
 Patches of other apps (Reddit) stay in the tree untouched and are left out of the bundle by
@@ -293,6 +294,9 @@ Translation (ilyhalight). Maintained here as RLX code, not as a subtree.
   request; without an estimate from Yandex no countdown is made up (the button stays in its waiting state, and a
   running countdown is kept). Not taken yet: the upload of the original audio for videos Yandex has not
   translated yet (player media transport, multipart upload), and its diagnostics.
+- If the live voice of a video needs a Yandex account and the user is not signed in, the standard voice plays instead.
+  The setting is kept, so the next video is tried with the live voice again. The notice to sign in is only shown if
+  the user selects *Live* for the video, or if the standard voice fails as well (`retryWithStandardVoice`).
 - YouTube Music: not supported. Music has none of the player button and video hooks the
   translation needs, and its content is mostly music, which Yandex usually does not translate.
 

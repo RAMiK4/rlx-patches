@@ -177,23 +177,38 @@ public class YandexVoiceOverTranslationBottomSheet {
                 st.postDelayed(STATUS_COUNTDOWN_TICK, 1000L);
             }
         }
-        updateVoiceButtonCacheIndicators();
+        updateVoiceButtons();
     }
 
-    private static void updateVoiceButtonCacheIndicators() {
+    private static void selectVoice(boolean live) {
+        YandexVoiceOverTranslationPatch.selectVoice(live);
+        updateVoiceButtons();
+    }
+
+    /** Also shows the standard voice as selected while it is used in place of the live voice. */
+    private static void updateVoiceButtons() {
+        final boolean useLive = YandexVoiceOverTranslationPatch.isLiveVoiceUsed();
         String suffix = " ✓";
         Button sb = standardVoiceButton != null ? standardVoiceButton.get() : null;
         if (sb != null) {
             boolean cached = YandexVoiceOverTranslationPatch.isCachedForCurrentVideo(false);
             String text = str("morphe_yandex_vot_voice_style_standard") + (cached ? suffix : "");
             sb.setText(text);
+            setSelected(sb, !useLive);
         }
         Button lb = liveVoiceButton != null ? liveVoiceButton.get() : null;
         if (lb != null) {
             boolean cached = YandexVoiceOverTranslationPatch.isCachedForCurrentVideo(true);
             String text = str("morphe_yandex_vot_voice_style_live") + (cached ? suffix : "");
             lb.setText(text);
+            setSelected(lb, useLive);
         }
+    }
+
+    private static void setSelected(Button button, boolean selected) {
+        ShapeDrawable background = (ShapeDrawable) button.getBackground();
+        background.getPaint().setColor(getAdjustedBackgroundColor(selected));
+        background.invalidateSelf();
     }
 
     /**
@@ -350,32 +365,10 @@ public class YandexVoiceOverTranslationBottomSheet {
 
         standardVoiceButton = new WeakReference<>(standardButton);
         liveVoiceButton = new WeakReference<>(liveButton);
-        updateVoiceButtonCacheIndicators();
+        updateVoiceButtons();
 
-        Runnable updateSelection = () -> {
-            boolean useLive = YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.get();
-            int selectedColor = getAdjustedBackgroundColor(true);
-            int unselectedColor = getAdjustedBackgroundColor(false);
-            ShapeDrawable standardBg = (ShapeDrawable) standardButton.getBackground();
-            ShapeDrawable liveBg = (ShapeDrawable) liveButton.getBackground();
-            standardBg.getPaint().setColor(useLive ? unselectedColor : selectedColor);
-            liveBg.getPaint().setColor(useLive ? selectedColor : unselectedColor);
-            standardBg.invalidateSelf();
-            liveBg.invalidateSelf();
-        };
-
-        updateSelection.run();
-
-        standardButton.setOnClickListener(v -> {
-            YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.save(false);
-            updateSelection.run();
-            YandexVoiceOverTranslationPatch.restartTranslationIfActive();
-        });
-        liveButton.setOnClickListener(v -> {
-            YandexVotSettings.YANDEX_VOT_USE_LIVE_VOICES.save(true);
-            updateSelection.run();
-            YandexVoiceOverTranslationPatch.restartTranslationIfActive();
-        });
+        standardButton.setOnClickListener(v -> selectVoice(false));
+        liveButton.setOnClickListener(v -> selectVoice(true));
 
         LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(0, Dim.dp40, 1f);
         btnParams.setMargins(0, 0, Dim.dp4, 0);
