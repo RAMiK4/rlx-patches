@@ -73,6 +73,16 @@ public class BackgroundPlaybackPatch {
         boolean patch_moveToBackground();
 
         /**
+         * Starts the media session of the player. The app does not start it for Shorts.
+         */
+        void patch_startMediaSession();
+
+        /**
+         * @return The transition of the player to the background.
+         */
+        FixMediaSessionStopPatch.BackgroundPlayback patch_getBackgroundPlayback();
+
+        /**
          * Removes the listeners of the Shorts player, as the app does when the fragment pauses.
          */
         void patch_removeListeners();
@@ -102,6 +112,16 @@ public class BackgroundPlaybackPatch {
      * The Shorts player that kept its listeners when the main activity paused. Main thread only.
      */
     private static WeakReference<ReelWatchFragment> fragmentWithListeners = new WeakReference<>(null);
+
+    /**
+     * The Shorts player that is visible, or was visible last. Main thread only.
+     */
+    private static WeakReference<ReelWatchFragment> shortsFragment = new WeakReference<>(null);
+
+    /**
+     * If the media session was started for a Short that plays, or can play, in the background.
+     */
+    private static volatile boolean shortsMediaSessionStarted;
 
     private static boolean pendingAutoPause;
 
@@ -301,6 +321,7 @@ public class BackgroundPlaybackPatch {
     public static void onMainActivityResumed() {
         mainActivityPaused = false;
         shortsInBackground = false;
+        stopShortsMediaSession();
     }
 
     /**
@@ -350,13 +371,18 @@ public class BackgroundPlaybackPatch {
 
         try {
             if (shortsInBackground) {
+                startShortsMediaSession(fragment);
                 shortsInBackground = fragment.patch_moveToBackground();
             }
 
             if (shortsInBackground) {
+                // Shows the media notification again if the app removed it since the last time in the background.
+                fragment.patch_getBackgroundPlayback().patch_moveToForeground();
+
                 // Autoplay has a different setting in the background.
                 fragment.patch_updateRepeat();
             } else {
+                stopShortsMediaSession();
                 removeListeners(fragment);
             }
         } catch (Exception ex) {
@@ -370,6 +396,7 @@ public class BackgroundPlaybackPatch {
     public static void onShortsPlayerResumed(ReelWatchFragment fragment) {
         if (!KEEP_PLAYING_SHORTS) return;
 
+        shortsFragment = new WeakReference<>(fragment);
         try {
             // The app adds the listeners again.
             if (removeListeners(fragment)) {
@@ -377,6 +404,42 @@ public class BackgroundPlaybackPatch {
             }
         } catch (Exception ex) {
             Logger.printException(() -> "onShortsPlayerResumed failure", ex);
+        }
+    }
+
+    /**
+     * Starts the media session of the visible Short, before its background playback is prepared.
+     */
+    static void startShortsMediaSession() {
+        ReelWatchFragment fragment = shortsFragment.get();
+        if (KEEP_PLAYING_SHORTS && ShortsPlayerState.isOpen() && fragment != null
+                && fragment.patch_getBackgroundPlayback().patch_isPlaying()) {
+            startShortsMediaSession(fragment);
+        }
+    }
+
+    private static void startShortsMediaSession(ReelWatchFragment fragment) {
+        if (shortsMediaSessionStarted) return;
+
+        shortsMediaSessionStarted = true;
+        fragment.patch_startMediaSession();
+        FixMediaSessionStopPatch.onShortsMediaSessionStarted();
+    }
+
+    /**
+     * Stops the media session and removes the media notification, as the app does not use them for a visible Short.
+     */
+    private static void stopShortsMediaSession() {
+        if (!shortsMediaSessionStarted) return;
+
+        try {
+            ReelWatchFragment fragment = shortsFragment.get();
+            FixMediaSessionStopPatch.stopShortsMediaSession(
+                    fragment == null ? null : fragment.patch_getBackgroundPlayback());
+        } catch (Exception ex) {
+            Logger.printException(() -> "stopShortsMediaSession failure", ex);
+        } finally {
+            shortsMediaSessionStarted = false;
         }
     }
 
@@ -425,8 +488,16 @@ public class BackgroundPlaybackPatch {
      *                 Some accounts have them turned off.
      */
     public static boolean isShortsBackgroundServiceAllowed(boolean original) {
-        return original || shortsInBackground || (KEEP_PLAYING_SHORTS && ShortsPlayerState.isOpen()
-                && FixMediaSessionStopPatch.isPreparingBackgroundPlayback());
+        return original || shortsMediaSessionStarted;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param original If the controls of the media session (play, pause, next and previous) work for Shorts.
+     */
+    public static boolean isShortsMediaSessionControlsAllowed(boolean original) {
+        return original || KEEP_PLAYING_SHORTS;
     }
 
     /**

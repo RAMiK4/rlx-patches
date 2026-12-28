@@ -33,6 +33,7 @@ import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnPauseFinge
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnResumeFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStartFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStopFingerprint
+import app.morphe.patches.youtube.misc.fix.mediasession.PlayerMediaSessionStartFingerprint
 import app.morphe.patches.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.misc.playservice.is_20_29_or_greater
@@ -391,6 +392,8 @@ val backgroundPlaybackPatch = patch(
                 val removeListenersMethod = it.instructionMatches[1].methodReference
                 val pauseIndex = it.instructionMatches[2].index
                 val playerType = it.instructionMatches[2].methodReference.definingClass
+                val backgroundTransitionField =
+                    PlayerMoveToBackgroundFingerprint.instructionMatches.first().getFieldAccessed()
                 val isInBackgroundMethod = it.instructionMatches.last().getMethodCalled().run {
                     // The player is not detached from the activity if it is in the background.
                     getInstruction(
@@ -418,6 +421,24 @@ val backgroundPlaybackPatch = patch(
                                 invoke-virtual { v0 }, $isInBackgroundMethod
                                 move-result v0
                                 return v0
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_startMediaSession",
+                            """
+                                iget-object v0, p0, $playerField
+                                invoke-virtual { v0 }, ${PlayerMediaSessionStartFingerprint.originalMethod}
+                                return-void
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_getBackgroundPlayback",
+                            """
+                                iget-object v0, p0, $playerField
+                                iget-object v0, v0, $backgroundTransitionField
+                                return-object v0
                             """
                         )
                         addPatchInterface(
@@ -496,6 +517,10 @@ val backgroundPlaybackPatch = patch(
 
             // The Shorts player has its own transition to the background, which the app rejects
             // if the background player service is turned off for Shorts, as it is for some accounts.
+            ShortsMediaSessionControlsFeatureFlagFingerprint.addFeatureFlagOverride(
+                "isShortsMediaSessionControlsAllowed"
+            )
+
             ShortsBackgroundServiceFingerprint.method.apply {
                 findInstructionIndicesReversedOrThrow(Opcode.RETURN).forEach { index ->
                     val register = getInstruction<OneRegisterInstruction>(index).registerA

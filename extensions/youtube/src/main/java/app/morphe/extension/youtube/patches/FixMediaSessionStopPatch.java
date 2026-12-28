@@ -73,6 +73,11 @@ public final class FixMediaSessionStopPatch {
          * @return If the video is playing.
          */
         boolean patch_isPlaying();
+
+        /**
+         * Sets the value of {@link #patch_isPlaying()}, that the app updates only when the video starts or stops playing.
+         */
+        void patch_setPlaying(boolean playing);
     }
 
     /**
@@ -88,6 +93,16 @@ public final class FixMediaSessionStopPatch {
          * @return If the media session is active.
          */
         boolean patch_isActive();
+
+        /**
+         * Stops the media session, also if a player owns it.
+         */
+        void patch_stop();
+
+        /**
+         * Updates the metadata and the playback state of the media session.
+         */
+        void patch_update(int changes);
     }
 
     private static final String BACKGROUND_PLAYER_SERVICE_CLASS =
@@ -128,6 +143,11 @@ public final class FixMediaSessionStopPatch {
     private static volatile WeakReference<MediaSession> mediaSessionRef = new WeakReference<>(null);
 
     private static WeakReference<Object> ownerRef = new WeakReference<>(null);
+
+    /**
+     * Shorts player that owns the media session started for the background. Main thread only.
+     */
+    private static WeakReference<Object> shortsOwnerRef = new WeakReference<>(null);
 
     /**
      * Player that is calling the session stop, or null if the stop is not made by a player.
@@ -304,6 +324,8 @@ public final class FixMediaSessionStopPatch {
                 return;
             }
 
+            BackgroundPlaybackPatch.startShortsMediaSession();
+
             // The service can be in the foreground already: some app versions or A/B tests move it
             // when the video starts playing, and it stays in the foreground when the app returns from the background.
             // It is prepared again, because it gets while-in-use only if it was moved while the app was visible.
@@ -361,6 +383,40 @@ public final class FixMediaSessionStopPatch {
         Logger.printDebug(() -> "Starting the inactive media session of the watch player: " + playerType);
         ownerRef = new WeakReference<>(null);
         session.patch_start();
+    }
+
+    /**
+     * The Shorts player started the media session.
+     */
+    static void onShortsMediaSessionStarted() {
+        shortsOwnerRef = ownerRef;
+
+        MediaSession session = mediaSessionRef.get();
+        if (session != null) {
+            // All changes. The app updates the session only when the playback changes.
+            session.patch_update(-1);
+        }
+    }
+
+    /**
+     * Stops the media session of the Shorts player, unless another player took it over.
+     */
+    static void stopShortsMediaSession(@Nullable BackgroundPlayback playback) {
+        Object shortsOwner = shortsOwnerRef.get();
+        shortsOwnerRef = new WeakReference<>(null);
+
+        if (playback != null) {
+            final boolean playing = playback.patch_isPlaying();
+            playback.patch_stop();
+            playback.patch_setPlaying(playing);
+            preparedWhilePaused.remove(playback);
+        }
+
+        MediaSession session = mediaSessionRef.get();
+        if (session != null && shortsOwner != null && ownerRef.get() == shortsOwner) {
+            ownerRef = new WeakReference<>(null);
+            session.patch_stop();
+        }
     }
 
     private static List<BackgroundPlayback> getBackgroundPlaybacks(boolean onlyPlaying) {

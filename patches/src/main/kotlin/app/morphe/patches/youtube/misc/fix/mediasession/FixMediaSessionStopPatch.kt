@@ -150,6 +150,21 @@ internal val fixMediaSessionStopPatch = patch {
                         return v0
                     """
                 )
+                addPatchInterface(
+                    EXTENSION_MEDIA_SESSION_INTERFACE,
+                    "patch_stop",
+                    """
+                        $clearOwner
+                        const/4 v0, 0x1
+                        invoke-virtual { p0, v0 }, ${MediaSessionStopFingerprint.originalMethod}
+                        return-void
+                    """
+                )
+                addPatchInterface(
+                    EXTENSION_MEDIA_SESSION_INTERFACE,
+                    "patch_update",
+                    MediaSessionUpdateFingerprint.method
+                )
             }
         }
 
@@ -203,6 +218,14 @@ internal val fixMediaSessionStopPatch = patch {
                 EXTENSION_BACKGROUND_PLAYBACK_INTERFACE,
                 "patch_isPlaying",
                 BackgroundPlaybackToForegroundFingerprint.instructionMatches[1].getFieldAccessed()
+            )
+            addPatchInterface(
+                EXTENSION_BACKGROUND_PLAYBACK_INTERFACE,
+                "patch_setPlaying",
+                """
+                    iput-boolean p1, p0, ${BackgroundPlaybackToForegroundFingerprint.instructionMatches[1].getFieldAccessed()}
+                    return-void
+                """
             )
             addPatchInterface(
                 EXTENSION_BACKGROUND_PLAYBACK_INTERFACE,

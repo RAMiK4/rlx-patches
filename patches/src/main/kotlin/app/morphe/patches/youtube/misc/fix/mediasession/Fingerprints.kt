@@ -82,11 +82,23 @@ internal object MediaSessionConstructorFingerprint : Fingerprint(
  * Stops the media session shared by all players (the parameter is true if the playback is destroyed).
  */
 internal object MediaSessionStopFingerprint : Fingerprint(
+    classFingerprint = MediaSessionStartFingerprint,
     returnType = "V",
     parameters = listOf("Z"),
     filters = listOf(
         string("MediaSession setActive(false)")
     )
+)
+
+/**
+ * Updates the metadata and the playback state of the media session.
+ * The parameter is a bit mask of the changes of the video.
+ */
+internal object MediaSessionUpdateFingerprint : Fingerprint(
+    classFingerprint = MediaSessionStartFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("I")
 )
 
 /**

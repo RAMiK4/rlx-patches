@@ -493,6 +493,15 @@ internal object ShortsBackgroundServiceFingerprint : Fingerprint(
 )
 
 /**
+ * If the controls of the media session work for Shorts. They do nothing if the flag is off.
+ */
+internal object ShortsMediaSessionControlsFeatureFlagFingerprint : Fingerprint(
+    filters = listOf(
+        literal(45728291L)
+    )
+)
+
+/**
  * Method of the player that calls [BackgroundTransitionFingerprint].
  */
 internal object PlayerMoveToBackgroundFingerprint : Fingerprint(
@@ -500,6 +509,11 @@ internal object PlayerMoveToBackgroundFingerprint : Fingerprint(
     returnType = "L",
     parameters = listOf(),
     filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = "this",
+            type = { BackgroundTransitionFingerprint.originalClassDef.type }
+        ),
         methodCall(reference = { BackgroundTransitionFingerprint.originalMethod })
     )
 )
