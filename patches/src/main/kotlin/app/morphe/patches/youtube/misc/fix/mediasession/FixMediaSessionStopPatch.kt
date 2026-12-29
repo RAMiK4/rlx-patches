@@ -150,21 +150,6 @@ internal val fixMediaSessionStopPatch = patch {
                         return v0
                     """
                 )
-                addPatchInterface(
-                    EXTENSION_MEDIA_SESSION_INTERFACE,
-                    "patch_stop",
-                    """
-                        $clearOwner
-                        const/4 v0, 0x1
-                        invoke-virtual { p0, v0 }, ${MediaSessionStopFingerprint.originalMethod}
-                        return-void
-                    """
-                )
-                addPatchInterface(
-                    EXTENSION_MEDIA_SESSION_INTERFACE,
-                    "patch_update",
-                    MediaSessionUpdateFingerprint.method
-                )
             }
         }
 

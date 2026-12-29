@@ -16,6 +16,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Bitmap;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
@@ -73,9 +74,21 @@ public class BackgroundPlaybackPatch {
         boolean patch_moveToBackground();
 
         /**
-         * Starts the media session of the player. The app does not start it for Shorts.
+         * Creates the object that updates the information of the media session (title, duration and playback state)
+         * when the player plays a video. The app does not create it for Shorts, and the system does not show
+         * the media controls of a media session without information.
          */
-        void patch_startMediaSession();
+        void patch_createMediaSessionUpdater();
+
+        /**
+         * Sets the title and the channel name of the media session.
+         */
+        void patch_setMediaSessionTitle(CharSequence title, CharSequence channelName);
+
+        /**
+         * Sets the images of the media session.
+         */
+        void patch_setMediaSessionImages(@Nullable Bitmap image, @Nullable Bitmap notificationImage);
 
         /**
          * @return The transition of the player to the background.
@@ -119,9 +132,9 @@ public class BackgroundPlaybackPatch {
     private static WeakReference<ReelWatchFragment> shortsFragment = new WeakReference<>(null);
 
     /**
-     * If the media session was started for a Short that plays, or can play, in the background.
+     * If the background player service is used for a Short that plays in the background, or is about to.
      */
-    private static volatile boolean shortsMediaSessionStarted;
+    private static volatile boolean shortsBackgroundServiceUsed;
 
     private static boolean pendingAutoPause;
 
@@ -323,7 +336,7 @@ public class BackgroundPlaybackPatch {
         mainActivityPaused = false;
         ShortsBackgroundTrace.activityResumed();
         shortsInBackground = false;
-        stopShortsMediaSession();
+        stopShortsBackgroundPlayback();
     }
 
     /**
@@ -339,7 +352,6 @@ public class BackgroundPlaybackPatch {
                     && !activity.isChangingConfigurations()
                     && isAppInBackground(activity);
             Logger.printDebug(() -> "Shorts in background: " + shortsInBackground);
-            ShortsBackgroundTrace.activityStopped(activity, shortsInBackground);
         } catch (Exception ex) {
             Logger.printException(() -> "onMainActivityStopped failure", ex);
         }
@@ -374,12 +386,13 @@ public class BackgroundPlaybackPatch {
 
         try {
             if (shortsInBackground) {
-                startShortsMediaSession(fragment);
+                shortsBackgroundServiceUsed = true;
+                setShortsMediaSessionTitle(fragment);
                 shortsInBackground = fragment.patch_moveToBackground();
             }
 
             if (shortsInBackground) {
-                // Shows the media notification again if the app removed it since the last time in the background.
+                // Shows the media notification.
                 fragment.patch_getBackgroundPlayback().patch_moveToForeground();
                 ShortsBackgroundTrace.moved(fragment, "moved");
                 ShortsBackgroundTrace.watch();
@@ -387,7 +400,7 @@ public class BackgroundPlaybackPatch {
                 // Autoplay has a different setting in the background.
                 fragment.patch_updateRepeat();
             } else {
-                stopShortsMediaSession();
+                stopShortsBackgroundPlayback();
                 removeListeners(fragment);
             }
         } catch (Exception ex) {
@@ -403,6 +416,9 @@ public class BackgroundPlaybackPatch {
 
         shortsFragment = new WeakReference<>(fragment);
         try {
+            // Before the Short starts playing.
+            fragment.patch_createMediaSessionUpdater();
+
             // The app adds the listeners again.
             if (removeListeners(fragment)) {
                 fragment.patch_updateRepeat();
@@ -413,39 +429,65 @@ public class BackgroundPlaybackPatch {
     }
 
     /**
-     * Starts the media session of the visible Short, before its background playback is prepared.
+     * Allows the background player service for the visible Short, before its background playback is prepared.
      */
-    static void startShortsMediaSession() {
+    static void prepareShortsBackgroundPlayback() {
         ReelWatchFragment fragment = shortsFragment.get();
         if (KEEP_PLAYING_SHORTS && ShortsPlayerState.isOpen() && fragment != null
                 && fragment.patch_getBackgroundPlayback().patch_isPlaying()) {
-            startShortsMediaSession(fragment);
+            shortsBackgroundServiceUsed = true;
         }
-    }
-
-    private static void startShortsMediaSession(ReelWatchFragment fragment) {
-        if (shortsMediaSessionStarted) return;
-
-        shortsMediaSessionStarted = true;
-        fragment.patch_startMediaSession();
-        FixMediaSessionStopPatch.onShortsMediaSessionStarted();
     }
 
     /**
-     * Stops the media session and removes the media notification, as the app does not use them for a visible Short.
+     * Removes the media notification, as the app does not show it for a visible Short.
      */
-    private static void stopShortsMediaSession() {
-        if (!shortsMediaSessionStarted) return;
+    private static void stopShortsBackgroundPlayback() {
+        if (!shortsBackgroundServiceUsed) return;
 
         try {
             ReelWatchFragment fragment = shortsFragment.get();
-            FixMediaSessionStopPatch.stopShortsMediaSession(
-                    fragment == null ? null : fragment.patch_getBackgroundPlayback());
+            if (fragment != null) {
+                FixMediaSessionStopPatch.stopBackgroundPlayback(fragment.patch_getBackgroundPlayback());
+            }
         } catch (Exception ex) {
-            Logger.printException(() -> "stopShortsMediaSession failure", ex);
+            Logger.printException(() -> "stopShortsBackgroundPlayback failure", ex);
         } finally {
-            shortsMediaSessionStarted = false;
+            shortsBackgroundServiceUsed = false;
         }
+    }
+
+    /**
+     * The app only sets the title.
+     */
+    private static void setShortsMediaSessionTitle(ReelWatchFragment fragment) {
+        String title = VideoInformation.getVideoTitle();
+        if (Utils.isNotEmpty(title)) {
+            fragment.patch_setMediaSessionTitle(title, VideoInformation.getChannelName());
+        }
+    }
+
+    /**
+     * Injection point.
+     * The app loads the thumbnail of a Short, but always uses it for the media session of the watch player.
+     *
+     * @return If the images are of a Short, and are set.
+     */
+    public static boolean setShortsMediaSessionImages(@Nullable Bitmap image, @Nullable Bitmap notificationImage) {
+        if (!KEEP_PLAYING_SHORTS || !ShortsPlayerState.isOpen()) return false;
+
+        try {
+            ReelWatchFragment fragment = shortsFragment.get();
+            if (fragment != null) {
+                fragment.patch_setMediaSessionImages(image, notificationImage);
+                // The images are first cleared, before the information of the new Short is known.
+                if (image != null) setShortsMediaSessionTitle(fragment);
+                return true;
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "setShortsMediaSessionImages failure", ex);
+        }
+        return false;
     }
 
     /**
@@ -493,7 +535,7 @@ public class BackgroundPlaybackPatch {
      *                 Some accounts have them turned off.
      */
     public static boolean isShortsBackgroundServiceAllowed(boolean original) {
-        return original || shortsMediaSessionStarted;
+        return original || shortsBackgroundServiceUsed;
     }
 
     /**

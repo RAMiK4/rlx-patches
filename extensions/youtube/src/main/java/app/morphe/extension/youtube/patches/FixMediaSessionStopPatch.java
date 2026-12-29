@@ -93,16 +93,6 @@ public final class FixMediaSessionStopPatch {
          * @return If the media session is active.
          */
         boolean patch_isActive();
-
-        /**
-         * Stops the media session, also if a player owns it.
-         */
-        void patch_stop();
-
-        /**
-         * Updates the metadata and the playback state of the media session.
-         */
-        void patch_update(int changes);
     }
 
     private static final String BACKGROUND_PLAYER_SERVICE_CLASS =
@@ -143,11 +133,6 @@ public final class FixMediaSessionStopPatch {
     private static volatile WeakReference<MediaSession> mediaSessionRef = new WeakReference<>(null);
 
     private static WeakReference<Object> ownerRef = new WeakReference<>(null);
-
-    /**
-     * Shorts player that owns the media session started for the background. Main thread only.
-     */
-    private static WeakReference<Object> shortsOwnerRef = new WeakReference<>(null);
 
     /**
      * Player that is calling the session stop, or null if the stop is not made by a player.
@@ -324,7 +309,7 @@ public final class FixMediaSessionStopPatch {
                 return;
             }
 
-            BackgroundPlaybackPatch.startShortsMediaSession();
+            BackgroundPlaybackPatch.prepareShortsBackgroundPlayback();
 
             // The service can be in the foreground already: some app versions or A/B tests move it
             // when the video starts playing, and it stays in the foreground when the app returns from the background.
@@ -386,37 +371,13 @@ public final class FixMediaSessionStopPatch {
     }
 
     /**
-     * The Shorts player started the media session.
+     * Removes the media notification of a player that is visible again and keeps playing.
      */
-    static void onShortsMediaSessionStarted() {
-        shortsOwnerRef = ownerRef;
-
-        MediaSession session = mediaSessionRef.get();
-        if (session != null) {
-            // All changes. The app updates the session only when the playback changes.
-            session.patch_update(-1);
-        }
-    }
-
-    /**
-     * Stops the media session of the Shorts player, unless another player took it over.
-     */
-    static void stopShortsMediaSession(@Nullable BackgroundPlayback playback) {
-        Object shortsOwner = shortsOwnerRef.get();
-        shortsOwnerRef = new WeakReference<>(null);
-
-        if (playback != null) {
-            final boolean playing = playback.patch_isPlaying();
-            playback.patch_stop();
-            playback.patch_setPlaying(playing);
-            preparedWhilePaused.remove(playback);
-        }
-
-        MediaSession session = mediaSessionRef.get();
-        if (session != null && shortsOwner != null && ownerRef.get() == shortsOwner) {
-            ownerRef = new WeakReference<>(null);
-            session.patch_stop();
-        }
+    static void stopBackgroundPlayback(BackgroundPlayback playback) {
+        final boolean playing = playback.patch_isPlaying();
+        playback.patch_stop();
+        playback.patch_setPlaying(playing);
+        preparedWhilePaused.remove(playback);
     }
 
     private static List<BackgroundPlayback> getBackgroundPlaybacks(boolean onlyPlaying) {

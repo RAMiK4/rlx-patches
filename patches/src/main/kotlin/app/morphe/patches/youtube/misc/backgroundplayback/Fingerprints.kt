@@ -502,6 +502,39 @@ internal object ShortsMediaSessionControlsFeatureFlagFingerprint : Fingerprint(
 )
 
 /**
+ * Called with the image of the media session and of the media notification, or null while they are loaded.
+ * Sets them for the watch player.
+ */
+internal object MediaSessionImagesLoadedFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
+    filters = listOf(
+        // Object that updates the information of the media session.
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
+            returnType = "V"
+        ),
+        // Information of the media session.
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
+            returnType = "I"
+        )
+    )
+)
+
+/**
+ * Sets the title and the subtitle of the media session.
+ */
+internal object MediaSessionInformationSetTitleFingerprint : Fingerprint(
+    definingClass = { MediaSessionImagesLoadedFingerprint.instructionMatches.last().methodReference.definingClass },
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;", "Ljava/lang/CharSequence;")
+)
+
+/**
  * Method of the player that calls [BackgroundTransitionFingerprint].
  */
 internal object PlayerMoveToBackgroundFingerprint : Fingerprint(

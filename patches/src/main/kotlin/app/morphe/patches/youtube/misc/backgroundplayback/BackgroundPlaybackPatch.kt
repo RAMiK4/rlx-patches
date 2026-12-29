@@ -17,6 +17,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.addPatchInterface
@@ -33,7 +34,6 @@ import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnPauseFinge
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnResumeFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStartFingerprint
 import app.morphe.patches.youtube.misc.fix.mediasession.MainActivityOnStopFingerprint
-import app.morphe.patches.youtube.misc.fix.mediasession.PlayerMediaSessionStartFingerprint
 import app.morphe.patches.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
 import app.morphe.patches.youtube.misc.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.misc.playservice.is_20_29_or_greater
@@ -57,7 +57,10 @@ import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import app.morphe.util.insertLiteralOverride
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -380,6 +383,43 @@ val backgroundPlaybackPatch = patch(
                 "invoke-static { p0 }, $EXTENSION_CLASS->onMainActivityStopped(Landroid/app/Activity;)V"
             )
 
+            val (updaterSetImagesMethod, setImagesMethod) =
+                MediaSessionImagesLoadedFingerprint.instructionMatches.map { it.methodReference }
+
+            // Component of each player, that creates its objects when they are first used.
+            fun interfaceHierarchy(type: String): List<ClassDef> = classDefByOrNull(type)?.let { classDef ->
+                listOf(classDef) + classDef.interfaces.flatMap(::interfaceHierarchy)
+            } ?: emptyList()
+
+            fun Method.isGetterOf(type: String) = returnType == type && parameterTypes.isEmpty()
+
+            val (playerComponentField, playerComponentMethods) =
+                ReelWatchFragmentOnStopFingerprint.originalClassDef.fields.firstNotNullOf { field ->
+                    if (!field.type.startsWith("L")) return@firstNotNullOf null
+                    val classDef = classDefByOrNull(field.type)
+                    if (classDef == null || !AccessFlags.INTERFACE.isSet(classDef.accessFlags)) {
+                        return@firstNotNullOf null
+                    }
+                    val methods = interfaceHierarchy(field.type).flatMap { it.methods }
+                    if (methods.any { it.isGetterOf(updaterSetImagesMethod.definingClass) }) field to methods else null
+                }
+            val getUpdaterMethod =
+                playerComponentMethods.first { it.isGetterOf(updaterSetImagesMethod.definingClass) }
+            val getInformationMethod =
+                playerComponentMethods.first { it.isGetterOf(setImagesMethod.definingClass) }
+
+            MediaSessionImagesLoadedFingerprint.method.addInstructions(
+                0,
+                """
+                    invoke-static { p1, p2 }, $EXTENSION_CLASS->setShortsMediaSessionImages(Landroid/graphics/Bitmap;Landroid/graphics/Bitmap;)Z
+                    move-result v0
+                    if-eqz v0, :watch_player
+                    return-void
+                    :watch_player
+                    nop
+                """
+            )
+
             fun hookFragment(fingerprint: Fingerprint, extensionMethodName: String) {
                 fingerprint.method.addInstruction(
                     0,
@@ -425,10 +465,32 @@ val backgroundPlaybackPatch = patch(
                         )
                         addPatchInterface(
                             EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
-                            "patch_startMediaSession",
+                            "patch_createMediaSessionUpdater",
                             """
-                                iget-object v0, p0, $playerField
-                                invoke-virtual { v0 }, ${PlayerMediaSessionStartFingerprint.originalMethod}
+                                iget-object v0, p0, $playerComponentField
+                                invoke-interface { v0 }, $getUpdaterMethod
+                                return-void
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_setMediaSessionTitle",
+                            """
+                                iget-object v0, p0, $playerComponentField
+                                invoke-interface { v0 }, $getInformationMethod
+                                move-result-object v0
+                                invoke-virtual { v0, p1, p2 }, ${MediaSessionInformationSetTitleFingerprint.originalMethod}
+                                return-void
+                            """
+                        )
+                        addPatchInterface(
+                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
+                            "patch_setMediaSessionImages",
+                            """
+                                iget-object v0, p0, $playerComponentField
+                                invoke-interface { v0 }, $getInformationMethod
+                                move-result-object v0
+                                invoke-virtual { v0, p1, p2 }, $setImagesMethod
                                 return-void
                             """
                         )
@@ -515,36 +577,12 @@ val backgroundPlaybackPatch = patch(
 
             hookFragment(ReelWatchFragmentOnResumeFingerprint, "onShortsPlayerResumed")
 
-            // The Shorts player has its own transition to the background, which the app rejects
-            // if the background player service is turned off for Shorts, as it is for some accounts.
-            // Test build only (21.51.370).
-            listOf(
-                Triple("Lauom;", "c", listOf("Z")),
-                Triple("Lauoi;", "a", listOf()),
-                Triple("Lauoi;", "j", listOf("Landroid/app/Notification;", "Z")),
-                Triple("Lauoi;", "k", listOf()),
-                Triple("Lauoi;", "l", listOf()),
-                Triple("Latge;", "i", listOf()),
-                Triple("Latge;", "j", listOf()),
-                Triple("Lavbt;", "k", listOf("Lavbw;")),
-                Triple("Lavbt;", "n", listOf()),
-                Triple("Lavbt;", "o", listOf("Z")),
-            ).forEach { (type, methodName, methodParameters) ->
-                Fingerprint(
-                    definingClass = type,
-                    name = methodName,
-                    returnType = "V",
-                    parameters = methodParameters
-                ).method.addInstruction(
-                    0,
-                    "invoke-static { }, Lapp/morphe/extension/youtube/patches/ShortsBackgroundTrace;->onCall()V"
-                )
-            }
-
             ShortsMediaSessionControlsFeatureFlagFingerprint.addFeatureFlagOverride(
                 "isShortsMediaSessionControlsAllowed"
             )
 
+            // The Shorts player has its own transition to the background, which the app rejects
+            // if the background player service is turned off for Shorts, as it is for some accounts.
             ShortsBackgroundServiceFingerprint.method.apply {
                 findInstructionIndicesReversedOrThrow(Opcode.RETURN).forEach { index ->
                     val register = getInstruction<OneRegisterInstruction>(index).registerA
