@@ -577,6 +577,9 @@ val backgroundPlaybackPatch = patch(
 
             hookFragment(ReelWatchFragmentOnResumeFingerprint, "onShortsPlayerResumed")
 
+            MediaSessionUpdaterPlayerEventsFeatureFlagFingerprint.addFeatureFlagOverride(
+                "isMediaSessionUpdaterUsingPlayerEvents"
+            )
             ShortsMediaSessionControlsFeatureFlagFingerprint.addFeatureFlagOverride(
                 "isShortsMediaSessionControlsAllowed"
             )

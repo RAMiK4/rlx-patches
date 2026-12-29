@@ -1,13 +1,13 @@
 /*
- * Test build only (21.51.370), not part of the feature: shows why the media notification of a Short is missing.
+ * Test build only.
  */
 
 package app.morphe.extension.youtube.patches;
 
-import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSession;
@@ -15,208 +15,112 @@ import android.media.session.PlaybackState;
 import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
 
-import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.Collection;
-import java.util.IdentityHashMap;
-import java.util.Map;
-
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
 
-@SuppressWarnings({"unused", "deprecation"})
-public final class ShortsBackgroundTrace {
-    private static final int MAX_LINES = 160;
-    private static int lines;
+/**
+ * Logs what the system gets for the media controls, for Shorts and for regular videos.
+ */
+@SuppressWarnings("deprecation")
+final class ShortsBackgroundTrace {
     private static long start;
     private static int run;
     private static boolean paused;
-    private static WeakReference<Object> fragmentRef = new WeakReference<>(null);
 
-    public static synchronized void add(String text) {
-        if (!paused || lines >= MAX_LINES) return;
-        lines++;
+    static void add(String text) {
         String line = (SystemClock.elapsedRealtime() - start) + " " + text;
         Logger.printDebug(() -> "TRACE " + line);
     }
 
-    static synchronized void activityPaused() {
-        lines = 0;
+    static void activityPaused() {
         run++;
-        paused = ShortsPlayerState.isOpen();
+        paused = true;
         start = SystemClock.elapsedRealtime();
-        add("pause");
-    }
-
-    static void moved(Object fragment, String event) {
-        fragmentRef = new WeakReference<>(fragment);
-        add(event);
-        state();
-    }
-
-    static void watch() {
+        add("pause shorts=" + ShortsPlayerState.isOpen() + " player=" + PlayerType.getCurrent());
         final int currentRun = run;
-        delayed(currentRun, 500, () -> state());
-        delayed(currentRun, 2500, () -> state());
-        delayed(currentRun, 10000, () -> state());
-    }
-
-    private interface Action {
-        void run() throws Exception;
-    }
-
-    private static void delayed(int currentRun, long delay, Action action) {
-        Utils.runOnMainThreadDelayed(() -> {
-            if (!paused || run != currentRun) return;
-            try {
-                action.run();
-            } catch (Exception ex) {
-                add("ERROR " + ex + " cause " + ex.getCause());
-            }
-        }, delay);
-    }
-
-    private static Object player() throws Exception {
-        return field(fragmentRef.get(), "aX");
-    }
-
-    private static Object field(Object object, String name) throws Exception {
-        for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
-            try {
-                Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                return field.get(object);
-            } catch (NoSuchFieldException ignored) {
-                // Declared in a super class.
-            }
-        }
-        throw new NoSuchFieldException(name);
-    }
-
-    private static Object call(Object object, String name, Object... arguments) throws Exception {
-        for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
-            for (Method method : type.getDeclaredMethods()) {
-                if (!method.getName().equals(name) || method.getParameterCount() != arguments.length) continue;
-                if (arguments.length == 1 && method.getParameterTypes()[0] != int.class) continue;
-                method.setAccessible(true);
-                return method.invoke(object, arguments);
-            }
-        }
-        throw new NoSuchMethodException(name);
-    }
-
-    private static String value(Action2 action) {
-        try {
-            return String.valueOf(action.get());
-        } catch (Throwable ex) {
-            return "?" + ex.getClass().getSimpleName();
+        for (long delay : new long[]{1000, 3000, 6000, 12000}) {
+            Utils.runOnMainThreadDelayed(() -> {
+                if (paused && run == currentRun) state();
+            }, delay);
         }
     }
 
-    private interface Action2 {
-        Object get() throws Exception;
+    static void activityResumed() {
+        if (!paused) return;
+        state();
+        add("resume");
+        paused = false;
     }
 
-    private static String source(Object source) {
-        return Integer.toHexString(System.identityHashCode(source)) + " state=" + value(() -> call(source, "a"))
-                + " title=" + shorten(value(() -> call(source, "q")));
+    static void images(Bitmap image, boolean shorts) {
+        Logger.printDebug(() -> "TRACE image=" + size(image) + " shorts=" + shorts);
     }
 
-    private static String shorten(String text) {
-        return text.length() > 24 ? text.substring(0, 24) : text;
-    }
-
-    private static MediaSession findSession(Object object, int depth, Map<Object, Object> visited) throws Exception {
-        if (object == null || depth < 0 || visited.put(object, object) != null) return null;
-        if (object instanceof MediaSession) return (MediaSession) object;
-        String name = object.getClass().getName();
-        if (name.startsWith("java") || name.startsWith("android.")) return null;
-        for (Class<?> type = object.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-            for (Field field : type.getDeclaredFields()) {
-                if (field.getType().isPrimitive() || Modifier.isStatic(field.getModifiers())) continue;
-                field.setAccessible(true);
-                MediaSession session = findSession(field.get(object), depth - 1, visited);
-                if (session != null) return session;
-            }
-        }
-        return null;
+    private static String size(Bitmap bitmap) {
+        return bitmap == null ? "null" : bitmap.getWidth() + "x" + bitmap.getHeight();
     }
 
     private static void state() {
         try {
             Context context = Utils.getContext();
-            Object player = player();
-            Object transition = field(player, "e");
-            Object playerState = field(player, "f");
-            Object session = field(transition, "y");
-            Object flags = field(transition, "d");
-            Object notification = call(field(transition, "h"), "pl");
-            Object poster = field(notification, "n");
-
-            add("T play=" + value(() -> call(player, "at")) + " o=" + field(transition, "o")
-                    + " j=" + field(transition, "j") + " i=" + field(transition, "i")
-                    + " l=" + field(transition, "l") + " n=" + (field(transition, "n") != null)
-                    + " allowed=" + value(() -> call(transition, "l"))
-                    + " service=" + value(() -> call(field(transition, "c"), "c"))
-                    + " bg=" + field(playerState, "h") + " inline=" + value(() -> call(playerState, "w")));
-            StringBuilder flagText = new StringBuilder("F");
-            for (String flag : new String[]{"L", "y", "H", "z", "cG", "Y", "aC", "ar"}) {
-                flagText.append(' ').append(flag).append('=').append(value(() -> call(flags, flag)));
-            }
-            add(flagText.toString());
-            add("N shown=" + field(notification, "u") + " wait=" + field(notification, "x")
-                    + " posted=" + (field(poster, "g") != null) + " fg=" + field(poster, "h")
-                    + " services=" + ((Collection<?>) field(poster, "m")).size()
-                    + "/" + ((Collection<?>) field(poster, "i")).size()
-                    + " source " + source(field(notification, "o")));
-
-            Object shortSource = field(field(field(field(player, "t"), "d"), "l"), "b");
-            add("V short " + source(field(shortSource, "a")) + " | session " + source(field(session, "I")));
-
-            MediaSession mediaSession = findSession(field(session, "e"), 5, new IdentityHashMap<>());
-            if (mediaSession == null) {
-                add("S none");
-            } else {
-                MediaController controller = mediaSession.getController();
-                MediaMetadata metadata = controller.getMetadata();
-                PlaybackState state = controller.getPlaybackState();
-                add("S active=" + mediaSession.isActive() + " title=" + (metadata == null ? "null"
-                        : shorten(String.valueOf(metadata.getString(MediaMetadata.METADATA_KEY_TITLE)))
-                        + " artist=" + shorten(String.valueOf(metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)))
-                        + " art=" + (metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) != null))
-                        + " state=" + (state == null ? "null" : state.getState() + " actions=" + state.getActions()));
-            }
-
             NotificationManager manager = context.getSystemService(NotificationManager.class);
-            StringBuilder active = new StringBuilder("A enabled=" + manager.areNotificationsEnabled());
-            for (StatusBarNotification item : manager.getActiveNotifications()) {
-                Notification value = item.getNotification();
-                active.append(" [").append(item.getId()).append(' ').append(value.getChannelId())
-                        .append(" flags=").append(Integer.toHexString(value.flags))
-                        .append(" title=").append(shorten(String.valueOf(value.extras.get(Notification.EXTRA_TITLE))))
-                        .append(" ").append(shorten(String.valueOf(value.extras.get(Notification.EXTRA_TEMPLATE)))
-                                .replace("android.app.Notification$", ""))
-                        .append(" token=").append(value.extras.get(Notification.EXTRA_MEDIA_SESSION) != null)
-                        .append(" actions=").append(value.actions == null ? 0 : value.actions.length).append(']');
+            StatusBarNotification[] notifications = manager.getActiveNotifications();
+            add("notifications=" + notifications.length);
+            for (StatusBarNotification item : notifications) {
+                Notification notification = item.getNotification();
+                MediaSession.Token token = notification.extras.getParcelable(Notification.EXTRA_MEDIA_SESSION);
+                StringBuilder text = new StringBuilder("N id=").append(item.getId())
+                        .append(" channel=").append(notification.getChannelId())
+                        .append(" flags=").append(Integer.toHexString(notification.flags))
+                        .append(" visibility=").append(notification.visibility)
+                        .append(" title=").append(notification.extras.get(Notification.EXTRA_TITLE))
+                        .append(" text=").append(notification.extras.get(Notification.EXTRA_TEXT))
+                        .append(" icon=").append(notification.getLargeIcon() != null)
+                        .append(" token=").append(token != null).append(" actions=");
+                if (notification.actions != null) {
+                    for (Notification.Action action : notification.actions) text.append(action.title).append(',');
+                }
+                add(text.toString());
+                if (token != null) session(new MediaController(context, token));
             }
-            ActivityManager activities = context.getSystemService(ActivityManager.class);
-            for (ActivityManager.RunningServiceInfo service : activities.getRunningServices(Integer.MAX_VALUE)) {
-                String name = service.service.getClassName();
-                active.append(" {").append(name.substring(name.lastIndexOf('.') + 1))
-                        .append(" fg=").append(service.foreground).append('}');
-            }
-            add(active.toString());
         } catch (Throwable ex) {
-            add("ERROR " + ex + " cause " + ex.getCause());
+            add("ERROR " + ex);
         }
     }
 
-    static synchronized void activityResumed() {
-        if (!paused) return;
-        add("resume");
-        paused = false;
+    private static void session(MediaController controller) {
+        MediaMetadata metadata = controller.getMetadata();
+        PlaybackState state = controller.getPlaybackState();
+        StringBuilder text = new StringBuilder("S ");
+        if (metadata == null) {
+            text.append("no metadata");
+        } else {
+            text.append("title=").append(metadata.getString(MediaMetadata.METADATA_KEY_TITLE))
+                    .append(" artist=").append(metadata.getString(MediaMetadata.METADATA_KEY_ARTIST))
+                    .append(" duration=").append(metadata.getLong(MediaMetadata.METADATA_KEY_DURATION))
+                    .append(" keys=");
+            for (String key : metadata.keySet()) {
+                text.append(key.substring(key.lastIndexOf('.') + 1));
+                Bitmap bitmap = key.contains("ART") && !key.contains("ARTIST") ? metadata.getBitmap(key) : null;
+                if (bitmap != null) text.append('=').append(size(bitmap));
+                text.append(',');
+            }
+        }
+        if (state == null) {
+            text.append(" no state");
+        } else {
+            text.append(" state=").append(state.getState()).append(" position=").append(state.getPosition())
+                    .append(" speed=").append(state.getPlaybackSpeed()).append(" actions=").append(state.getActions())
+                    .append(" custom=").append(state.getCustomActions().size())
+                    .append(" extras=").append(state.getExtras() == null ? null : state.getExtras().keySet());
+        }
+        MediaController.PlaybackInfo info = controller.getPlaybackInfo();
+        text.append(" flags=").append(controller.getFlags())
+                .append(" activity=").append(controller.getSessionActivity() != null)
+                .append(" type=").append(info.getPlaybackType())
+                .append(" audio=").append(info.getAudioAttributes());
+        add(text.toString());
     }
 }

@@ -132,6 +132,11 @@ public class BackgroundPlaybackPatch {
     private static WeakReference<ReelWatchFragment> shortsFragment = new WeakReference<>(null);
 
     /**
+     * If the object that updates the information of the media session of Shorts is being created. Main thread only.
+     */
+    private static boolean creatingShortsMediaSessionUpdater;
+
+    /**
      * If the background player service is used for a Short that plays in the background, or is about to.
      */
     private static volatile boolean shortsBackgroundServiceUsed;
@@ -394,8 +399,7 @@ public class BackgroundPlaybackPatch {
             if (shortsInBackground) {
                 // Shows the media notification.
                 fragment.patch_getBackgroundPlayback().patch_moveToForeground();
-                ShortsBackgroundTrace.moved(fragment, "moved");
-                ShortsBackgroundTrace.watch();
+                ShortsBackgroundTrace.add("moved");
 
                 // Autoplay has a different setting in the background.
                 fragment.patch_updateRepeat();
@@ -417,7 +421,12 @@ public class BackgroundPlaybackPatch {
         shortsFragment = new WeakReference<>(fragment);
         try {
             // Before the Short starts playing.
-            fragment.patch_createMediaSessionUpdater();
+            creatingShortsMediaSessionUpdater = true;
+            try {
+                fragment.patch_createMediaSessionUpdater();
+            } finally {
+                creatingShortsMediaSessionUpdater = false;
+            }
 
             // The app adds the listeners again.
             if (removeListeners(fragment)) {
@@ -474,7 +483,8 @@ public class BackgroundPlaybackPatch {
      * @return If the images are of a Short, and are set.
      */
     public static boolean setShortsMediaSessionImages(@Nullable Bitmap image, @Nullable Bitmap notificationImage) {
-        if (!KEEP_PLAYING_SHORTS || !ShortsPlayerState.isOpen()) return false;
+        ShortsBackgroundTrace.images(image, VideoInformation.isShortsPlayerInFront());
+        if (!KEEP_PLAYING_SHORTS || !VideoInformation.isShortsPlayerInFront()) return false;
 
         try {
             ReelWatchFragment fragment = shortsFragment.get();
@@ -536,6 +546,16 @@ public class BackgroundPlaybackPatch {
      */
     public static boolean isShortsBackgroundServiceAllowed(boolean original) {
         return original || shortsBackgroundServiceUsed;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param original If the object that updates the information of a media session uses the events of its own player,
+     *                 instead of the event bus of the app, that only has the events of the watch player.
+     */
+    public static boolean isMediaSessionUpdaterUsingPlayerEvents(boolean original) {
+        return original || creatingShortsMediaSessionUpdater;
     }
 
     /**

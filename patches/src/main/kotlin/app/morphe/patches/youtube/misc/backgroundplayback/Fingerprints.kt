@@ -502,6 +502,16 @@ internal object ShortsMediaSessionControlsFeatureFlagFingerprint : Fingerprint(
 )
 
 /**
+ * If the object that updates the information of a media session uses the events of its own player.
+ * If the flag is off it uses the event bus of the app, that does not have the events of the Shorts player.
+ */
+internal object MediaSessionUpdaterPlayerEventsFeatureFlagFingerprint : Fingerprint(
+    filters = listOf(
+        literal(45673165L)
+    )
+)
+
+/**
  * Called with the image of the media session and of the media notification, or null while they are loaded.
  * Sets them for the watch player.
  */
