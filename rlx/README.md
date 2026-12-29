@@ -456,9 +456,18 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   `app.rlx.extension.instagram.glassmenus`): Instagram's bottom sheets (`BottomSheetFragment.onViewCreated`)
   and context menus (the constructor of `IgdsContextMenu`) as frosted glass, the dialogs of Piko too (one line
   in Piko's `InstagramDialogBox.getDialog`), and the comment box of Reels as a glass pill (the `onViewCreated`
-  of Reels that finds `comment_composer_text_view`); its switch is in *Appearance* (a block in Piko's
-  `AppearanceScreen.java`), its strings in [`piko-translations`](piko-translations). The glass panel is shared with X
-  (`app.rlx.extension.piko.glass.GlassPanel` in Piko's `extension-library`).
+  of Reels that finds `comment_composer_text_view`), its strings in [`piko-translations`](piko-translations). The
+  glass panel is shared with X (`app.rlx.extension.piko.glass.GlassPanel` in Piko's `extension-library`).
+- Instagram: *Appearance → Glass effect* (`app.rlx.extension.instagram.glass`, opened from Piko's
+  `AppearanceScreen.java`, `ScreenBuilder.java` and `FragmentHook.java`): the switch, the blur, the color opacity, the
+  height and the bottom space of the glass navigation bar (read by Piko's `GlassNavigationBar.java` in place of its
+  constants), and the glass menus with a switch for each kind (the comments apart from the other sheets, told by the
+  views of their composer), their blur and their color opacity.
+- Instagram: chats with the glass navigation bar (`app.rlx.extension.instagram.direct`, registered in Piko's
+  `GlassNavigationBar.java`). The bar turns on Instagram's edge-to-edge layout, and accounts for which Instagram opens
+  chats inside the messages tab get wrong insets with it: `ThreadLayoutFix` takes out the second status bar space,
+  adds the missing space of the system navigation bar and keeps the bar away while a chat is shown;
+  `MessageMenuFix` moves the reactions of a message off its menu. Both change nothing where the views are right.
 - X: *Glass menus*, an RLX patch (`apps/x/.../app/rlx/patches/newx/glassmenus`, `app.rlx.extension.newx.glassmenus`):
   the bottom sheets of X are Material 3 sheets in a window of their own. Their color is made translucent: the
   container color (`ModalBottomSheetContent`, found by `m3c_bottom_sheet_pane_title`) and the surface of X's tray

@@ -42,14 +42,12 @@ public final class AppearanceScreen {
     public static void build(Context context, PreferenceScreen screen, PreferenceHelper helper) {
         // RLX: Instagram's own theme (system, light or dark).
         screen.addPreference(new app.rlx.extension.instagram.RlxDarkThemePreference(context));
-        // RLX: Glass menus.
-        if (app.rlx.extension.instagram.glassmenus.GlassMenus.isIncluded()) {
-            screen.addPreference(helper.availableWhen(
-                    helper.switchPreference(
-                            str("piko_rlx_glass_menus"),
-                            str("piko_rlx_glass_menus_desc"),
-                            app.rlx.extension.instagram.glassmenus.GlassMenus.GLASS_MENUS),
-                    app.rlx.extension.instagram.glassmenus.GlassMenus::isAvailable));
+        // RLX: Glass effect.
+        if (app.rlx.extension.instagram.glass.GlassScreen.isAvailable()) {
+            screen.addPreference(helper.buttonPreference(
+                    str(app.rlx.extension.instagram.glass.GlassScreen.TITLE),
+                    str("piko_rlx_glass_desc"),
+                    app.rlx.extension.instagram.glass.GlassScreen.FRAGMENT));
         }
         if (canChangeAppIcon(context)) {
             screen.addPreference(new AppIconPreference(context));

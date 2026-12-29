@@ -78,6 +78,26 @@
     <string name="piko_rlx_theme_dark">Koyu</string>
     <string name="piko_rlx_glass_menus">Cam menüler</string>
     <string name="piko_rlx_glass_menus_desc">Alt sayfaları, uzun basma menülerini ve Piko menülerini arkasındaki içeriği bulanık gösteren buzlu cam olarak, Reels yorum kutusunu cam kapsül olarak gösterir. Android 12 ve üzeri</string>
+    <string name="piko_rlx_glass_title">Cam efekti</string>
+    <string name="piko_rlx_glass_desc">Gezinme çubuğu, alt sayfalar, yorumlar ve menüler buzlu cam olarak</string>
+    <string name="piko_rlx_glass_navigation_category">Gezinme çubuğu</string>
+    <string name="piko_rlx_glass_blur">Bulanıklık</string>
+    <string name="piko_rlx_glass_tint">Renk opaklığı</string>
+    <string name="piko_rlx_glass_navigation_height">Çubuk yüksekliği</string>
+    <string name="piko_rlx_glass_navigation_gap">Çubuğun altındaki boşluk</string>
+    <string name="piko_rlx_glass_sheets">Alt sayfalar</string>
+    <string name="piko_rlx_glass_sheets_desc">Gönderi ve reels menüsü, paylaşım sayfası ve diğer alt sayfalar</string>
+    <string name="piko_rlx_glass_comments">Yorumlar</string>
+    <string name="piko_rlx_glass_comments_desc">Gönderilerin ve reels videolarının yorum paneli</string>
+    <string name="piko_rlx_glass_context_menus">Uzun basma menüleri</string>
+    <string name="piko_rlx_glass_context_menus_desc">Mesaj veya sekme gibi ögelere uzun basınca açılan menüler</string>
+    <string name="piko_rlx_glass_dialogs">Piko menüleri</string>
+    <string name="piko_rlx_glass_dialogs_desc">İndirme seçenekleri gibi Piko pencereleri</string>
+    <string name="piko_rlx_glass_comment_box">Reels yorum kutusu</string>
+    <string name="piko_rlx_glass_comment_box_desc">Reels ekranının altındaki yorum kutusu cam kapsül olarak</string>
+    <string name="piko_rlx_glass_unit_dp">%1$d dp</string>
+    <string name="piko_rlx_glass_unit_percent">%%%1$d</string>
+    <string name="piko_rlx_glass_default">%1$s (varsayılan)</string>
     <string name="piko_enable_more_options_on_post">Daha fazla seçeneği etkinleştir</string>
     <string name="piko_enable_more_options_on_post_desc">Gönderi, Reels ve hikayelere açıklamayı veya kullanıcı adını kopyalama gibi ek seçenekler sunan bir menü düğmesi ekler</string>
     <string name="piko_rec_flag_68327_1_name" formatted="false">"Hikayelerde kapat düğmesini göster"</string>

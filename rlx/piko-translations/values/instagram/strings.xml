@@ -8,4 +8,24 @@
     <string name="piko_rlx_theme_dark">Dark</string>
     <string name="piko_rlx_glass_menus">Glass menus</string>
     <string name="piko_rlx_glass_menus_desc">Shows bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and the Reels comment box as a glass pill. Android 12 and above</string>
+    <string name="piko_rlx_glass_title">Glass effect</string>
+    <string name="piko_rlx_glass_desc">Navigation bar, bottom sheets, comments and menus as frosted glass</string>
+    <string name="piko_rlx_glass_navigation_category">Navigation bar</string>
+    <string name="piko_rlx_glass_blur">Blur</string>
+    <string name="piko_rlx_glass_tint">Color opacity</string>
+    <string name="piko_rlx_glass_navigation_height">Bar height</string>
+    <string name="piko_rlx_glass_navigation_gap">Space below the bar</string>
+    <string name="piko_rlx_glass_sheets">Bottom sheets</string>
+    <string name="piko_rlx_glass_sheets_desc">The menu of a post or a reel, the share sheet and the other sheets</string>
+    <string name="piko_rlx_glass_comments">Comments</string>
+    <string name="piko_rlx_glass_comments_desc">The comments panel of posts and reels</string>
+    <string name="piko_rlx_glass_context_menus">Long press menus</string>
+    <string name="piko_rlx_glass_context_menus_desc">The menus of a long press, such as on a message or a tab</string>
+    <string name="piko_rlx_glass_dialogs">Piko menus</string>
+    <string name="piko_rlx_glass_dialogs_desc">The windows of Piko, such as the download options</string>
+    <string name="piko_rlx_glass_comment_box">Reels comment box</string>
+    <string name="piko_rlx_glass_comment_box_desc">The comment box at the bottom of Reels as a glass pill</string>
+    <string name="piko_rlx_glass_unit_dp">%1$d dp</string>
+    <string name="piko_rlx_glass_unit_percent">%1$d%%</string>
+    <string name="piko_rlx_glass_default">%1$s (default)</string>
 </resources>

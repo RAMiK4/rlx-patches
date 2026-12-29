@@ -16,6 +16,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -26,11 +27,15 @@ import android.widget.PopupWindow;
 import androidx.annotation.ChecksSdkIntAtLeast;
 import androidx.annotation.Nullable;
 
+import java.util.function.BooleanSupplier;
+
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
+import app.rlx.extension.instagram.direct.MessageMenuFix;
+import app.rlx.extension.instagram.glass.GlassSettings;
 import app.rlx.extension.piko.glass.GlassPanel;
 
 /**
@@ -46,7 +51,24 @@ import app.rlx.extension.piko.glass.GlassPanel;
 @SuppressWarnings("unused")
 public final class GlassMenus {
 
+    /** Turns all of the glass menus on or off, the settings below one kind each. */
     public static final BooleanSetting GLASS_MENUS = new BooleanSetting("rlx_glass_menus", true, NOT_REQUIRED);
+    public static final BooleanSetting SHEETS = new BooleanSetting("rlx_glass_menus_sheets", true, NOT_REQUIRED);
+    public static final BooleanSetting COMMENTS = new BooleanSetting("rlx_glass_menus_comments", true, NOT_REQUIRED);
+    public static final BooleanSetting CONTEXT_MENUS =
+            new BooleanSetting("rlx_glass_menus_context_menus", true, NOT_REQUIRED);
+    public static final BooleanSetting DIALOGS = new BooleanSetting("rlx_glass_menus_dialogs", true, NOT_REQUIRED);
+    public static final BooleanSetting REELS_COMMENT_BOX =
+            new BooleanSetting("rlx_glass_menus_reels_comment_box", true, NOT_REQUIRED);
+
+    /** Views only the comments have inside a sheet: the composer, or the stub it is made from. */
+    private static final String[] COMMENTS_VIEW_IDS = {
+            "comment_composer_parent_updated",
+            "comment_composer_container_updated_stub",
+            "comment_overswipe_dismiss_container",
+    };
+    /** How long a new sheet is searched for the comments: its content can come later than the sheet. */
+    private static final long COMMENTS_SEARCH_MS = 3000;
 
     /**
      * Set when the patch is included, from the settings initialization of Piko.
@@ -54,6 +76,8 @@ public final class GlassMenus {
     private static boolean included;
 
     private static int sheetPanelId;
+    @Nullable
+    private static int[] commentsViewIds;
 
     /** How deep the panel of a dialog is searched inside the content of its window. */
     private static final int DIALOG_PANEL_SEARCH_LEVELS = 3;
@@ -84,8 +108,56 @@ public final class GlassMenus {
     }
 
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
-    static boolean isEnabled() {
+    public static boolean isEnabled() {
         return included && isAvailable() && SharedPref.getBooleanPref(GLASS_MENUS);
+    }
+
+    private static boolean isEnabled(BooleanSetting kind) {
+        return isEnabled() && SharedPref.getBooleanPref(kind);
+    }
+
+    private static void apply(View view, int kind, BooleanSupplier enabled) {
+        GlassPanel.apply(view, kind, enabled, GlassSettings.MENU_BLUR::get, GlassSettings.MENU_TINT::get);
+    }
+
+    /**
+     * The setting of a sheet, from what is inside: the comments have a setting of their own.
+     */
+    private static final class SheetSetting implements BooleanSupplier {
+        private final View panel;
+        private final long createdAt = SystemClock.uptimeMillis();
+        private boolean comments;
+
+        SheetSetting(View panel) {
+            this.panel = panel;
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            if (!isEnabled()) return false;
+            final boolean sheets = SharedPref.getBooleanPref(SHEETS);
+            // The content only matters if the two settings differ.
+            if (sheets == SharedPref.getBooleanPref(COMMENTS)) return sheets;
+            if (!comments && SystemClock.uptimeMillis() - createdAt < COMMENTS_SEARCH_MS) {
+                comments = holdsComments(panel);
+            }
+            // The setting of the comments is the opposite of the one of the other sheets here.
+            return comments ? !sheets : sheets;
+        }
+    }
+
+    static boolean holdsComments(View panel) {
+        if (commentsViewIds == null) {
+            int[] ids = new int[COMMENTS_VIEW_IDS.length];
+            for (int i = 0; i < ids.length; i++) {
+                ids[i] = ResourceUtils.getIdentifier(ResourceType.ID, COMMENTS_VIEW_IDS[i]);
+            }
+            commentsViewIds = ids;
+        }
+        for (int id : commentsViewIds) {
+            if (id != 0 && panel.findViewById(id) != null) return true;
+        }
+        return false;
     }
 
     /**
@@ -103,7 +175,7 @@ public final class GlassMenus {
                 Logger.printDebug(() -> "Glass menus: no panel in bottom sheet " + view);
                 return;
             }
-            GlassPanel.apply(panel, GlassPanel.KIND_SHEET, GlassMenus::isEnabled);
+            apply(panel, GlassPanel.KIND_SHEET, new SheetSetting(panel));
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: bottom sheet failure", ex);
         }
@@ -114,11 +186,12 @@ public final class GlassMenus {
      * ({@code IgdsContextMenu}). Its content view is the panel of the menu.
      */
     public static void onContextMenu(@Nullable PopupWindow popup) {
-        if (popup == null || !isEnabled()) return;
+        MessageMenuFix.onContextMenu(popup);
+        if (popup == null || !isEnabled(CONTEXT_MENUS)) return;
         try {
             View content = popup.getContentView();
             if (content != null) {
-                GlassPanel.apply(content, GlassPanel.KIND_POPUP, GlassMenus::isEnabled);
+                apply(content, GlassPanel.KIND_POPUP, () -> isEnabled(CONTEXT_MENUS));
             }
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: context menu failure", ex);
@@ -131,7 +204,7 @@ public final class GlassMenus {
      * so the glass has the shape of the panel and not of the window.
      */
     public static void onDialog(@Nullable Dialog dialog) {
-        if (dialog == null || !isEnabled()) return;
+        if (dialog == null || !isEnabled(DIALOGS)) return;
         try {
             Window window = dialog.getWindow();
             if (window == null) return;
@@ -176,7 +249,7 @@ public final class GlassMenus {
                     frame.setBackground(null);
                 }
             }
-            GlassPanel.apply(panel, GlassPanel.KIND_DIALOG, GlassMenus::isEnabled);
+            apply(panel, GlassPanel.KIND_DIALOG, () -> isEnabled(DIALOGS));
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: dialog style failure", ex);
         }
@@ -214,7 +287,7 @@ public final class GlassMenus {
      * found. The pill around the text is drawn as glass, like the glass navigation bar.
      */
     public static void onReelsCommentBox(@Nullable View text) {
-        if (text == null || !isEnabled()) return;
+        if (text == null || !isEnabled(REELS_COMMENT_BOX)) return;
         try {
             // The pill is known once the views are laid out.
             text.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -224,7 +297,7 @@ public final class GlassMenus {
                     text.getViewTreeObserver().removeOnPreDrawListener(this);
                     View pill = findCommentPill(text);
                     if (pill != null) {
-                        GlassPanel.apply(pill, GlassPanel.KIND_PILL, GlassMenus::isEnabled);
+                        apply(pill, GlassPanel.KIND_PILL, () -> isEnabled(REELS_COMMENT_BOX));
                     } else {
                         Logger.printDebug(() -> "Glass menus: no pill around the Reels comment box");
                     }

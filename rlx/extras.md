@@ -10,6 +10,7 @@ like the mod features of YT Morphe. Features only, no fixes; update it when RLX 
 * **View and like counts** from the first start: in the feed, and the view count in Shorts (YouTube); the view count in the player (YouTube Music)
 * **Glass navigation bar**: a floating, translucent glass bottom bar (Instagram and X)
 * **Glass menus**: bottom sheets, long press menus and Piko menus as frosted glass, with the content behind them blurred, and a glass Reels comment box (Instagram); bottom sheets and Piko menus as frosted glass (X)
+* **Glass effect settings**: blur, color opacity, height and bottom space of the navigation bar, and a switch for each kind of glass menu, the comments too (Instagram)
 * **View count and video duration**: the view count stays in the action bar of posts, and every video in the timelines shows its remaining time (X)
 * **RLX branding**: app icons, header logos, startup animation and app names, next to the original ones
 * **RLX settings**: Morphe's sections with *App* first and *RLX Customizations* for the app name, icon, logo, font, theme colors (Original, Amoled, Material You and more) and import / export
