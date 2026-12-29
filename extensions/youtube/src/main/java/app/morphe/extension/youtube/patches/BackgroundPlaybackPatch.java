@@ -313,6 +313,7 @@ public class BackgroundPlaybackPatch {
      */
     public static void onMainActivityPaused() {
         mainActivityPaused = true;
+        ShortsBackgroundTrace.activityPaused();
     }
 
     /**
@@ -320,6 +321,7 @@ public class BackgroundPlaybackPatch {
      */
     public static void onMainActivityResumed() {
         mainActivityPaused = false;
+        ShortsBackgroundTrace.activityResumed();
         shortsInBackground = false;
         stopShortsMediaSession();
     }
@@ -337,6 +339,7 @@ public class BackgroundPlaybackPatch {
                     && !activity.isChangingConfigurations()
                     && isAppInBackground(activity);
             Logger.printDebug(() -> "Shorts in background: " + shortsInBackground);
+            ShortsBackgroundTrace.activityStopped(activity, shortsInBackground);
         } catch (Exception ex) {
             Logger.printException(() -> "onMainActivityStopped failure", ex);
         }
@@ -378,6 +381,8 @@ public class BackgroundPlaybackPatch {
             if (shortsInBackground) {
                 // Shows the media notification again if the app removed it since the last time in the background.
                 fragment.patch_getBackgroundPlayback().patch_moveToForeground();
+                ShortsBackgroundTrace.moved(fragment, "moved");
+                ShortsBackgroundTrace.watch();
 
                 // Autoplay has a different setting in the background.
                 fragment.patch_updateRepeat();

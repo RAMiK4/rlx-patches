@@ -517,6 +517,30 @@ val backgroundPlaybackPatch = patch(
 
             // The Shorts player has its own transition to the background, which the app rejects
             // if the background player service is turned off for Shorts, as it is for some accounts.
+            // Test build only (21.51.370).
+            listOf(
+                Triple("Lauom;", "c", listOf("Z")),
+                Triple("Lauoi;", "a", listOf()),
+                Triple("Lauoi;", "j", listOf("Landroid/app/Notification;", "Z")),
+                Triple("Lauoi;", "k", listOf()),
+                Triple("Lauoi;", "l", listOf()),
+                Triple("Latge;", "i", listOf()),
+                Triple("Latge;", "j", listOf()),
+                Triple("Lavbt;", "k", listOf("Lavbw;")),
+                Triple("Lavbt;", "n", listOf()),
+                Triple("Lavbt;", "o", listOf("Z")),
+            ).forEach { (type, methodName, methodParameters) ->
+                Fingerprint(
+                    definingClass = type,
+                    name = methodName,
+                    returnType = "V",
+                    parameters = methodParameters
+                ).method.addInstruction(
+                    0,
+                    "invoke-static { }, Lapp/morphe/extension/youtube/patches/ShortsBackgroundTrace;->onCall()V"
+                )
+            }
+
             ShortsMediaSessionControlsFeatureFlagFingerprint.addFeatureFlagOverride(
                 "isShortsMediaSessionControlsAllowed"
             )
