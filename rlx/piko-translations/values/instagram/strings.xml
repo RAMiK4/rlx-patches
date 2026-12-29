@@ -28,4 +28,21 @@
     <string name="piko_rlx_glass_unit_dp">%1$d dp</string>
     <string name="piko_rlx_glass_unit_percent">%1$d%%</string>
     <string name="piko_rlx_glass_default">%1$s (default)</string>
+    <string name="piko_rlx_feed_sound">Start videos with sound</string>
+    <string name="piko_rlx_feed_sound_desc">Videos in the feed start with the sound on. In silent or vibrate mode they start muted, and after you mute a video the next ones stay muted too</string>
+    <string name="piko_rlx_reel_fill">Fill the screen</string>
+    <string name="piko_rlx_reel_fill_button">Fill screen button</string>
+    <string name="piko_rlx_reel_fill_button_desc">A button next to Reels that enlarges the video until it covers the whole screen, also behind the status bar and the comment box. Tap it again to go back</string>
+    <string name="piko_rlx_reel_fill_next">Fill the next Reels too</string>
+    <string name="piko_rlx_reel_fill_next_desc">Vertical videos stay filled until the app is closed. Turned off, only the reel you tapped is filled</string>
+    <string name="piko_rlx_reel_fill_none">There is no video to fill here</string>
+    <string name="piko_rlx_reel_fill_done">This video already fills the screen</string>
+    <string name="piko_rlx_reel_clean_screen">Clean screen</string>
+    <string name="piko_rlx_reel_clean_screen_button">Clean screen button</string>
+    <string name="piko_rlx_reel_clean_screen_button_desc">A button next to Reels that hides everything except the video. To go back, tap the X</string>
+    <string name="piko_rlx_reel_clean_screen_next">Keep the screen clean for the next Reels</string>
+    <string name="piko_rlx_reel_clean_screen_next_desc">Stays on while you swipe, until you tap the X. Turned off, it ends when you swipe to the next reel</string>
+    <string name="piko_rlx_reel_clean_screen_unavailable">Clean screen could not be opened here</string>
+    <string name="piko_rlx_reel_progress_bar">Raise the progress bar</string>
+    <string name="piko_rlx_reel_progress_bar_desc">Keeps the progress bar a little above the bottom of the screen, so dragging it does not switch to another app. Applies to Reels you open from now on</string>
 </resources>

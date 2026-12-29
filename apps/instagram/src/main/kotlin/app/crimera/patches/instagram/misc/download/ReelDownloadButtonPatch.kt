@@ -90,6 +90,15 @@ internal val reelDialogPlaybackPatch = patch {
     }
 }
 
+/** RLX: the copy of the save button apart from its setting, as the Reels screen buttons are built on it too. */
+internal val reelButtonCopyPatch = patch {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    dependsOn(sharedExtensionPatch, settingsPatch, decoderEntity, reelDialogPlaybackPatch)
+    execute {
+        injectReelDownloadButton()
+    }
+}
+
 /**
  * Reels download button. The reels action column is a Litho UFI: like, comment, repost, share and save
  * are separate components, and views added by hand are rejected. The save button component (the
@@ -108,9 +117,8 @@ internal val reelDialogPlaybackPatch = patch {
  */
 val reelDownloadButtonPatch = patch {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
-    dependsOn(sharedExtensionPatch, settingsPatch, decoderEntity, reelDialogPlaybackPatch)
+    dependsOn(reelButtonCopyPatch)
     execute {
-        injectReelDownloadButton()
         enableSettings("reelDownloadButton")
     }
 }
@@ -364,7 +372,7 @@ private fun bridgeUnpausedItem(controller: String, itemType: String, stateType: 
  * The save button component's render method: the only one that carries the [REEL_SAVE_BUTTON_ID]
  * id literal together with the [REEL_SAVE_BUTTON_ID] tag string.
  */
-private object ReelSaveButtonRenderFingerprint : Fingerprint(
+internal object ReelSaveButtonRenderFingerprint : Fingerprint(
     isStatic = false,
     parameters = listOf("L"),
     filters = listOf(
@@ -397,7 +405,7 @@ private fun reelContextPath(composerType: String): ReelContextPath =
     )
 
 /** The method outside the component that returns it by constructing it. */
-private fun reelSaveBuilderFingerprint(componentType: String) = Fingerprint(
+internal fun reelSaveBuilderFingerprint(componentType: String) = Fingerprint(
     returnType = componentType,
     filters = listOf(newInstance(componentType)),
     custom = { _, classDef ->
@@ -428,8 +436,8 @@ private fun reelBuilderCallSites(
 }
 
 /**
- * Builds a second save component before every real one and registers it. The call is re-issued with the
- * registers it already uses, and the copy goes into the same list right before the real component.
+ * Builds a second save component after every real one and registers it. The call is re-issued with the
+ * registers it already uses, and the copy goes into the same list right after the real component and its count.
  */
 private fun hookBuilderCallSites(
     builder: Method,
@@ -470,9 +478,35 @@ private fun hookBuilderCallSites(
             countAdd.opcode != add.opcode || countAdd.registersUsed != addRegisters
         ) throw PatchException("Expected the save count immediately after the save icon in $caller")
 
+        // RLX: the copy goes below the save button and its count, not above it. The nop is where the copies of the
+        // Reels screen buttons continue.
+        val copyIndex = addIndex + 4
+        val registers = mutableCaller.reserveFreeRegisters(
+            copyIndex, 2, 15,
+            mutableCaller.parameterBlock() + call.registersUsed + collector,
+        )
+        val copy = registers[0]
+        val list = registers[1]
+        mutableCaller.addInstructions(
+            copyIndex,
+            """
+                invoke-static {}, $IS_ENABLED
+                move-result v$copy
+                if-eqz v$copy, :after_copy
+                ${invokeOriginal(call, builder)}
+                move-result-object v$copy
+                if-eqz v$copy, :after_copy
+                invoke-static {v$copy}, $REGISTER
+                move-object/from16 v$list, v$collector
+                invoke-virtual {v$list, v$copy}, $addReference
+                :after_copy
+                nop
+            """.trimIndent(),
+        )
+
         // The native save state also creates a separate count component. Hide both, keeping the download copy.
         val show = mutableCaller.reserveFreeRegisters(
-            addIndex, 1, 255, mutableCaller.parameterBlock() + addRegisters,
+            addIndex, 1, 255, mutableCaller.parameterBlock() + addRegisters + call.registersUsed,
         ).single()
         mutableCaller.addInstructions(
             addIndex,
@@ -482,29 +516,7 @@ private fun hookBuilderCallSites(
                 move-result v$show
                 if-eqz v$show, :after_save_count
             """.trimIndent(),
-            ExternalLabel("after_save_count", mutableCaller.getInstruction(addIndex + 4)),
-        )
-
-        val registers = mutableCaller.reserveFreeRegisters(
-            site.index, 2, 15,
-            mutableCaller.parameterBlock() + call.registersUsed + collector,
-        )
-        val copy = registers[0]
-        val list = registers[1]
-        mutableCaller.addInstructions(
-            site.index,
-            """
-                invoke-static {}, $IS_ENABLED
-                move-result v$copy
-                if-eqz v$copy, :original_save
-                ${invokeOriginal(call, builder)}
-                move-result-object v$copy
-                if-eqz v$copy, :original_save
-                invoke-static {v$copy}, $REGISTER
-                move-object/from16 v$list, v$collector
-                invoke-virtual {v$list, v$copy}, $addReference
-            """.trimIndent(),
-            ExternalLabel("original_save", mutableCaller.getInstruction(site.index)),
+            ExternalLabel("after_save_count", mutableCaller.getInstruction(copyIndex)),
         )
     }
 }

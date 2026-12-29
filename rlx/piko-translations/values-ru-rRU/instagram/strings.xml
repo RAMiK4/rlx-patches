@@ -469,4 +469,21 @@
     <string name="piko_action_bar_button_saved_icon">Значок «Сохранённое»</string>
     <string name="piko_rec_flag_68327_1_name" formatted="false">"Показывать кнопку закрытия в историях"</string>
     <string name="piko_rec_flag_68327_1_desc" formatted="false">"Отключите, чтобы скрыть крестик в правом верхнем углу"</string>
+    <string name="piko_rlx_feed_sound">Запускать видео со звуком</string>
+    <string name="piko_rlx_feed_sound_desc">Видео в ленте запускаются со звуком. В беззвучном режиме и режиме вибрации звук выключен, а если выключить звук у одного видео, следующие тоже будут без звука</string>
+    <string name="piko_rlx_reel_fill">Во весь экран</string>
+    <string name="piko_rlx_reel_fill_button">Кнопка «Во весь экран»</string>
+    <string name="piko_rlx_reel_fill_button_desc">Кнопка рядом с Reels, которая увеличивает видео на весь экран, в том числе за строкой состояния и полем комментария. Нажмите ещё раз, чтобы вернуться</string>
+    <string name="piko_rlx_reel_fill_next">Увеличивать и следующие Reels</string>
+    <string name="piko_rlx_reel_fill_next_desc">Вертикальные видео остаются во весь экран, пока приложение не закрыто. Если выключено, увеличивается только выбранное видео</string>
+    <string name="piko_rlx_reel_fill_none">Здесь нет видео для увеличения</string>
+    <string name="piko_rlx_reel_fill_done">Это видео уже занимает весь экран</string>
+    <string name="piko_rlx_reel_clean_screen">Чистый экран</string>
+    <string name="piko_rlx_reel_clean_screen_button">Кнопка «Чистый экран»</string>
+    <string name="piko_rlx_reel_clean_screen_button_desc">Кнопка рядом с Reels, которая скрывает всё, кроме видео. Чтобы вернуться, нажмите X</string>
+    <string name="piko_rlx_reel_clean_screen_next">Чистый экран и для следующих Reels</string>
+    <string name="piko_rlx_reel_clean_screen_next_desc">Остаётся включённым при прокрутке, пока вы не нажмёте X. Если выключено, заканчивается при переходе к следующему видео</string>
+    <string name="piko_rlx_reel_clean_screen_unavailable">Не удалось открыть чистый экран</string>
+    <string name="piko_rlx_reel_progress_bar">Поднять полосу прогресса</string>
+    <string name="piko_rlx_reel_progress_bar_desc">Полоса прогресса располагается немного выше нижнего края экрана, чтобы при перемотке не переключиться случайно на другое приложение. Действует для Reels, открытых после включения</string>
 </resources>

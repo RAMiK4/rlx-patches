@@ -235,6 +235,7 @@ public class ScreenBuilder {
                     str("piko_save_media_comment_desc"),
                     Settings.COMMENT_SAVE_MEDIA_BUTTON));
         }
+        app.rlx.extension.instagram.feedsound.FeedSound.addSettings(screen, helper); // RLX
     }
 
     private void buildReelsSection() {
@@ -256,6 +257,8 @@ public class ScreenBuilder {
                     Settings.HIDE_REELS_COMMENT_BAR
             ));
         }
+        app.rlx.extension.instagram.reels.ReelButtons.addSettings(screen, helper); // RLX
+        app.rlx.extension.instagram.reels.ReelProgressBar.addSettings(screen, helper); // RLX
     }
 
     private void buildInstantsSection() {

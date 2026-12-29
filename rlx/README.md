@@ -461,6 +461,31 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   chats inside the messages tab get wrong insets with it: `ThreadLayoutFix` takes out the second status bar space,
   adds the missing space of the system navigation bar and keeps the bar away while a chat is shown;
   `MessageMenuFix` moves the reactions of a message off its menu. Both change nothing where the views are right.
+- Instagram: *Reels screen buttons*, an RLX patch (`apps/instagram/.../app/rlx/patches/instagram/reels`,
+  `app.rlx.extension.instagram.reels`): two more copies of the save button in the action column of Reels, made like
+  Piko's download button. Its copy mechanism is a patch of its own for that (`reelButtonCopyPatch` in Piko's
+  `ReelDownloadButtonPatch.kt`, two fingerprints there are `internal` and three methods of `ReelDownload.java`
+  `public`), and its hooks in the save button go through `ReelButtons`, which passes on what is not its own.
+  The copies are added after the save button and its count, not before them as in Piko: save, download, fill, clean
+  (`hookBuilderCallSites`), and `Pref.showReelSaveButton` also keeps the original for them if it is hidden.
+  Instagram's icons have a soft shadow in their pictures: `CornersDrawable` draws the same one, and `ReelDownload.icon`
+  no longer tints its icon where the save icon has no tint, which made the shadow white.
+  *Fill screen* scales the view of the video (`ReelFill`, from the constructor of `SimpleVideoLayout`), as Instagram
+  lays a video out as high as its width allows. The pages end below the status bar and above the comment box, so
+  `ReelScreen` lets the video out of them up to the edges of the window while one is filled, cuts each page where
+  the next one begins, makes the bars translucent and hides the shade behind the titles (the background of
+  `clips_viewer_action_bar`); everything is put back with the last filled video.
+  *Clean screen* opens Instagram's own fullscreen view of a reel, the one of its three dots menu, in which Instagram
+  blocks screenshots. Instagram leaves it with the reel: `CleanScreen` skips that on a swipe and marks the reels
+  around the one on the screen as clean before they are shown, until the X or the menu leaves it. The progress bars
+  are only faded out by Instagram and come back after a pause, so `CleanScreen.ProgressBars` hides them until then.
+- Instagram: *Raise Reels progress bar*, an RLX patch (`ReelsProgressBarPatch.kt`, `ReelProgressBar`): the progress
+  bar is the lower end of a page, and the pages end above the layout with the comment box
+  (`clips_footer_mask_container`). That one gets a minimum height, a bit more than the area of the system gestures
+  and less than the comment box, so only screens without a box change.
+- Instagram: *Start feed videos with sound*, an RLX patch (`apps/instagram/.../app/rlx/patches/instagram/feedsound`,
+  `app.rlx.extension.instagram.feedsound`): the sound the user chose since the app was opened is a `Boolean` of the
+  session, null until the sound button is tapped. The two methods that read it get *on* in place of null.
 - X: *Glass menus*, an RLX patch (`apps/x/.../app/rlx/patches/newx/glassmenus`, `app.rlx.extension.newx.glassmenus`):
   the bottom sheets of X are Material 3 sheets in a window of their own. Their color is made translucent: the
   container color (`ModalBottomSheetContent`, found by `m3c_bottom_sheet_pane_title`) and the surface of X's tray

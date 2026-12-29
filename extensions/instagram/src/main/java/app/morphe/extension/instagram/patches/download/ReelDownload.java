@@ -11,10 +11,7 @@ import static app.morphe.extension.instagram.utils.IgStr.str;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.ColorFilter;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
-import android.util.TypedValue;
 import android.view.View;
 
 import com.instagram.common.session.UserSession;
@@ -50,9 +47,6 @@ public final class ReelDownload {
      * padding and stroke weight the 24 size vector does not match, so the download icon comes from it too.
      */
     private static final String DRAWABLE_DOWNLOAD_ICON = "instagram_download_outline_44";
-
-    /** The attribute the save icon is tinted with when its component carries no color filter of its own. */
-    private static final String ICON_TINT_ATTRIBUTE = "igds_color_primary_button_on_media";
 
     /** The copies the patch created. Weak, because the UFI builds fresh components on every render. */
     private static final Set<Object> COPIES = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -108,20 +102,9 @@ public final class ReelDownload {
         int drawableId = ResourceUtils.getIdentifier(context, ResourceType.DRAWABLE, DRAWABLE_DOWNLOAD_ICON);
         if (drawableId == 0) throw new IllegalStateException("Missing drawable " + DRAWABLE_DOWNLOAD_ICON);
         Drawable drawable = context.getDrawable(drawableId).mutate();
-        drawable.setColorFilter(copy.tint != null ? copy.tint : themeTint(copy.context));
+        // RLX: without a tint the save icon keeps its own colors, white with a soft shadow.
+        if (copy.tint != null) drawable.setColorFilter(copy.tint);
         return drawable;
-    }
-
-    /** The color the real save icon falls back to, resolved from the theme of the context it renders in. */
-    private static ColorFilter themeTint(Context context) {
-        if (context == null) throw new IllegalStateException("Reel download icon has no themed context");
-        int attrId = ResourceUtils.getAttrIdentifier(ICON_TINT_ATTRIBUTE);
-        TypedValue value = new TypedValue();
-        if (attrId == 0 || !context.getTheme().resolveAttribute(attrId, value, true)) {
-            throw new IllegalStateException("Unresolved theme attribute " + ICON_TINT_ATTRIBUTE);
-        }
-        int color = value.resourceId != 0 ? context.getColor(value.resourceId) : value.data;
-        return new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
 
     /** The copy is never "saved", whatever the post's saved state is. */
@@ -198,14 +181,14 @@ public final class ReelDownload {
     }
 
     // The patch supplies the Litho event fields and the viewer's native playback methods.
-    private static View eventView(Object event) { return null; }
+    public static View eventView(Object event) { return null; }
     private static Object playerController(Object fragment) { return null; }
     private static Object unpausedItem(Object controller) { return null; }
     private static void pausePlayer(Object controller) {}
     private static void resumePlayer(Object controller) {}
 
     /** The `Media` the save component renders, or null. */
-    static Object media(Object saveComponent) {
+    public static Object media(Object saveComponent) {
         return null;
     }
 
@@ -218,7 +201,7 @@ public final class ReelDownload {
     }
 
     /** The color filter that tints the save component's icon. */
-    static ColorFilter tint(Object saveComponent) {
+    public static ColorFilter tint(Object saveComponent) {
         return null;
     }
 
