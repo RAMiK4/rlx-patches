@@ -16,7 +16,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Bitmap;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
@@ -84,11 +83,6 @@ public class BackgroundPlaybackPatch {
          * Sets the title and the channel name of the media session.
          */
         void patch_setMediaSessionTitle(CharSequence title, CharSequence channelName);
-
-        /**
-         * Sets the images of the media session.
-         */
-        void patch_setMediaSessionImages(@Nullable Bitmap image, @Nullable Bitmap notificationImage);
 
         /**
          * @return The transition of the player to the background.
@@ -192,6 +186,11 @@ public class BackgroundPlaybackPatch {
             }, filter);
 
             VideoState.getOnChange().addObserver(BackgroundPlaybackPatch::onVideoStateChanged);
+
+            if (KEEP_PLAYING_SHORTS) {
+                VideoInformation.onVideoIdChange.addObserver(videoId ->
+                        Utils.runOnMainThreadNowOrLater(BackgroundPlaybackPatch::onVideoIdChanged));
+            }
         } catch (Exception ex) {
             Logger.printException(() -> "initialize failure", ex);
         } finally {
@@ -331,7 +330,6 @@ public class BackgroundPlaybackPatch {
      */
     public static void onMainActivityPaused() {
         mainActivityPaused = true;
-        ShortsBackgroundTrace.activityPaused();
     }
 
     /**
@@ -339,7 +337,6 @@ public class BackgroundPlaybackPatch {
      */
     public static void onMainActivityResumed() {
         mainActivityPaused = false;
-        ShortsBackgroundTrace.activityResumed();
         shortsInBackground = false;
         stopShortsBackgroundPlayback();
     }
@@ -356,7 +353,6 @@ public class BackgroundPlaybackPatch {
                     && !activity.isFinishing()
                     && !activity.isChangingConfigurations()
                     && isAppInBackground(activity);
-            Logger.printDebug(() -> "Shorts in background: " + shortsInBackground);
         } catch (Exception ex) {
             Logger.printException(() -> "onMainActivityStopped failure", ex);
         }
@@ -399,7 +395,6 @@ public class BackgroundPlaybackPatch {
             if (shortsInBackground) {
                 // Shows the media notification.
                 fragment.patch_getBackgroundPlayback().patch_moveToForeground();
-                ShortsBackgroundTrace.add("moved");
 
                 // Autoplay has a different setting in the background.
                 fragment.patch_updateRepeat();
@@ -467,7 +462,7 @@ public class BackgroundPlaybackPatch {
     }
 
     /**
-     * The app only sets the title.
+     * The app does not always set the title of a Short, and never sets the channel name.
      */
     private static void setShortsMediaSessionTitle(ReelWatchFragment fragment) {
         String title = VideoInformation.getVideoTitle();
@@ -478,26 +473,25 @@ public class BackgroundPlaybackPatch {
 
     /**
      * Injection point.
-     * The app loads the thumbnail of a Short, but always uses it for the media session of the watch player.
      *
-     * @return If the images are of a Short, and are set.
+     * @return If the images of the media session are of a Short. The app always sets them for the watch player.
      */
-    public static boolean setShortsMediaSessionImages(@Nullable Bitmap image, @Nullable Bitmap notificationImage) {
-        ShortsBackgroundTrace.images(image, VideoInformation.isShortsPlayerInFront());
-        if (!KEEP_PLAYING_SHORTS || !VideoInformation.isShortsPlayerInFront()) return false;
+    public static boolean isMediaSessionImageOfShort() {
+        return KEEP_PLAYING_SHORTS && VideoInformation.isShortsPlayerInFront();
+    }
+
+    /**
+     * The next Short can start in the background.
+     */
+    private static void onVideoIdChanged() {
+        if (!shortsInBackground) return;
 
         try {
             ReelWatchFragment fragment = shortsFragment.get();
-            if (fragment != null) {
-                fragment.patch_setMediaSessionImages(image, notificationImage);
-                // The images are first cleared, before the information of the new Short is known.
-                if (image != null) setShortsMediaSessionTitle(fragment);
-                return true;
-            }
+            if (fragment != null) setShortsMediaSessionTitle(fragment);
         } catch (Exception ex) {
-            Logger.printException(() -> "setShortsMediaSessionImages failure", ex);
+            Logger.printException(() -> "onVideoIdChanged failure", ex);
         }
-        return false;
     }
 
     /**
@@ -561,7 +555,7 @@ public class BackgroundPlaybackPatch {
     /**
      * Injection point.
      *
-     * @param original If the controls of the media session (play, pause, next and previous) work for Shorts.
+     * @param original If the controls of the media session, such as play and pause, work for Shorts.
      */
     public static boolean isShortsMediaSessionControlsAllowed(boolean original) {
         return original || KEEP_PLAYING_SHORTS;

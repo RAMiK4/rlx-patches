@@ -411,7 +411,7 @@ val backgroundPlaybackPatch = patch(
             MediaSessionImagesLoadedFingerprint.method.addInstructions(
                 0,
                 """
-                    invoke-static { p1, p2 }, $EXTENSION_CLASS->setShortsMediaSessionImages(Landroid/graphics/Bitmap;Landroid/graphics/Bitmap;)Z
+                    invoke-static { }, $EXTENSION_CLASS->isMediaSessionImageOfShort()Z
                     move-result v0
                     if-eqz v0, :watch_player
                     return-void
@@ -480,17 +480,6 @@ val backgroundPlaybackPatch = patch(
                                 invoke-interface { v0 }, $getInformationMethod
                                 move-result-object v0
                                 invoke-virtual { v0, p1, p2 }, ${MediaSessionInformationSetTitleFingerprint.originalMethod}
-                                return-void
-                            """
-                        )
-                        addPatchInterface(
-                            EXTENSION_REEL_WATCH_FRAGMENT_INTERFACE,
-                            "patch_setMediaSessionImages",
-                            """
-                                iget-object v0, p0, $playerComponentField
-                                invoke-interface { v0 }, $getInformationMethod
-                                move-result-object v0
-                                invoke-virtual { v0, p1, p2 }, $setImagesMethod
                                 return-void
                             """
                         )
