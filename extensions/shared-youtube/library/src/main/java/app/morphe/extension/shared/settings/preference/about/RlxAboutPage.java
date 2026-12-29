@@ -467,7 +467,7 @@ public final class RlxAboutPage {
                 .append(AboutDialogStyle.escapeHtml(str("rlx_about_notice")))
                 .append("</div></div>");
 
-        html.append(AboutDialogStyle.pageEnd(str("morphe_settings_close"), null))
+        html.append(AboutDialogStyle.pageEnd(str("morphe_settings_close")))
                 .append(AboutDialogStyle.DOCUMENT_END);
         return html.toString();
     }
@@ -502,7 +502,7 @@ public final class RlxAboutPage {
         html.append("</div><div class=\"section license-body\" style=\"padding-top:0;line-height:1.5\">")
                 .append(markdownToHtml(String.valueOf(latestNotes)))
                 .append("</div>")
-                .append(AboutDialogStyle.pageEnd(str("morphe_settings_close"), null))
+                .append(AboutDialogStyle.pageEnd(str("morphe_settings_close")))
                 .append(AboutDialogStyle.DOCUMENT_END);
         return html.toString();
     }
