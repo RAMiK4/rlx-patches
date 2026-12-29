@@ -67,6 +67,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
+import app.rlx.extension.instagram.glass.GlassSettings;
 
 /**
  * Gives Instagram's bottom tab bar a frosted glass look.
@@ -104,14 +105,7 @@ public final class GlassNavigationBar {
     private static final float SHADOW_RADIUS_DP = 10f;
     private static final float SHADOW_OFFSET_DP = 3f;
     private static final float EDGE_WIDTH_DP = 1f;
-    /** Blur radius of the backdrop. */
-    private static final int BLUR_DP = 20;
-    /** Opacity of the theme color over the blurred backdrop, in percent. */
-    private static final int TINT_OPACITY = 30;
-    /** Distance the floating pill is lifted above Instagram's own position. */
-    private static final int GAP_DP = 8;
-    /** Height of the floating pill. */
-    private static final int PILL_HEIGHT_DP = 50;
+    // RLX: the blur, the tint, the height and the gap are settings (GlassSettings).
     /** A solid child at least this share of the bar's width is treated as a background fill. */
     private static final float FILL_WIDTH_RATIO = 0.94f;
     /** Largest notification badge in the bar whose ring is removed. */
@@ -146,6 +140,8 @@ public final class GlassNavigationBar {
     public static void register() {
         if (registered) return;
         registered = true;
+        // RLX: chats with the edge-to-edge layout of the glass navigation bar.
+        app.rlx.extension.instagram.direct.ThreadLayoutFix.register();
         try {
             if (!Pref.glassNavigationBar()) return;
             Application app = (Application) Utils.getContext().getApplicationContext();
@@ -221,7 +217,7 @@ public final class GlassNavigationBar {
             this.instagramColor = instagramColor;
             dark = isDark(instagramColor);
             int rgb = instagramColor & 0x00FFFFFF;
-            int alpha = Math.round(TINT_OPACITY * 2.55f);
+            int alpha = Math.round(GlassSettings.NAVIGATION_TINT.get() * 2.55f);
             tint = rgb | (alpha << 24);
             this.base = rgb | 0xFF000000;
             tintNoBlur = rgb | (Math.max(alpha, 0xE6) << 24);
@@ -320,7 +316,11 @@ public final class GlassNavigationBar {
         private final Map<Drawable, Long> unringed = new WeakHashMap<>();
         private final Handler handler = new Handler(Looper.getMainLooper());
 
-        private final int gap;
+        /** Distance the floating pill is lifted above Instagram's own position. */
+        private int gap;
+        /** RLX: settings the glass was made with, to make it again when they change. */
+        private int blurDp;
+        private int tintPercent;
         private View bar;
         private GlassDrawable glass;
         /** Gap added to Instagram's own height and bottom padding of the bar. */
@@ -345,7 +345,22 @@ public final class GlassNavigationBar {
             this.tabIds = ids(TAB_IDS);
             this.hiddenIds = ids(HIDDEN_IDS);
             this.styleTagId = id(STYLE_TAG_ID);
-            this.gap = Math.round(GAP_DP * density);
+            updateSettings();
+        }
+
+        /**
+         * RLX: reads the settings of the glass.
+         *
+         * @return If its blur or its tint changed.
+         */
+        private boolean updateSettings() {
+            gap = Math.round(GlassSettings.NAVIGATION_GAP.get() * density);
+            int blur = GlassSettings.NAVIGATION_BLUR.get();
+            int tint = GlassSettings.NAVIGATION_TINT.get();
+            if (blur == blurDp && tint == tintPercent) return false;
+            blurDp = blur;
+            tintPercent = tint;
+            return true;
         }
 
         private static int[] ids(String[] names) {
@@ -380,6 +395,7 @@ public final class GlassNavigationBar {
 
                 // Instagram restyles the bar on theme, session and layout changes.
                 if (current.getBackground() != glass) adopt(current);
+                if (updateSettings()) glass.setPalette(new Palette(glass.palette.instagramColor));
                 if (glass.floating) lift(current);
                 else unlift(current);
                 styleBubbles(current);
@@ -469,7 +485,7 @@ public final class GlassNavigationBar {
 
         /** Pill height in pixels. */
         private int pillPx() {
-            return Math.round(PILL_HEIGHT_DP * density);
+            return Math.round(GlassSettings.NAVIGATION_HEIGHT.get() * density);
         }
 
         /**
@@ -752,7 +768,7 @@ public final class GlassNavigationBar {
             }
 
             // Coarser copies for stronger blur: their pixels disappear in it.
-            int scale = Math.max(2, Math.min(8, Math.round(BLUR_DP * density / 6f)));
+            int scale = Math.max(2, Math.min(8, Math.round(blurDp * density / 6f)));
             int width = Math.max(1, view.getWidth() / scale);
             int height = Math.max(1, view.getHeight() / scale);
             Bitmap target = copies.back;
@@ -990,7 +1006,7 @@ public final class GlassNavigationBar {
             tintPaint.setColor(blurSupported ? value.tint : value.tintNoBlur);
             surfacePaint.setColor(value.surfaceVeil);
             shadowPaint.setShadowLayer(SHADOW_RADIUS_DP * density, 0f, SHADOW_OFFSET_DP * density, value.shadow);
-            if (backdrop != null) Backdrop.setEffect(backdrop, BLUR_DP * density, value.backdrop);
+            if (backdrop != null) Backdrop.setEffect(backdrop, GlassSettings.NAVIGATION_BLUR.get() * density, value.backdrop);
             updateShape(getBounds());
             invalidateSelf();
         }
@@ -1040,8 +1056,12 @@ public final class GlassNavigationBar {
             int bottom = bounds.bottom - baseInsets.bottom - lift;
             int top;
             if (floating && pillHeight > 0 && pillCenter >= 0f) {
-                top = bounds.top + Math.round(pillCenter - pillHeight / 2f);
-                bottom = top + pillHeight;
+                // RLX: a pill set higher than normal stays inside the bar.
+                int room = Math.round(2 * Math.min(pillCenter, bounds.height() - pillCenter));
+                int height = Math.min(pillHeight,
+                        Math.max(Math.round(GlassSettings.NAVIGATION_HEIGHT.normal * density), room));
+                top = bounds.top + Math.round(pillCenter - height / 2f);
+                bottom = top + height;
             } else {
                 top = pillHeight > 0 ? Math.max(bounds.top, bottom - pillHeight) : bounds.top + baseInsets.top;
             }

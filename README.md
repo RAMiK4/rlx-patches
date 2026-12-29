@@ -93,7 +93,10 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Glass menus** (Instagram, on by default): the bottom sheets, such as the menu of a post or a reel,
   the share sheet and the comments, the long press menus and Piko's menus, such as the download
   options, as frosted glass, with the content behind them blurred, and the Reels comment box as a
-  glass pill (Android 12 and newer). *Piko settings → Appearance → Glass menus*.
+  glass pill (Android 12 and newer).
+- **Glass effect settings** (Instagram): the blur, the color opacity, the height and the bottom space of the
+  navigation bar, a switch for each kind of glass menu, the comments too, and their blur and color opacity.
+  *Piko settings → Appearance → Glass effect*.
 - **Glass menus** (X, on by default): X's bottom sheets, such as the menu of a post and the share
   sheet, as frosted glass with the content behind them blurred, and Piko's sheets and dialogs, such
   as the download options (Android 12 and newer). *Piko settings → Appearance → Glass menus*.

@@ -71,6 +71,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 
 import app.morphe.extension.shared.Logger;
 
@@ -120,9 +121,9 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
      */
     public static final int KIND_BACKDROP = 5;
 
-    /** Blur radius of the content behind the panel. */
-    private static final float BLUR_DP = 24;
-    /** Opacity of the panel color over the blurred content, in percent. */
+    /** Blur radius of the content behind the panel, in dp, unless the app has a setting for it. */
+    private static final int BLUR_DP = 24;
+    /** Opacity of the panel color over the blurred content, in percent, unless the app has a setting for it. */
     private static final int TINT_OPACITY = 30;
     private static final float SATURATION = 1.7f;
     private static final float EDGE_WIDTH_DP = 1;
@@ -171,6 +172,11 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
     private final int kind;
     /** The setting of the app: if the glass is on. */
     private final BooleanSupplier enabled;
+    /** The settings of the app for the look of the glass, and the values the glass is drawn with. */
+    private final IntSupplier blur;
+    private final IntSupplier tint;
+    private int blurDp;
+    private int tintPercent;
     private final float density;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final RenderNode node = new RenderNode("RlxGlassMenu");
@@ -218,15 +224,27 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
      * Draws a panel as glass while {@code enabled} gives true, once for each view.
      */
     public static void apply(View view, int kind, BooleanSupplier enabled) {
+        apply(view, kind, enabled, () -> BLUR_DP, () -> TINT_OPACITY);
+    }
+
+    /**
+     * @param blur The blur radius, in dp. 0 shows the content behind the panel sharp.
+     * @param tint The opacity of the panel color over the content, in percent.
+     */
+    public static void apply(View view, int kind, BooleanSupplier enabled, IntSupplier blur, IntSupplier tint) {
         if (panels.add(view)) {
-            new GlassPanel(view, kind, enabled);
+            new GlassPanel(view, kind, enabled, blur, tint);
         }
     }
 
-    private GlassPanel(View view, int kind, BooleanSupplier enabled) {
+    private GlassPanel(View view, int kind, BooleanSupplier enabled, IntSupplier blur, IntSupplier tint) {
         this.view = view;
         this.kind = kind;
         this.enabled = enabled;
+        this.blur = blur;
+        this.tint = tint;
+        blurDp = blur.getAsInt();
+        tintPercent = tint.getAsInt();
         density = view.getResources().getDisplayMetrics().density;
         glass = new GlassDrawable();
         appDrawListener = view::postInvalidateOnAnimation;
@@ -348,6 +366,7 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
                 lastScan = now;
                 hidePanelColorBackgrounds(view);
             }
+            updateLook();
             updateCorners();
             record();
 
@@ -401,6 +420,22 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
         return true;
     }
 
+    /**
+     * Follows the settings of the app while the panel is shown.
+     */
+    private void updateLook() {
+        final int newBlur = blur.getAsInt();
+        final int newTint = tint.getAsInt();
+        if (newBlur != blurDp) {
+            blurDp = newBlur;
+            setRenderEffect();
+        }
+        if (newTint != tintPercent) {
+            tintPercent = newTint;
+            glass.updateTint();
+        }
+    }
+
     private void updateBackdropColors() {
         backdropColors.setSaturation(SATURATION);
         // The backdrop of a sheet has the sheet and the scrim over it, which darken it enough.
@@ -416,10 +451,11 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
     }
 
     private void setRenderEffect() {
-        final float radius = BLUR_DP * density;
-        node.setRenderEffect(RenderEffect.createChainEffect(
-                RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(backdropColors)),
-                RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)));
+        final float radius = blurDp * density;
+        RenderEffect colors = RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(backdropColors));
+        // A blur effect needs a radius.
+        node.setRenderEffect(radius <= 0 ? colors : RenderEffect.createChainEffect(
+                colors, RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)));
     }
 
     /**
@@ -761,7 +797,7 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
             return copies.front;
         }
 
-        final int scale = Math.max(2, Math.min(8, Math.round(BLUR_DP * density / 6f)));
+        final int scale = Math.max(2, Math.min(8, Math.round(blurDp * density / 6f)));
         final int width = Math.max(1, surfaceView.getWidth() / scale);
         final int height = Math.max(1, surfaceView.getHeight() / scale);
         Bitmap target = copies.back;
@@ -818,7 +854,7 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
         }
         textureCopyTimes.put(texture, now);
         if (!texture.isAvailable()) return frame;
-        final int scale = Math.max(2, Math.min(8, Math.round(BLUR_DP * density / 6f)));
+        final int scale = Math.max(2, Math.min(8, Math.round(blurDp * density / 6f)));
         final int width = Math.max(1, texture.getWidth() / scale);
         final int height = Math.max(1, texture.getHeight() / scale);
         try {
@@ -1199,8 +1235,12 @@ public final class GlassPanel implements View.OnAttachStateChangeListener, ViewT
 
         void setStyle(float radius) {
             this.radius = radius;
-            tintPaint.setColor((panelColor & 0x00FFFFFF) | (Math.round(TINT_OPACITY * 2.55f) << 24));
+            updateTint();
             updateShape();
+        }
+
+        void updateTint() {
+            tintPaint.setColor((panelColor & 0x00FFFFFF) | (Math.round(tintPercent * 2.55f) << 24));
             invalidateSelf();
         }
 

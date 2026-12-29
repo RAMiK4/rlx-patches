@@ -29,6 +29,10 @@ public class FragmentHook {
         if (category != null) return category.titleKey;
         if (Constants.PIKO_FRAGMENT_FOCUS_LOCK.equals(key)) return "piko_focus_lock";
         if (Constants.PIKO_FRAGMENT_FONT.equals(key)) return "piko_category_font";
+        // RLX: Glass effect.
+        if (app.rlx.extension.instagram.glass.GlassScreen.FRAGMENT.equals(key)) {
+            return app.rlx.extension.instagram.glass.GlassScreen.TITLE;
+        }
         if (RecommendedFlagsScreen.isFlagsScreen(key)) return RecommendedFlagsScreen.titleKey(key);
         return null;
     }
