@@ -99,7 +99,10 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
   *Piko settings → Appearance → Glass effect*.
 - **Glass menus** (X, on by default): X's bottom sheets, such as the menu of a post and the share
   sheet, as frosted glass with the content behind them blurred, and Piko's sheets and dialogs, such
-  as the download options (Android 12 and newer). *Piko settings → Appearance → Glass menus*.
+  as the download options (Android 12 and newer).
+- **Glass effect settings** (X): the blur, the color opacity, the height and the bottom space of the
+  navigation bar, a switch for each kind of glass menu (post menus, share sheet, other bottom sheets, Piko
+  menus), and their blur and color opacity. *Piko settings → Appearance → Glass effect*.
 - **View count** (X, on by default): the view count stays in the action bar of posts, where X can
   show a Grok button instead.
 - **Video duration** (X, on by default): every video in the timelines shows its remaining time, also

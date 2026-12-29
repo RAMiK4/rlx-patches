@@ -9,13 +9,12 @@ package app.crimera.patches.newx.misc.featureflags
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.common.scopedMatchAll
 import app.crimera.patches.newx.misc.extension.newXExtensionPatch
-import app.crimera.patches.newx.settings.Categories
-import app.crimera.patches.newx.settings.newXToggle
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.patches.newx.utils.Constants.EXTENSION_PACKAGE
 import app.crimera.patches.newx.utils.setNewXFeatureFlag
 import app.crimera.patches.newx.utils.unsupportedOnMount
 import app.crimera.patches.settings.settingStrings
+import app.crimera.patches.settings.toggle
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -26,6 +25,8 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.rlx.patches.newx.glass.glassSection
+import app.rlx.patches.newx.glass.glassSlider
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -36,6 +37,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.value.FloatEncodedValue
 
 private const val GLASS_PACKAGE = "Lcom/x/ui/common/glass/"
@@ -75,6 +77,11 @@ private val STOCK_COLLAPSED_HEIGHT_BITS = java.lang.Float.floatToRawIntBits(56.0
 /** Stock tint alphas of the glass styles: 0.75 for the primary style, 0.5 and 0.4 for the dock styles. */
 private val STOCK_TINT_ALPHA_BITS =
     setOf(0.75f, 0.5f, 0.4f).map { java.lang.Float.floatToRawIntBits(it) }.toSet()
+
+/** RLX: stock blur radius of the glass styles (dp). */
+private val STOCK_BLUR_BITS = java.lang.Float.floatToRawIntBits(16.0f)
+
+private const val COMPOSE_UNIT_PACKAGE = "Landroidx/compose/ui/unit/"
 
 private fun Method.code(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
 
@@ -205,6 +212,56 @@ private fun MutableMethod.scaleTintAlphaLiterals(): Int {
     return indices.size
 }
 
+/**
+ * RLX: routes the stock blur radius of the glass styles through the extension. The holder of the styles builds them
+ * with a method of two colors, whose lambda gives the radius: the one 16dp of that lambda.
+ */
+private fun replaceBlur(stylesHolder: ClassDef) {
+    fun Instruction.isHolderCall() = methodReferenceOrNull()?.let {
+        it.definingClass == stylesHolder.type && it.returnType.startsWith(HAZE_GLASS_PACKAGE) &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("J", "J")
+    } == true
+
+    val factories = stylesHolder.methods.first { it.name == "<clinit>" }.code()
+        .filter { it.isHolderCall() }
+        .map { it.methodReferenceOrNull()!!.name }
+        .toSet()
+    val lambdas = stylesHolder.methods
+        .filter { it.name in factories && it.returnType.startsWith(HAZE_GLASS_PACKAGE) }
+        .flatMap { it.code() }
+        .filter { it.opcode == Opcode.NEW_INSTANCE }
+        .map { ((it as ReferenceInstruction).reference as TypeReference).type }
+        .toSet()
+    val radii = buildList {
+        classDefForEach { classDef ->
+            if (classDef.type !in lambdas) return@classDefForEach
+            classDef.methods.forEach { method ->
+                val code = method.code()
+                code.forEachIndexed { index, instruction ->
+                    if (instruction.floatLiteralBitsOrNull() == STOCK_BLUR_BITS &&
+                        code.getOrNull(index + 1)?.methodReferenceOrNull()?.let {
+                            it.name == "<init>" && it.definingClass.startsWith(COMPOSE_UNIT_PACKAGE)
+                        } == true
+                    ) {
+                        add(Triple(classDef.type, method, index))
+                    }
+                }
+            }
+        }
+    }
+    val (type, method, index) = requireExactlyOne("Glass style blur radius", radii)
+    mutableMethodOf(type, method).apply {
+        val register = (instructions[index] as OneRegisterInstruction).registerA
+        addInstructions(
+            index + 1,
+            """
+                ${invokeWithRegister(register, "$GLASS_NAVIGATION_BAR_DESCRIPTOR->getBlur(F)F")}
+                move-result v$register
+            """,
+        )
+    }
+}
+
 /** Adds the extra distance to the bar's bottom padding (`max(4dp, navigation inset)`). */
 private fun MutableMethod.adjustBottomPadding() {
     val maxIndex =
@@ -314,23 +371,55 @@ val newXGlassNavigationBarPatch =
         category("NewX patches")
         dependsOn(newXExtensionPatch, featureFlagPatch) // RLX: featureFlagPatch for the quality switches
 
-        newXToggle(
-            id = "newx.navigation.glass_navigation_bar",
-            category = Categories.NAVIGATION,
-            strings = settingStrings("piko_newx_glass_navigation_bar_title", summary = "piko_newx_glass_navigation_bar_summary"),
-            order = 120,
-            defaultValue = true,
-            rebootApp = true,
-        )
-
-        newXToggle(
-            id = "newx.navigation.glass_navigation_bar_keep_expanded",
-            category = Categories.NAVIGATION,
-            strings = settingStrings("piko_newx_glass_navigation_bar_keep_expanded_title", summary = "piko_newx_glass_navigation_bar_keep_expanded_summary"),
-            order = 130,
-            defaultValue = true,
-            rebootApp = true,
-        )
+        // RLX: in Appearance -> Glass effect with the settings of its look (Piko: two switches in Navigation).
+        glassSection("navigation", "piko_newx_rlx_glass_navigation_title", order = 100) {
+            toggle(
+                id = "newx.navigation.glass_navigation_bar",
+                strings = settingStrings("piko_newx_glass_navigation_bar_title", summary = "piko_newx_glass_navigation_bar_summary"),
+                order = 120,
+                defaultValue = true,
+                rebootApp = true,
+            )
+            toggle(
+                id = "newx.navigation.glass_navigation_bar_keep_expanded",
+                strings = settingStrings("piko_newx_glass_navigation_bar_keep_expanded_title", summary = "piko_newx_glass_navigation_bar_keep_expanded_summary"),
+                order = 130,
+                defaultValue = true,
+                rebootApp = true,
+            )
+            glassSlider(
+                id = "newx.navigation.glass_navigation_bar_blur",
+                title = "piko_newx_rlx_glass_blur_title",
+                order = 140,
+                defaultValue = 16,
+                range = "NavigationBlur",
+                rebootApp = true,
+            )
+            glassSlider(
+                id = "newx.navigation.glass_navigation_bar_tint",
+                title = "piko_newx_rlx_glass_tint_title",
+                order = 150,
+                defaultValue = 25,
+                range = "NavigationTint",
+                rebootApp = true,
+            )
+            glassSlider(
+                id = "newx.navigation.glass_navigation_bar_height",
+                title = "piko_newx_rlx_glass_navigation_height_title",
+                order = 160,
+                defaultValue = 50,
+                range = "NavigationHeight",
+                rebootApp = true,
+            )
+            glassSlider(
+                id = "newx.navigation.glass_navigation_bar_gap",
+                title = "piko_newx_rlx_glass_navigation_gap_title",
+                order = 170,
+                defaultValue = 8,
+                range = "NavigationGap",
+                rebootApp = true,
+            )
+        }
 
         execute {
             requireExactlyOne(
@@ -475,5 +564,6 @@ val newXGlassNavigationBarPatch =
             if (mutableMethodOf(stylesHolder.type, clinit).scaleTintAlphaLiterals() == 0) {
                 throw PatchException("Glass style tint alphas were not found")
             }
+            replaceBlur(stylesHolder) // RLX
         }
     }

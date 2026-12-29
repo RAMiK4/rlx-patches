@@ -10,11 +10,10 @@ package app.rlx.patches.newx.glassmenus
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.newx.misc.extension.newXExtensionPatch
 import app.crimera.patches.newx.misc.extension.newXInitHook
-import app.crimera.patches.newx.settings.Categories
-import app.crimera.patches.newx.settings.newXToggle
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.patches.newx.utils.unsupportedOnMount
 import app.crimera.patches.settings.settingStrings
+import app.crimera.patches.settings.toggle
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -27,6 +26,8 @@ import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.rlx.patches.newx.glass.glassSection
+import app.rlx.patches.newx.glass.glassSlider
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
@@ -48,6 +49,9 @@ private const val COMPOSER = "Landroidx/compose/runtime/Composer;"
 private const val COMPOSE_CORE_PACKAGE = "Lcom/x/compose/core/"
 private const val VIEW = "Landroid/view/View;"
 private const val XDS_PACKAGE = "Lcom/x/xds/"
+
+/** The kinds of menus with a switch of their own: the menus of a post, the share sheet, other sheets, Piko. */
+private val MENU_KINDS = listOf("trays", "share", "sheets", "dialogs")
 
 /** Floats of the surface of the tray of X: its top corners round off over the first 112dp of a drag (1.25 times). */
 private val TRAY_SURFACE_FLOAT_BITS = listOf(112.0f, 1.25f).map { java.lang.Float.floatToRawIntBits(it) }
@@ -74,6 +78,13 @@ internal object SheetContentFingerprint : Fingerprint(
 )
 
 private fun Method.parameterTypeNames() = parameterTypes.map(CharSequence::toString)
+
+/** If it is a composable of X (a static method without a result) whose first parameter has this type. */
+private fun Method.takes(type: String) =
+    AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" && parameterTypes.firstOrNull()?.toString() == type
+
+private fun Method.takesTraySettings() =
+    parameterTypes.firstOrNull()?.toString()?.let { it.startsWith(TRAY_PACKAGE) && takes(it) } == true
 
 private fun Method.code(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
 
@@ -130,13 +141,36 @@ val newXGlassMenusPatch = patch(
     category("NewX patches")
     dependsOn(newXExtensionPatch)
 
-    newXToggle(
-        id = "newx.appearance.glass_menus",
-        category = Categories.APPEARANCE,
-        strings = settingStrings("piko_newx_rlx_glass_menus_title", summary = "piko_newx_rlx_glass_menus_summary"),
-        order = 110,
-        defaultValue = true,
-    )
+    glassSection("menus", "piko_newx_rlx_glass_menus_title", order = 200) {
+        toggle(
+            id = "newx.appearance.glass_menus",
+            strings = settingStrings("piko_newx_rlx_glass_menus_title", summary = "piko_newx_rlx_glass_menus_summary"),
+            order = 110,
+            defaultValue = true,
+        )
+        MENU_KINDS.forEachIndexed { index, kind ->
+            toggle(
+                id = "newx.appearance.glass_menus_$kind",
+                strings = settingStrings("piko_newx_rlx_glass_${kind}_title", summary = "piko_newx_rlx_glass_${kind}_summary"),
+                order = 120 + index,
+                defaultValue = true,
+            )
+        }
+        glassSlider(
+            id = "newx.appearance.glass_menus_blur",
+            title = "piko_newx_rlx_glass_blur_title",
+            order = 130,
+            defaultValue = 30,
+            range = "MenuBlur",
+        )
+        glassSlider(
+            id = "newx.appearance.glass_menus_tint",
+            title = "piko_newx_rlx_glass_tint_title",
+            order = 140,
+            defaultValue = 50,
+            range = "MenuTint",
+        )
+    }
 
     execute {
         newXInitHook.fingerprint.method.addInstruction(
@@ -175,11 +209,12 @@ val newXGlassMenusPatch = patch(
         )
 
         // The tray of X (the menu of a post and the other menus of X) draws its own surface in the sheet, whose
-        // container is transparent: the color of the background of the surface.
+        // container is transparent: the color of the background of the surface. From X 12.54 the compiler puts the
+        // method in a class of another package, but it still takes the settings of the tray first.
         val trays = buildList {
             classDefForEach { classDef ->
-                if (!classDef.type.startsWith(TRAY_PACKAGE)) return@classDefForEach
                 classDef.methods.forEach { method ->
+                    if (!classDef.type.startsWith(TRAY_PACKAGE) && !method.takesTraySettings()) return@forEach
                     val code = method.code()
                     if (TRAY_SURFACE_FLOAT_BITS.all { bits -> code.any { it.floatBitsOrNull() == bits } } &&
                         code.count { it.isBackgroundCall() } == 1
@@ -196,7 +231,7 @@ val newXGlassMenusPatch = patch(
             tray.addInstructions(
                 index,
                 """
-                    invoke-static/range {v$colorRegister .. v${colorRegister + 1}}, $EXTENSION_CLASS->sheetColor(J)J
+                    invoke-static/range {v$colorRegister .. v${colorRegister + 1}}, $EXTENSION_CLASS->trayColor(J)J
                     move-result-wide v$colorRegister
                 """,
             )
@@ -232,7 +267,7 @@ val newXGlassMenusPatch = patch(
                     mutable.addInstructions(
                         index + 1,
                         """
-                            invoke-static/range {v$register .. v${register + 1}}, $EXTENSION_CLASS->sheetColor(J)J
+                            invoke-static/range {v$register .. v${register + 1}}, $EXTENSION_CLASS->shareColor(J)J
                             move-result-wide v$register
                         """,
                     )
@@ -245,8 +280,8 @@ val newXGlassMenusPatch = patch(
         // is left out, so the trays open in the window of a sheet of Material 3, as X does without the host.
         val hostReads = buildList {
             classDefForEach { classDef ->
-                if (!classDef.type.startsWith(TRAY_PACKAGE)) return@classDefForEach
                 classDef.methods.forEach { method ->
+                    if (!classDef.type.startsWith(TRAY_PACKAGE) && !method.takes(trayConfig)) return@forEach
                     method.code().forEachIndexed { index, instruction ->
                         val reference = instruction.methodReferenceOrNull() ?: return@forEachIndexed
                         if ((instruction.opcode == Opcode.INVOKE_STATIC ||
@@ -278,6 +313,13 @@ val newXGlassMenusPatch = patch(
                         move-result-object v$register
                         check-cast v$register, $hostType
                     """,
+                )
+            }
+            // The kind of the tray, before the host is read.
+            if (method.takes(trayConfig)) {
+                method.addInstruction(
+                    0,
+                    "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS->onTray(Ljava/lang/Object;)V",
                 )
             }
         }

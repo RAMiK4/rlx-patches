@@ -2,25 +2,23 @@ package app.morphe.extension.newx.misc;
 
 import app.morphe.extension.crimera.settings.SettingsRegistry;
 import app.morphe.extension.newx.settings.NewXLogger;
+import app.rlx.extension.newx.glass.GlassSettings;
 
 /**
  * Settings bridge for the NewX glass bottom navigation bar.
  *
  * <p>The glass bar ships behind the {@code android_x_lite_glass_bottom_nav_enabled} feature
  * switch. The patch routes that switch, the bar's stock dimensions, its tint alphas and its
- * scroll-collapse state through this class.
+ * scroll-collapse state through this class. RLX: the look has settings ({@link GlassSettings}),
+ * in place of Piko's constants (height 50dp, bottom offset 8dp, half of the stock tint alphas).
  */
 @SuppressWarnings("unused")
 public final class GlassNavigationBar {
     private static final String ENABLED_SETTING = "newx.navigation.glass_navigation_bar";
     private static final String KEEP_EXPANDED_SETTING = "newx.navigation.glass_navigation_bar_keep_expanded";
 
-    /** Expanded bar height (stock: 62dp). */
-    private static final float HEIGHT_DP = 50.0f;
-    /** Extra distance between the bar and the bottom edge of the screen. */
-    private static final float BOTTOM_OFFSET_DP = 8.0f;
-    /** Multiplier for the stock glass tint alphas. */
-    private static final float TINT_ALPHA_SCALE = 0.5f;
+    // RLX: the stock tint alpha of the bar in the dark theme, in percent (light theme: 40).
+    private static final float STOCK_TINT = 50.0f;
 
     private GlassNavigationBar() {
     }
@@ -32,23 +30,32 @@ public final class GlassNavigationBar {
 
     /** Expanded bar height in dp. Replaces the stock 62dp. */
     public static float getHeight() {
-        return HEIGHT_DP;
+        return GlassSettings.NAVIGATION_HEIGHT.get(); // RLX
     }
 
     // RLX: X 12.53 collapses the bar to 56dp; it shrinks in the same ratio as the expanded height.
     /** Collapsed bar height in dp. Replaces the stock 56dp. */
     public static float getCollapsedHeight() {
-        return HEIGHT_DP * 56.0f / 62.0f;
+        return getHeight() * 56.0f / 62.0f;
     }
 
     /** Raises the bar above its stock bottom padding. */
     public static float adjustBottomPadding(float stockDp) {
-        return stockDp + BOTTOM_OFFSET_DP;
+        return stockDp + GlassSettings.NAVIGATION_GAP.get(); // RLX
     }
 
     /** Lightens the stock glass tint while the glass bar is enabled. */
     public static float scaleTintAlpha(float stockAlpha) {
-        return getBoolean(ENABLED_SETTING) ? stockAlpha * TINT_ALPHA_SCALE : stockAlpha;
+        // RLX: setting, half of the stock alphas by default.
+        return getBoolean(ENABLED_SETTING)
+                ? Math.min(1.0f, stockAlpha * GlassSettings.NAVIGATION_TINT.get() / STOCK_TINT)
+                : stockAlpha;
+    }
+
+    // RLX
+    /** Blur radius of the glass in dp while the glass bar is enabled. Replaces the stock 16dp. */
+    public static float getBlur(float stockDp) {
+        return getBoolean(ENABLED_SETTING) ? GlassSettings.NAVIGATION_BLUR.get() : stockDp;
     }
 
     /** Keeps the bar expanded instead of shrinking to the home button while scrolling. */

@@ -213,6 +213,7 @@ public final class PikoSettingsFragment extends PreferenceFragment {
         if (group == null && activity != null && activity.isFinishing()) {
             SettingsSearchSession.reset();
         }
+        if (group != null) RlxSettings.onPageClosed(activity); // RLX
         super.onDestroy();
     }
 

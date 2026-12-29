@@ -480,8 +480,17 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   method, found by the tray settings it takes and the theme color it reads, which gets the same translucent color. The
   sheets and dialogs of Piko are glass panels (one line each in Piko's
   `crimera.sheet.BottomSheetView` and `crimera.ui.DialogView`, `app.rlx.extension.piko.glass.GlassDialogs`, only in
-  apps that register their setting). Its switch is in *Appearance*, its strings in
-  [`piko-translations`](piko-translations).
+  apps that register their setting). From X 12.54 the tray methods are outside `com.x.xds.tray`, so they are found
+  by the tray settings they take first. The strings are in [`piko-translations`](piko-translations).
+- X: *Glass effect* (*Appearance*, `apps/x/.../app/rlx/patches/newx/glass`, `app.rlx.extension.newx.glass`): one page
+  for the glass navigation bar (Piko's two switches, moved from *Navigation*, with the blur, color opacity, height and
+  bottom space in place of Piko's constants) and the glass menus. The kinds of menus: a tray as high as its content
+  (`sizing=Intrinsic` in its settings: the post menus), a tray of a fixed height (the share sheet), the other sheets of
+  Material 3 and the sheets and dialogs of Piko. The style of X's glass is built once, so the settings of the bar need
+  a restart, offered when the page is left. The page needs two additions to Piko's settings screens
+  (`crimera.settings.RlxSettings`, a few lines marked `RLX` in `SettingsRenderer.java` and
+  `PikoSettingsFragment.java`): a group whose ID ends with `_section` is shown in the page of its parent below a
+  header, and a text setting whose validator is a `SettingsSlider` is a slider.
 - Piko's backup and restore of the settings catch every error of the settings actions and of loading the
   settings before a backup (`SettingsRenderer.java`, `SettingsBackupRestore.java`): an error showed X's home
   screen.
