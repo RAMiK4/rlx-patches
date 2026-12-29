@@ -7,4 +7,22 @@
     <string name="piko_newx_rlx_reset_failed">Ayarlar sıfırlanamadı</string>
     <string name="piko_newx_rlx_glass_menus_title">Cam menüler</string>
     <string name="piko_newx_rlx_glass_menus_summary">X\'in alt sayfalarını ve Piko\'nun sayfa ve pencerelerini arkasındaki içeriği bulanık gösteren buzlu cam olarak gösterir. Android 12 ve üzeri</string>
+    <string name="piko_newx_rlx_glass_title">Cam efekti</string>
+    <string name="piko_newx_rlx_glass_summary">Gezinme çubuğu ve menüler buzlu cam olarak: bulanıklık, renk opaklığı, boyut</string>
+    <string name="piko_newx_rlx_glass_navigation_title">Gezinme çubuğu</string>
+    <string name="piko_newx_rlx_glass_navigation_height_title">Çubuk yüksekliği</string>
+    <string name="piko_newx_rlx_glass_navigation_gap_title">Çubuğun altındaki boşluk</string>
+    <string name="piko_newx_rlx_glass_blur_title">Bulanıklık</string>
+    <string name="piko_newx_rlx_glass_tint_title">Renk opaklığı</string>
+    <string name="piko_newx_rlx_glass_trays_title">Gönderi menüleri</string>
+    <string name="piko_newx_rlx_glass_trays_summary">Gönderi menüsü ve X\'in diğer menüleri</string>
+    <string name="piko_newx_rlx_glass_share_title">Paylaşım sayfası</string>
+    <string name="piko_newx_rlx_glass_share_summary">Paylaşım sayfası ve diğer yüksek paneller</string>
+    <string name="piko_newx_rlx_glass_sheets_title">Diğer alt sayfalar</string>
+    <string name="piko_newx_rlx_glass_sheets_summary">X\'in menü veya panel olmayan alt sayfaları</string>
+    <string name="piko_newx_rlx_glass_dialogs_title">Piko menüleri</string>
+    <string name="piko_newx_rlx_glass_dialogs_summary">İndirme seçenekleri gibi Piko sayfaları ve pencereleri</string>
+    <string name="piko_newx_rlx_glass_unit_dp">%1$d dp</string>
+    <string name="piko_newx_rlx_glass_unit_percent">%%%1$d</string>
+    <string name="piko_newx_rlx_glass_default">%1$s (varsayılan)</string>
 </resources>

@@ -13,6 +13,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 
 import app.morphe.extension.shared.Logger;
 
@@ -28,14 +29,21 @@ public final class GlassDialogs {
 
     @Nullable
     private static volatile BooleanSupplier enabled;
+    private static volatile IntSupplier blur;
+    private static volatile IntSupplier tint;
 
     private GlassDialogs() {
     }
 
     /**
      * Turns the glass on for the sheets and dialogs of Piko, while {@code setting} gives true.
+     *
+     * @param blurSetting The blur radius of the content behind them, in dp.
+     * @param tintSetting The opacity of their color over the content, in percent.
      */
-    public static void register(BooleanSupplier setting) {
+    public static void register(BooleanSupplier setting, IntSupplier blurSetting, IntSupplier tintSetting) {
+        blur = blurSetting;
+        tint = tintSetting;
         enabled = setting;
     }
 
@@ -55,7 +63,8 @@ public final class GlassDialogs {
         try {
             final BooleanSupplier setting = enabled;
             if (setting == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-            GlassPanel.apply(panel, ownWindow ? GlassPanel.KIND_WINDOW_SHEET : GlassPanel.KIND_SHEET, setting);
+            GlassPanel.apply(panel, ownWindow ? GlassPanel.KIND_WINDOW_SHEET : GlassPanel.KIND_SHEET, setting,
+                    blur, tint);
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: Piko sheet failure", ex);
         }
@@ -69,7 +78,7 @@ public final class GlassDialogs {
         try {
             final BooleanSupplier setting = enabled;
             if (setting == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-            GlassPanel.apply(panel, GlassPanel.KIND_DIALOG, setting);
+            GlassPanel.apply(panel, GlassPanel.KIND_DIALOG, setting, blur, tint);
         } catch (Throwable ex) {
             Logger.printException(() -> "Glass menus: Piko dialog failure", ex);
         }

@@ -91,6 +91,7 @@ public final class SettingsRenderer {
             } else {
                 preference = item(activity, preferenceContext, item);
             }
+            if (preference instanceof RlxSettings.Slider slider) slider.restartAtOnce = true; // RLX
             preference.setOrder(addedResults);
             preference.setTitle(highlight(
                     preferenceContext,
@@ -156,6 +157,10 @@ public final class SettingsRenderer {
         for (SettingsNode child : children) {
             if (!child.visible) continue;
             if (child instanceof SettingsNode.Group group) {
+                if (RlxSettings.isSection(group)) { // RLX: shown in this page
+                    RlxSettings.addSection(activity, preferenceContext, parent, group);
+                    continue;
+                }
                 parent.addPreference(group(preferenceContext, group, groupNavigator));
                 continue;
             }
@@ -209,7 +214,7 @@ public final class SettingsRenderer {
         return preference;
     }
 
-    private static Preference item(
+    static Preference item( // RLX: not private
             Activity activity,
             Context preferenceContext,
             SettingsNode.Item item
@@ -218,7 +223,8 @@ public final class SettingsRenderer {
         if (item instanceof SettingsNode.Toggle toggle) {
             preference = toggle(activity, preferenceContext, toggle);
         } else if (item instanceof SettingsNode.TextInput textInput) {
-            preference = textInput(activity, preferenceContext, textInput);
+            preference = RlxSettings.sliderOrNull(activity, preferenceContext, textInput); // RLX
+            if (preference == null) preference = textInput(activity, preferenceContext, textInput);
         } else if (item instanceof SettingsNode.SingleChoice singleChoice) {
             preference = singleChoice(activity, preferenceContext, singleChoice);
         } else if (item instanceof SettingsNode.MultiChoice multiChoice) {
@@ -349,7 +355,7 @@ public final class SettingsRenderer {
         return false;
     }
 
-    private static SettingsValueValidator instantiateValidator(
+    static SettingsValueValidator instantiateValidator( // RLX: not private
             Activity activity,
             String descriptor
     ) throws ReflectiveOperationException {
@@ -528,7 +534,11 @@ public final class SettingsRenderer {
 
     private static void promptForRestart(Activity activity, Setting<?> setting) {
         if (!setting.rebootApp) return;
+        showRestartDialog(activity);
+    }
 
+    // RLX: apart from promptForRestart, for the sliders.
+    static void showRestartDialog(Activity activity) {
         DialogView dialog = new DialogView(activity)
                 .setTitle(host().string(SettingsString.RESTART_TITLE))
                 .setSubtitle(host().string(SettingsString.RESTART_SUMMARY));

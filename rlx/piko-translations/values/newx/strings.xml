@@ -8,4 +8,22 @@
     <string name="piko_newx_rlx_reset_failed">Could not reset the settings</string>
     <string name="piko_newx_rlx_glass_menus_title">Glass menus</string>
     <string name="piko_newx_rlx_glass_menus_summary">Shows the bottom sheets of X and the sheets and dialogs of Piko as frosted glass, with the content behind them blurred. Android 12 and above</string>
+    <string name="piko_newx_rlx_glass_title">Glass effect</string>
+    <string name="piko_newx_rlx_glass_summary">Navigation bar and menus as frosted glass: blur, color opacity, size</string>
+    <string name="piko_newx_rlx_glass_navigation_title">Navigation bar</string>
+    <string name="piko_newx_rlx_glass_navigation_height_title">Bar height</string>
+    <string name="piko_newx_rlx_glass_navigation_gap_title">Space below the bar</string>
+    <string name="piko_newx_rlx_glass_blur_title">Blur</string>
+    <string name="piko_newx_rlx_glass_tint_title">Color opacity</string>
+    <string name="piko_newx_rlx_glass_trays_title">Post menus</string>
+    <string name="piko_newx_rlx_glass_trays_summary">The menu of a post and the other menus of X</string>
+    <string name="piko_newx_rlx_glass_share_title">Share sheet</string>
+    <string name="piko_newx_rlx_glass_share_summary">The share sheet and the other tall panels</string>
+    <string name="piko_newx_rlx_glass_sheets_title">Other bottom sheets</string>
+    <string name="piko_newx_rlx_glass_sheets_summary">The bottom sheets of X that are neither a menu nor a panel</string>
+    <string name="piko_newx_rlx_glass_dialogs_title">Piko menus</string>
+    <string name="piko_newx_rlx_glass_dialogs_summary">The sheets and dialogs of Piko, such as the download options</string>
+    <string name="piko_newx_rlx_glass_unit_dp">%1$d dp</string>
+    <string name="piko_newx_rlx_glass_unit_percent">%1$d%%</string>
+    <string name="piko_newx_rlx_glass_default">%1$s (default)</string>
 </resources>
