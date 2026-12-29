@@ -104,8 +104,6 @@ public class MicroGStreamSpoofingPatch {
         }
     }
 
-    private static final String MORPHE_PACKAGE_NAME_PREFIX = "app.morphe.";
-
     /**
      * Error of the player if YouTube stops sending the video, because the app has no token that works.
      */
@@ -218,8 +216,7 @@ public class MicroGStreamSpoofingPatch {
         return isPatchIncluded()
                 && !IS_YOUTUBE_MUSIC
                 && MicroGSupportPatch.isPatchIncluded()
-                && (MicroGSupportPatch.isPackageNameOriginal()
-                || Utils.getContext().getPackageName().startsWith(MORPHE_PACKAGE_NAME_PREFIX));
+                && MicroGSupportPatch.isPackageNameSupported();
     }
 
     public static boolean useMicroGSpoofing() {

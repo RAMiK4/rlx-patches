@@ -44,6 +44,40 @@ internal object HeatmapDrawFingerprint : Fingerprint(
 )
 
 /**
+ * Creates the view that shows the thumbnail over the video, while the video has no frame.
+ */
+internal object VideoCoverFingerprint : Fingerprint(
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Landroid/content/Context;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/google/android/apps/youtube/app/player/overlay/SizeAdjustableOverlayWrapperLayout;",
+            name = "<init>"
+        ),
+        methodCall(smali = "Landroid/widget/ImageView;->setBackgroundColor(I)V"),
+        fieldAccess(
+            smali = $$"Landroid/widget/ImageView$ScaleType;->CENTER_CROP:Landroid/widget/ImageView$ScaleType;"
+        ),
+        methodCall(
+            smali = $$"Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V"
+        )
+    )
+)
+
+/**
+ * Creates the end screen, which shows the thumbnail of the next video over the ended video in the miniplayer.
+ */
+internal object MiniplayerEndScreenFingerprint : Fingerprint(
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Landroid/content/Context;"),
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "mini_thumbnail"),
+        methodCall(name = "findViewById", location = MatchAfterImmediately()),
+        checkCast("Landroid/widget/ImageView;", location = MatchAfterWithin(3))
+    )
+)
+
+/**
  * 21.42+
  */
 internal object OverlayCastButtonVisibilityFingerprint : Fingerprint(
