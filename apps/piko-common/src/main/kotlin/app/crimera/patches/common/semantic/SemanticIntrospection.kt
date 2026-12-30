@@ -18,6 +18,7 @@ import app.morphe.patcher.util.p0Register
 import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -125,7 +126,16 @@ fun Match.fieldForBooleanToStringLabel(label: String): FieldReference {
     return requireExactlyOne("boolean model field after '$label' in $originalMethod", fields)
 }
 
-fun com.android.tools.smali.dexlib2.iface.ClassDef.requireSingleInstanceField(
+fun ClassDef.hasToStringString(literal: String): Boolean =
+    methods.any { method ->
+        method.name == "toString" &&
+            method.parameterTypes.isEmpty() &&
+            method.implementation?.instructions?.any { instruction ->
+                instruction.getReference<StringReference>()?.string == literal
+            } == true
+    }
+
+fun ClassDef.requireSingleInstanceField(
     type: String,
     semanticName: String,
 ): FieldReference {

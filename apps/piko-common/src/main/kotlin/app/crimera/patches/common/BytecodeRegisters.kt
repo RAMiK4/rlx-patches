@@ -8,7 +8,11 @@ package app.crimera.patches.common
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private fun CharSequence.registerWidth(): Int = if (this == "J" || this == "D") 2 else 1
 
@@ -42,3 +46,36 @@ fun declaredParameterRegister(
     return parameterRegisterStart(method) + receiverWidth +
         method.parameterTypes.take(parameterIndex).sumOf { type -> type.registerWidth() }
 }
+
+/**
+ * Returns the register carrying argument [parameterIndex] of an invoke instruction targeting
+ * [reference], accounting for the implicit receiver word on non-static invokes and wide (`J`/`D`)
+ * register pairs.
+ */
+fun Instruction.callArgumentRegister(
+    reference: MethodReference,
+    parameterIndex: Int,
+): Int? {
+    if (parameterIndex !in reference.parameterTypes.indices) return null
+    val registers = registersUsed
+    var word = if (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) 0 else 1
+    reference.parameterTypes.take(parameterIndex).forEach { parameter ->
+        word += parameter.registerWidth()
+    }
+    return registers.getOrNull(word)
+}
+
+/**
+ * Returns the argument registers for every parameter of [reference] whose descriptor equals
+ * [typeDescriptor], independent of parameter position or arity. Prefer this over positional
+ * `parameterTypes.firstOrNull()` / `registersUsed.firstOrNull()` lookups that break under R8
+ * parameter reordering.
+ */
+fun Instruction.argumentRegistersByType(
+    reference: MethodReference,
+    typeDescriptor: String,
+): List<Int> =
+    reference.parameterTypes.indices.mapNotNull { index ->
+        if (reference.parameterTypes[index].toString() != typeDescriptor) return@mapNotNull null
+        callArgumentRegister(reference, index)
+    }
