@@ -19,6 +19,7 @@ CHANGELOG = """# Changelog
 * **Reddit - Copy text:** Make titles selectable ([abc1234](https://example.com))
 * List contributors for all time, 6 months, 3 months ([abc1234](https://example.com))
 * Redesign of the About dialog ([abc1234](https://example.com))
+* **Settings - Credits:** Blur the header ([abc1234](https://example.com))
 * **YouTube Music:** Add `Glass menus` patch ([abc1234](https://example.com))
 """
 
@@ -29,6 +30,7 @@ PIKO_CHANGELOG = """## [3.13.0-dev.1](https://example.com) (2026-12-12)
 
 * **Twitter:** Add Native text selection menu patch for NewX ([#2505](https://example.com)) ([664b3b9](https://example.com))
 * **Twitter:** Add staggered layout to NewX download picker ([664b3b9](https://example.com))
+* **NewX:** automatically translate posts and quotes ([99bd046](https://example.com))
 
 ## [3.12.0](https://example.com) (2026-12-06)
 
@@ -89,6 +91,7 @@ class FeaturesTest(unittest.TestCase):
         self.assertEqual(found, [
             "**X:** Add Native text selection menu patch",
             "**X:** Add staggered layout to download picker",
+            "**X:** Automatically translate posts and quotes",
             "**Instagram:** Add Change app icon patch",
             "**Instagram:** Add recommended flags",
         ])
@@ -99,6 +102,7 @@ class FeaturesTest(unittest.TestCase):
         self.assertEqual(found, [
             "**X:** Add Native text selection menu patch",
             "**X:** Add staggered layout to download picker",
+            "**X:** Automatically translate posts and quotes",
         ])
 
     def test_piko_since(self):

@@ -39,12 +39,14 @@ import sys
 
 ROOT = os.getcwd()
 
+# Morphe entries that are not features of RLX: RLX has its own About page, without Morphe's credits page.
+MORPHE_SKIP = ("Settings - Credits",)
 # RLX's own new features, by RLX release.
 RLX_FEATURES = os.path.join("rlx", "features.md")
 # Piko's changelog, copied with each Piko sync (rlx/scripts/import_source.py).
 PIKO_CHANGELOG = os.path.join("rlx", "sources", "piko", "CHANGELOG.md")
 # The apps of Piko that RLX imports, as Piko's changelog names them, and as RLX names them.
-PIKO_APPS = {"Instagram": "Instagram", "Twitter": "X"}
+PIKO_APPS = {"Instagram": "Instagram", "Twitter": "X", "NewX": "X"}
 # Piko entries that are not features of RLX: the old X app (not imported), app versions (listed under
 # "Supported versions") and changes of Piko's own build.
 PIKO_SKIP = re.compile(r"(?i)\bold (x|patches)\b|support for|compatibility list|crimera library")
@@ -114,7 +116,8 @@ def feature_entries(section):
 
 def features(morphe, previous):
     """New features of the Morphe releases after `previous` (the first release: of every release of this
-    Morphe version, X.Y.0-dev.N) up to `morphe`, from Morphe's CHANGELOG.md. Reddit is not in RLX."""
+    Morphe version, X.Y.0-dev.N) up to `morphe`, from Morphe's CHANGELOG.md. Reddit and Morphe's credits page
+    are not in RLX."""
     base = morphe.split("-")[0]
     found = []
     for release, section in changelog("CHANGELOG.md"):
@@ -124,7 +127,7 @@ def features(morphe, previous):
             continue
         for entry in feature_entries(section):
             scope, text = split(entry)
-            if scope.startswith("Reddit"):
+            if scope.startswith("Reddit") or scope in MORPHE_SKIP:
                 continue
             # "YouTube / YT Music / Reddit" is "YouTube / YT Music" in RLX.
             scope = re.sub(r"\s*/\s*Reddit\b", "", scope)
@@ -176,7 +179,7 @@ def piko_features(piko, previous):
                 continue
             # The X patches of RLX are Piko's patches for the current X app, NewX.
             text = re.sub(r"\bNewX ", "", re.sub(r" (for|in) NewX$", "", text))
-            entry = f"**{PIKO_APPS[scope]}:** {text}"
+            entry = f"**{PIKO_APPS[scope]}:** {text[0].upper()}{text[1:]}"
             if entry not in found:
                 found.append(entry)
     return found
