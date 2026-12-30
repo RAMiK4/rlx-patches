@@ -25,4 +25,6 @@
     <string name="piko_newx_rlx_glass_unit_dp">%1$d dp</string>
     <string name="piko_newx_rlx_glass_unit_percent">%%%1$d</string>
     <string name="piko_newx_rlx_glass_default">%1$s (varsayılan)</string>
+    <string name="piko_newx_translation_automatic_title">Gönderileri otomatik çevir</string>
+    <string name="piko_newx_translation_automatic_summary">Görüntülenen gönderileri ve alıntıları seçtiğiniz çevirmen ve hedef dille çevirir. Gönderi metni çeviri hizmetine gönderilir. FxTwitter yerine Google kullanılır.</string>
 </resources>
