@@ -118,8 +118,8 @@
     "patches_update_notice": "stable",
     "play_all_button_type": "videos_only_with_time_descending",
     "playback_in_feeds": 0,
+    "playback_speed_button": "menu",
     "playback_speed_channel_whitelist_flyout_menu": true,
-    "playback_speed_dialog_button": true,
     "queue_type": "local",
     "remember_live_stream_position": true,
     "remember_playback_speed_last_selected": true,
@@ -152,7 +152,7 @@
     "theme_color_light_foreground": "#0F0F0F",
     "uncensor_thumbnails": true,
     "video_effect_button_flyout": false,
-    "video_quality_dialog_button": true,
+    "video_quality_button": "label",
     "vot_enabled": true,
     "vot_max_speech_rate": 12,
     "vot_original_audio_volume": 10,
@@ -251,9 +251,11 @@
   "renamed": {
     "youtube": {
       "hdr_video": "disable_hdr_video",
+      "playback_speed_button": "playback_speed_dialog_button",
       "ryd_feed_likes": "ryd_feed_like_count",
       "theme_color_dark_foreground": "theme_color_change_foreground",
-      "theme_color_light_foreground": "theme_color_change_foreground"
+      "theme_color_light_foreground": "theme_color_change_foreground",
+      "video_quality_button": "video_quality_dialog_button"
     },
     "music": {
       "music_miniplayer_color": "music_change_miniplayer_color"

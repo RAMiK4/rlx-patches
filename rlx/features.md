@@ -7,7 +7,7 @@ per patch. One line each, "* **App:** Text" or "* **App - Patch:** Text". Featur
 features of the next release under its version.
 -->
 
-## 2.9.6
+## 2.9.7
 
 ### Features
 
