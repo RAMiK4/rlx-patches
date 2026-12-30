@@ -30,6 +30,11 @@
 
 ## Testing
 
+- Before any test build (and at the start of a release preparation), check the newest version of **both** Morphe
+  Patches and Piko, dev versions included (`git ls-remote --tags` of `MorpheApp/morphe-patches` and `crimera/piko`),
+  and compare them with `gradle.properties` and `rlx/sources.lock`. Sync what is behind first, so the tests run on the
+  newest versions, and tell the owner with every test build which Morphe, Piko and app versions it has. If a sync
+  has to wait, say so before the tests start.
 - The stock YouTube APK is attached to the draft release `source` of `RAMiK4/yt-morphe`.
 - `./gradlew :patches:validateRlxApk -PrlxApk=/absolute/path/youtube.apk` patches it with the patches Morphe
   Manager selects by default, with fingerprint validation and SDK DEX verification. Only some patches:

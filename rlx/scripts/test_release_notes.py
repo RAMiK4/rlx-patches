@@ -172,6 +172,20 @@ class CondenseTest(unittest.TestCase):
         ])
 
 
+class AppFeaturesTest(unittest.TestCase):
+    def test_one_app(self):
+        entries = ["**Instagram:** Comment bar hidden", "**Instagram - Glass effect:** Settings for the blur",
+                   "**X:** Automatically translate posts", "**X - Glass effect:** Settings for the height"]
+        self.assertEqual(release_notes.app_features("Instagram", entries),
+                         ["Comment bar hidden", "**Glass effect:** Settings for the blur"])
+        self.assertEqual(release_notes.app_features("X", entries),
+                         ["Automatically translate posts", "**Glass effect:** Settings for the height"])
+
+    def test_unknown_app(self):
+        with self.assertRaises(SystemExit):
+            release_notes.app_notes("NewX")
+
+
 class SupportedVersionsTest(unittest.TestCase):
     def test_every_app(self):
         def package(name, *versions, experimental=()):

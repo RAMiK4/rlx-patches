@@ -13,6 +13,10 @@ With --manager: the notes for Morphe Manager (the "description" of patches-bundl
 "###", without a version line (the Manager shows the version), without the install section (the source
 is already added there) and without collapsed sections (the Manager shows Markdown, not HTML).
 
+With --app Instagram or --app X: only the list of the new features of that app, for the release page of its mod
+(RAMiK4/insta-piko, RAMiK4/x-piko). PREVIOUS_TAG is then the RLX release of the last release of the mod; MORPHE is
+not needed.
+
 Layout (see rlx/README.md, "Release notes"):
 
     Based on **Morphe Patches X.Y.Z** and **Piko A.B.C**
@@ -288,7 +292,33 @@ def section(title, body, collapsed):
     return ["<details>", f"<summary><b>{title}</b></summary>", "", body, "", "</details>", ""]
 
 
+def app_features(app, entries):
+    """The entries of `app` in a list of its own: "**X - Glass effect:** A" is "**Glass effect:** A"."""
+    found = []
+    for entry in entries:
+        scope, text = split(entry)
+        if scope == app:
+            found.append(text)
+        elif scope.startswith(f"{app} - "):
+            found.append(f"**{scope[len(app) + 3:]}:** {text}")
+    return found
+
+
+def app_notes(app):
+    """The new features of Instagram or X since the RLX release PREVIOUS_TAG."""
+    if app not in PIKO_APPS.values():
+        sys.exit(f"No app {app}: {', '.join(sorted(set(PIKO_APPS.values())))}")
+    start = os.environ.get("PREVIOUS_TAG")
+    own = rlx_features(os.environ.get("VERSION"), start.lstrip("v") if start else None)[1]
+    entries = condense(piko_features(piko_version(), piko_version(start) if start else None) + own)
+    return "\n".join(f"* {entry}" for entry in app_features(app, entries))
+
+
 def main():
+    if "--app" in sys.argv[1:]:
+        print(app_notes(sys.argv[sys.argv.index("--app") + 1]))
+        return
+
     manager = "--manager" in sys.argv[1:]
     collapsed = not manager and os.environ.get("COLLAPSE", "").strip().lower() == "true"
     morphe = os.environ["MORPHE"]
