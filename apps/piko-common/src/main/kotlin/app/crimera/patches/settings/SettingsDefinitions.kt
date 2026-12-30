@@ -45,6 +45,7 @@ data class ToggleSettingDefinition(
 enum class InputKind {
     TEXT,
     MULTILINE,
+    URI,
 }
 
 data class TextInputSettingDefinition(

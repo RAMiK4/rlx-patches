@@ -276,9 +276,12 @@ public final class SettingsRenderer {
         EditText input = SettingsUi.textInput(
                 context,
                 null,
-                item.inputKind == SettingsNode.InputKind.MULTILINE
-                        ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                        : InputType.TYPE_CLASS_TEXT
+                switch (item.inputKind) {
+                    case TEXT -> InputType.TYPE_CLASS_TEXT;
+                    case MULTILINE -> InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
+                    case URI -> InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI
+                            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+                }
         );
         String currentValue = item.setting.get();
         input.setText(currentValue);
