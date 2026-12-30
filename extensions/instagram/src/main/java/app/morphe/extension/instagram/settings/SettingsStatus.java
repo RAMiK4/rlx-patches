@@ -287,10 +287,13 @@ public class SettingsStatus {
     }
     public static boolean postsSection() {
         return moreOptionsOnPost || improveImageViewing || copyCommentButton
-                || copyMediaCommentButton || saveMediaCommentButton;
+                || copyMediaCommentButton || saveMediaCommentButton
+                || app.rlx.extension.instagram.feedsound.FeedSound.isIncluded(); // RLX
     }
     public static boolean reelsSection() {
-        return openReelsOnFollowing || resumeReelsAfterScrolling || hideReelsCommentBar;
+        return openReelsOnFollowing || resumeReelsAfterScrolling || hideReelsCommentBar
+                || app.rlx.extension.instagram.reels.ReelButtons.isIncluded() // RLX
+                || app.rlx.extension.instagram.reels.ReelProgressBar.isIncluded(); // RLX
     }
 
     //Font section.

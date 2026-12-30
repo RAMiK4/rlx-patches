@@ -12,6 +12,11 @@ features of the next release under its version.
 ### Features
 
 * **YouTube:** Glass snackbars, uncensored thumbnails and copying the text of posts on by default
+* **Instagram - Reels screen buttons:** A button that hides everything except the video, and one that enlarges it until it covers the whole screen (off by default), both also for the next Reels
+* **Instagram - Raise Reels progress bar:** The progress bar stays a little above the bottom of the screen, so dragging it does not switch to another app
+* **Instagram - Start feed videos with sound:** The videos in the feed can start with the sound on, except in silent and vibrate mode (off by default)
+* **Instagram - Glass effect:** Settings for the blur, color opacity, height and bottom space of the navigation bar, and a switch for each kind of glass menu
+* **X - Glass effect:** Settings for the blur, color opacity, height and bottom space of the navigation bar, and a switch for each kind of glass menu
 
 ## 2.9.0
 

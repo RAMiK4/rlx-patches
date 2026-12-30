@@ -355,7 +355,8 @@ public class Pref {
 
     // Reels need the native save state to build the download component even when save is hidden.
     public static boolean showReelSaveButton(boolean original) {
-        return original && (!hideSaveButtonReels() || ReelDownload.isEnabled());
+        return original && (!hideSaveButtonReels() || ReelDownload.isEnabled()
+                || app.rlx.extension.instagram.reels.ReelButtons.isAnyEnabled()); // RLX
     }
 
     public static boolean showReelSaveIcon(boolean original) {

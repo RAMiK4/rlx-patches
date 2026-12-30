@@ -24,7 +24,7 @@ fixes come to RLX too.
 | --- | --- | --- |
 | **YouTube** | Every Morphe patch | Yandex voice-over translation, Save to device, quick download menu, RLX branding and settings, ready-made professional settings |
 | **YouTube Music** | Every Morphe patch | Quick download menu, RLX branding and settings, ready-made professional settings |
-| **Instagram** | Every Piko patch | Glass navigation bar, glass menus, missing settings translations |
+| **Instagram** | Every Piko patch | Glass navigation bar, glass menus, Reels screen buttons, raised Reels progress bar, feed videos with sound, missing settings translations |
 | **X** | Every Piko patch of New X | Glass navigation bar, glass menus, view count and video duration kept, missing settings translations |
 
 Morphe Manager shows the supported version of each app.
@@ -97,6 +97,15 @@ contributed to the official [Morphe Patches](https://github.com/MorpheApp/morphe
 - **Glass effect settings** (Instagram): the blur, the color opacity, the height and the bottom space of the
   navigation bar, a switch for each kind of glass menu, the comments too, and their blur and color opacity.
   *Piko settings → Appearance → Glass effect*.
+- **Reels screen buttons** (Instagram): two buttons next to a reel, below the download button. One hides
+  everything except the video, for the next Reels too until the X is tapped (on by default); the other one
+  enlarges the video until it covers the whole screen, also behind the status bar and the comment box, and
+  back, for the next Reels too until the app is closed (off by default).
+  *Piko settings → Reels*.
+- **Raise Reels progress bar** (Instagram, on by default): the progress bar stays a little above the bottom of
+  the screen, where dragging it could switch to another app. *Piko settings → Reels*.
+- **Start feed videos with sound** (Instagram, off by default): the videos in the feed start with the sound
+  on, except in silent and vibrate mode. *Piko settings → Posts*.
 - **Glass menus** (X, on by default): X's bottom sheets, such as the menu of a post and the share
   sheet, as frosted glass with the content behind them blurred, and Piko's sheets and dialogs, such
   as the download options (Android 12 and newer).
