@@ -629,6 +629,9 @@ python3 -m unittest discover -s rlx/scripts
   collapsed (the Manager shows Markdown, not HTML), without a version line (the Manager shows the
   version, and would show the line as it is) and without *📥 Install*.
 
+  The release pages of the Instagram and X mods (`RAMiK4/insta-piko`, `RAMiK4/x-piko`) list the new features of
+  their app with `release_notes.py --app Instagram` or `--app X`, since the RLX release of the last mod release.
+
   Drafts of earlier runs are deleted, so there is one draft at most. The tag and the `.mpp` file are
   published before `patches-bundle.json` points to them, so Morphe Manager never gets a link to a
   missing file.

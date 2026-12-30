@@ -19,6 +19,7 @@ CHANGELOG = """# Changelog
 * **Reddit - Copy text:** Make titles selectable ([abc1234](https://example.com))
 * List contributors for all time, 6 months, 3 months ([abc1234](https://example.com))
 * Redesign of the About dialog ([abc1234](https://example.com))
+* **Settings - Credits:** Blur the header ([abc1234](https://example.com))
 * **YouTube Music:** Add `Glass menus` patch ([abc1234](https://example.com))
 """
 
@@ -29,6 +30,7 @@ PIKO_CHANGELOG = """## [3.13.0-dev.1](https://example.com) (2026-12-12)
 
 * **Twitter:** Add Native text selection menu patch for NewX ([#2505](https://example.com)) ([664b3b9](https://example.com))
 * **Twitter:** Add staggered layout to NewX download picker ([664b3b9](https://example.com))
+* **NewX:** automatically translate posts and quotes ([99bd046](https://example.com))
 
 ## [3.12.0](https://example.com) (2026-12-06)
 
@@ -89,6 +91,7 @@ class FeaturesTest(unittest.TestCase):
         self.assertEqual(found, [
             "**X:** Add Native text selection menu patch",
             "**X:** Add staggered layout to download picker",
+            "**X:** Automatically translate posts and quotes",
             "**Instagram:** Add Change app icon patch",
             "**Instagram:** Add recommended flags",
         ])
@@ -99,6 +102,7 @@ class FeaturesTest(unittest.TestCase):
         self.assertEqual(found, [
             "**X:** Add Native text selection menu patch",
             "**X:** Add staggered layout to download picker",
+            "**X:** Automatically translate posts and quotes",
         ])
 
     def test_piko_since(self):
@@ -166,6 +170,20 @@ class CondenseTest(unittest.TestCase):
             "**YouTube - Force animations:** Fade and zoom the floating menus when the animations are always on,"
             " also when the animations are default",
         ])
+
+
+class AppFeaturesTest(unittest.TestCase):
+    def test_one_app(self):
+        entries = ["**Instagram:** Comment bar hidden", "**Instagram - Glass effect:** Settings for the blur",
+                   "**X:** Automatically translate posts", "**X - Glass effect:** Settings for the height"]
+        self.assertEqual(release_notes.app_features("Instagram", entries),
+                         ["Comment bar hidden", "**Glass effect:** Settings for the blur"])
+        self.assertEqual(release_notes.app_features("X", entries),
+                         ["Automatically translate posts", "**Glass effect:** Settings for the height"])
+
+    def test_unknown_app(self):
+        with self.assertRaises(SystemExit):
+            release_notes.app_notes("NewX")
 
 
 class SupportedVersionsTest(unittest.TestCase):

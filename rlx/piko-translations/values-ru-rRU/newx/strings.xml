@@ -498,6 +498,8 @@
     <string name="piko_newx_translation_force_button_summary">Показывает кнопку перевода X под каждым постом, даже если X считает его непереводимым.</string>
     <string name="piko_newx_translation_inline_title">Выбранный переводчик в посте</string>
     <string name="piko_newx_translation_inline_summary">Кнопка перевода X под постом использует выбранный переводчик вместо Grok. FxTwitter здесь заменяется на Google.</string>
+    <string name="piko_newx_translation_automatic_title">Автоматически переводить посты</string>
+    <string name="piko_newx_translation_automatic_summary">Переводит показанные посты и цитаты выбранным переводчиком на выбранный язык. Текст постов отправляется сервису перевода. FxTwitter здесь заменяется на Google.</string>
     <string name="piko_newx_translation_translator_title">Переводчик</string>
     <string name="piko_newx_translation_translator_summary">Выбор бесплатного или своего переводчика и языка перевода</string>
     <string name="piko_newx_group_bookmark_folders_title">Папки закладок</string>
