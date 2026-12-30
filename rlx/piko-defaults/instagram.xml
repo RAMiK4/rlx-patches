@@ -9,6 +9,7 @@
     <boolean name="amoled_theme" value="false" />
     <string name="change_like_animation">ARES_LIKE_ACTIVATION</string>
     <boolean name="comment_copy_button" value="true" />
+    <boolean name="comment_copy_media_button" value="true" />
     <boolean name="comment_save_media_button" value="true" />
     <string name="custom_download_path">primary:Download/Instagram</string>
     <string name="custom_download_tree_uri">content://com.android.externalstorage.documents/tree/primary%3ADownload%2FInstagram</string>
@@ -75,6 +76,7 @@
     <boolean name="follow_back_indicator" value="true" />
     <boolean name="follow_list_non_follower_badge" value="true" />
     <boolean name="ghost_mode_quick_toggle" value="false" />
+    <boolean name="glass_navigation_bar" value="true" />
     <boolean name="hidden_chats" value="false" />
     <boolean name="hidden_chats_mute" value="true" />
     <string name="hidden_chats_taps">3</string>
@@ -89,7 +91,7 @@
     <boolean name="hide_navigation_reels" value="false" />
     <boolean name="hide_navigation_search" value="false" />
     <boolean name="hide_notes_tray" value="false" />
-    <boolean name="hide_reels_comment_bar" value="false" />
+    <boolean name="hide_reels_comment_bar" value="true" />
     <boolean name="hide_reels_follow_button" value="false" />
     <boolean name="hide_reshare_button" value="false" />
     <boolean name="hide_save_buttons" value="false" />
@@ -103,20 +105,36 @@
     <string name="instagram_theme_mode">2</string>
     <boolean name="instants_download" value="true" />
     <boolean name="limit_following_feed" value="false" />
-    <boolean name="loop_story" value="true" />
+    <boolean name="loop_story" value="false" />
     <boolean name="mark_as_read_after_reply" value="false" />
-    <boolean name="mark_story_seen_after_interaction" value="true" />
+    <boolean name="mark_story_seen_after_interaction" value="false" />
     <boolean name="material_you_theme" value="false" />
     <boolean name="more_profile_options_action_bar_toggle" value="true" />
-    <string name="navigation_tabs">v2|home:1,reels:1,search:1,messages:1,profile:1,notifications:0,create:0|home</string>
+    <string name="navigation_tabs">v2|home:1,reels:1,search:1,messages:1,profile:1,notifications:0,create:0,saved:0|home</string>
     <boolean name="open_links_externally" value="true" />
+    <boolean name="open_reels_on_following" value="false" />
     <boolean name="pause_reels_watch_history" value="false" />
+    <string name="piko_backup_recommended_flags_v3">{"126445":"enable","118413":"enable","85030":"enable","119728":"enable","125004":"enable","109947":"enable","121815":"enable","103957":"enable","83371::10":"enable","46551":"enable","93842":"enable","98405":"enable","23744::0,55416::7,76431::0,116170::0":"enable","79665::16":"disable"}</string>
     <boolean name="piko_debug" value="false" />
     <boolean name="piko_settings_on_action_bar" value="true" />
     <boolean name="prefer_dash_format" value="true" />
     <boolean name="remove_build_expire_popup" value="true" />
     <boolean name="remove_empty_bottom_space" value="true" />
     <boolean name="resume_reels_after_scrolling" value="true" />
+    <boolean name="rlx_feed_start_with_sound" value="false" />
+    <boolean name="rlx_glass_menus" value="true" />
+    <string name="rlx_glass_menus_blur">30</string>
+    <boolean name="rlx_glass_menus_comments" value="true" />
+    <boolean name="rlx_glass_menus_context_menus" value="true" />
+    <boolean name="rlx_glass_menus_dialogs" value="true" />
+    <boolean name="rlx_glass_menus_reels_comment_box" value="true" />
+    <boolean name="rlx_glass_menus_sheets" value="true" />
+    <string name="rlx_glass_menus_tint">50</string>
+    <boolean name="rlx_reel_clean_screen_button" value="true" />
+    <boolean name="rlx_reel_clean_screen_next" value="true" />
+    <boolean name="rlx_reel_fill_button" value="false" />
+    <boolean name="rlx_reel_fill_next" value="true" />
+    <boolean name="rlx_reel_progress_bar_raise" value="true" />
     <boolean name="sanitize_share_links" value="true" />
     <boolean name="save_deleted_messages" value="true" />
     <boolean name="send_keyboard_gifs" value="true" />
