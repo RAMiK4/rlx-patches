@@ -178,9 +178,11 @@ fun MutableClass.resolveFieldAccessor(
         if (field.type == "Z") listOf(field.name, "is$suffix", "get$suffix").distinct()
         else listOf("get$suffix")
     val getterMatches = methods.filter { method ->
-        method.name in getterNames &&
+        !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.name in getterNames &&
             method.parameterTypes.isEmpty() &&
-            method.returnType == field.type
+            method.returnType == field.type &&
+            isTrivialFieldGetter(method, field)
     }
     // Prefer a generated getter when the model exposes one.
     val getter = requireAtMostOne("$semanticName getter for $field in $this", getterMatches)
@@ -196,6 +198,36 @@ fun MutableClass.resolveFieldAccessor(
         return ModelFieldAccessor(field, null)
     }
     throw PatchException("$semanticName has neither a getter nor a public field: $field in $this")
+}
+
+private fun isTrivialFieldGetter(method: Method, field: FieldReference): Boolean {
+    val impl = method.implementation ?: return false
+    val ops = impl.instructions.filter { it.opcode != Opcode.NOP }
+    if (ops.size != 2) return false
+    val read = ops[0]
+    val ret = ops[1]
+    val expectedIget = when (field.type) {
+        "Z" -> Opcode.IGET_BOOLEAN
+        "J", "D" -> Opcode.IGET_WIDE
+        "B" -> Opcode.IGET_BYTE
+        "S" -> Opcode.IGET_SHORT
+        "C" -> Opcode.IGET_CHAR
+        "I", "F" -> Opcode.IGET
+        else -> Opcode.IGET_OBJECT
+    }
+    val expectedReturn = when (field.type) {
+        "J", "D" -> Opcode.RETURN_WIDE
+        "Z", "B", "S", "C", "I", "F" -> Opcode.RETURN
+        else -> Opcode.RETURN_OBJECT
+    }
+    if (read.opcode != expectedIget || ret.opcode != expectedReturn) return false
+    if (read !is TwoRegisterInstruction || ret !is OneRegisterInstruction) return false
+    val ref = read.getReference<FieldReference>() ?: return false
+    return ref.definingClass == field.definingClass &&
+        ref.name == field.name &&
+        ref.type == field.type &&
+        read.registerB == method.p0Register &&
+        read.registerA == ret.registerA
 }
 
 fun MutableClass.requireGetter(
