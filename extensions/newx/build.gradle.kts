@@ -30,7 +30,7 @@ dependencies {
 
     testImplementation(project(":extensions:piko-shared:library"))
     testImplementation("junit:junit:4.13.2")
-    // RLX: the tests of the settings screens, as in the Instagram extension.
     testImplementation("org.robolectric:robolectric:4.17")
+    // RLX: the tests of the settings screens, as in the Instagram extension.
     testImplementation(libs.morphe.extensions.library)
 }
