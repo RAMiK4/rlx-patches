@@ -18,8 +18,12 @@ import app.crimera.patches.newx.misc.drawer.resolveDrawerAnchorIconType
 import app.crimera.patches.newx.misc.drawer.resolvedDrawerItemModel
 import app.crimera.patches.newx.misc.extension.newXExtensionPatch
 import app.crimera.patches.newx.misc.extension.newXInitHook
+import app.crimera.patches.newx.misc.inlineactions.findLiveParameterRegister
+import app.crimera.patches.newx.misc.inlineactions.normalControlFlowSuccessors
 import app.crimera.patches.newx.misc.inlineactions.parameterRegister
 import app.crimera.patches.newx.misc.inlineactions.provesParameterValue
+import app.crimera.patches.newx.misc.inlineactions.reachableIndicesFrom
+import app.crimera.patches.newx.misc.inlineactions.switchEntries
 import app.crimera.patches.newx.models.ModelFieldAccessor
 import app.crimera.patches.newx.models.ResolvedNewXInlineActionModels
 import app.crimera.patches.newx.models.ResolvedNewXInlineMediaModels
@@ -43,6 +47,8 @@ import app.crimera.patches.newx.settings.resolveNewXIconField
 import app.crimera.patches.newx.utils.Constants.BOOKMARK_FOLDERS_DESCRIPTOR
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.patches.newx.utils.Constants.DRAWER_CATALOG_DESCRIPTOR
+import app.crimera.patches.newx.utils.Constants.EXPORT_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR
+import app.crimera.patches.newx.utils.Constants.IMPORT_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR
 import app.crimera.patches.newx.utils.Constants.OPEN_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR
 import app.crimera.patches.newx.utils.unsupportedOnMount
 import app.crimera.patches.settings.SettingsRegistrationState
@@ -51,8 +57,10 @@ import app.crimera.patches.settings.group
 import app.crimera.patches.settings.settingStrings
 import app.crimera.patches.settings.toggle
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.methodCall
+import app.morphe.patcher.newInstance
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -83,7 +91,13 @@ private const val ITERABLE_DESCRIPTOR = "Ljava/lang/Iterable;"
 private const val LIST_DESCRIPTOR = "Ljava/util/List;"
 private const val CONTEXT_DESCRIPTOR = "Landroid/content/Context;"
 private const val FUNCTION0_DESCRIPTOR = "Lkotlin/jvm/functions/Function0;"
-private const val KSERIALIZER_DESCRIPTOR = "Lkotlinx/serialization/KSerializer;"
+private const val ESSENTY_BACK_HANDLER_PACKAGE = "Lcom/arkivanov/essenty/backhandler/"
+private const val POST_NOT_FOUND_EXCEPTION_DESCRIPTOR = "Lcom/x/repositories/post/PostNotFoundException;"
+private const val ROOT_NAVIGATION_ARGS_DESCRIPTOR = "Lcom/x/navigation/RootNavigationArgs;"
+private const val METRO_PACKAGE_PREFIX = "Ldev/zacsweers/metro/"
+private const val CONTINUATION_IMPL_DESCRIPTOR = "Lkotlin/coroutines/jvm/internal/ContinuationImpl;"
+private const val EMPTY_COROUTINE_CONTEXT_DESCRIPTOR = "Lkotlin/coroutines/EmptyCoroutineContext;"
+private const val COROUTINE_CONTEXT_DESCRIPTOR = "Lkotlin/coroutines/CoroutineContext;"
 private const val NAV_BAR_CATALOG_DESCRIPTOR = "Lapp/morphe/extension/newx/misc/NavBarCatalog;"
 private const val NAV_BAR_REPLACEMENT_DESCRIPTOR = "Lapp/morphe/extension/newx/misc/NavBarReplacement;"
 private const val DRAWER_SHORTCUT_BOOKMARK_FOLDERS = "DRAWER_SHORTCUT_BOOKMARK_FOLDERS"
@@ -125,21 +139,14 @@ private object MediaGalleryReferrerSerializerFingerprint : Fingerprint(
     filters = listOf(string("com.x.navigation.MediaGalleryArgs.Referrer")),
 )
 
-private object ContextualPostSerializerFingerprint : Fingerprint(
-    name = "<clinit>",
-    filters = listOf(string("com.x.models.ContextualPost")),
+/** The root component's trace label for its child factory; the per-tab stacks use other args. */
+private object RootChildFactoryFingerprint : Fingerprint(
+    definingClass = "Lcom/x/",
+    filters = listOf(string(ROOT_NAVIGATION_ARGS_DESCRIPTOR, comparison = StringComparisonType.CONTAINS)),
 )
 
-private object KotlinxJsonEncodeFingerprint : Fingerprint(
-    definingClass = "Lkotlinx/serialization/json/",
-    returnType = STRING_DESCRIPTOR,
-    custom = { method, classDef ->
-        AccessFlags.ABSTRACT.isSet(classDef.accessFlags) &&
-            !AccessFlags.INTERFACE.isSet(classDef.accessFlags) &&
-            !AccessFlags.STATIC.isSet(method.accessFlags) &&
-            method.parameterTypes.size == 2 &&
-            OBJECT_DESCRIPTOR in method.parameterDescriptors()
-    },
+private object PostDetailRepositoryFingerprint : Fingerprint(
+    filters = listOf(newInstance(POST_NOT_FOUND_EXCEPTION_DESCRIPTOR)),
 )
 
 private object NotePostContentFingerprint : Fingerprint(
@@ -166,7 +173,6 @@ val newXBookmarkFoldersPatch =
     ) {
         unsupportedOnMount()
         compatibleWith(COMPATIBILITY_NEW_X)
-        category("NewX patches")
         dependsOn(
             newXExtensionPatch,
             newXPostModelResolutionPatch,
@@ -207,6 +213,25 @@ val newXBookmarkFoldersPatch =
                         strings = settingStrings("piko_newx_open_bookmark_folders_title", summary = "piko_newx_open_bookmark_folders_summary"),
                         order = 300,
                         handlerClassDescriptor = OPEN_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR,
+                    )
+                }
+            }
+            category(Categories.ADVANCED) {
+                group(Groups.BACKUP_RESTORE) {
+                    action(
+                        id = "newx.advanced.backup_restore.export_bookmarks",
+                        strings = settingStrings("piko_newx_export_bookmark_folders_title"),
+                        order = 300,
+                        handlerClassDescriptor = EXPORT_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR,
+                    )
+                    action(
+                        id = "newx.advanced.backup_restore.import_bookmarks",
+                        strings = settingStrings(
+                            "piko_newx_import_bookmark_folders_title",
+                            summary = "piko_newx_import_bookmark_folders_summary",
+                        ),
+                        order = 400,
+                        handlerClassDescriptor = IMPORT_BOOKMARK_FOLDERS_ACTION_DESCRIPTOR,
                     )
                 }
             }
@@ -253,19 +278,25 @@ val newXBookmarkFoldersPatch =
                 postDetailFromIdCtor = postDetailFromIdCtor,
             )
 
-            val kotlinxJson = resolveKotlinxJsonSupport()
-            val contextualPostSerializerField = resolveContextualPostSerializer(postModels.contextualPostDescriptor)
-            patchSerializePostBridge(
+            val postDetailRepo = resolvePostDetailRepository()
+            hookPostDetailRepositoryConstructor(postDetailRepo.repoDescriptor)
+            val postDetailRepoProvider = resolvePostDetailRepositoryProvider(postDetailRepo.repoDescriptor)
+            hookPostDetailRepositoryProviderConstructors(postDetailRepoProvider)
+            patchInvokePostDetailRepoProviderBridge(
                 bridgeClass = bridgeClass,
-                kotlinxJson = kotlinxJson,
-                contextualPostDescriptor = postModels.contextualPostDescriptor,
-                contextualPostSerializerField = contextualPostSerializerField,
+                provider = postDetailRepoProvider,
             )
-            patchDeserializePostBridge(
+            patchFetchPostFromRepoBridge(
                 bridgeClass = bridgeClass,
-                kotlinxJson = kotlinxJson,
+                postDetailRepo = postDetailRepo,
+            )
+            patchIsContextualPostBridge(
+                bridgeClass = bridgeClass,
                 contextualPostDescriptor = postModels.contextualPostDescriptor,
-                contextualPostSerializerField = contextualPostSerializerField,
+            )
+            patchEmptyCoroutineContextBridge(
+                bridgeClass = bridgeClass,
+                emptyContextField = resolveEmptyCoroutineContextField(),
             )
 
             val imageMediaCtor = resolveImageMediaSerializationConstructor(inlineMediaModels.imageMediaDescriptor)
@@ -292,13 +323,28 @@ val newXBookmarkFoldersPatch =
                 mediaGalleryArgsCtor = mediaGalleryArgsCtor,
             )
 
-            val mediaGalleryFactory = resolveMediaGalleryFactory(
-                mediaGalleryArgsDescriptor = mediaGalleryArgsCtor.definingClass,
+            val mediaGalleryFactory = resolveScreenFactory(
+                label = "MediaGallery",
+                argsDescriptors = setOf(mediaGalleryArgsCtor.definingClass),
                 navigatorInterface = navigatorInterface,
             )
-            hookMediaGalleryCreated(mediaGalleryFactory)
+            hookScreenCreated(mediaGalleryFactory, "onMediaGalleryCreated")
+            val postDetailFactory = resolveScreenFactory(
+                label = "PostDetail",
+                argsDescriptors = resolvePostDetailArgsDescriptors(postDetailFromIdCtor.definingClass, navArgsInterface),
+                navigatorInterface = navigatorInterface,
+            )
+            if (postDetailFactory.componentContextDescriptor != mediaGalleryFactory.componentContextDescriptor) {
+                throw PatchException(
+                    "NewX PostDetail and MediaGallery factories use different ComponentContext types: " +
+                        "${postDetailFactory.componentContextDescriptor}, ${mediaGalleryFactory.componentContextDescriptor}",
+                )
+            }
+            hookScreenCreated(postDetailFactory, "onPostDetailCreated")
+            hookBack(postDetailFactory.match.originalMethod.returnType, navigatorInterface)
+            hookRootNavigatorCreated(navigatorInterface, mediaGalleryFactory.componentContextDescriptor)
             val essentyLifecycle = resolveEssentyLifecycleSupport(mediaGalleryFactory.componentContextDescriptor)
-            patchSubscribeComponentOnDestroyBridge(
+            patchSubscribeComponentLifecycleBridge(
                 bridgeClass = bridgeClass,
                 lifecycle = essentyLifecycle,
             )
@@ -340,7 +386,6 @@ val newXBookmarkFoldersPatch =
                 presenterClass.instanceFields.filter { it.type == postActionRepoDescriptor },
             )
 
-            hookPresenterNavigator(presenterDescriptor, navigatorInterface)
             patchHandleLongPressEntryBridge(
                 bridgeClass = bridgeClass,
                 inlineActionModels = inlineActionModels,
@@ -631,10 +676,20 @@ private fun patchCreateImageMediaBridge(
     }
 }
 
-private data class ResolvedKotlinxJson(
-    val defaultField: FieldReference,
-    val encodeToString: MethodReference,
-    val decodeFromString: MethodReference,
+private data class ResolvedPostDetailRepository(
+    val repoDescriptor: String,
+    val getPostMethod: MethodReference,
+    val postIdDescriptor: String,
+    val postIdCtor: MethodReference,
+)
+
+private data class ResolvedPostDetailRepoProvider(
+    val providerDescriptor: String,
+    val invokeMethod: MethodReference,
+    val discriminatorField: FieldReference,
+    /** Explicit switch case key, or null when R8 folded the case into the switch default arm. */
+    val caseKey: Int?,
+    val excludedKeys: Set<Int>,
 )
 
 private fun resolveSerializerTargetType(serializerClass: ClassDef, label: String): String {
@@ -657,146 +712,263 @@ private fun resolveSerializerTargetType(serializerClass: ClassDef, label: String
     )
 }
 
-private fun collectInterfaceSupertypes(startDescriptor: String): Set<String> {
-    val visited = linkedSetOf(startDescriptor)
-    val stack = mutableListOf(startDescriptor)
-    while (stack.isNotEmpty()) {
-        val current = stack.removeAt(stack.lastIndex)
-        val classDef = classDefByOrNull(current) ?: continue
-        for (iface in classDef.interfaces) {
-            val descriptor = iface.toString()
-            if (visited.add(descriptor)) {
-                stack.add(descriptor)
+private fun resolvePostDetailRepository(): ResolvedPostDetailRepository {
+    val repoClass = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl class",
+        PostDetailRepositoryFingerprint.scopedMatchAll()
+            .map { it.originalClassDef }
+            .distinctBy { it.type },
+        describe = { it.type },
+    )
+    val getPostMethod = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl getPost(PostIdentifier, Z, ContinuationImpl) in ${repoClass.type}",
+        repoClass.methods.filter { method ->
+            !AccessFlags.STATIC.isSet(method.accessFlags) &&
+                method.returnType == OBJECT_DESCRIPTOR &&
+                method.parameterTypes.size == 3 &&
+                method.parameterTypes[1].toString() == "Z" &&
+                method.parameterTypes[2].toString() == CONTINUATION_IMPL_DESCRIPTOR
+        },
+    )
+    val postIdDescriptor = getPostMethod.parameterTypes[0].toString()
+    val postIdClass = classDefByOrNull(postIdDescriptor)
+        ?: throw PatchException("NewX PostIdentifier class not found: $postIdDescriptor")
+    val postIdCtor = requireExactlyOne(
+        "NewX PostIdentifier(J) constructor in $postIdDescriptor",
+        postIdClass.methods.filter { method ->
+            method.name == "<init>" && method.parameterDescriptors() == listOf("J")
+        },
+    )
+    return ResolvedPostDetailRepository(
+        repoDescriptor = repoClass.type,
+        getPostMethod = ImmutableMethodReference.of(getPostMethod),
+        postIdDescriptor = postIdDescriptor,
+        postIdCtor = ImmutableMethodReference.of(postIdCtor),
+    )
+}
+
+private fun hookPostDetailRepositoryConstructor(repoDescriptor: String) {
+    val mutableRepoClass = mutableClassDefBy(repoDescriptor)
+    val ctor = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl constructor in $repoDescriptor",
+        mutableRepoClass.methods.filter { it.name == "<init>" },
+    )
+    val returnIndices = ctor.instructions
+        .withIndex()
+        .filter { (_, insn) -> insn.opcode == Opcode.RETURN_VOID }
+        .map { (index, _) -> index }
+    if (returnIndices.isEmpty()) {
+        throw PatchException("NewX PostDetailRepositoryImpl constructor has no return-void: $repoDescriptor")
+    }
+    val trackRef = methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->trackPostDetailRepo($OBJECT_DESCRIPTOR)V")
+    val liveThisByReturn = returnIndices.associateWith { returnIndex ->
+        ctor.findLiveParameterRegister(returnIndex, ctor.p0Register)
+            ?: throw PatchException("NewX PostDetailRepositoryImpl receiver is not live at return: $ctor")
+    }
+    for (returnIndex in returnIndices.asReversed()) {
+        val thisReg = liveThisByReturn.getValue(returnIndex)
+        ctor.insertHook(returnIndex, relocateBranchTargets = true) {
+            invokeStatic(trackRef, thisReg)
+        }
+    }
+}
+
+private fun resolvePostDetailRepositoryProvider(repoDescriptor: String): ResolvedPostDetailRepoProvider {
+    val providerMatch = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl Metro provider for $repoDescriptor",
+        Fingerprint(
+            name = "invoke",
+            returnType = OBJECT_DESCRIPTOR,
+            parameters = emptyList(),
+            filters = listOf(newInstance(repoDescriptor)),
+            custom = { method, classDef ->
+                (method.accessFlags and AccessFlags.STATIC.value) == 0 &&
+                    classDef.interfaces.any { it.toString().startsWith(METRO_PACKAGE_PREFIX) }
+            },
+        ).scopedMatchAll(),
+    )
+    val providerClass = providerMatch.originalClassDef
+    val invokeMethod = providerMatch.originalMethod
+    val instructions = invokeMethod.implementation?.instructions?.toList()
+        ?: throw PatchException("NewX Metro provider invoke() has no implementation: ${providerClass.type}")
+    val newInstanceIndex = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl new-instance in ${providerClass.type}->invoke()",
+        instructions.withIndex()
+            .filter { (_, insn) ->
+                insn.opcode == Opcode.NEW_INSTANCE &&
+                    insn.getReference<TypeReference>()?.type == repoDescriptor
+            }
+            .map { it.index },
+    )
+    val switchIndex = requireExactlyOne(
+        "NewX Metro provider switch in ${providerClass.type}->invoke()",
+        instructions.withIndex()
+            .filter { (_, insn) ->
+                insn.opcode == Opcode.PACKED_SWITCH || insn.opcode == Opcode.SPARSE_SWITCH
+            }
+            .map { it.index },
+    )
+    val switchReg = (instructions[switchIndex] as OneRegisterInstruction).registerA
+    val discField = requireExactlyOne(
+        "NewX Metro provider discriminator field in ${providerClass.type}->invoke()",
+        instructions.take(switchIndex)
+            .filter { insn ->
+                (insn.opcode == Opcode.IGET_BYTE || insn.opcode == Opcode.IGET) &&
+                    (insn as TwoRegisterInstruction).registerA == switchReg
+            }
+            .mapNotNull { it.getReference<FieldReference>() }
+            .distinctBy { "${it.definingClass}->${it.name}:${it.type}" },
+    )
+    val entries = invokeMethod.switchEntries(switchIndex)
+        ?: throw PatchException("Could not decode switch entries in ${providerClass.type}->invoke()")
+    val successors = invokeMethod.normalControlFlowSuccessors()
+        ?: throw PatchException("Could not build CFG for ${providerClass.type}->invoke()")
+    val matchingKeys = entries.byKey.entries
+        .filter { (_, targetIndex) -> successors.reachableIndicesFrom(targetIndex)?.contains(newInstanceIndex) == true }
+        .map { it.key }
+    val reachesFromDefault =
+        successors.reachableIndicesFrom(entries.fallthrough)?.contains(newInstanceIndex) == true
+    val armCandidates = buildList<Int?> {
+        addAll(matchingKeys)
+        if (reachesFromDefault) add(null)
+    }
+    val matchedCaseKey = requireExactlyOne(
+        "NewX PostDetailRepositoryImpl switch arm in ${providerClass.type}->invoke()",
+        armCandidates,
+        describe = { it?.toString() ?: "default" },
+    )
+    return ResolvedPostDetailRepoProvider(
+        providerDescriptor = providerClass.type,
+        invokeMethod = ImmutableMethodReference.of(invokeMethod),
+        discriminatorField = discField,
+        caseKey = matchedCaseKey,
+        excludedKeys = if (matchedCaseKey == null) entries.byKey.keys else emptySet(),
+    )
+}
+
+private fun hookPostDetailRepositoryProviderConstructors(provider: ResolvedPostDetailRepoProvider) {
+    val mutableProviderClass = mutableClassDefBy(provider.providerDescriptor)
+    val ctors = mutableProviderClass.methods.filter { it.name == "<init>" }
+    if (ctors.isEmpty()) {
+        throw PatchException("NewX Metro provider has no constructors: ${provider.providerDescriptor}")
+    }
+    val trackRef = methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->trackPostDetailRepoProvider($OBJECT_DESCRIPTOR)V")
+    for (ctor in ctors) {
+        val returnIndices = ctor.instructions
+            .withIndex()
+            .filter { (_, insn) -> insn.opcode == Opcode.RETURN_VOID }
+            .map { (index, _) -> index }
+        if (returnIndices.isEmpty()) {
+            throw PatchException("NewX Metro provider constructor has no return-void: $ctor")
+        }
+        for (returnIndex in returnIndices.asReversed()) {
+            ctor.insertHook(returnIndex, relocateBranchTargets = true) {
+                val thisReg = scratchRegister(RegisterLimit.FOUR_BIT)
+                val discReg = scratchRegister(RegisterLimit.FOUR_BIT)
+                val keyReg = scratchRegister(RegisterLimit.FOUR_BIT)
+                if (thisReg != ctor.p0Register) {
+                    move(thisReg, ctor.p0Register, provider.providerDescriptor)
+                }
+                iget(discReg, thisReg, provider.discriminatorField)
+                if (provider.caseKey != null) {
+                    constInt(keyReg, provider.caseKey)
+                    ifNe(discReg, keyReg, Target.Local("skip"))
+                } else {
+                    for (excludedKey in provider.excludedKeys.sorted()) {
+                        constInt(keyReg, excludedKey)
+                        ifEq(discReg, keyReg, Target.Local("skip"))
+                    }
+                }
+                invokeStatic(trackRef, thisReg)
+                label("skip")
             }
         }
     }
-    return visited
 }
 
-private fun resolveKotlinxJsonSupport(): ResolvedKotlinxJson {
-    val serializerSupertypes = collectInterfaceSupertypes(KSERIALIZER_DESCRIPTOR)
-    val candidates = KotlinxJsonEncodeFingerprint.scopedMatchAll().mapNotNull { match ->
-        val jsonClass = match.originalClassDef
-        val encodeMethod = match.originalMethod
-        val encodeParams = encodeMethod.parameterDescriptors()
-        val encodeSerializerParam = encodeParams.filter { it != OBJECT_DESCRIPTOR }
-        if (encodeSerializerParam.size != 1 || encodeSerializerParam[0] !in serializerSupertypes) {
-            return@mapNotNull null
-        }
-
-        val defaultFields = jsonClass.staticFields.filter { field ->
-            classDefByOrNull(field.type)?.superclass == jsonClass.type
-        }
-        val defaultField = requireAtMostOne(
-            "NewX kotlinx.serialization Json.Default field in ${jsonClass.type}",
-            defaultFields,
-        ) ?: return@mapNotNull null
-
-        val decodeMethods = jsonClass.methods.filter { method ->
-            if (AccessFlags.STATIC.isSet(method.accessFlags)) return@filter false
-            if (method.returnType != OBJECT_DESCRIPTOR) return@filter false
-            val params = method.parameterDescriptors()
-            if (params.size != 2 || STRING_DESCRIPTOR !in params) return@filter false
-            val deserializerParams = params.filter { it != STRING_DESCRIPTOR }
-            deserializerParams.size == 1 && deserializerParams[0] in serializerSupertypes
-        }
-        val decodeMethod = requireAtMostOne(
-            "NewX kotlinx.serialization Json.decodeFromString in ${jsonClass.type}",
-            decodeMethods,
-        ) ?: return@mapNotNull null
-
-        ResolvedKotlinxJson(
-            defaultField = defaultField,
-            encodeToString = ImmutableMethodReference.of(encodeMethod),
-            decodeFromString = ImmutableMethodReference.of(decodeMethod),
-        )
-    }
-    return requireExactlyOne("NewX kotlinx.serialization Json support", candidates)
-}
-
-private fun resolveContextualPostSerializer(contextualPostDescriptor: String): FieldReference {
-    val serializerMatch = requireExactlyOne(
-        "NewX ContextualPost serializer",
-        ContextualPostSerializerFingerprint.scopedMatchAll(),
-    )
-    val serializerClass = serializerMatch.originalClassDef
-    val targetType = resolveSerializerTargetType(serializerClass, "ContextualPost")
-    if (targetType != contextualPostDescriptor) {
-        throw PatchException(
-            "NewX ContextualPost serializer target mismatch: $targetType != $contextualPostDescriptor",
-        )
-    }
-    return requireExactlyOne(
-        "NewX ContextualPost serializer singleton field in ${serializerClass.type}",
-        serializerClass.staticFields.filter { it.type == serializerClass.type },
-    )
-}
-
-private fun patchJsonBridge(
+private fun patchInvokePostDetailRepoProviderBridge(
     bridgeClass: MutableClass,
-    name: String,
-    parameterDescriptor: String,
-    returnType: String,
-    defaultField: FieldReference,
-    serializerField: FieldReference,
-    invokeRef: MethodReference,
-    inputFirst: Boolean,
-    castInputType: String? = null,
-    castResultType: String? = null,
+    provider: ResolvedPostDetailRepoProvider,
 ) {
     bridgeClass.replaceBridge(
-        name = name,
-        parameters = parameterDescriptor,
-        returnType = returnType,
-        minLocals = 3,
+        name = "invokePostDetailRepoProvider",
+        parameters = OBJECT_DESCRIPTOR,
+        returnType = OBJECT_DESCRIPTOR,
+        minLocals = 1,
     ) { bridge ->
-        val inputParam = bridge.p0Register
-        sget(0, defaultField)
-        val inputReg = if (inputFirst) 1 else 2
-        val serializerReg = if (inputFirst) 2 else 1
-        move(inputReg, inputParam, parameterDescriptor)
-        if (castInputType != null) checkCast(inputReg, castInputType)
-        sget(serializerReg, serializerField)
-        invokeVirtual(invokeRef, 0, 1, 2)
-        moveResult(0, returnType)
-        if (castResultType != null) checkCast(0, castResultType)
+        move(0, bridge.p0Register, OBJECT_DESCRIPTOR)
+        checkCast(0, provider.providerDescriptor)
+        invokeVirtual(provider.invokeMethod, 0)
+        moveResult(0, OBJECT_DESCRIPTOR)
         returnObject(0)
     }
 }
 
-private fun patchSerializePostBridge(
-    bridgeClass: MutableClass,
-    kotlinxJson: ResolvedKotlinxJson,
-    contextualPostDescriptor: String,
-    contextualPostSerializerField: FieldReference,
-) = patchJsonBridge(
-    bridgeClass = bridgeClass,
-    name = "serializePost",
-    parameterDescriptor = OBJECT_DESCRIPTOR,
-    returnType = STRING_DESCRIPTOR,
-    defaultField = kotlinxJson.defaultField,
-    serializerField = contextualPostSerializerField,
-    invokeRef = kotlinxJson.encodeToString,
-    inputFirst = kotlinxJson.encodeToString.parameterTypes[0].toString() == OBJECT_DESCRIPTOR,
-    castInputType = contextualPostDescriptor,
-)
+private fun resolveEmptyCoroutineContextField(): FieldReference {
+    val emptyContextClass = classDefByOrNull(EMPTY_COROUTINE_CONTEXT_DESCRIPTOR)
+        ?: throw PatchException("Kotlin EmptyCoroutineContext class not found: $EMPTY_COROUTINE_CONTEXT_DESCRIPTOR")
+    return requireExactlyOne(
+        "Kotlin EmptyCoroutineContext singleton field",
+        emptyContextClass.staticFields.filter { it.type == EMPTY_COROUTINE_CONTEXT_DESCRIPTOR },
+    )
+}
 
-private fun patchDeserializePostBridge(
+private fun patchFetchPostFromRepoBridge(
     bridgeClass: MutableClass,
-    kotlinxJson: ResolvedKotlinxJson,
+    postDetailRepo: ResolvedPostDetailRepository,
+) {
+    bridgeClass.replaceBridge(
+        name = "fetchPostFromRepo",
+        parameters = "${OBJECT_DESCRIPTOR}J$OBJECT_DESCRIPTOR",
+        returnType = OBJECT_DESCRIPTOR,
+        minLocals = 4,
+    ) { bridge ->
+        val repoParam = bridge.p0Register
+        val postIdParam = bridge.p0Register + 1
+        val contParam = bridge.p0Register + 3
+        newInstance(1, postDetailRepo.postIdDescriptor)
+        move(2, postIdParam, "J")
+        invokeDirect(postDetailRepo.postIdCtor, 1, 2, 3)
+        move(0, repoParam, OBJECT_DESCRIPTOR)
+        checkCast(0, postDetailRepo.repoDescriptor)
+        constInt(2, 0)
+        move(3, contParam, OBJECT_DESCRIPTOR)
+        checkCast(3, CONTINUATION_IMPL_DESCRIPTOR)
+        invokeVirtual(postDetailRepo.getPostMethod, 0, 1, 2, 3)
+        moveResult(0, OBJECT_DESCRIPTOR)
+        returnObject(0)
+    }
+}
+
+private fun patchIsContextualPostBridge(
+    bridgeClass: MutableClass,
     contextualPostDescriptor: String,
-    contextualPostSerializerField: FieldReference,
-) = patchJsonBridge(
-    bridgeClass = bridgeClass,
-    name = "deserializePost",
-    parameterDescriptor = STRING_DESCRIPTOR,
-    returnType = OBJECT_DESCRIPTOR,
-    defaultField = kotlinxJson.defaultField,
-    serializerField = contextualPostSerializerField,
-    invokeRef = kotlinxJson.decodeFromString,
-    inputFirst = kotlinxJson.decodeFromString.parameterTypes[0].toString() == STRING_DESCRIPTOR,
-    castResultType = contextualPostDescriptor,
-)
+) {
+    bridgeClass.replaceBridge(
+        name = "isContextualPost",
+        parameters = OBJECT_DESCRIPTOR,
+        returnType = "Z",
+        minLocals = 1,
+    ) { bridge ->
+        instanceOf(0, bridge.p0Register, contextualPostDescriptor)
+        returnValue(0)
+    }
+}
+
+private fun patchEmptyCoroutineContextBridge(
+    bridgeClass: MutableClass,
+    emptyContextField: FieldReference,
+) {
+    bridgeClass.replaceBridge(
+        name = "emptyCoroutineContext",
+        parameters = "",
+        returnType = COROUTINE_CONTEXT_DESCRIPTOR,
+        minLocals = 1,
+    ) {
+        sget(0, emptyContextField)
+        returnObject(0)
+    }
+}
 
 private fun resolveMediaGalleryArgsSerializationConstructor(): MethodReference {
     val serializerMatch = requireExactlyOne(
@@ -949,7 +1121,7 @@ private fun patchNavigateToFullMediaGalleryBridge(
     }
 }
 
-private data class ResolvedMediaGalleryFactory(
+private data class ResolvedScreenFactory(
     val match: app.morphe.patcher.Match,
     val componentContextParamIndex: Int,
     val componentContextDescriptor: String,
@@ -962,40 +1134,62 @@ private data class ResolvedEssentyLifecycle(
     val callbacksInterface: String,
     val subscribeMethod: MethodReference,
     val callbacksCtor: MethodReference,
+    val onResumeParamIndex: Int,
+    val onPauseParamIndex: Int,
     val onDestroyParamIndex: Int,
 )
 
-private fun resolveMediaGalleryFactory(
-    mediaGalleryArgsDescriptor: String,
+/**
+ * X's post detail factory takes the sealed parent of the FromId route, so the route's own type
+ * and its parents are accepted.
+ */
+private fun resolvePostDetailArgsDescriptors(fromIdDescriptor: String, navArgsInterface: String): Set<String> {
+    val fromIdClass = classDefByOrNull(fromIdDescriptor)
+        ?: throw PatchException("NewX PostDetailArgs.FromId class not found: $fromIdDescriptor")
+    return (listOfNotNull(fromIdDescriptor, fromIdClass.superclass) + fromIdClass.interfaces)
+        .filter { it.startsWith("Lcom/x/navigation/") && it != navArgsInterface }
+        .toSet()
+}
+
+private fun resolveScreenFactory(
+    label: String,
+    argsDescriptors: Set<String>,
     navigatorInterface: String,
-): ResolvedMediaGalleryFactory {
+): ResolvedScreenFactory {
+    val candidates = Fingerprint(
+        definingClass = "Lcom/x/",
+        custom = { method, _ ->
+            if (AccessFlags.STATIC.isSet(method.accessFlags)) return@Fingerprint false
+            if (method.name == "<init>" || method.returnType == "V") return@Fingerprint false
+            val params = method.parameterDescriptors()
+            params.any { it in argsDescriptors } &&
+                navigatorInterface in params &&
+                params.any { param -> param.startsWith("Lcom/arkivanov/decompose/") }
+        },
+    ).scopedMatchAll()
+    // 12.48.1 wraps the post detail factory in a helper of the same shape; hook the factory itself.
+    val candidateMethods = candidates.map { it.originalMethod.toString() }.toSet()
     val match = requireExactlyOne(
-        "NewX MediaGallery component factory taking ($mediaGalleryArgsDescriptor, $navigatorInterface)",
-        Fingerprint(
-            definingClass = "Lcom/x/",
-            custom = { method, _ ->
-                if (AccessFlags.STATIC.isSet(method.accessFlags)) return@Fingerprint false
-                if (method.name == "<init>" || method.returnType == "V") return@Fingerprint false
-                val params = method.parameterDescriptors()
-                mediaGalleryArgsDescriptor in params &&
-                    navigatorInterface in params &&
-                    params.any { param -> param.startsWith("Lcom/arkivanov/decompose/") }
-            },
-        ).scopedMatchAll(),
+        "NewX $label component factory taking ($argsDescriptors, $navigatorInterface)",
+        candidates.filter { candidate ->
+            candidate.originalMethod.implementation?.instructions?.toList().orEmpty().none { instruction ->
+                instruction.getReference<MethodReference>()?.toString() in candidateMethods
+            }
+        },
     )
     val params = match.originalMethod.parameterDescriptors()
     val componentContextParamIndex = requireExactlyOne(
-        "NewX MediaGallery ComponentContext parameter in ${match.originalMethod}",
+        "NewX $label ComponentContext parameter in ${match.originalMethod}",
         params.indices.filter { index -> params[index].startsWith("Lcom/arkivanov/decompose/") },
     )
-    return ResolvedMediaGalleryFactory(
+    return ResolvedScreenFactory(
         match = match,
         componentContextParamIndex = componentContextParamIndex,
         componentContextDescriptor = params[componentContextParamIndex],
     )
 }
 
-private fun hookMediaGalleryCreated(factory: ResolvedMediaGalleryFactory) {
+private fun hookScreenCreated(factory: ResolvedScreenFactory, callbackName: String) {
     val method = factory.match.method
     val componentContextReg = method.parameterRegister(factory.componentContextParamIndex)
 
@@ -1009,10 +1203,52 @@ private fun hookMediaGalleryCreated(factory: ResolvedMediaGalleryFactory) {
                 }
             }
         invokeStatic(
-            methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->onMediaGalleryCreated($OBJECT_DESCRIPTOR)V"),
+            methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->$callbackName($OBJECT_DESCRIPTOR)V"),
             argReg,
         )
     }
+}
+
+/**
+ * Marks the two ways a user goes back from a post: the system back, which Essenty's BackDispatcher
+ * hands to its callbacks, and the back arrow, which closes the post through its navigator.
+ */
+private fun hookBack(postDetailDescriptor: String, navigatorInterface: String) {
+    val onBack = methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->onBack()V")
+
+    val dispatcherBack = requireExactlyOne(
+        "NewX Essenty BackDispatcher.back()",
+        Fingerprint(
+            definingClass = ESSENTY_BACK_HANDLER_PACKAGE,
+            returnType = "Z",
+            parameters = emptyList(),
+            custom = { method, _ ->
+                method.implementation?.instructions?.toList().orEmpty().any { instruction ->
+                    val call = instruction.getReference<MethodReference>()
+                    call != null &&
+                        call.definingClass.startsWith(ESSENTY_BACK_HANDLER_PACKAGE) &&
+                        call.parameterTypes.isEmpty() &&
+                        call.returnType == "V"
+                }
+            },
+        ).scopedMatchAll(),
+    )
+    dispatcherBack.method.insertHook(0, relocateBranchTargets = false) { invokeStatic(onBack) }
+
+    val (closeMethod, closeIndex) = requireExactlyOne(
+        "NewX navigator close call in $postDetailDescriptor",
+        mutableClassDefBy(postDetailDescriptor).methods.flatMap { method ->
+            method.implementation?.instructions?.toList().orEmpty().mapIndexedNotNull { index, instruction ->
+                val call = instruction.getReference<MethodReference>() ?: return@mapIndexedNotNull null
+                if (call.definingClass == navigatorInterface && call.parameterTypes.isEmpty() && call.returnType == "V") {
+                    method to index
+                } else {
+                    null
+                }
+            }
+        },
+    )
+    closeMethod.insertHook(closeIndex, relocateBranchTargets = true) { invokeStatic(onBack) }
 }
 
 private fun resolveEssentyLifecycleSupport(componentContextDescriptor: String): ResolvedEssentyLifecycle {
@@ -1083,42 +1319,9 @@ private fun resolveEssentyLifecycleSupport(componentContextDescriptor: String): 
     )
     val callbacksImplClass = callbacksCtorMatch.originalClassDef
     val callbacksCtor = callbacksCtorMatch.originalMethod
-    val onDestroyMethod = requireExactlyOne(
-        "NewX Essenty Callbacks onDestroy()V in ${callbacksImplClass.type}",
-        callbacksImplClass.methods.filter { method ->
-            method.name == "onDestroy" && method.parameterTypes.isEmpty() && method.returnType == "V"
-        },
-    )
-    val onDestroyField = requireExactlyOne(
-        "NewX Essenty Callbacks onDestroy field read in $onDestroyMethod",
-        onDestroyMethod.implementation?.instructions?.toList().orEmpty().mapNotNull { insn ->
-            if (insn.opcode != Opcode.IGET_OBJECT) return@mapNotNull null
-            insn.getReference<FieldReference>()?.takeIf { it.definingClass == callbacksImplClass.type }
-        }.distinctBy(FieldReference::toString),
-    )
-
-    val ctorInstructions = callbacksCtor.implementation?.instructions?.toList().orEmpty()
-    val onDestroyWriteIndex = requireExactlyOne(
-        "NewX Essenty Callbacks onDestroy field write in $callbacksCtor",
-        ctorInstructions.indices.filter { index ->
-            val insn = ctorInstructions[index]
-            insn.opcode == Opcode.IPUT_OBJECT &&
-                insn.getReference<FieldReference>()?.toString() == onDestroyField.toString()
-        },
-    )
-    val writeValueReg = (ctorInstructions[onDestroyWriteIndex] as? TwoRegisterInstruction)?.registerA
-        ?: throw PatchException("NewX Essenty Callbacks onDestroy field write has no value reg in $callbacksCtor")
-    val ctorParams = callbacksCtor.parameterDescriptors()
-    val onDestroyParamIndex = requireExactlyOne(
-        "NewX Essenty Callbacks onDestroy ctor parameter index in $callbacksCtor",
-        ctorParams.indices.filter { paramIdx ->
-            callbacksCtor.provesParameterValue(
-                onDestroyWriteIndex,
-                writeValueReg,
-                callbacksCtor.parameterRegister(paramIdx),
-            )
-        },
-    )
+    val onResumeParamIndex = resolveEssentyCallbackParamIndex(callbacksImplClass, callbacksCtor, "onResume")
+    val onPauseParamIndex = resolveEssentyCallbackParamIndex(callbacksImplClass, callbacksCtor, "onPause")
+    val onDestroyParamIndex = resolveEssentyCallbackParamIndex(callbacksImplClass, callbacksCtor, "onDestroy")
 
     return ResolvedEssentyLifecycle(
         lifecycleOwnerInterface = lifecycleOwnerInterface,
@@ -1127,31 +1330,79 @@ private fun resolveEssentyLifecycleSupport(componentContextDescriptor: String): 
         callbacksInterface = callbacksInterface,
         subscribeMethod = subscribeInterfaceMethod,
         callbacksCtor = ImmutableMethodReference.of(callbacksCtor),
+        onResumeParamIndex = onResumeParamIndex,
+        onPauseParamIndex = onPauseParamIndex,
         onDestroyParamIndex = onDestroyParamIndex,
     )
 }
 
-private fun patchSubscribeComponentOnDestroyBridge(
+private fun resolveEssentyCallbackParamIndex(
+    callbacksImplClass: ClassDef,
+    callbacksCtor: Method,
+    methodName: String,
+): Int {
+    val callbackMethod = requireExactlyOne(
+        "NewX Essenty Callbacks $methodName()V in ${callbacksImplClass.type}",
+        callbacksImplClass.methods.filter { method ->
+            method.name == methodName && method.parameterTypes.isEmpty() && method.returnType == "V"
+        },
+    )
+    val callbackField = requireExactlyOne(
+        "NewX Essenty Callbacks $methodName field read in $callbackMethod",
+        callbackMethod.implementation?.instructions?.toList().orEmpty().mapNotNull { insn ->
+            if (insn.opcode != Opcode.IGET_OBJECT) return@mapNotNull null
+            insn.getReference<FieldReference>()?.takeIf { it.definingClass == callbacksImplClass.type }
+        }.distinctBy(FieldReference::toString),
+    )
+
+    val ctorInstructions = callbacksCtor.implementation?.instructions?.toList().orEmpty()
+    val fieldWriteIndex = requireExactlyOne(
+        "NewX Essenty Callbacks $methodName field write in $callbacksCtor",
+        ctorInstructions.indices.filter { index ->
+            val insn = ctorInstructions[index]
+            insn.opcode == Opcode.IPUT_OBJECT &&
+                insn.getReference<FieldReference>()?.toString() == callbackField.toString()
+        },
+    )
+    val writeValueReg = (ctorInstructions[fieldWriteIndex] as? TwoRegisterInstruction)?.registerA
+        ?: throw PatchException("NewX Essenty Callbacks $methodName field write has no value reg in $callbacksCtor")
+    val ctorParams = callbacksCtor.parameterDescriptors()
+    return requireExactlyOne(
+        "NewX Essenty Callbacks $methodName ctor parameter index in $callbacksCtor",
+        ctorParams.indices.filter { paramIdx ->
+            callbacksCtor.provesParameterValue(
+                fieldWriteIndex,
+                writeValueReg,
+                callbacksCtor.parameterRegister(paramIdx),
+            )
+        },
+    )
+}
+
+private fun patchSubscribeComponentLifecycleBridge(
     bridgeClass: MutableClass,
     lifecycle: ResolvedEssentyLifecycle,
 ) {
     val ctorParamCount = lifecycle.callbacksCtor.parameterTypes.size
     val totalCtorWords = 1 + ctorParamCount
     bridgeClass.replaceBridge(
-        name = "subscribeComponentOnDestroy",
-        parameters = "$OBJECT_DESCRIPTOR$FUNCTION0_DESCRIPTOR",
+        name = "subscribeComponentLifecycle",
+        parameters = "$OBJECT_DESCRIPTOR$FUNCTION0_DESCRIPTOR$FUNCTION0_DESCRIPTOR$FUNCTION0_DESCRIPTOR",
         returnType = "V",
         minLocals = maxOf(totalCtorWords, 3),
     ) { bridge ->
         val componentContextParam = bridge.p0Register
-        val onDestroyParam = bridge.p0Register + 1
+        val onResumeParam = bridge.p0Register + 1
+        val onPauseParam = bridge.p0Register + 2
+        val onDestroyParam = bridge.p0Register + 3
         newInstance(0, lifecycle.callbacksCtor.definingClass)
         for (i in 0 until ctorParamCount) {
             val reg = i + 1
-            if (i == lifecycle.onDestroyParamIndex) {
-                move(reg, onDestroyParam, FUNCTION0_DESCRIPTOR)
-            } else {
-                constInt(reg, 0)
+            when (i) {
+                lifecycle.onResumeParamIndex -> move(reg, onResumeParam, FUNCTION0_DESCRIPTOR)
+                lifecycle.onPauseParamIndex -> move(reg, onPauseParam, FUNCTION0_DESCRIPTOR)
+                lifecycle.onDestroyParamIndex -> move(reg, onDestroyParam, FUNCTION0_DESCRIPTOR)
+                else -> constInt(reg, 0)
             }
         }
         invokeDirect(lifecycle.callbacksCtor, *IntArray(totalCtorWords) { it })
@@ -1186,44 +1437,47 @@ private fun resolveInlineActionEventHandler(longClickEventDescriptor: String): M
     ).method
 }
 
-private fun hookPresenterNavigator(
-    presenterDescriptor: String,
+/**
+ * Captures X's root navigator. Navigators handed to inline action presenters belong to one stack
+ * entry, and X silently drops navigation from them once that entry is closed. The root navigator
+ * outlives every entry and opens a post in the current tab, or above the tabs when they are covered.
+ */
+private fun hookRootNavigatorCreated(
     navigatorInterface: String,
+    componentContextDescriptor: String,
 ) {
-    val presenterClass = mutableClassDefBy(presenterDescriptor)
+    val rootDescriptor = requireExactlyOne(
+        "NewX root navigator implementing $navigatorInterface and $componentContextDescriptor",
+        RootChildFactoryFingerprint.scopedMatchAll()
+            .map { it.originalClassDef }
+            .filter { classDef ->
+                val interfaces = classDef.interfaces.map(CharSequence::toString)
+                navigatorInterface in interfaces && componentContextDescriptor in interfaces
+            }
+            .map { it.type }
+            .distinct(),
+    )
+    val rootClass = mutableClassDefBy(rootDescriptor)
     val ctor = requireExactlyOne(
-        "NewX inline action presenter constructor accepting $navigatorInterface",
-        presenterClass.methods.filter { method ->
-            method.name == "<init>" && navigatorInterface in method.parameterDescriptors()
-        },
+        "NewX root navigator constructor in $rootDescriptor",
+        rootClass.methods.filter { it.name == "<init>" },
     )
-    val params = ctor.parameterDescriptors()
-    val navParamIndex = requireExactlyOne(
-        "NewX navigator parameter in $ctor",
-        params.indices.filter { params[it] == navigatorInterface },
-    )
-    val navParamReg = ctor.parameterRegister(navParamIndex)
-    val superClass = presenterClass.superclass
-        ?: throw PatchException("NewX inline action presenter has no superclass: $presenterDescriptor")
-    val superInitIndex = requireExactlyOne(
-        "NewX inline action presenter super.<init> in $ctor",
-        ctor.instructions.indices.filter { index ->
-            val insn = ctor.instructions[index]
-            if (insn.opcode !in DIRECT_INVOKES) return@filter false
-            val ref = insn.getReference<MethodReference>() ?: return@filter false
-            ref.definingClass == superClass && ref.name == "<init>" && insn.registersUsed.firstOrNull() == ctor.p0Register
+    // R8 copies the receiver to a low register before super.<init>, so prove it instead of using p0.
+    val (superInitIndex, thisReg) = requireExactlyOne(
+        "NewX root navigator super.<init> in $ctor",
+        ctor.instructions.toList().mapIndexedNotNull { index, insn ->
+            if (insn.opcode !in DIRECT_INVOKES) return@mapIndexedNotNull null
+            val ref = insn.getReference<MethodReference>() ?: return@mapIndexedNotNull null
+            if (ref.name != "<init>" || ref.definingClass != rootClass.superclass) return@mapIndexedNotNull null
+            val receiver = insn.registersUsed.first()
+            if (!ctor.provesParameterValue(index, receiver, ctor.p0Register)) return@mapIndexedNotNull null
+            index to receiver
         },
     )
     ctor.insertHook(superInitIndex + 1, relocateBranchTargets = true) {
-        val reg =
-            if (navParamReg <= 15) {
-                navParamReg
-            } else {
-                scratchRegister(RegisterLimit.FOUR_BIT).also { move(it, navParamReg, navigatorInterface) }
-            }
         invokeStatic(
             methodReference("$BOOKMARK_FOLDERS_DESCRIPTOR->trackNavigator($OBJECT_DESCRIPTOR)V"),
-            reg,
+            thisReg,
         )
     }
 }
@@ -1317,18 +1571,10 @@ private fun resolveInlineActionLongClickHookSite(
                 "NewX DidLongClickInlineActionEntry check-cast has no register at $checkCastIndex in $eventHandler",
             )
     val hookIndex = checkCastIndex + 1
-    val p0 = eventHandler.p0Register
+    // Every proven register holds the same presenter, so several live copies are not ambiguous.
     val presenterRegister =
-        if (eventHandler.provesParameterValue(hookIndex, p0, p0)) {
-            p0
-        } else {
-            requireExactlyOne(
-                "NewX proven presenter alias at long-press hook in $eventHandler",
-                (0 until impl.registerCount).filter { reg ->
-                    reg != p0 && eventHandler.provesParameterValue(hookIndex, reg, p0)
-                },
-            )
-        }
+        eventHandler.findLiveParameterRegister(hookIndex, eventHandler.p0Register)
+            ?: throw PatchException("NewX presenter is not live at the long-press hook in $eventHandler")
     return LongClickHookSite(
         hookIndex = hookIndex,
         castRegister = castRegister,

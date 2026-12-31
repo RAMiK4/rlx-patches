@@ -647,7 +647,6 @@ val newXHidePostDividersPatch =
     ) {
         unsupportedOnMount() // RLX: default (Piko: default = false)
         compatibleWith(COMPATIBILITY_NEW_X)
-        category("NewX patches")
 
         val hidePostDividers =
             newXToggle(

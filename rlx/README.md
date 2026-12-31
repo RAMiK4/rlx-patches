@@ -411,9 +411,8 @@ them and adds the libraries of the imported extensions to the version catalog, a
 
 RLX changes to the imported sources, kept small so syncs do not conflict:
 
-- The one patch left out of the bundle, *NewX: Restore Twitter branding* (it needs the resources of
-  the old X patches): excluded in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files
-  stay as imported. All other patches are bundled with Piko's default selection.
+- The one patch left out of the bundle, *NewX: Restore Twitter branding*: excluded with its resources
+  in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files stay as imported. All other patches are bundled with Piko's default selection.
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
 - Morphe's universal *Disable Play Store updates* is always applied to Instagram and X: the settings patch of
   each app (`SettingsPatch.kt`) depends on it (`app.rlx.patches.piko.disablePlayStoreUpdatesPatch` in

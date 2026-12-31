@@ -19,14 +19,14 @@
       "license": "GPL-3.0",
       "kind": "library",
       "usedBy": "piko",
-      "ref": "v0.11.0-dev.2",
+      "ref": "v0.11.0",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "344d8d39ea82382590a92bbfdfa6ad52eafb6863",
-      "version": "0.11.0-dev.2",
+      "commit": "c487f2882307e1df4d610476393eb6584817cf2d",
+      "version": "0.11.0",
       "morphePatcher": "2.4.0",
       "morphePatchesLibrary": "2.2.0-dev.4",
-      "imported": "51a1d9b963af3de9b10ac9a05070e47b483f4860",
-      "importedAt": "2026-12-22"
+      "imported": "cb87baddef7ea412d05f94ea4f4b36ab8ade1d8e",
+      "importedAt": "2026-12-31"
     },
     "piko": {
       "repository": "https://github.com/crimera/piko",
@@ -36,14 +36,14 @@
         "instagram",
         "x"
       ],
-      "ref": "v3.14.0-dev.1",
+      "ref": "v3.14.0-dev.2",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "7cfaffc53d4dcb9b298357826e7f3171140d008b",
-      "version": "3.14.0-dev.1",
+      "commit": "68c1064be18dc540cd7d6e0cade3537a02fdbc85",
+      "version": "3.14.0-dev.2",
       "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
-      "imported": "8d7edc801c4491ca2ce3c386c4793e86013977af",
-      "importedAt": "2026-12-30",
+      "imported": "b4e61d3c580ba34b764b0a6516aae251a751f45e",
+      "importedAt": "2026-12-31",
       "testedWith": {
         "morphePatcher": "2.9.0",
         "morphePatchesLibrary": "2.5.0-dev.4",
@@ -55,13 +55,13 @@
       "license": "GPL-3.0",
       "kind": "data",
       "usedBy": "piko",
-      "ref": "v3.14.0-dev.1",
-      "commit": "7cfaffc53d4dcb9b298357826e7f3171140d008b",
-      "version": "3.14.0-dev.1",
+      "ref": "v3.14.0-dev.2",
+      "commit": "68c1064be18dc540cd7d6e0cade3537a02fdbc85",
+      "version": "3.14.0-dev.2",
       "morphePatcher": "2.9.1",
       "morphePatchesLibrary": "2.3.3",
       "imported": "2f9bc96d41a451204fbf96c28427923acd99945d",
-      "importedAt": "2026-12-30"
+      "importedAt": "2026-12-31"
     }
   }
 }
