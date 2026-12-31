@@ -368,7 +368,6 @@ val newXGlassNavigationBarPatch =
     ) {
         unsupportedOnMount() // RLX: default (Piko: default = false)
         compatibleWith(COMPATIBILITY_NEW_X)
-        category("NewX patches")
         dependsOn(newXExtensionPatch, featureFlagPatch) // RLX: featureFlagPatch for the quality switches
 
         // RLX: in Appearance -> Glass effect with the settings of its look (Piko: two switches in Navigation).

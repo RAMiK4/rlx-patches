@@ -52,8 +52,10 @@ PIKO_CHANGELOG = os.path.join("rlx", "sources", "piko", "CHANGELOG.md")
 # The apps of Piko that RLX imports, as Piko's changelog names them, and as RLX names them.
 PIKO_APPS = {"Instagram": "Instagram", "Twitter": "X", "NewX": "X"}
 # Piko entries that are not features of RLX: the old X app (not imported), app versions (listed under
-# "Supported versions") and changes of Piko's own build.
-PIKO_SKIP = re.compile(r"(?i)\bold (x|patches)\b|support for|compatibility list|crimera library")
+# "Supported versions"), changes of Piko's own build, and the JSON files of the bookmark folders, which the same
+# Piko version replaced with database files (listed in RLX_FEATURES).
+PIKO_SKIP = re.compile(
+    r"(?i)\bold (x|patches)\b|support for|compatibility list|crimera library|bookmark folders as JSON files")
 
 # First words that are names: they keep their capital letter inside a line ("...; Morphe Search hint").
 NAMES = {"Android", "Apple", "Canvas", "Discord", "Gemini", "Ghost", "Google", "Instagram", "Morphe",

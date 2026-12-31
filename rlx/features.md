@@ -7,6 +7,12 @@ per patch. One line each, "* **App:** Text" or "* **App - Patch:** Text". Featur
 features of the next release under its version.
 -->
 
+## 2.9.8
+
+### Features
+
+* **X:** Export bookmark folders to a file and import them again
+
 ## 2.9.7
 
 ### Features

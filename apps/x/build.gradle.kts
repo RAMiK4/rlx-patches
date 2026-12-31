@@ -17,7 +17,10 @@ dependencies {
 // Patches left out of RLX. Their files stay as imported, so syncs with Piko never conflict.
 the<SourceSetContainer>().named("main") {
     (extensions.getByName("kotlin") as SourceDirectorySet).exclude(
-        // Twitter name and logo, with the resources of the old X patches, which RLX does not import.
+        // Twitter name and logo.
         "app/crimera/patches/newx/misc/bringbacktwitter/**", // NewX: Restore Twitter branding
     )
+}
+tasks.named<ProcessResources>("processResources") {
+    exclude("newx/bringbacktwitter/**") // Only for the patch left out above.
 }

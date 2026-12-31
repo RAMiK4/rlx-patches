@@ -138,7 +138,6 @@ val newXGlassMenusPatch = patch(
 ) {
     unsupportedOnMount()
     compatibleWith(COMPATIBILITY_NEW_X)
-    category("NewX patches")
     dependsOn(newXExtensionPatch)
 
     glassSection("menus", "piko_newx_rlx_glass_menus_title", order = 200) {
