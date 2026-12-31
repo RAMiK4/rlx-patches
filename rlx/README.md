@@ -390,7 +390,11 @@ Changing `paths.txt` or the replace rules rewrites the whole imported history: o
 
 The renames keep the sources out of the names Morphe and RLX use:
 
-- Piko's shared extension `extensions/shared` and strings `addresources/*/shared` are `piko-shared`.
+- Piko's shared extension `extensions/shared` and strings `addresources/*/shared` are `piko-shared`. The Morphe
+  patches library adds the extension `shared` to every app, which is Morphe's here: the extension patch of each app
+  (`SharedExtensionPatch.kt`, `ExtensionPatch.kt`) uses `app.rlx.patches.piko.sharedExtensionPatch` (`apps/piko-common`)
+  instead, which adds only `piko-shared` and the extension of the app. With both, the classes of the newer Morphe
+  extensions library win and methods that Piko calls are missing in the app.
 - Piko's copy of Morphe's `addResources` patch moves from `app.morphe.patches.all.misc.resources`
   (where RLX has Morphe's) to `app.crimera.patches.resources`.
 - piko-extension-library is built from source (`:extensions:piko-shared:extension-library`) instead
@@ -547,7 +551,9 @@ in `app.morphe.*` that are not the same as Morphe's.
   (`patches/build/rlx/recommended-versions.txt`).
 - The **Apps check** workflow (`.github/workflows/rlx-apps.yml`) builds the bundle and patches the
   recommended version of each app with Morphe CLI (`--validate`), and lists the patches that fail
-  (broken fingerprints) in the summary of the run. The stock APKs are assets of the draft release
+  (broken fingerprints) in the summary of the run. In each patched app
+  [`scripts/check_extensions.py`](scripts/check_extensions.py) looks up every method and field the extension code
+  uses: one that is missing would crash the app only when it is called. The stock APKs are assets of the draft release
   `source` of the repository that builds the app (`RAMiK4/insta-piko`, `RAMiK4/x-piko`,
   `RAMiK4/yt-morphe`, `RAMiK4/yt-music-morphe`), `.apkm` bundles or `.apk`, found by their version;
   other apps use the draft release `apks` of this repository. Reading the drafts of another repository needs the secret `APPS_TOKEN` (a fine-grained

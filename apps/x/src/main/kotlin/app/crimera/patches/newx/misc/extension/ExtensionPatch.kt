@@ -1,6 +1,6 @@
 package app.crimera.patches.newx.misc.extension
 
-import app.morphe.patches.all.misc.extension.sharedExtensionPatch
+import app.rlx.patches.piko.sharedExtensionPatch
 
 internal val newXExtensionPatch =
     sharedExtensionPatch(
