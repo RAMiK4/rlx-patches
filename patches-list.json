@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "2.9.7",
+  "version": "2.9.8",
   "patches": [
     {
       "name": "A-B loop",
@@ -12245,7 +12245,7 @@
       "name": "NewX: Browse tweet object",
       "description": "Adds a debug option to browse the tweet object in NewX post menus.",
       "default": false,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12260,42 +12260,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12307,7 +12314,7 @@
       "name": "NewX: Client-side bookmark folders",
       "description": "Organize posts into local bookmark folders by long-pressing the bookmark icon, without X Premium.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12322,42 +12329,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12369,7 +12383,7 @@
       "name": "NewX: Clone",
       "description": "Changes the package name and the app name. This allows you to install the patched X alongside the original X or other patched X.",
       "default": false,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12384,42 +12398,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12450,7 +12471,7 @@
       "name": "NewX: Crash logs",
       "description": "Saves crash logs and shows a notification with share and copy actions.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12465,42 +12486,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12512,7 +12540,7 @@
       "name": "NewX: Custom font",
       "description": "Customise font style",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12527,42 +12555,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12574,7 +12609,7 @@
       "name": "NewX: Custom sharing domain",
       "description": "Allows for using domains like fxtwitter when sharing tweets/posts.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12589,42 +12624,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12636,7 +12678,7 @@
       "name": "NewX: Customize drawer items",
       "description": "Lets you hide selected items from the NewX navigation drawer, and optionally add Messages and Grok shortcuts.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12651,42 +12693,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12698,7 +12747,7 @@
       "name": "NewX: Customize inline actions",
       "description": "Lets you hide selected actions from NewX post action bars.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12713,42 +12762,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12760,7 +12816,7 @@
       "name": "NewX: Customize media menu items",
       "description": "Lets you hide selected items from the NewX photo and video long-press menu.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12775,42 +12831,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12822,7 +12885,7 @@
       "name": "NewX: Customize navigation bar",
       "description": "Reorder, hide, and replace NewX bottom navigation bar items.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12837,42 +12900,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12884,7 +12954,7 @@
       "name": "NewX: Customize post menu items",
       "description": "Lets you hide selected items from the NewX post menu.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12899,42 +12969,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -12946,7 +13023,7 @@
       "name": "NewX: Customize profile tabs",
       "description": "Reorder and hide the tabs shown on profile screens.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -12961,42 +13038,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13008,7 +13092,7 @@
       "name": "NewX: Customize timeline tabs",
       "description": "Lets you hide the For You or Following tab from the NewX home timeline.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13023,42 +13107,118 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "NewX: Disable auto-return to Home",
+      "description": "Prevents NewX from resetting open posts, media viewers, and other screens back to the Home timeline after being in the background.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.twitter.android",
+          "name": "NewX",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#000000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "12.48.1-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.49.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.50.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.53.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.54.2-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.54.3-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13070,7 +13230,7 @@
       "name": "NewX: Disable automatic timeline refresh",
       "description": "Prevents automatic timeline jumps on startup and foregrounding.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13085,42 +13245,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13132,7 +13299,7 @@
       "name": "NewX: Disable blur effects",
       "description": "Disables Haze blur in NewX Compose UI while preserving configured fallback tint and scrim effects.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13147,42 +13314,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13194,7 +13368,7 @@
       "name": "NewX: Disable video player scrolling",
       "description": "Disables vertical swipes in the NewX video player while keeping playback controls and other gestures available.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13209,42 +13383,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13256,7 +13437,7 @@
       "name": "NewX: Enable quality-of-life feature flags",
       "description": "Enables profile Photos and Videos tabs and sharing post screenshots, and opens post links and notifications in the post instead of the home timeline.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13271,42 +13452,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13318,7 +13506,7 @@
       "name": "NewX: Feature switch overrides",
       "description": "Adds searchable, typed NewX feature switch overrides.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13333,42 +13521,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13380,7 +13575,7 @@
       "name": "NewX: Filter For You by topic",
       "description": "Restricts the NewX For You timeline to selected topics.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13395,42 +13590,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13442,7 +13644,7 @@
       "name": "NewX: Filter posts by keyword",
       "description": "Filters NewX posts using user-defined words and phrases.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13457,42 +13659,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13504,7 +13713,7 @@
       "name": "NewX: Gallery profile Photos tab",
       "description": "Replaces the profile Photos timeline with a three-column media gallery.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13519,42 +13728,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13566,7 +13782,7 @@
       "name": "NewX: Glass menus",
       "description": "Adds an option to show the bottom sheets of X and the sheets and dialogs of Piko as frosted glass, with the content behind them blurred. Needs Android 12 or newer.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13581,42 +13797,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13628,7 +13851,7 @@
       "name": "NewX: Glass navigation bar",
       "description": "Adds an option to use the translucent, blurred glass bottom navigation bar.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13643,42 +13866,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13690,7 +13920,7 @@
       "name": "NewX: Hide AI-generated posts",
       "description": "Hides selected AI-generated posts from NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13705,42 +13935,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13752,7 +13989,7 @@
       "name": "NewX: Hide Discover more",
       "description": "Removes the Discover more module from post-detail timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13767,42 +14004,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13814,7 +14058,7 @@
       "name": "NewX: Hide Spaces bar",
       "description": "Hides the Spaces bar above NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13829,42 +14073,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13876,7 +14127,7 @@
       "name": "NewX: Hide Videos for you",
       "description": "Removes the Videos for you carousel from NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13891,42 +14142,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -13938,7 +14196,7 @@
       "name": "NewX: Hide compose button",
       "description": "Hides the floating compose button on NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -13953,42 +14211,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14000,7 +14265,7 @@
       "name": "NewX: Hide new posts pill",
       "description": "Hides the new posts pill in NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14015,42 +14280,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14062,7 +14334,7 @@
       "name": "NewX: Hide post author actions",
       "description": "Hides the Follow and Message buttons for post authors on post details.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14077,42 +14349,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14124,7 +14403,7 @@
       "name": "NewX: Hide post dividers",
       "description": "Removes post and reply dividers shown in NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14139,42 +14418,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14186,7 +14472,7 @@
       "name": "NewX: Hide post reply bar",
       "description": "Hides the persistent post-detail reply bar while keeping the compose button available.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14201,42 +14487,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14248,7 +14541,7 @@
       "name": "NewX: Hide posts by verified account type",
       "description": "Hides posts and replies authored by selected timeline-reported verification types.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14263,42 +14556,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14310,7 +14610,7 @@
       "name": "NewX: Hide premium upsell",
       "description": "Hides the premium upsell chip from the NewX home top bar.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14325,42 +14625,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14372,7 +14679,7 @@
       "name": "NewX: Hide profile Grok button",
       "description": "Hides the Grok button from NewX profile headers.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14387,42 +14694,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14434,7 +14748,7 @@
       "name": "NewX: Hide timeline tabs bar",
       "description": "Removes the For You and Following tabs bar from NewX home timelines, with an option to hide the add-tab (+) button.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14449,42 +14763,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14496,7 +14817,7 @@
       "name": "NewX: Hide who to follow",
       "description": "Hides recommended-user sections (\"Who to follow\") from NewX timelines and profile pages.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14511,42 +14832,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14558,7 +14886,7 @@
       "name": "NewX: Inline download button",
       "description": "Adds a Download button below NewX posts and saves media to a folder you choose, with a customizable filename template.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14573,42 +14901,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14620,7 +14955,7 @@
       "name": "NewX: Native text selection menu",
       "description": "Restores Android's native floating text selection menu with Share and standard PROCESS_TEXT actions.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14635,42 +14970,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14682,7 +15024,7 @@
       "name": "NewX: Open canonical URLs",
       "description": "Opens the expanded (canonical) URL directly when clicking links instead of the shortened t.co link.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14697,42 +15039,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14744,7 +15093,7 @@
       "name": "NewX: Permanent share links",
       "description": "Uses stable account and post IDs in shared links when enabled.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14759,42 +15108,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14806,7 +15162,7 @@
       "name": "NewX: Redirect downloads to chosen folder",
       "description": "Saves media downloaded with NewX's own download buttons, including the gallery viewer's Save button, into the folders chosen for the download feature, using the configured filename template.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14821,42 +15177,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14868,7 +15231,7 @@
       "name": "NewX: Remove ads",
       "description": "Filters promoted posts and modules from NewX timelines.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14883,42 +15246,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14928,9 +15298,9 @@
     },
     {
       "name": "NewX: Remove share tracking parameters",
-      "description": "Adds a Links setting to remove the a= and s= attribution parameters from shared X URLs.",
+      "description": "Adds a Links setting to remove tracking parameters from shared X URLs.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -14945,42 +15315,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14992,7 +15369,7 @@
       "name": "NewX: Restore pinned home tab",
       "description": "Reopens the pinned list, topic or community tab you last viewed when the app starts.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15007,42 +15384,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15054,7 +15438,7 @@
       "name": "NewX: Restore timeline position",
       "description": "Persists supported timeline positions, then restores them after the app process restarts.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15069,42 +15453,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15116,7 +15507,7 @@
       "name": "NewX: Server error logging",
       "description": "Captures parsed NewX server errors in memory and exports them on demand.",
       "default": false,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15131,42 +15522,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15178,7 +15576,7 @@
       "name": "NewX: Set default media tab",
       "description": "Lets you choose the default sub-tab (Photos or Videos) for the NewX profile media tab.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15193,42 +15591,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15240,7 +15645,7 @@
       "name": "NewX: Set default profile post sorting",
       "description": "Lets you choose whether profile posts open sorted by the most recent or popular posts.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15255,42 +15660,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15302,7 +15714,7 @@
       "name": "NewX: Set default reply sorting",
       "description": "Lets you choose the default reply sorting order for NewX post detail.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15317,42 +15729,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15364,7 +15783,7 @@
       "name": "NewX: Show poll results",
       "description": "Adds an option to show NewX poll results without voting.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15379,42 +15798,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15426,7 +15852,7 @@
       "name": "NewX: Show sensitive media",
       "description": "Shows sensitive and age-restricted media without confirmation in NewX.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15441,42 +15867,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15488,7 +15921,7 @@
       "name": "NewX: Show video duration",
       "description": "Shows the remaining time on videos in the timelines, also on posts with a single video, as the remaining time alone.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15503,42 +15936,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15550,7 +15990,7 @@
       "name": "NewX: Show view count",
       "description": "Keeps the view count in the action bar of posts, where X can show a Grok button instead.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15565,42 +16005,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15612,7 +16059,7 @@
       "name": "NewX: Theme",
       "description": "Chooses between the original NewX colors and the Material You, high-contrast, and Dim themes.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15627,42 +16074,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15674,7 +16128,7 @@
       "name": "NewX: Translator",
       "description": "Adds a Translate post-menu option and optional inline translation with free or custom translators (Google, FxTwitter, OpenAI-compatible, DeepL, LibreTranslate).",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15689,42 +16143,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15736,7 +16197,7 @@
       "name": "NewX: Unlock color customization",
       "description": "Unlocks the built-in app color selector for non-Premium users.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15751,42 +16212,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -15798,7 +16266,7 @@
       "name": "NewX: Unlock downloads",
       "description": "Unlocks media downloads and offline video saving in NewX.",
       "default": true,
-      "category": "NewX patches",
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -15813,42 +16281,49 @@
               "version": "12.48.1-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.49.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.50.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.2-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
               "description": null
             },
             {
               "version": "12.54.3-prod.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 29,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "12.57.0-alpha.02",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
