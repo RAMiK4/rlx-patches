@@ -11,12 +11,10 @@ import static app.morphe.extension.instagram.settings.RestartPolicy.NOT_REQUIRED
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
 import android.app.Activity;
-import android.app.Application;
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -33,11 +31,10 @@ import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.shared.Utils;
 
 /**
  * Keeps the sound of a reel or of a video in the feed when the app goes to the background or the screen is turned off,
- * with a notification ({@link PlaybackService}) to pause and to stop it.
+ * with buttons to pause and to stop it ({@link PlaybackControls}).
  * <p>
  * Instagram pauses the video as always, but that does not reach the inner player. So the app is in the state it
  * expects when it is opened again, and goes on by itself. Another screen of Instagram also pauses the one before it:
@@ -62,17 +59,22 @@ public final class BackgroundPlayback {
     /** A screen that is still visible after this time was not left, such as under a question of Android. */
     @VisibleForTesting
     static final int VISIBLE_MS = 3000;
+    /** Without progress for this long, something has paused the inner player, and it is started again once. */
+    @VisibleForTesting
+    static final int SILENT_MS = 2500;
     /** Without progress for this long, the video is over or there is no connection. */
     @VisibleForTesting
     static final int STUCK_MS = 20_000;
     /** A video that is paused for this long is forgotten. */
     @VisibleForTesting
     static final int PAUSED_MS = 5 * 60_000;
-    /** Instagram gives the sound back when it pauses: taking it before that would count as another app. */
+    /** Instagram may give the sound back when it pauses: taking it before that would count as another app. */
     private static final int AUDIO_FOCUS_DELAY_MS = 500;
     /** How long a video may take to start again after the app was opened, and how often that is checked. */
     private static final int RESUME_MS = 4000;
     private static final int RESUME_CHECK_MS = 200;
+    /** Instagram turns the sound on by itself until then. */
+    private static final int SOUND_MS = 800;
     /** A smaller difference to the position in the background is not worth a jump. */
     private static final int RESUME_DIFFERENCE_MS = 1500;
 
@@ -100,14 +102,8 @@ public final class BackgroundPlayback {
      * Injection point.
      */
     public static void enable() {
-        if (included) return;
         included = true;
-        try {
-            Application app = (Application) Utils.getContext().getApplicationContext();
-            app.registerActivityLifecycleCallbacks(new Screens());
-        } catch (Exception ex) {
-            Logger.printException(() -> "Could not prepare the background playback", ex);
-        }
+        Screens.follow();
     }
 
     public static boolean isIncluded() {
@@ -126,30 +122,32 @@ public final class BackgroundPlayback {
             if (!included || Looper.myLooper() != Looper.getMainLooper()) return false;
             Session active = session;
             if (active != null && active.inner == inner) {
-                if (active.pausing) return false;
-                if (SCREEN_LEFT.equals(reason)) return true;
-                active.stop();
-                return false;
+                // Instagram cleans up in the background. The user can not pause it from there.
+                if (!active.pausing) PlaybackLog.add("still plays after " + reason);
+                return !active.pausing;
             }
             if (!SCREEN_LEFT.equals(reason) || !SharedPref.getBooleanPref(BACKGROUND)) return false;
 
             Activity screen = left.get();
-            if (screen == null || SystemClock.uptimeMillis() - leftAt > LEAVE_MS || !canLeave(screen)) return false;
+            if (screen == null || SystemClock.uptimeMillis() - leftAt > LEAVE_MS || !canLeave(screen)) {
+                PlaybackLog.add("paused, not left");
+                return false;
+            }
             Object player = VideoPlayer.withInner(inner);
             if (player == null || !VideoPlayer.isReel(player) && !VideoPlayer.isFeed(player)) return false;
             // Videos in the feed are muted most of the time: there is nothing to listen to.
-            if (!VideoPlayer.isPlaying(player) || VideoPlayer.volume(player) <= 0) return false;
-            if (active != null) return false;
-
-            Context context = screen.getApplicationContext();
-            session = new Session(context, screen, player, inner);
-            if (!PlaybackService.start(context)) {
-                session = null;
+            if (!VideoPlayer.isPlaying(player) || VideoPlayer.volume(player) <= 0) {
+                PlaybackLog.add("paused, nothing to listen to: " + VideoPlayer.state(player)
+                        + ", volume " + VideoPlayer.volume(player));
                 return false;
             }
+            if (active != null) return false;
+
+            session = new Session(screen.getApplicationContext(), screen, player, inner);
             session.start();
             return true;
         } catch (Exception ex) {
+            PlaybackLog.add("no background playback", ex);
             Logger.printException(() -> "Could not play in the background", ex);
             if (session != null) session.end();
             return false;
@@ -157,13 +155,21 @@ public final class BackgroundPlayback {
     }
 
     private static boolean canLeave(Activity screen) {
-        // The small window goes on by itself, and is closed to end the video. But it is not visible without the screen.
-        return !screen.isFinishing() && !screen.isChangingConfigurations()
-                && (!screen.isInPictureInPictureMode() || !isScreenOn(screen));
+        // The small window goes on by itself, see SmallWindow.
+        return !screen.isFinishing() && !screen.isChangingConfigurations() && !screen.isInPictureInPictureMode();
     }
 
-    private static boolean isScreenOn(Context context) {
-        return context.getSystemService(PowerManager.class).isInteractive();
+    /**
+     * Injection point: Instagram changes the volume of an inner player. It mutes the video when something else gets
+     * the sound, also when that is the playback in the background.
+     *
+     * @return If the volume stays as it is.
+     */
+    public static boolean keepVolume(Object inner, float volume) {
+        Session active = session;
+        if (active == null || active.inner != inner) return false;
+        PlaybackLog.add("volume stays, not " + volume);
+        return true;
     }
 
     /**
@@ -177,6 +183,7 @@ public final class BackgroundPlayback {
         try {
             Session active = session;
             if (active == null || active.inner != inner || Looper.myLooper() != Looper.getMainLooper()) return false;
+            PlaybackLog.add(release ? "given back later" : "reset later");
             if (release) {
                 active.released = true;
                 active.keep = keep;
@@ -194,6 +201,7 @@ public final class BackgroundPlayback {
     static void onPlay(Object player) {
         Session active = session;
         if (active == null || Looper.myLooper() != Looper.getMainLooper()) return;
+        PlaybackLog.add("Instagram plays " + VideoPlayer.module(player));
         if (VideoPlayer.inner(player) == active.inner) {
             active.end();
         } else {
@@ -201,39 +209,48 @@ public final class BackgroundPlayback {
         }
     }
 
+    @VisibleForTesting
     static boolean isActive() {
         return session != null;
     }
 
-    static boolean isPlaying() {
-        return session != null && session.playing;
-    }
-
-    static int position() {
-        return session == null ? 0 : VideoPlayer.innerPositionOf(session.inner);
-    }
-
-    /** In milliseconds, 0 when it is not known. */
-    static int duration() {
-        return session == null ? 0 : session.duration;
-    }
-
-    // From the notification, the lock screen or a headset.
-
-    static void play() {
-        if (session != null) session.play();
-    }
-
-    static void pause() {
-        if (session != null) session.pause();
-    }
-
+    @VisibleForTesting
     static void stop() {
         if (session != null) session.stop();
     }
 
+    // What happens to the screens, see Screens.
+
+    static void onPaused(Activity activity) {
+        left = new WeakReference<>(activity);
+        leftAt = SystemClock.uptimeMillis();
+        resume = null;
+    }
+
+    static void onStarted(Activity activity) {
+        // Another screen of Instagram: the one before it will not be seen.
+        if (session != null && session.screen.get() != activity) session.stop();
+    }
+
+    static void onResumed(Activity activity) {
+        left = new WeakReference<>(null);
+        if (session == null) return;
+        if (session.screen.get() == activity) session.goBack();
+        else session.stop();
+    }
+
+    static void onStopped(Activity activity) {
+        if (session != null && session.screen.get() == activity) session.gone = true;
+    }
+
+    static void onDestroyed(Activity activity) {
+        if (session != null && session.screen.get() == activity) session.stop();
+    }
+
     /** One video in the background. */
-    private static final class Session implements Runnable, AudioManager.OnAudioFocusChangeListener {
+    private static final class Session
+            implements PlaybackControls.Video, Runnable, AudioManager.OnAudioFocusChangeListener {
+        final Context context;
         final WeakReference<Activity> screen;
         final Object player;
         final Object inner;
@@ -250,6 +267,8 @@ public final class BackgroundPlayback {
         boolean pausing;
         /** Something else plays for a moment, such as a call. */
         boolean interrupted;
+        /** The inner player asks for the sound by itself, and pauses when something else has it. */
+        boolean innerHasSound;
         /** What Instagram wanted to do with the inner player since then. */
         boolean reset;
         boolean released;
@@ -258,12 +277,12 @@ public final class BackgroundPlayback {
         long changedAt = startedAt;
 
         Session(Context context, Activity screen, Object player, Object inner) {
+            this.context = context;
             this.screen = new WeakReference<>(screen);
             this.player = player;
             this.inner = inner;
             module = VideoPlayer.module(player);
             duration = VideoPlayer.durationOf(player);
-            gone = screen.isInPictureInPictureMode(); // It is not visible anymore, see canLeave.
             audio = context.getSystemService(AudioManager.class);
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(new AudioAttributes.Builder()
@@ -275,15 +294,22 @@ public final class BackgroundPlayback {
         }
 
         void start() {
-            handler.postDelayed(this::takeFocus, AUDIO_FOCUS_DELAY_MS);
+            PlaybackLog.add("background playback of " + module + ", screen " + (isScreenOn() ? "on" : "off"));
+            PlaybackControls.show(context, this);
+            handler.postDelayed(this::takeSound, AUDIO_FOCUS_DELAY_MS);
             handler.postDelayed(this, CHECK_MS);
         }
 
-        private void takeFocus() {
-            // The small window asks for the sound itself.
-            if (inSmallWindow()) return;
-            if (session == this && playing
-                    && audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) pause();
+        private boolean isScreenOn() {
+            return context.getSystemService(PowerManager.class).isInteractive();
+        }
+
+        private void takeSound() {
+            if (session != this || !playing || innerHasSound) return;
+            int result = audio.requestAudioFocus(focus);
+            PlaybackLog.add("sound " + result + ", mode " + audio.getMode());
+            // During a call. Without one, the video still plays.
+            if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED && audio.getMode() != AudioManager.MODE_NORMAL) pause();
         }
 
         @Override
@@ -292,56 +318,92 @@ public final class BackgroundPlayback {
             try {
                 check();
             } catch (Exception ex) {
+                PlaybackLog.add("background playback", ex);
                 Logger.printException(() -> "Could not follow the video in the background", ex);
                 stop();
             }
             if (session == this) handler.postDelayed(this, CHECK_MS);
         }
 
-        private boolean inSmallWindow() {
-            Activity activity = screen.get();
-            return !gone && activity != null && activity.isInPictureInPictureMode();
-        }
-
         private void check() {
             long now = SystemClock.uptimeMillis();
-            if (inSmallWindow()) {
-                // Instagram shows the video there. Usually it has started it again before, which ends this.
-                if (!released && !reset) VideoPlayer.play(player, RESUME);
-                if (session == this) stop();
-                return;
+            if (!gone) {
+                Activity activity = screen.get();
+                if (activity != null && activity.isInPictureInPictureMode()) {
+                    // Instagram shows the video there, and has usually started it before, which ends this.
+                    if (!released && !reset) VideoPlayer.play(player, RESUME);
+                    if (session == this) stop();
+                    return;
+                }
+                if (!isScreenOn()) {
+                    gone = true;
+                } else if (now - startedAt >= VISIBLE_MS) {
+                    PlaybackLog.add("the screen is still visible");
+                    stop();
+                    return;
+                }
             }
-            if (!gone && now - startedAt >= VISIBLE_MS) {
-                stop();
-                return;
-            }
+            PlaybackService.retry(context);
+
             int position = VideoPlayer.innerPositionOf(inner);
             if (position != this.position) {
-                // From the start again, which the notification does not know.
-                if (position < this.position) PlaybackService.update();
+                // From the start again, which the buttons do not know.
+                if (position < this.position) PlaybackControls.update();
                 this.position = position;
                 if (playing) changedAt = now;
             }
-            if (now - changedAt > (playing ? STUCK_MS : PAUSED_MS)) stop();
+            long still = now - changedAt;
+            if (still > (playing ? STUCK_MS : PAUSED_MS)) {
+                PlaybackLog.add("nothing happens at " + position);
+                stop();
+            } else if (playing && still > SILENT_MS && !audio.isMusicActive()
+                    && audio.getMode() == AudioManager.MODE_NORMAL) {
+                startAgain();
+            }
         }
 
-        void play() {
+        /** With some accounts the inner player pauses by itself when the sound is taken here. */
+        private void startAgain() {
+            if (innerHasSound) return;
+            innerHasSound = true;
+            PlaybackLog.add("starts again at " + position);
+            audio.abandonAudioFocusRequest(focus);
+            VideoPlayer.playInner(inner, RESUME);
+        }
+
+        @Override
+        public boolean isPlaying() {
+            return playing;
+        }
+
+        @Override
+        public int position() {
+            return VideoPlayer.innerPositionOf(inner);
+        }
+
+        @Override
+        public int duration() {
+            return duration;
+        }
+
+        @Override
+        public void play() {
             interrupted = false;
             if (playing) return;
             playing = true;
             changedAt = SystemClock.uptimeMillis();
-            takeFocus();
-            if (!playing) return;
-            VideoPlayer.playInner(inner, RESUME);
-            PlaybackService.update();
+            takeSound();
+            if (playing) VideoPlayer.playInner(inner, RESUME);
+            PlaybackControls.update();
         }
 
-        void pause() {
+        @Override
+        public void pause() {
             if (!playing) return;
             playing = false;
             changedAt = SystemClock.uptimeMillis();
             pauseInner();
-            PlaybackService.update();
+            PlaybackControls.update();
         }
 
         private void pauseInner() {
@@ -354,7 +416,8 @@ public final class BackgroundPlayback {
         }
 
         /** As if the video had been paused when the screen was left. */
-        void stop() {
+        @Override
+        public void stop() {
             if (session != this) return;
             try {
                 // Also when it should be paused already: nothing else would do it later.
@@ -371,7 +434,6 @@ public final class BackgroundPlayback {
         void goBack() {
             int position = VideoPlayer.innerPositionOf(inner);
             stop();
-            if (position <= 0 || duration <= 0) return;
             resume = new Resume(module, duration, position);
             handler.postDelayed(resume, RESUME_CHECK_MS);
         }
@@ -379,15 +441,18 @@ public final class BackgroundPlayback {
         /** Instagram takes over the inner player as it is. */
         void end() {
             if (session != this) return;
+            PlaybackLog.add("background playback ends");
             session = null;
             handler.removeCallbacks(this);
             audio.abandonAudioFocusRequest(focus);
-            PlaybackService.stop();
+            PlaybackControls.hide(this);
         }
 
         @Override
         public void onAudioFocusChange(int change) {
             if (session != this) return;
+            PlaybackLog.add("sound changes: " + change);
+            if (innerHasSound) return;
             switch (change) {
                 case AudioManager.AUDIOFOCUS_LOSS:
                     interrupted = false;
@@ -414,6 +479,9 @@ public final class BackgroundPlayback {
         private final int duration;
         private final int position;
         private final long until = SystemClock.uptimeMillis() + RESUME_MS;
+        /** The player that goes on, once it is there. */
+        @Nullable
+        private Object player;
 
         Resume(String module, int duration, int position) {
             this.module = module;
@@ -425,78 +493,41 @@ public final class BackgroundPlayback {
         public void run() {
             if (resume != this) return;
             try {
-                Object player = VideoPlayer.last();
-                if (player != null && VideoPlayer.isPlaying(player)) {
-                    int now = VideoPlayer.positionOf(player);
-                    if (now > 0) {
-                        resume = null;
-                        // The length is the only thing that is known about the video itself.
-                        if (VideoPlayer.durationOf(player) == duration && module.equals(VideoPlayer.module(player))
-                                && Math.abs(now - position) > RESUME_DIFFERENCE_MS) VideoPlayer.seek(player, position);
-                        return;
+                if (player != null) {
+                    resume = null;
+                    // Instagram muted it because of the sound in the background.
+                    if (VideoPlayer.isPlaying(player) && VideoPlayer.volume(player) <= 0) {
+                        PlaybackLog.add("sound on again");
+                        VideoPlayer.setVolume(player, 1);
                     }
-                }
-                if (SystemClock.uptimeMillis() < until) {
+                } else if (goOn()) {
+                    handler.postDelayed(this, SOUND_MS);
+                } else if (SystemClock.uptimeMillis() < until) {
                     handler.postDelayed(this, RESUME_CHECK_MS);
                 } else {
                     resume = null;
                 }
             } catch (Exception ex) {
                 resume = null;
+                PlaybackLog.add("not continued", ex);
                 Logger.printException(() -> "Could not continue the video", ex);
             }
         }
-    }
 
-    private static final class Screens implements Application.ActivityLifecycleCallbacks {
-        /** Before the fragments of the screen, which pause their videos. */
-        @Override
-        public void onActivityPaused(@NonNull Activity activity) {
-            left = new WeakReference<>(activity);
-            leftAt = SystemClock.uptimeMillis();
-            resume = null;
-        }
-
-        @Override
-        public void onActivityStarted(@NonNull Activity activity) {
-            if (session == null) return;
-            // Another screen of Instagram, or the one of the video before it is in front again.
-            if (session.screen.get() != activity) session.stop();
-            // The small window does not get to the front.
-            else if (activity.isInPictureInPictureMode()) session.goBack();
-        }
-
-        @Override
-        public void onActivityResumed(@NonNull Activity activity) {
-            left = new WeakReference<>(null);
-            if (session == null) return;
-            // Before the fragments of the screen, which start their videos.
-            if (session.screen.get() == activity) session.goBack();
-            else session.stop();
-        }
-
-        @Override
-        public void onActivityStopped(@NonNull Activity activity) {
-            if (session != null) {
-                if (session.screen.get() == activity) session.gone = true;
-            } else if (activity.isInPictureInPictureMode() && !isScreenOn(activity)) {
-                // The small window was left some time ago. Its fragments pause their videos after this.
-                left = new WeakReference<>(activity);
-                leftAt = SystemClock.uptimeMillis();
+        private boolean goOn() {
+            Object player = VideoPlayer.last();
+            if (player == null || !VideoPlayer.isPlaying(player)) return false;
+            int now = VideoPlayer.positionOf(player);
+            if (now <= 0) return false;
+            if (!module.equals(VideoPlayer.module(player))) {
+                resume = null;
+                return true;
             }
-        }
-
-        @Override
-        public void onActivityDestroyed(@NonNull Activity activity) {
-            if (session != null && session.screen.get() == activity) session.stop();
-        }
-
-        @Override
-        public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle state) {
-        }
-
-        @Override
-        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle state) {
+            this.player = player;
+            // The length is the only thing that is known about the video itself.
+            if (position > 0 && duration > 0 && VideoPlayer.durationOf(player) == duration
+                    && Math.abs(now - position) > RESUME_DIFFERENCE_MS) VideoPlayer.seek(player, position);
+            return true;
         }
     }
 

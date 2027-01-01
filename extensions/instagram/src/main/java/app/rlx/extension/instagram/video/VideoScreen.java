@@ -32,7 +32,7 @@ public final class VideoScreen {
      * @return If one of the patches is included.
      */
     public static boolean isAvailable() {
-        return hasPlayback() || StoryVideo.isIncluded() || FeedSeekBar.isIncluded() || hasReels();
+        return hasPlayback() || StoryVideo.isIncluded() || hasFeed() || hasReels();
     }
 
     private static boolean hasPlayback() {
@@ -40,7 +40,11 @@ public final class VideoScreen {
     }
 
     private static boolean hasReels() {
-        return ReelSkip.isIncluded() || ReelEdgeSwipes.isIncluded() || ReelsPip.isIncluded();
+        return ReelSkip.isIncluded() || ReelHold.isIncluded() || ReelEdgeSwipes.isIncluded() || ReelsPip.isIncluded();
+    }
+
+    private static boolean hasFeed() {
+        return FeedSeekBar.isIncluded() || FeedTap.isIncluded();
     }
 
     public static void build(Context context, PreferenceScreen screen, PreferenceHelper helper) {
@@ -52,6 +56,7 @@ public final class VideoScreen {
         if (hasReels()) {
             PreferenceCategory category = helper.addCategory(screen, str("piko_navigation_tab_reels"));
             if (ReelSkip.isIncluded()) ReelSkip.addSettings(category, helper);
+            if (ReelHold.isIncluded()) ReelHold.addSettings(category, helper);
             if (ReelEdgeSwipes.isIncluded()) ReelEdgeSwipes.addSettings(category, helper);
             if (ReelsPip.isIncluded()) ReelsPip.addSettings(category, helper);
         }
@@ -59,9 +64,11 @@ public final class VideoScreen {
             PreferenceCategory category = helper.addCategory(screen, str("piko_category_story"));
             StoryVideo.addSettings(category, helper);
         }
-        if (FeedSeekBar.isIncluded()) {
+        if (hasFeed()) {
             PreferenceCategory category = helper.addCategory(screen, str("piko_category_posts"));
-            FeedSeekBar.addSettings(category, helper);
+            if (FeedSeekBar.isIncluded()) FeedSeekBar.addSettings(category, helper);
+            if (FeedTap.isIncluded()) FeedTap.addSettings(category, helper);
         }
+        if (BackgroundPlayback.isIncluded()) PlaybackLog.addEntry(context, screen);
     }
 }

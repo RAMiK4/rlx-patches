@@ -9,12 +9,15 @@ package app.rlx.patches.instagram.video
 
 import app.crimera.patches.instagram.misc.settings.settingsPatch
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.rlx.patches.instagram.bridge
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -55,6 +58,7 @@ internal class PlayerTypes(
     val resetInner: MethodReference,
     /** Gives the inner player back. */
     val releaseInner: MethodReference,
+    val setInnerVolume: MethodReference,
     val position: Method,
     val duration: Method,
 )
@@ -144,6 +148,13 @@ internal val videoPlayerPatch = patch(
         val setVolume = methods.only("the volume") { it.hasParameters("F", "I") && it.returnType == "V" }
         val volume = setVolume.implementation!!.instructions.filter { it.opcode == Opcode.IPUT }
             .mapNotNull { it.getReference<FieldReference>() }.only("the field of the volume") { it.type == "F" }
+        // For its place on the page, which changes with the small window.
+        val resizeInner = Fingerprint(
+            definingClass = inner.type,
+            returnType = "V",
+            parameters = listOf(),
+            filters = listOf(string("IgGrootPlayer.resizeVideo")),
+        ).originalMethod
         // The name of the screen is the only text that changes with the video on the main thread.
         val module = player.instanceFields.only("the screen of the video") {
             it.type == STRING && it.accessFlags and (AccessFlags.FINAL.value or AccessFlags.VOLATILE.value) == 0
@@ -151,7 +162,8 @@ internal val videoPlayerPatch = patch(
 
         types = PlayerTypes(
             type, inner, pauseInner, playInner, innerCall(stop, "the reset of the inner player"),
-            innerCall(release, "the release of the inner player", "Z"), position, duration,
+            innerCall(release, "the release of the inner player", "Z"),
+            innerCall(setVolume, "the volume of the inner player", "F"), position, duration,
         )
 
         fun get(name: String, call: Method, result: String) = bridge(VIDEO_PLAYER_CLASS, name, 1, """
@@ -184,6 +196,17 @@ internal val videoPlayerPatch = patch(
             invoke-virtual {p0, p1, v0}, ${PlayerPlayFingerprint.originalMethod}
             return-void
         """)
+        bridge(VIDEO_PLAYER_CLASS, "pause", 2, """
+            check-cast p0, $type
+            invoke-virtual {p0, p1}, $pause
+            return-void
+        """)
+        bridge(VIDEO_PLAYER_CLASS, "setVolume", 3, """
+            check-cast p0, $type
+            const/4 v0, 0x0
+            invoke-virtual {p0, p1, v0}, $setVolume
+            return-void
+        """)
         bridge(VIDEO_PLAYER_CLASS, "innerPosition", 1, """
             check-cast p0, ${inner.type}
             invoke-virtual {p0}, $innerPosition
@@ -212,11 +235,28 @@ internal val videoPlayerPatch = patch(
             return-void
         """)
 
-        PlayerPlayFingerprint.method.addInstruction(
-            0,
-            "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onPlay($OBJECT)V",
+        bridge(VIDEO_PLAYER_CLASS, "resizeInner", 1, """
+            check-cast p0, ${inner.type}
+            invoke-virtual {p0}, $resizeInner
+            return-void
+        """)
+
+        PlayerPlayFingerprint.method.returnEarlyIf(
+            "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onPlay($OBJECT)Z",
         )
     }
 }
+
+/** Skips the method when the extension says so. */
+internal fun MutableMethod.returnEarlyIf(call: String) = addInstructions(
+    0,
+    """
+        $call
+        move-result v0
+        if-eqz v0, :instagram
+        return-void
+    """.trimIndent(),
+    ExternalLabel("instagram", getInstruction(0)),
+)
 
 internal fun Method.hasParameters(vararg types: String) = parameterTypes.map(CharSequence::toString) == types.toList()

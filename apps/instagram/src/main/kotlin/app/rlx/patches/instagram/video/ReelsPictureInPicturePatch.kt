@@ -17,6 +17,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.literal
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
@@ -26,6 +27,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS = "$VIDEO_PACKAGE/ReelsPip;"
+private const val SMALL_WINDOW_CLASS = "$VIDEO_PACKAGE/SmallWindow;"
 
 /** The narrowest and the widest window that Android allows. */
 private val NARROWEST = 0.41841.toRawBits()
@@ -40,6 +42,13 @@ internal object ReelFitsPipFingerprint : Fingerprint(
     filters = listOf(literal(NARROWEST), literal(WIDEST)),
 )
 
+/** Asks for the sound for the videos of a page. The small window does it by itself. */
+internal object RequestSoundFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/media/AudioManager\$OnAudioFocusChangeListener;"),
+    filters = listOf(methodCall(definingClass = "Landroid/media/AudioManager;", name = "requestAudioFocus")),
+)
+
 @Suppress("unused")
 val reelsPictureInPicturePatch = patch(
     name = "Picture-in-picture for Reels",
@@ -48,7 +57,7 @@ val reelsPictureInPicturePatch = patch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
-    dependsOn(settingsPatch)
+    dependsOn(settingsPatch, videoPlayerPatch)
 
     execute {
         SettingsStatusLoadFingerprint.method.addInstruction(0, "invoke-static {}, $EXTENSION_CLASS->enable()V")
@@ -70,6 +79,9 @@ val reelsPictureInPicturePatch = patch(
                 ExternalLabel("instagram", getInstruction(0)),
             )
         }
+
+        // The page below the small window must not take the sound from it.
+        RequestSoundFingerprint.method.returnEarlyIf("invoke-static {}, $SMALL_WINDOW_CLASS->keepsSound()Z")
 
         // Every reel whose shape fits.
         ReelFitsPipFingerprint.method.apply {

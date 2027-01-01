@@ -12,6 +12,7 @@ import android.view.View;
 
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ final class TestVideo {
     int duration;
     float volume = 1;
     float speed = 1;
+    float innerVolume = 1;
     boolean innerPlaying = true;
     boolean innerReleased;
     /** Instagram has given the inner player back. */
@@ -53,12 +55,26 @@ final class TestVideo {
     }
 
     void play() {
-        VideoPlayer.onPlay(this);
+        if (VideoPlayer.onPlay(this)) return;
         state = "PLAYING";
         innerPlaying = true;
     }
 
+    void setVolume(float volume) {
+        if (!BackgroundPlayback.keepVolume(inner, volume)) innerVolume = volume;
+        this.volume = volume;
+    }
+
+    boolean isHeard() {
+        return innerPlaying && !innerReleased && innerVolume > 0;
+    }
+
     static final List<TestVideo> videos = new ArrayList<>();
+
+    static void clear() {
+        videos.clear();
+        ReflectionHelpers.<List<?>>getStaticField(VideoPlayer.class, "started").clear();
+    }
 
     private static TestVideo withInner(Object inner) {
         for (TestVideo video : videos) if (video.inner == inner) return video;
@@ -78,6 +94,15 @@ final class TestVideo {
 
         @Implementation
         protected static void play(Object player, String reason) { ((TestVideo) player).play(); }
+
+        @Implementation
+        protected static void pause(Object player, String reason) { ((TestVideo) player).pause(reason); }
+
+        @Implementation
+        protected static void setVolume(Object player, float volume) { ((TestVideo) player).setVolume(volume); }
+
+        @Implementation
+        protected static void resizeInner(Object inner) { withInner(inner).calls.add("resize"); }
 
         @Implementation
         protected static void resetInner(Object inner) { withInner(inner).calls.add("reset"); }

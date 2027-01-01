@@ -121,7 +121,7 @@
     <boolean name="remove_build_expire_popup" value="true" />
     <boolean name="remove_empty_bottom_space" value="true" />
     <boolean name="resume_reels_after_scrolling" value="true" />
-    <boolean name="rlx_feed_start_with_sound" value="false" />
+    <boolean name="rlx_feed_start_with_sound" value="true" />
     <boolean name="rlx_glass_menus" value="true" />
     <string name="rlx_glass_menus_blur">30</string>
     <boolean name="rlx_glass_menus_comments" value="true" />

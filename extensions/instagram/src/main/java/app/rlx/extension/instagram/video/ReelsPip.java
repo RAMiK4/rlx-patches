@@ -44,6 +44,7 @@ public final class ReelsPip {
      */
     public static void enable() {
         included = true;
+        Screens.follow();
     }
 
     public static boolean isIncluded() {

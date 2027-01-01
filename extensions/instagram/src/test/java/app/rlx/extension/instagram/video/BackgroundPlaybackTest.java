@@ -14,6 +14,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Notification;
+import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -76,7 +77,7 @@ public class BackgroundPlaybackTest {
         BackgroundPlayback.stop();
         if (service != null) service.destroy();
         ReflectionHelpers.setStaticField(BackgroundPlayback.class, "included", false);
-        TestVideo.videos.clear();
+        TestVideo.clear();
         resetStore();
     }
 
@@ -295,24 +296,68 @@ public class BackgroundPlaybackTest {
         assertFalse("closed", video.innerPlaying);
     }
 
+    /** Instagram mutes a video when something else gets the sound, also the one it has left. */
     @Test
-    public void goesOnWhenTheScreenIsTurnedOffOverTheSmallWindow() {
-        screen.pause();
-        screen.get().enterPictureInPictureMode();
+    public void isNotMutedByInstagram() {
+        leave();
+        idle(600);
+        video.setVolume(0);
+        assertTrue(video.isHeard());
+
+        screen.restart().resume();
+        video.play();
+        video.position = 1000;
+        idle(3000);
+        assertEquals("the sound is on again", 1, video.volume, 0);
+        video.setVolume(0);
+        assertFalse(video.isHeard());
+    }
+
+    /** With some accounts the inner player asks for the sound itself, and pauses when it loses it. */
+    @Test
+    public void goesOnWhenTheInnerPlayerPausesByItself() {
+        leave();
+        idle(600);
+        video.innerPlaying = false;
+        idle(5000);
+        assertTrue(video.innerPlaying);
+        AudioManager audio = (AudioManager) RuntimeEnvironment.getApplication().getSystemService(Context.AUDIO_SERVICE);
+        Shadows.shadowOf(audio).getLastAudioFocusRequest().listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS);
         listen(5000);
+        assertTrue("its own request", video.innerPlaying);
+
+        video.innerPlaying = false;
+        idle(5000);
+        assertFalse("only once", video.innerPlaying);
+    }
+
+    @Test
+    public void goesOnWithTheScreenOff() {
         PowerManager power = RuntimeEnvironment.getApplication().getSystemService(PowerManager.class);
         Shadows.shadowOf(power).setIsInteractive(false);
-        screen.stop();
+        screen.pause();
         video.pause(LEFT);
         startService();
-        listen(10_000);
-        assertTrue(video.innerPlaying);
+        listen(BackgroundPlayback.VISIBLE_MS + 2000); // Some phones stop the screen later.
+        assertTrue(video.isHeard());
         assertNotNull(notification());
+        screen.stop();
+        listen(5000);
+        assertTrue(video.isHeard());
+    }
 
-        Shadows.shadowOf(power).setIsInteractive(true);
-        screen.restart();
-        assertFalse(BackgroundPlayback.isActive());
-        assertFalse(video.innerPlaying);
+    @Test
+    public void hasButtonsWithoutTheService() {
+        screen.pause();
+        video.pause(LEFT);
+        screen.stop();
+        listen(3000);
+        NotificationManager notifications =
+                RuntimeEnvironment.getApplication().getSystemService(NotificationManager.class);
+        assertEquals(1, notifications.getActiveNotifications().length);
+        assertTrue(video.isHeard());
+        BackgroundPlayback.stop();
+        assertEquals(0, notifications.getActiveNotifications().length);
     }
 
     @Test

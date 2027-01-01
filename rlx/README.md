@@ -488,7 +488,8 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   and less than the comment box, so only screens without a box change.
 - Instagram: *Start feed videos with sound*, an RLX patch (`apps/instagram/.../app/rlx/patches/instagram/feedsound`,
   `app.rlx.extension.instagram.feedsound`): the sound the user chose since the app was opened is a `Boolean` of the
-  session, null until the sound button is tapped. The two methods that read it get *on* in place of null.
+  session, null until the sound button is tapped. The two methods that read it get *on* in place of null. On from the
+  start. The component with the sound icon draws nothing then while the sound is on.
 - Instagram: the page *Video* of the settings (`VideoScreen`, one entry in Piko's `SettingsCategory.java` and one branch
   in `ScreenBuilder.java`) with the RLX patches in `apps/instagram/.../app/rlx/patches/instagram/video`
   (`app.rlx.extension.instagram.video`). `VideoPlayerPatch.kt` finds the player that the feed, Reels and a part of the
@@ -502,20 +503,29 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     (`StitchAbrEvaluator`) can be told to use one of them. That is done before every part of the video is loaded, with
     the speed of the connection that Instagram measures. Taking the other qualities out of the list (DASH manifest)
     did not work: Instagram also keeps lists that were read before.
-  - *Background playback* (`BackgroundPlayback`, `PlaybackService`): the pause for a screen that is left
-    (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the app
-    is left: another screen of Instagram pauses the video a moment later. The patch adds the service to the manifest.
-    The outer player does not pass a second pause on, and Reels start the video with another player after the app is
-    opened again. So the inner one is always paused at the end, and what Instagram does with it in the meantime (reset,
-    release) waits until then. When Instagram starts the same one, such as for the small window, it takes over.
+  - *Tap to pause feed videos* (`FeedTap`): a tap in the middle half of the video, before Instagram's own
+    (`onSingleTapConfirmed`). It calls what Instagram itself does for a tap with a screen reader: the part of the feed
+    that plays its videos pauses or plays, and the post remembers that it is paused, so the feed does not start it.
+  - *Background playback* (`BackgroundPlayback`, `PlaybackControls`, `PlaybackService`): the pause for a screen that is
+    left (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the
+    app is left: another screen of Instagram pauses the video a moment later. The outer player does not pass a second
+    pause on, and Reels start the video with another player after the app is opened again. So the inner one is always
+    paused at the end, and what Instagram does with it in the meantime (reset, release) waits until then. Its volume
+    stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
+    controls are a media session with a notification. The service only keeps the app alive: the patch adds it to the
+    manifest, and the controls also work when Android does not let it start.
   - *Picture-in-picture for Reels* (`ReelsPip`): Instagram's own small window, with the two flags of
     `ig_android_reels_pip` (one line in Piko's `HookFlags.java`) and without the setting and the permission of the
-    server that go with them.
+    server that go with them. It has a player of its own (`clips_pip_fragment`). `SmallWindow` gives it the controls of
+    the background playback, and lets the page below it neither start its video nor take the sound: Android resumes
+    that page for a moment when the phone is unlocked. Back in the app, the videos get their size again.
   - *Double tap to skip in Reels* (`ReelSkip`): at the start of the same method as Piko's option against the like, which
     is why it is added last. Posts have a double tap of their own: it is only used for the ones opened from a grid
     (`feed_contextual...`), such as the one of a profile. In the home feed it stays a like.
   - *Edge swipes in Reels* (`ReelEdgeSwipes`): in `ClipsSwipeRefreshLayout`, which gets the touches before the pages.
-    72 dp on the left, where the back gesture of Android has the outermost part, and 56 dp on the right.
+    56 dp on both sides, the width of the buttons.
+  - *Hold for 2x speed at the right edge of Reels* (`ReelHold`): Instagram has the same width for both edges, but the
+    buttons cover the right one. The check gets the distance to the buttons as the place at the left edge.
 - X: *Glass menus*, an RLX patch (`apps/x/.../app/rlx/patches/newx/glassmenus`, `app.rlx.extension.newx.glassmenus`):
   the bottom sheets of X are Material 3 sheets in a window of their own. Their color is made translucent: the
   container color (`ModalBottomSheetContent`, found by `m3c_bottom_sheet_pane_title`) and the surface of X's tray

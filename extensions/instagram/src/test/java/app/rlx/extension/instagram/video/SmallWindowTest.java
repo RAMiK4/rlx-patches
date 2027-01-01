@@ -1,0 +1,201 @@
+/*
+ * RLX Patches
+ * https://github.com/RAMiK4/rlx-patches
+ *
+ * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
+ */
+
+package app.rlx.extension.instagram.video;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.os.Looper;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.time.Duration;
+
+import app.morphe.extension.crimera.sharedPreference.SharedPref;
+import app.morphe.extension.shared.Utils;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, manifest = Config.NONE,
+        shadows = {TestVideo.Players.class, BackgroundPlaybackTest.Icons.class},
+        instrumentedPackages = {"app.rlx.extension.instagram.video", "app.morphe.extension.shared"})
+public class SmallWindowTest {
+    private ActivityController<Activity> screen;
+    /** The reel on the page, and the same in the small window. */
+    private TestVideo reel;
+    private TestVideo small;
+
+    @Before
+    public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        resetStore();
+        BackgroundPlayback.enable();
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, true);
+        screen = Robolectric.buildActivity(Activity.class).setup();
+        reel = video("clips_viewer_clips_tab");
+        reel.play();
+    }
+
+    @After
+    public void tearDown() {
+        SmallWindow.reset();
+        BackgroundPlayback.stop();
+        ReflectionHelpers.setStaticField(BackgroundPlayback.class, "included", false);
+        TestVideo.clear();
+        resetStore();
+    }
+
+    private static void resetStore() {
+        ReflectionHelpers.setField(ReflectionHelpers.getStaticField(SharedPref.class, "INSTANCE"), "sp", null);
+    }
+
+    private TestVideo video(String module) {
+        TestVideo video = new TestVideo(screen.get(), module, 30_000);
+        TestVideo.videos.add(video);
+        return video;
+    }
+
+    private static void idle(int milliseconds) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds));
+    }
+
+    /** As Instagram does it when the app is left. */
+    private void open() {
+        screen.pause();
+        reel.pause("fragment_paused");
+        screen.get().enterPictureInPictureMode();
+        small = video("clips_pip_fragment");
+        small.play();
+        idle(2500);
+    }
+
+    private static Notification buttons() {
+        NotificationManager notifications =
+                RuntimeEnvironment.getApplication().getSystemService(NotificationManager.class);
+        return notifications.getActiveNotifications().length == 0
+                ? null : notifications.getActiveNotifications()[0].getNotification();
+    }
+
+    private static void tap(int button) {
+        Intent intent = Shadows.shadowOf(buttons().actions[button].actionIntent).getSavedIntent();
+        PlaybackControls.onAction(intent.getAction());
+    }
+
+    @Test
+    public void takesOverFromThePage() {
+        open();
+        assertFalse(BackgroundPlayback.isActive());
+        assertFalse("only one sound", reel.isHeard());
+        assertTrue(small.isHeard());
+    }
+
+    /** Android resumes the small window for a moment after that. */
+    @Test
+    public void goesOnWhenThePhoneIsUnlocked() {
+        open();
+        screen.stop();
+        idle(60_000);
+        assertNotNull(buttons());
+
+        screen.restart().resume();
+        assertTrue("the sound is not taken", SmallWindow.keepsSound());
+        reel.play();
+        assertFalse(reel.isHeard());
+        assertEquals("PAUSED", reel.state);
+        screen.pause();
+        idle(5000);
+        assertTrue(small.isHeard());
+        assertNotNull(buttons());
+    }
+
+    @Test
+    public void hasButtons() {
+        open();
+        tap(0);
+        assertEquals("PAUSED", small.state);
+        assertFalse(small.isHeard());
+        idle(60_000);
+        tap(0);
+        assertTrue(small.isHeard());
+        tap(1);
+        assertFalse(small.isHeard());
+        assertNull(buttons());
+        idle(5000);
+        assertNull(buttons());
+        small.play(); // With the button of the window.
+        idle(2000);
+        assertNotNull(buttons());
+    }
+
+    @Test
+    public void hasNoButtonsWithoutTheSettingOrWithoutSound() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        open();
+        assertNull(buttons());
+        assertTrue("the page waits all the same", SmallWindow.keepsSound());
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, true);
+        small.volume = 0;
+        idle(3000);
+        assertNull(buttons());
+    }
+
+    @Test
+    public void pageGoesOnInFullSize() {
+        open();
+        screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
+        assertFalse(screen.get().isInPictureInPictureMode());
+        screen.resume();
+        assertFalse(SmallWindow.keepsSound());
+        assertNull(buttons());
+        reel.play();
+        assertEquals("PLAYING", reel.state);
+        idle(2000);
+        assertTrue(reel.calls.toString(), reel.calls.contains("resize"));
+        assertFalse(small.calls.contains("resize"));
+    }
+
+    @Test
+    public void endsWhenItIsClosed() {
+        open();
+        screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
+        assertFalse(screen.get().isInPictureInPictureMode());
+        screen.stop();
+        small.pause("fragment_paused");
+        idle(5000);
+        assertNull(buttons());
+    }
+
+    @Test
+    public void anotherScreenIsNotBelowIt() {
+        open();
+        ActivityController<Activity> next = Robolectric.buildActivity(Activity.class).setup();
+        assertFalse(SmallWindow.keepsSound());
+        TestVideo other = video("clips_viewer_direct");
+        other.play();
+        assertTrue(other.isHeard());
+        idle(5000);
+        assertNotNull("still open", buttons());
+        next.pause();
+    }
+}

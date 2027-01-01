@@ -12,6 +12,7 @@ import app.crimera.patches.instagram.misc.settings.settingsPatch
 import app.crimera.patches.instagram.utils.Constants.COMPATIBILITY_INSTAGRAM
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
+import app.morphe.patcher.checkCast
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -19,7 +20,9 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
+import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val EXTENSION_CLASS = "Lapp/rlx/extension/instagram/feedsound/FeedSound;"
@@ -33,10 +36,16 @@ internal object FeedAudioControllerFingerprint : Fingerprint(
     custom = { _, classDef -> classDef.interfaces.contains("Landroid/media/AudioManager\$OnAudioFocusChangeListener;") },
 )
 
+/** What the sound icon in the corner of a video is for. */
+private object SoundIconFingerprint : Fingerprint(
+    name = "<clinit>",
+    filters = listOf(string("SOUND_ON"), string("SOUND_OFF"), string("NO_SOUND"), string("ZERO_RATING_NUX")),
+)
+
 @Suppress("unused")
 val feedSoundPatch = patch(
     name = "Start feed videos with sound",
-    description = "Adds an option to start the videos in the feed with the sound on. " +
+    description = "Adds an option to start the videos in the feed with the sound on and without the sound icon. " +
         "In silent and vibrate mode they still start muted.",
     default = true,
 ) {
@@ -83,6 +92,36 @@ val feedSoundPatch = patch(
                         invoke-static {v$register}, $EXTENSION_CLASS->choice($BOOLEAN)$BOOLEAN
                         move-result-object v$register
                     """.trimIndent(),
+                )
+            }
+        }
+
+        // The component with the icon draws nothing when the sound is on.
+        val icon = SoundIconFingerprint.originalClassDef.type
+        Fingerprint(
+            returnType = "L",
+            parameters = listOf("L"),
+            filters = listOf(
+                checkCast(icon),
+                fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = icon, type = icon, location = MatchAfterWithin(2)),
+                methodCall(smali = "Ljava/lang/Enum;->ordinal()I"),
+            ),
+        ).apply {
+            val (cast, other) = instructionMatches
+            method.apply {
+                val state = getInstruction<OneRegisterInstruction>(cast.index).registerA
+                // Written by the next instruction.
+                val free = getInstruction<OneRegisterInstruction>(other.index).registerA
+                addInstructions(
+                    cast.index + 1,
+                    """
+                        invoke-static {v$state}, $EXTENSION_CLASS->hidesIcon(Ljava/lang/Object;)Z
+                        move-result v$free
+                        if-eqz v$free, :icon
+                        const/4 v$free, 0x0
+                        return-object v$free
+                    """.trimIndent(),
+                    ExternalLabel("icon", getInstruction(cast.index + 1)),
                 )
             }
         }

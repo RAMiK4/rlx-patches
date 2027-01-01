@@ -48,12 +48,11 @@ public final class ReelEdgeSwipes {
     public static final BooleanSetting VOLUME =
             new BooleanSetting("rlx_reel_swipe_volume", false, NOT_REQUIRED);
 
-    /**
-     * From the side of the screen. On the right it is the width of the buttons: the thumb swipes to the next reel
-     * further inside. On the left there are none, and the outermost part belongs to the back gesture of Android.
-     */
-    private static final float LEFT_DP = 72;
-    private static final float RIGHT_DP = 56;
+    /** From both sides of the screen, the width of the buttons: the thumb swipes to the next reel further inside. */
+    private static final float EDGE_DP = 56;
+    /** A thumb that reaches over the screen moves in a curve. Only a clear swipe to the side is not up or down. */
+    private static final float MIN_SLOPE = 0.6f;
+    private static final int SIDE_SLOPS = 3;
     /** The tabs at the top, and the progress bar and the navigation bar at the bottom. */
     private static final float TOP_DP = 96;
     private static final float BOTTOM_DP = 112;
@@ -97,6 +96,7 @@ public final class ReelEdgeSwipes {
      */
     public static void enable() {
         included = true;
+        Screens.follow();
     }
 
     public static boolean isIncluded() {
@@ -134,8 +134,8 @@ public final class ReelEdgeSwipes {
         float density = reels.getResources().getDisplayMetrics().density;
         float y = event.getY();
         if (y < TOP_DP * density || y > reels.getHeight() - BOTTOM_DP * density) return null;
-        boolean left = event.getX() < LEFT_DP * density;
-        boolean right = event.getX() > reels.getWidth() - RIGHT_DP * density;
+        boolean left = event.getX() < EDGE_DP * density;
+        boolean right = event.getX() > reels.getWidth() - EDGE_DP * density;
         if (left == right || !SharedPref.getBooleanPref(left ? BRIGHTNESS : VOLUME)) return null;
         // The tabs around Reels would take it at the first move to the side.
         keepTouch(reels, true);
@@ -160,9 +160,10 @@ public final class ReelEdgeSwipes {
             float dy = Math.abs(event.getY() - downY);
             if (dx <= slop && dy <= slop) return false;
             // A held finger plays the reel faster, and a swipe to the side belongs to the tabs.
-            if (dy <= dx || event.getEventTime() - event.getDownTime() > ViewConfiguration.getLongPressTimeout()) {
+            if (event.getEventTime() - event.getDownTime() > ViewConfiguration.getLongPressTimeout()) {
                 return giveUp(reels);
             }
+            if (dy <= slop || dy < dx * MIN_SLOPE) return dx > slop * SIDE_SLOPS && giveUp(reels);
             claim(reels, event);
             return true;
         }
@@ -180,6 +181,7 @@ public final class ReelEdgeSwipes {
 
     private void claim(ViewGroup reels, MotionEvent event) {
         claimed = true;
+        PlaybackLog.add(isBrightness ? "brightness swipe" : "volume swipe");
         startY = event.getY();
         startValue = isBrightness ? (float) Math.sqrt(brightness(reels)) : volume(reels);
         // The pages had the start of the touch.
@@ -224,17 +226,28 @@ public final class ReelEdgeSwipes {
             if (context instanceof Activity) return ((Activity) context).getWindow();
             context = ((ContextWrapper) context).getBaseContext();
         }
-        return null;
+        // Instagram also makes views with the context of the app.
+        Activity front = Screens.front();
+        return front == null ? null : front.getWindow();
     }
 
     private static float brightness(View reels) {
-        Window window = window(reels);
-        if (window != null) {
-            float value = window.getAttributes().screenBrightness;
-            if (value >= 0) return value;
+        try {
+            Window window = window(reels);
+            if (window != null) {
+                float value = window.getAttributes().screenBrightness;
+                if (value >= 0) return value;
+            }
+            int setting = Settings.System.getInt(
+                    reels.getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+            float value = fromSetting(setting);
+            PlaybackLog.add("brightness from " + setting + " of " + systemMax() + ": " + value);
+            return value;
+        } catch (Exception ex) {
+            // The swipe works all the same, only from the middle.
+            PlaybackLog.add("no brightness", ex);
+            return 0.25f;
         }
-        return fromSetting(Settings.System.getInt(
-                reels.getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128));
     }
 
     /** Some devices have thousands of steps, and do not say so to apps. */
@@ -254,7 +267,10 @@ public final class ReelEdgeSwipes {
 
     private static void setBrightness(View reels, float value) {
         Window window = window(reels);
-        if (window == null) return;
+        if (window == null) {
+            PlaybackLog.add("no window for the brightness");
+            return;
+        }
         if (brightness == null || brightness.reels != reels) {
             if (brightness != null) brightness.end();
             brightness = new Brightness(reels, window);

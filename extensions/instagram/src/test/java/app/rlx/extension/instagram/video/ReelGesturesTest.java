@@ -79,6 +79,7 @@ public class ReelGesturesTest {
     @After
     public void tearDown() {
         ReflectionHelpers.setStaticField(ReelEdgeSwipes.class, "brightness", null);
+        ReflectionHelpers.setStaticField(ReelEdgeSwipes.class, "included", false);
         resetStore();
     }
 
@@ -223,10 +224,45 @@ public class ReelGesturesTest {
     @Test
     public void leftEdgeIsWiderThanTheBackGesture() {
         SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
-        swipe(70, 600, 80);
+        swipe(50, 600, 80);
         assertEquals(1, brightness(), 0.1f);
-        swipe(100, 200, 680);
+        swipe(60, 200, 680);
         assertEquals("further inside", 1, brightness(), 0.1f);
+    }
+
+    /** The thumb of the other hand reaches over the screen. */
+    @Test
+    public void swipesMayBeCurved() {
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        touch(MotionEvent.ACTION_DOWN, 10, 600);
+        touch(MotionEvent.ACTION_MOVE, 22, 598);
+        touch(MotionEvent.ACTION_MOVE, 40, 570);
+        touch(MotionEvent.ACTION_MOVE, 70, 60);
+        touch(MotionEvent.ACTION_UP, 70, 60);
+        assertEquals(1, brightness(), 0.1f);
+    }
+
+    @Test
+    public void changesTheBrightnessOfTheScreenInFront() {
+        ReelEdgeSwipes.enable();
+        host = Robolectric.buildActivity(Activity.class).setup().get();
+        reels = new Reels(host.getApplicationContext());
+        host.setContentView(reels);
+        idle();
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        swipe(5, 600, 80);
+        assertEquals(1, brightness(), 0.1f);
+    }
+
+    @Test
+    public void holdingAtTheRightEdgeIsLikeAtTheLeftOne() {
+        assertEquals("off", 390, ReelHold.edge(390), 0);
+        SharedPref.setBooleanPref(ReelHold.RIGHT_SIDE.key, true);
+        assertEquals(20, ReelHold.edge(20), 0);
+        assertEquals("on the buttons", 0, ReelHold.edge(390), 0);
+        assertEquals("next to them", 24, ReelHold.edge(320), 0);
+        assertEquals("with more pixels", 48, ReelHold.edge(640, 800, 2), 0);
+        assertTrue("the middle has the menu", ReelHold.edge(220) > 100);
     }
 
     @Test

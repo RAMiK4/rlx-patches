@@ -8,7 +8,9 @@
 package app.rlx.extension.instagram.feedsound;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
@@ -55,8 +57,19 @@ public class FeedSoundTest {
     }
 
     @Test
-    public void isOffByDefault() {
+    public void canBeTurnedOff() {
+        assertEquals("on by default", true, FeedSound.choice(null));
+        SharedPref.setBooleanPref(FeedSound.START_WITH_SOUND.key, false);
         assertNull(FeedSound.choice(null));
+        assertFalse(FeedSound.hidesIcon("SOUND_ON"));
+    }
+
+    @Test
+    public void hidesTheIconOnlyWithSound() {
+        assertTrue(FeedSound.hidesIcon("SOUND_ON"));
+        assertFalse(FeedSound.hidesIcon("SOUND_OFF"));
+        assertFalse(FeedSound.hidesIcon("NO_SOUND"));
+        assertFalse(FeedSound.hidesIcon(null));
     }
 
     @Test

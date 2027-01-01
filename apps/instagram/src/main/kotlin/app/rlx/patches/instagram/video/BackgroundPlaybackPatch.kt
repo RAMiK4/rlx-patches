@@ -10,13 +10,10 @@ package app.rlx.patches.instagram.video
 import app.crimera.patches.instagram.misc.settings.SettingsStatusLoadFingerprint
 import app.crimera.patches.instagram.utils.Constants.COMPATIBILITY_INSTAGRAM
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
@@ -73,18 +70,7 @@ val backgroundPlaybackPatch = patch(
         fun MethodReference.keep(call: String) = mutableClassDefBy(definingClass).methods.single {
             it.name == name && it.returnType == "V" &&
                 it.hasParameters(*parameterTypes.map(CharSequence::toString).toTypedArray())
-        }.apply {
-            addInstructions(
-                0,
-                """
-                    $call
-                    move-result v0
-                    if-eqz v0, :instagram
-                    return-void
-                """.trimIndent(),
-                ExternalLabel("instagram", getInstruction(0)),
-            )
-        }
+        }.returnEarlyIf(call)
         playerTypes.pauseInner.keep("invoke-static {p0, p1}, $EXTENSION_CLASS->keepPlaying($OBJECT$STRING)Z")
         playerTypes.resetInner.keep("""
             const/4 v1, 0x0
@@ -96,5 +82,6 @@ val backgroundPlaybackPatch = patch(
             move/from16 v2, p1
             invoke-static {v0, v1, v2}, $EXTENSION_CLASS->keepPlayer(${OBJECT}ZZ)Z
         """.trimIndent())
+        playerTypes.setInnerVolume.keep("invoke-static {p0, p1}, $EXTENSION_CLASS->keepVolume(${OBJECT}F)Z")
     }
 }

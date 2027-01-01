@@ -15,6 +15,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.literal
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -22,7 +23,8 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 private const val MEDIA_LAYOUT = "Lcom/instagram/ui/widget/framelayout/MediaFrameLayout;"
 private const val SKIP_CLASS = "$VIDEO_PACKAGE/ReelSkip;"
 private const val EDGE_CLASS = "$VIDEO_PACKAGE/ReelEdgeSwipes;"
-private const val MOTION_EVENT = "Landroid/view/MotionEvent;"
+private const val HOLD_CLASS = "$VIDEO_PACKAGE/ReelHold;"
+internal const val MOTION_EVENT = "Landroid/view/MotionEvent;"
 
 /**
  * The layout around the pages of Reels. Redex keeps the name of the class.
@@ -43,6 +45,22 @@ internal object PostOnDoubleTapFingerprint : Fingerprint(
         classDef.superclass == "Landroid/view/GestureDetector\$SimpleOnGestureListener;" &&
             method.references<FieldReference>().any { it.type == MEDIA_LAYOUT }
     },
+)
+
+/** The taps on a post: their class, its field with the parts of the post, and the field in there with the view. */
+internal fun postTouch(): Triple<String, FieldReference, FieldReference> {
+    val fields = PostOnDoubleTapFingerprint.originalMethod.references<FieldReference>()
+    val touch = PostOnDoubleTapFingerprint.originalClassDef.type
+    val post = fields.first { it.definingClass == touch }
+    return Triple(touch, post, fields.first { it.definingClass == post.type && it.type == MEDIA_LAYOUT })
+}
+
+/** If a held finger is at the left or right edge of a reel, which then plays at 2x speed. */
+internal object ReelHoldAtEdgeFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf("L", "F"),
+    filters = listOf(literal(150f.toRawBits().toLong())),
+    custom = { method, classDef -> method.isStatic && method.parameterTypes.first().toString() == classDef.type },
 )
 
 @Suppress("unused")
@@ -78,9 +96,7 @@ val reelsDoubleTapSkipPatch = patch(
             )
         }
         PostOnDoubleTapFingerprint.method.apply {
-            val fields = references<FieldReference>()
-            val post = fields.first { it.definingClass == definingClass }
-            val media = fields.first { it.definingClass == post.type && it.type == MEDIA_LAYOUT }
+            val (_, post, media) = postTouch()
             addInstructions(
                 0,
                 """
@@ -96,6 +112,29 @@ val reelsDoubleTapSkipPatch = patch(
                 ExternalLabel("like", getInstruction(0)),
             )
         }
+    }
+}
+
+@Suppress("unused")
+val reelsHoldAtRightEdgePatch = patch(
+    name = "Hold for 2x speed at the right edge of Reels",
+    description = "Adds an option to play a reel at 2x speed also while the finger is held next to the buttons at the " +
+        "right edge, where Instagram opens a menu.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    dependsOn(settingsPatch)
+
+    execute {
+        SettingsStatusLoadFingerprint.method.addInstruction(0, "invoke-static {}, $HOLD_CLASS->enable()V")
+
+        ReelHoldAtEdgeFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static/range {p1 .. p1}, $HOLD_CLASS->edge(F)F
+                move-result p1
+            """.trimIndent(),
+        )
     }
 }
 

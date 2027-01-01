@@ -1,0 +1,122 @@
+/*
+ * RLX Patches
+ * https://github.com/RAMiK4/rlx-patches
+ *
+ * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
+ */
+
+package app.rlx.extension.instagram.video;
+
+import static app.morphe.extension.instagram.settings.RestartPolicy.NOT_REQUIRED;
+import static app.morphe.extension.instagram.utils.IgStr.str;
+
+import android.preference.PreferenceGroup;
+import android.view.MotionEvent;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+
+import java.lang.ref.WeakReference;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import app.morphe.extension.crimera.sharedPreference.SharedPref;
+import app.morphe.extension.instagram.settings.BooleanSetting;
+import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
+import app.morphe.extension.shared.Logger;
+
+/**
+ * A tap in the middle of a video in the feed pauses it or lets it go on. Around it a tap does what it does in
+ * Instagram: it turns the sound on or off, or opens the reel.
+ */
+@SuppressWarnings("unused")
+public final class FeedTap {
+
+    public static final BooleanSetting TAP_TO_PAUSE =
+            new BooleanSetting("rlx_feed_tap_pause", false, NOT_REQUIRED);
+
+    /** Of the width and the height, on each side of the middle. */
+    private static final float MARGIN = 0.25f;
+    private static final String PAUSE_ICON = "instagram_pause_filled_24";
+
+    /**
+     * Set when the patch is included, from the settings initialization of Piko.
+     */
+    private static boolean included;
+
+    /** The part of a feed that plays its videos, by the player it uses. */
+    private static final Map<Object, WeakReference<Object>> controllers = new WeakHashMap<>();
+
+    private FeedTap() {
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void enable() {
+        included = true;
+    }
+
+    public static boolean isIncluded() {
+        return included;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param player The one the feed uses from now on, or null when it is left.
+     */
+    public static void onController(Object controller, Object player) {
+        if (player != null) controllers.put(player, new WeakReference<>(controller));
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param media The photo or video of the post that was tapped once.
+     * @param state Of the post.
+     * @return If the tap was used here.
+     */
+    public static boolean onTap(View media, MotionEvent event, Object state) {
+        try {
+            if (media == null || event == null || !SharedPref.getBooleanPref(TAP_TO_PAUSE)) return false;
+            Object player = VideoPlayer.at(media, event.getRawX(), event.getRawY());
+            if (player == null || !VideoPlayer.isFeed(player)) return false;
+            View video = VideoPlayer.videoView(player);
+            if (video == null || !isMiddle(video, event.getRawX(), event.getRawY())) return false;
+            WeakReference<Object> reference = controllers.get(player);
+            Object controller = reference == null ? null : reference.get();
+            if (controller == null) return false;
+
+            // Instagram does the same for a tap when a screen reader is on. It shows the icon for the play itself.
+            boolean play = !VideoPlayer.isPlaying(player);
+            setPlaying(controller, play);
+            setPaused(state, !play);
+            if (!play) GestureHint.showIcon(video, PAUSE_ICON);
+            return true;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not pause the video of the feed", ex);
+            return false;
+        }
+    }
+
+    private static boolean isMiddle(@NonNull View video, float screenX, float screenY) {
+        int[] location = new int[2];
+        video.getLocationOnScreen(location);
+        float x = (screenX - location[0]) / video.getWidth();
+        float y = (screenY - location[1]) / video.getHeight();
+        return x >= MARGIN && x <= 1 - MARGIN && y >= MARGIN && y <= 1 - MARGIN;
+    }
+
+    // Filled in by the patch, which knows the types of Instagram.
+
+    static void setPlaying(Object controller, boolean play) {}
+    /** So that the feed does not start the video again. */
+    static void setPaused(Object state, boolean paused) {}
+
+    /** The settings, in the RLX page of the videos. */
+    public static void addSettings(PreferenceGroup group, PreferenceHelper helper) {
+        group.addPreference(helper.switchPreference(
+                str("piko_rlx_feed_tap_pause"), str("piko_rlx_feed_tap_pause_desc"), TAP_TO_PAUSE));
+    }
+}

@@ -39,8 +39,15 @@ public final class VideoPlayer {
 
     /**
      * Injection point: a player starts or goes on.
+     *
+     * @return If it must not, because its video is not visible.
      */
-    public static void onPlay(Object player) {
+    public static boolean onPlay(Object player) {
+        try {
+            if (SmallWindow.refuses(player)) return true;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not check the small window", ex);
+        }
         synchronized (started) {
             Iterator<WeakReference<Object>> players = started.iterator();
             while (players.hasNext()) {
@@ -52,9 +59,23 @@ public final class VideoPlayer {
         }
         try {
             BackgroundPlayback.onPlay(player);
+            SmallWindow.onPlay(player);
         } catch (Exception ex) {
-            Logger.printException(() -> "Could not end the background playback", ex);
+            Logger.printException(() -> "Could not follow the video", ex);
         }
+        return false;
+    }
+
+    /** The players that were started, the last one first. */
+    static List<Object> players() {
+        List<Object> players = new ArrayList<>();
+        synchronized (started) {
+            for (WeakReference<Object> reference : started) {
+                Object player = reference.get();
+                if (player != null) players.add(player);
+            }
+        }
+        return players;
     }
 
     /** The player that was started last, or null. */
@@ -69,14 +90,9 @@ public final class VideoPlayer {
     @Nullable
     static Object at(@NonNull View source, float screenX, float screenY) {
         View window = source.getRootView();
-        List<WeakReference<Object>> players;
-        synchronized (started) {
-            players = new ArrayList<>(started);
-        }
         int[] location = new int[2];
-        for (WeakReference<Object> reference : players) {
-            Object player = reference.get();
-            View view = player == null ? null : videoView(player);
+        for (Object player : players()) {
+            View view = videoView(player);
             if (view == null || !view.isShown() || view.getRootView() != window) continue;
             view.getLocationOnScreen(location);
             if (screenX >= location[0] && screenX < location[0] + view.getWidth()
@@ -88,12 +104,7 @@ public final class VideoPlayer {
     /** The player with this inner player, or null. */
     @Nullable
     static Object withInner(Object inner) {
-        synchronized (started) {
-            for (WeakReference<Object> reference : started) {
-                Object player = reference.get();
-                if (player != null && inner(player) == inner) return player;
-            }
-        }
+        for (Object player : players()) if (inner(player) == inner) return player;
         return null;
     }
 
@@ -170,9 +181,13 @@ public final class VideoPlayer {
     static String module(Object player) { return null; }
     static Object inner(Object player) { return null; }
     static void play(Object player, String reason) {}
+    static void pause(Object player, String reason) {}
+    static void setVolume(Object player, float volume) {}
     static int innerPosition(Object inner) { return 0; }
     static void resetInner(Object inner) {}
     static void releaseInner(Object inner, boolean keep) {}
     static void pauseInner(Object inner, String reason) {}
     static void playInner(Object inner, String reason) {}
+    /** The picture gets the size of its place on the page. */
+    static void resizeInner(Object inner) {}
 }

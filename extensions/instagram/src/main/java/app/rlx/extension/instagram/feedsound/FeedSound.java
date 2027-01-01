@@ -32,7 +32,10 @@ import app.morphe.extension.shared.Utils;
 public final class FeedSound {
 
     public static final BooleanSetting START_WITH_SOUND =
-            new BooleanSetting("rlx_feed_start_with_sound", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_feed_start_with_sound", true, NOT_REQUIRED);
+
+    /** The name of Instagram for the icon of a video with its sound on. */
+    private static final String SOUND_ON = "SOUND_ON";
 
     /** The feed asks many times while it scrolls, the ringer mode is a call to the system. */
     private static final long RINGER_MODE_CACHE_MS = 1000;
@@ -73,6 +76,21 @@ public final class FeedSound {
             Logger.printException(() -> "Could not read the sound of the feed", ex);
         }
         return null;
+    }
+
+    /**
+     * Injection point: nothing has to be said about the sound when it is on from the start. The icon of a muted video
+     * and the one of a video without sound stay.
+     *
+     * @param icon What the icon in the corner of a video is for.
+     */
+    public static boolean hidesIcon(Object icon) {
+        try {
+            return SOUND_ON.equals(String.valueOf(icon)) && SharedPref.getBooleanPref(START_WITH_SOUND);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not hide the sound icon", ex);
+            return false;
+        }
     }
 
     private static boolean isRingerOn() {

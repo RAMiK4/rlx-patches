@@ -83,12 +83,11 @@ public final class DownloadScreen {
                 str("piko_prefer_dash_format_desc"),
                 Settings.PREFER_DASH_FORMAT));
 
-        screen.addPreference(helper.availableWhen(
-                helper.switchPreference(
-                        str("piko_dash_audio_aac_lc"),
-                        str("piko_dash_audio_aac_lc_desc"),
-                        Settings.DASH_AUDIO_AAC_LC),
-                () -> SharedPref.getBooleanPref(Settings.PREFER_DASH_FORMAT)));
+        // RLX: also without the setting above, because some videos are only there as DASH files.
+        screen.addPreference(helper.switchPreference(
+                str("piko_dash_audio_aac_lc"),
+                str("piko_dash_audio_aac_lc_desc"),
+                Settings.DASH_AUDIO_AAC_LC));
 
         screen.addPreference(helper.switchPreference(
                 str("piko_embed_download_metadata"),

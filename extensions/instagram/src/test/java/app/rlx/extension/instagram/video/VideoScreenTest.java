@@ -41,10 +41,11 @@ import app.morphe.extension.shared.Utils;
 @Config(sdk = 34, manifest = Config.NONE)
 public class VideoScreenTest {
     private static final Class<?>[] FEATURES = {VideoQuality.class, BackgroundPlayback.class, ReelSkip.class,
-            ReelEdgeSwipes.class, ReelsPip.class, StoryVideo.class, FeedSeekBar.class};
+            ReelHold.class, ReelEdgeSwipes.class, ReelsPip.class, StoryVideo.class, FeedSeekBar.class, FeedTap.class};
     private static final String[] KEYS = {VideoQuality.QUALITY.key, BackgroundPlayback.BACKGROUND.key,
-            ReelSkip.DOUBLE_TAP_SKIP.key, ReelEdgeSwipes.BRIGHTNESS.key, ReelEdgeSwipes.VOLUME.key, ReelsPip.PIP.key,
-            StoryVideo.SEEK_BAR.key, StoryVideo.SPEED_BUTTON.key, FeedSeekBar.SEEK_BAR.key};
+            ReelSkip.DOUBLE_TAP_SKIP.key, ReelHold.RIGHT_SIDE.key, ReelEdgeSwipes.BRIGHTNESS.key,
+            ReelEdgeSwipes.VOLUME.key, ReelsPip.PIP.key, StoryVideo.SEEK_BAR.key, StoryVideo.SPEED_BUTTON.key,
+            FeedSeekBar.SEEK_BAR.key, FeedTap.TAP_TO_PAUSE.key};
 
     public static class Host extends PreferenceActivity {}
 

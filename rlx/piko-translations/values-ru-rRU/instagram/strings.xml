@@ -470,7 +470,7 @@
     <string name="piko_rec_flag_68327_1_name" formatted="false">"Показывать кнопку закрытия в историях"</string>
     <string name="piko_rec_flag_68327_1_desc" formatted="false">"Отключите, чтобы скрыть крестик в правом верхнем углу"</string>
     <string name="piko_rlx_feed_sound">Запускать видео со звуком</string>
-    <string name="piko_rlx_feed_sound_desc">Видео в ленте запускаются со звуком. В беззвучном режиме и режиме вибрации звук выключен, а если выключить звук у одного видео, следующие тоже будут без звука</string>
+    <string name="piko_rlx_feed_sound_desc">Видео в ленте запускаются со звуком, и значок звука скрыт, пока он включён. В беззвучном режиме и режиме вибрации звук выключен, а если выключить звук у одного видео, следующие тоже будут без звука</string>
     <string name="piko_rlx_reel_fill">Во весь экран</string>
     <string name="piko_rlx_reel_fill_button">Кнопка «Во весь экран»</string>
     <string name="piko_rlx_reel_fill_button_desc">Кнопка рядом с Reels, которая увеличивает видео на весь экран, в том числе за строкой состояния и полем комментария. Нажмите ещё раз, чтобы вернуться</string>
@@ -490,12 +490,12 @@
     <string name="piko_rlx_video_playback">Воспроизведение</string>
     <string name="piko_rlx_video_seek_bar">Позиция в видео</string>
     <string name="piko_rlx_video_quality">Качество по умолчанию</string>
-    <string name="piko_rlx_video_quality_desc">Для видео, которые начнутся после этого. Если соединение слишком медленное, включается качество на ступень ниже</string>
+    <string name="piko_rlx_video_quality_desc">Качество, с которого начинаются видео. Если оно недоступно или соединение слишком медленное, включается следующее более низкое</string>
     <string name="piko_rlx_video_quality_auto">Автоматически (Instagram)</string>
     <string name="piko_rlx_video_quality_highest">Наивысшее</string>
-    <string name="piko_rlx_video_quality_last">Последнее видео: %1$s (есть: %2$s)</string>
+    <string name="piko_rlx_video_quality_last">Последнее видео: %1$s (доступно: %2$s)</string>
     <string name="piko_rlx_video_background">Воспроизведение в фоне</string>
-    <string name="piko_rlx_video_background_desc">Reels и видео в ленте со звуком продолжают играть, когда вы выходите из Instagram или выключаете экран. Поставить на паузу или остановить их можно в уведомлении или на экране блокировки</string>
+    <string name="piko_rlx_video_background_desc">Reels и видео в ленте со звуком продолжают играть, когда вы выходите из Instagram или выключаете экран. Управление находится в уведомлении и на экране блокировки</string>
     <string name="piko_rlx_video_background_playing">Воспроизводится в фоне</string>
     <string name="piko_rlx_video_background_play">Воспроизвести</string>
     <string name="piko_rlx_video_background_pause">Пауза</string>
@@ -504,6 +504,8 @@
     <string name="piko_rlx_reel_double_tap_skip_desc">Двойное касание слева перематывает на 10 секунд назад, справа — на 10 секунд вперёд. Посередине ставится лайк. Работает и для видео, открытых из профиля</string>
     <string name="piko_rlx_reel_skip_back">−10 с</string>
     <string name="piko_rlx_reel_skip_forward">+10 с</string>
+    <string name="piko_rlx_reel_hold_right">Скорость 2x у правого края</string>
+    <string name="piko_rlx_reel_hold_right_desc">Удерживайте палец у правого края рядом с кнопками, чтобы смотреть Reels на скорости 2x, как у левого края. Меню Instagram по-прежнему открывается удержанием посередине</string>
     <string name="piko_rlx_reel_swipe_brightness">Яркость свайпом</string>
     <string name="piko_rlx_reel_swipe_brightness_desc">Проведите вверх или вниз у левого края. Когда вы выходите из Reels, яркость снова становится обычной</string>
     <string name="piko_rlx_reel_brightness">Яркость %1$d%%</string>
@@ -511,11 +513,13 @@
     <string name="piko_rlx_reel_swipe_volume_desc">Проведите вверх или вниз у правого края</string>
     <string name="piko_rlx_reel_volume">Громкость %1$d%%</string>
     <string name="piko_rlx_reel_pip">Картинка в картинке</string>
-    <string name="piko_rlx_reel_pip_desc">Когда вы выходите из Instagram, Reels продолжают играть в маленьком окне. Android 12 или новее</string>
+    <string name="piko_rlx_reel_pip_desc">Когда вы выходите из Instagram, Reels продолжают играть в маленьком окне. Требуется Android 12 или новее</string>
     <string name="piko_rlx_story_seek_bar">Полоса прокрутки видео</string>
     <string name="piko_rlx_story_seek_bar_desc">Перетащите её, чтобы перейти к любому моменту видео в истории</string>
     <string name="piko_rlx_story_speed">Кнопка скорости</string>
-    <string name="piko_rlx_story_speed_desc">Воспроизводит видео в историях со скоростью 1x, 1.5x или 2x. Действует и для следующих историй, пока приложение не закрыто</string>
+    <string name="piko_rlx_story_speed_desc">Воспроизводит видео в историях со скоростью 1x, 1.5x или 2x. Выбранная скорость действует, пока приложение не закрыто</string>
     <string name="piko_rlx_feed_seek_bar">Полоса прокрутки видео в ленте</string>
     <string name="piko_rlx_feed_seek_bar_desc">Перетащите её внизу видео, чтобы перейти к любому моменту</string>
+    <string name="piko_rlx_feed_tap_pause">Пауза видео в ленте касанием</string>
+    <string name="piko_rlx_feed_tap_pause_desc">Касание середины видео ставит его на паузу или продолжает воспроизведение. Ближе к краям касание работает как обычно</string>
 </resources>

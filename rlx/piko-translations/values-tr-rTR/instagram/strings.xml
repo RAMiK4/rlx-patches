@@ -103,7 +103,7 @@
     <string name="piko_rec_flag_68327_1_name" formatted="false">"Hikayelerde kapat düğmesini göster"</string>
     <string name="piko_rec_flag_68327_1_desc" formatted="false">"Sağ üst köşedeki X düğmesini gizlemek için kapatın"</string>
     <string name="piko_rlx_feed_sound">Videoları sesli başlat</string>
-    <string name="piko_rlx_feed_sound_desc">Akıştaki videolar sesi açık başlar. Sessiz veya titreşim modunda sessiz başlarlar; bir videonun sesini kapatırsanız sonrakiler de sessiz kalır</string>
+    <string name="piko_rlx_feed_sound_desc">Akıştaki videolar sesli başlar; ses açıkken köşedeki ses simgesi gizlenir. Sessiz veya titreşim modunda sessiz başlarlar; bir videonun sesini kapatırsanız sonrakiler de sessiz kalır</string>
     <string name="piko_rlx_reel_fill">Ekranı doldur</string>
     <string name="piko_rlx_reel_fill_button">Ekranı doldur düğmesi</string>
     <string name="piko_rlx_reel_fill_button_desc">Reels yanında, videoyu durum çubuğunun ve yorum kutusunun arkası dahil bütün ekranı kaplayana kadar büyüten düğme. Geri dönmek için tekrar dokunun</string>
@@ -123,32 +123,36 @@
     <string name="piko_rlx_video_playback">Oynatma</string>
     <string name="piko_rlx_video_seek_bar">Videodaki konum</string>
     <string name="piko_rlx_video_quality">Varsayılan kalite</string>
-    <string name="piko_rlx_video_quality_desc">Bundan sonra başlayan videolar için. Bağlantı yetmezse bir alt kalite oynatılır</string>
+    <string name="piko_rlx_video_quality_desc">Videoların başlatılacağı kalite. Video bu kalitede yoksa veya bağlantı yetersizse bir alt kalite oynatılır</string>
     <string name="piko_rlx_video_quality_auto">Otomatik (Instagram)</string>
     <string name="piko_rlx_video_quality_highest">En yüksek</string>
-    <string name="piko_rlx_video_quality_last">Son video: %1$s (bulunanlar: %2$s)</string>
+    <string name="piko_rlx_video_quality_last">Son video: %1$s (mevcut: %2$s)</string>
     <string name="piko_rlx_video_background">Arka planda oynat</string>
-    <string name="piko_rlx_video_background_desc">Instagram\'dan çıkınca veya ekran kapanınca sesli Reels ve akış videoları devam eder. Bildirimden veya kilit ekranından duraklatabilirsin</string>
+    <string name="piko_rlx_video_background_desc">Sesli Reels ve akış videoları, Instagram\'dan çıktığınızda veya ekranı kapattığınızda oynamaya devam eder. Kontroller bildirimde ve kilit ekranında yer alır</string>
     <string name="piko_rlx_video_background_playing">Arka planda oynatılıyor</string>
     <string name="piko_rlx_video_background_play">Oynat</string>
     <string name="piko_rlx_video_background_pause">Duraklat</string>
     <string name="piko_rlx_video_background_stop">Durdur</string>
     <string name="piko_rlx_reel_double_tap_skip">Çift dokunarak atla</string>
-    <string name="piko_rlx_reel_double_tap_skip_desc">Sol tarafa çift dokununca 10 saniye geri, sağ tarafa çift dokununca 10 saniye ileri gider. Ortada beğenir. Profilden açılan videolarda da çalışır</string>
+    <string name="piko_rlx_reel_double_tap_skip_desc">Sol tarafa çift dokunmak videoyu 10 saniye geri, sağ tarafa çift dokunmak 10 saniye ileri alır. Ortaya çift dokunmak beğenir. Profilden açılan videolarda da çalışır</string>
     <string name="piko_rlx_reel_skip_back">−10 sn</string>
     <string name="piko_rlx_reel_skip_forward">+10 sn</string>
-    <string name="piko_rlx_reel_swipe_brightness">Kaydırarak parlaklık</string>
-    <string name="piko_rlx_reel_swipe_brightness_desc">Sol kenarda yukarı veya aşağı kaydır. Reels\'ten çıkınca parlaklık normale döner</string>
+    <string name="piko_rlx_reel_hold_right">Sağ kenarda basılı tutarak 2x hız</string>
+    <string name="piko_rlx_reel_hold_right_desc">Sağ kenarda, düğmelerin yanında basılı tutmak da videoyu sol kenardaki gibi 2x hızda oynatır. Instagram\'ın menüsü ortada basılı tutunca açılmaya devam eder</string>
+    <string name="piko_rlx_reel_swipe_brightness">Kaydırarak parlaklık ayarı</string>
+    <string name="piko_rlx_reel_swipe_brightness_desc">Sol kenarda yukarı veya aşağı kaydırın. Reels\'ten çıktığınızda parlaklık normale döner</string>
     <string name="piko_rlx_reel_brightness">Parlaklık %%%1$d</string>
-    <string name="piko_rlx_reel_swipe_volume">Kaydırarak ses</string>
-    <string name="piko_rlx_reel_swipe_volume_desc">Sağ kenarda yukarı veya aşağı kaydır</string>
+    <string name="piko_rlx_reel_swipe_volume">Kaydırarak ses ayarı</string>
+    <string name="piko_rlx_reel_swipe_volume_desc">Sağ kenarda yukarı veya aşağı kaydırın</string>
     <string name="piko_rlx_reel_volume">Ses %%%1$d</string>
     <string name="piko_rlx_reel_pip">Küçük pencere (PiP)</string>
-    <string name="piko_rlx_reel_pip_desc">Instagram\'dan çıkınca Reels küçük pencerede devam eder. Android 12 veya üstü</string>
+    <string name="piko_rlx_reel_pip_desc">Instagram\'dan çıktığınızda Reels küçük bir pencerede oynamaya devam eder. Android 12 veya üstü gerekir</string>
     <string name="piko_rlx_story_seek_bar">Videolar için ilerletme çubuğu</string>
-    <string name="piko_rlx_story_seek_bar_desc">Sürükleyerek videolu hikâyenin istediğin yerine git</string>
+    <string name="piko_rlx_story_seek_bar_desc">Videolu hikâyede istediğiniz ana gitmek için çubuğu sürükleyin</string>
     <string name="piko_rlx_story_speed">Hız düğmesi</string>
-    <string name="piko_rlx_story_speed_desc">Videolu hikâyeleri 1x, 1.5x veya 2x hızda oynatır. Uygulama kapanana kadar sonraki hikâyelerde de geçerli kalır</string>
+    <string name="piko_rlx_story_speed_desc">Videolu hikâyeleri 1x, 1.5x veya 2x hızda oynatır. Seçilen hız, uygulama kapatılana kadar geçerli kalır</string>
     <string name="piko_rlx_feed_seek_bar">Akış videoları için ilerletme çubuğu</string>
-    <string name="piko_rlx_feed_seek_bar_desc">Videonun altındaki çubuğu sürükleyerek istediğin yere git</string>
+    <string name="piko_rlx_feed_seek_bar_desc">Videoda istediğiniz ana gitmek için alttaki çubuğu sürükleyin</string>
+    <string name="piko_rlx_feed_tap_pause">Akış videolarını dokunarak duraklatma</string>
+    <string name="piko_rlx_feed_tap_pause_desc">Videonun ortasına dokunmak videoyu duraklatır veya oynatır. Kenarlara yakın dokunuşlar her zamanki gibi çalışır</string>
 </resources>
