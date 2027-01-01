@@ -1,0 +1,145 @@
+/*
+ * RLX Patches
+ * https://github.com/RAMiK4/rlx-patches
+ *
+ * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
+ */
+
+package app.rlx.extension.instagram.video;
+
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import app.morphe.extension.shared.Logger;
+
+/**
+ * The video player that Instagram uses for the feed, Reels and most other videos. It passes everything on to an inner
+ * player, which goes on when only that one is told to.
+ */
+@SuppressWarnings("unused")
+public final class VideoPlayer {
+
+    /** The name of the state of a player that plays, as Instagram calls it. */
+    private static final String PLAYING = "PLAYING";
+    /** Instagram keeps a few players ready at most, for the next videos. */
+    private static final int MAX_PLAYERS = 12;
+
+    /** The players that were started, the last one first. */
+    private static final List<WeakReference<Object>> started = new ArrayList<>();
+
+    private VideoPlayer() {
+    }
+
+    /**
+     * Injection point: a player starts or goes on.
+     */
+    public static void onPlay(Object player) {
+        synchronized (started) {
+            Iterator<WeakReference<Object>> players = started.iterator();
+            while (players.hasNext()) {
+                Object other = players.next().get();
+                if (other == null || other == player) players.remove();
+            }
+            started.add(0, new WeakReference<>(player));
+            while (started.size() > MAX_PLAYERS) started.remove(started.size() - 1);
+        }
+    }
+
+    /** The player with the video at this point of the screen, in the window of a view, or null. */
+    @Nullable
+    static Object at(@NonNull View source, float screenX, float screenY) {
+        View window = source.getRootView();
+        List<WeakReference<Object>> players;
+        synchronized (started) {
+            players = new ArrayList<>(started);
+        }
+        int[] location = new int[2];
+        for (WeakReference<Object> reference : players) {
+            Object player = reference.get();
+            View view = player == null ? null : videoView(player);
+            if (view == null || !view.isShown() || view.getRootView() != window) continue;
+            view.getLocationOnScreen(location);
+            if (screenX >= location[0] && screenX < location[0] + view.getWidth()
+                    && screenY >= location[1] && screenY < location[1] + view.getHeight()) return player;
+        }
+        return null;
+    }
+
+    /** The player with this inner player, or null. */
+    @Nullable
+    static Object withInner(Object inner) {
+        synchronized (started) {
+            for (WeakReference<Object> reference : started) {
+                Object player = reference.get();
+                if (player != null && inner(player) == inner) return player;
+            }
+        }
+        return null;
+    }
+
+    static boolean isReel(@NonNull Object player) {
+        String module = module(player);
+        return module != null && module.startsWith("clips_viewer");
+    }
+
+    /** Also the posts of a profile or of a search, which are shown in a feed of their own. */
+    static boolean isFeed(@NonNull Object player) {
+        String module = module(player);
+        return module != null && (module.startsWith("feed_") || module.equals("single_media_feed"));
+    }
+
+    static boolean isPlaying(@NonNull Object player) {
+        return PLAYING.equals(String.valueOf(state(player)));
+    }
+
+    /** In milliseconds, 0 when it is not known. */
+    static int positionOf(@NonNull Object player) {
+        try {
+            return Math.max(0, position(player));
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "No position", ex);
+            return 0;
+        }
+    }
+
+    /** In milliseconds, 0 when it is not known. Instagram throws without a video. */
+    static int durationOf(@NonNull Object player) {
+        try {
+            return Math.max(0, duration(player));
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "No duration", ex);
+            return 0;
+        }
+    }
+
+    @Nullable
+    static View videoView(@NonNull Object player) {
+        try {
+            return view(player);
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "No video", ex);
+            return null;
+        }
+    }
+
+    // Filled in by the patch, which knows the types of Instagram.
+
+    static int position(Object player) { return 0; }
+    static int duration(Object player) { return 0; }
+    static View view(Object player) { return null; }
+    static Object state(Object player) { return null; }
+    static void seek(Object player, int position) {}
+    static float volume(Object player) { return 0; }
+    /** The screen the player was made for, such as <i>clips_viewer_clips_tab</i>. */
+    static String module(Object player) { return null; }
+    static Object inner(Object player) { return null; }
+    static void pauseInner(Object inner, String reason) {}
+    static void playInner(Object inner, String reason) {}
+}

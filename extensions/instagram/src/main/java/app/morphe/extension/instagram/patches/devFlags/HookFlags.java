@@ -166,6 +166,8 @@ public class HookFlags {
             overrides.put("100761::11", true); // enable_reels_sticky_following_subtab_inline_switch
         }
 
+        app.rlx.extension.instagram.video.ReelsPip.addFlags(overrides); // RLX
+
         previous.keySet().removeAll(SUGGESTED_ACCOUNT_KEYS);
         if (hideSuggestedAccounts) {
             overrides.put(PROFILE_SUGGESTIONS, false);

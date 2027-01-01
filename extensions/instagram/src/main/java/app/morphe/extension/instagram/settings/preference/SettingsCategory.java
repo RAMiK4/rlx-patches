@@ -39,6 +39,8 @@ public enum SettingsCategory {
             context -> SettingsStatus.reelsSection()),
     STORY(Constants.PIKO_FRAGMENT_STORY, "piko_category_story", InstagramUi.DRAWABLE_STORY_ICON,
             context -> SettingsStatus.storySection()),
+    VIDEO(app.rlx.extension.instagram.video.VideoScreen.FRAGMENT, app.rlx.extension.instagram.video.VideoScreen.TITLE,
+            app.rlx.extension.instagram.video.VideoScreen.ICON, context -> app.rlx.extension.instagram.video.VideoScreen.isAvailable()), // RLX
     INSTANTS(Constants.PIKO_FRAGMENT_INSTANTS, "piko_instants_title", InstagramUi.DRAWABLE_INSTANTS_ICON,
             context -> SettingsStatus.instantsDownload),
     LINKS(Constants.PIKO_FRAGMENT_LINKS, "piko_category_links", InstagramUi.DRAWABLE_LINK_ICON,

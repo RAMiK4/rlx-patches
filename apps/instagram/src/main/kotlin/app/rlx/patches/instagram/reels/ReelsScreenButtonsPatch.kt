@@ -32,15 +32,13 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.rlx.patches.instagram.bridge
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 private const val EXTENSION_CLASS = "Lapp/rlx/extension/instagram/reels/ReelButtons;"
 private const val FILL_CLASS = "Lapp/rlx/extension/instagram/reels/ReelFill;"
@@ -442,16 +440,3 @@ private fun String.hasInterface(type: String): Boolean =
 
 /** Fills in a method of the extension that needs types only the patch knows. */
 private fun bridge(name: String, registers: Int, body: String) = bridge(EXTENSION_CLASS, name, registers, body)
-
-private fun bridge(extensionClass: String, name: String, registers: Int, body: String) {
-    val original = Fingerprint(definingClass = extensionClass, name = name).method
-    val replacement = ImmutableMethod(
-        original.definingClass, original.name, original.parameters, original.returnType,
-        original.accessFlags, original.annotations, original.hiddenApiRestrictions,
-        MutableMethodImplementation(registers),
-    ).toMutable().apply { addInstructions(0, body.trimIndent()) }
-    mutableClassDefBy(original.definingClass).methods.apply {
-        remove(original)
-        add(replacement)
-    }
-}

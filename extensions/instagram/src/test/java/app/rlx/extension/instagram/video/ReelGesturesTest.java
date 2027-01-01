@@ -1,0 +1,233 @@
+/*
+ * RLX Patches
+ * https://github.com/RAMiK4/rlx-patches
+ *
+ * Based on Morphe Patches. See the included NOTICE file for the GPLv3 Section 7 terms.
+ */
+
+package app.rlx.extension.instagram.video;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.content.Context;
+import android.media.AudioManager;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import app.morphe.extension.crimera.sharedPreference.SharedPref;
+import app.morphe.extension.shared.Utils;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, manifest = Config.NONE, qualifiers = "w400dp-h800dp-mdpi",
+        shadows = TestVideo.Players.class, instrumentedPackages = "app.rlx.extension.instagram.video")
+public class ReelGesturesTest {
+    private Activity host;
+    private Reels reels;
+    private TestVideo video;
+
+    /** The patched layout around the pages. */
+    private static final class Reels extends FrameLayout {
+        final List<String> touches = new ArrayList<>();
+
+        Reels(Context context) {
+            super(context);
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent event) {
+            if (ReelEdgeSwipes.onTouch(this, event)) return true;
+            touches.add(MotionEvent.actionToString(event.getAction()).substring("ACTION_".length()));
+            return true;
+        }
+    }
+
+    @Before
+    public void setUp() {
+        host = Robolectric.buildActivity(Activity.class).setup().get();
+        Utils.setContext(host.getApplicationContext());
+        resetStore();
+        reels = new Reels(host);
+        video = new TestVideo(host, "clips_viewer_clips_tab", 60_000);
+        reels.addView(video.view);
+        host.setContentView(reels);
+        idle();
+        video.position = 30_000;
+        video.play();
+    }
+
+    @After
+    public void tearDown() {
+        ReflectionHelpers.setStaticField(ReelEdgeSwipes.class, "brightness", null);
+        resetStore();
+    }
+
+    private static void resetStore() {
+        ReflectionHelpers.setField(ReflectionHelpers.getStaticField(SharedPref.class, "INSTANCE"), "sp", null);
+    }
+
+    private static void idle() {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static void wait(int milliseconds) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds));
+    }
+
+    private boolean doubleTap(float x) {
+        return ReelSkip.onDoubleTap(video.view, MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, x, 300, 0));
+    }
+
+    private boolean touch(int action, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        if (action == MotionEvent.ACTION_DOWN) downAt = now;
+        return reels.dispatchTouchEvent(MotionEvent.obtain(downAt, now, action, x, y, 0));
+    }
+
+    private long downAt;
+
+    private void swipe(float x, float fromY, float toY) {
+        touch(MotionEvent.ACTION_DOWN, x, fromY);
+        float step = toY > fromY ? 30 : -30;
+        touch(MotionEvent.ACTION_MOVE, x, fromY + step);
+        touch(MotionEvent.ACTION_MOVE, x, toY + step);
+        touch(MotionEvent.ACTION_UP, x, toY + step);
+    }
+
+    private AudioManager audio() {
+        return host.getSystemService(AudioManager.class);
+    }
+
+    private float brightness() {
+        return host.getWindow().getAttributes().screenBrightness;
+    }
+
+    @Test
+    public void nothingChangesWhenItIsOff() {
+        assertFalse(doubleTap(10));
+        assertFalse(doubleTap(390));
+        int volume = audio().getStreamVolume(AudioManager.STREAM_MUSIC);
+        swipe(5, 400, 200);
+        swipe(395, 400, 200);
+        assertEquals(List.of("DOWN", "MOVE", "MOVE", "UP", "DOWN", "MOVE", "MOVE", "UP"), reels.touches);
+        assertEquals(volume, audio().getStreamVolume(AudioManager.STREAM_MUSIC));
+        assertEquals(-1, brightness(), 0);
+        assertTrue(video.calls.isEmpty());
+    }
+
+    @Test
+    public void skipsAtTheSidesAndLikesInTheMiddle() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
+        assertFalse(doubleTap(200));
+        assertTrue(doubleTap(50));
+        wait(2000);
+        assertTrue(doubleTap(350));
+        assertEquals(List.of("seek 20000", "seek 40000"), video.calls);
+    }
+
+    @Test
+    public void addsUpFastSkips() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
+        doubleTap(350);
+        wait(400);
+        doubleTap(350);
+        assertEquals("the player is not there yet", List.of("seek 40000", "seek 50000"), video.calls);
+    }
+
+    @Test
+    public void staysInTheVideo() {
+        assertEquals(0, ReelSkip.target(4000, 60_000, -1));
+        assertEquals(59_500, ReelSkip.target(55_000, 60_000, 1));
+        assertEquals("not back", 59_900, ReelSkip.target(59_900, 60_000, 1));
+        assertEquals(0, ReelSkip.target(0, 300, 1));
+    }
+
+    @Test
+    public void onlyAReelWithAVideoCanBeSkipped() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
+        video.duration = 0;
+        assertFalse("photos", doubleTap(10));
+        video.duration = 60_000;
+        video.module = "feed_timeline";
+        assertFalse(doubleTap(10));
+        video.module = "clips_viewer_clips_tab";
+        video.view.setVisibility(View.GONE);
+        assertFalse("another reel", doubleTap(10));
+    }
+
+    @Test
+    public void rightEdgeChangesTheVolume() {
+        SharedPref.setBooleanPref(ReelEdgeSwipes.VOLUME.key, true);
+        int max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        audio().setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
+        swipe(395, 600, 600 - reels.getHeight() * 0.3f);
+        assertEquals(Math.round(max / 2f), audio().getStreamVolume(AudioManager.STREAM_MUSIC));
+        assertEquals("the page does not move", List.of("DOWN", "CANCEL"), reels.touches);
+        swipe(395, 200, 680);
+        assertEquals(0, audio().getStreamVolume(AudioManager.STREAM_MUSIC));
+        assertEquals("the left one has its own switch", -1, brightness(), 0);
+    }
+
+    @Test
+    public void leftEdgeChangesTheBrightnessOfReels() {
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        swipe(5, 200, 680);
+        assertEquals(0.01f, brightness(), 0.001f);
+        swipe(5, 600, 80);
+        assertEquals(1, brightness(), 0.1f);
+
+        reels.setVisibility(View.GONE);
+        reels.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals("another tab", -1, brightness(), 0);
+        reels.setVisibility(View.VISIBLE);
+        reels.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals(1, brightness(), 0.1f);
+        host.setContentView(new View(host));
+        idle();
+        assertEquals("closed", -1, brightness(), 0);
+    }
+
+    @Test
+    public void leavesOtherTouchesToInstagram() {
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.VOLUME.key, true);
+        swipe(200, 600, 200);
+        swipe(5, 40, 300);
+        swipe(5, reels.getHeight() - 20, 300);
+        // To the side.
+        touch(MotionEvent.ACTION_DOWN, 5, 400);
+        touch(MotionEvent.ACTION_MOVE, 100, 420);
+        touch(MotionEvent.ACTION_MOVE, 100, 100);
+        touch(MotionEvent.ACTION_UP, 100, 100);
+        // Held: the reel plays faster.
+        touch(MotionEvent.ACTION_DOWN, 5, 400);
+        wait(800);
+        touch(MotionEvent.ACTION_MOVE, 5, 300);
+        touch(MotionEvent.ACTION_UP, 5, 300);
+        // A tap.
+        touch(MotionEvent.ACTION_DOWN, 5, 400);
+        touch(MotionEvent.ACTION_UP, 5, 400);
+        assertFalse(reels.touches.contains("CANCEL"));
+        assertEquals(4 * 4 + 3 + 2, reels.touches.size());
+        assertEquals(-1, brightness(), 0);
+    }
+}

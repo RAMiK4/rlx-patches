@@ -87,6 +87,9 @@ public class ScreenBuilder {
         } else if (app.rlx.extension.instagram.glass.GlassScreen.FRAGMENT.equals(fragmentName)) {
             // RLX: Glass effect.
             app.rlx.extension.instagram.glass.GlassScreen.build(context, screen, helper);
+        } else if (app.rlx.extension.instagram.video.VideoScreen.FRAGMENT.equals(fragmentName)) {
+            // RLX: Video.
+            app.rlx.extension.instagram.video.VideoScreen.build(context, screen, helper);
         } else if (Constants.PIKO_FRAGMENT_FONT.equals(fragmentName)) {
             AppearanceScreen.buildFont(context, screen, helper);
         }
