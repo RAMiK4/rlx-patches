@@ -13,8 +13,8 @@ features of the next release under its version.
 
 * **Instagram - Story video controls:** A progress bar to drag and a speed button (1x, 1.5x, 2x) for video stories
 * **Instagram - Progress bar for feed videos:** Drag it to go to any point of a video in the feed
-* **Instagram - Default video quality:** Choose the quality of videos, with the next lower one for slow connections
-* **Instagram - Background playback:** Reels and feed videos go on when you leave Instagram or turn the screen off, with a notification to stop them
+* **Instagram - Default video quality:** Videos play in 1080p or the quality you choose, with the next lower one for slow connections
+* **Instagram - Background playback:** Reels and feed videos go on when you leave Instagram or turn the screen off, with a notification to pause and stop them
 * **Instagram - Picture-in-picture for Reels:** Reels go on in a small window when you leave Instagram (Android 12 or newer)
 * **Instagram - Double tap to skip in Reels:** 10 seconds back on the left side, 10 seconds forward on the right side, a like in the middle
 * **Instagram - Edge swipes in Reels:** Swipe at the left edge for the brightness, at the right edge for the volume

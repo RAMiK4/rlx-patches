@@ -19,6 +19,7 @@ import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.preference.PreferenceGroup;
 
@@ -41,6 +42,9 @@ import app.morphe.extension.shared.Utils;
  * Instagram pauses the video as always, but that does not reach the inner player. So the app is in the state it
  * expects when it is opened again, and goes on by itself. Another screen of Instagram also pauses the one before it:
  * the video is then paused here, a moment later.
+ * <p>
+ * Instagram believes that the inner player is paused and does not pause it again, and it may use another one when the
+ * app is opened again. So the inner player is always paused here at the end, unless Instagram has started the same one.
  */
 @SuppressWarnings("unused")
 public final class BackgroundPlayback {
@@ -66,6 +70,11 @@ public final class BackgroundPlayback {
     static final int PAUSED_MS = 5 * 60_000;
     /** Instagram gives the sound back when it pauses: taking it before that would count as another app. */
     private static final int AUDIO_FOCUS_DELAY_MS = 500;
+    /** How long a video may take to start again after the app was opened, and how often that is checked. */
+    private static final int RESUME_MS = 4000;
+    private static final int RESUME_CHECK_MS = 200;
+    /** A smaller difference to the position in the background is not worth a jump. */
+    private static final int RESUME_DIFFERENCE_MS = 1500;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -81,6 +90,8 @@ public final class BackgroundPlayback {
 
     @Nullable
     private static Session session;
+    @Nullable
+    private static Resume resume;
 
     private BackgroundPlayback() {
     }
@@ -117,7 +128,7 @@ public final class BackgroundPlayback {
             if (active != null && active.inner == inner) {
                 if (active.pausing) return false;
                 if (SCREEN_LEFT.equals(reason)) return true;
-                active.end();
+                active.stop();
                 return false;
             }
             if (!SCREEN_LEFT.equals(reason) || !SharedPref.getBooleanPref(BACKGROUND)) return false;
@@ -146,8 +157,48 @@ public final class BackgroundPlayback {
     }
 
     private static boolean canLeave(Activity screen) {
-        // Instagram has its own ways for the small window.
-        return !screen.isFinishing() && !screen.isChangingConfigurations() && !screen.isInPictureInPictureMode();
+        // The small window goes on by itself, and is closed to end the video. But it is not visible without the screen.
+        return !screen.isFinishing() && !screen.isChangingConfigurations()
+                && (!screen.isInPictureInPictureMode() || !isScreenOn(screen));
+    }
+
+    private static boolean isScreenOn(Context context) {
+        return context.getSystemService(PowerManager.class).isInteractive();
+    }
+
+    /**
+     * Injection point: Instagram gives an inner player back, or takes its video away.
+     *
+     * @param release If it is given back, and not used again.
+     * @param keep    What Instagram tells the inner player then.
+     * @return If that has to wait for the end of the playback in the background.
+     */
+    public static boolean keepPlayer(Object inner, boolean release, boolean keep) {
+        try {
+            Session active = session;
+            if (active == null || active.inner != inner || Looper.myLooper() != Looper.getMainLooper()) return false;
+            if (release) {
+                active.released = true;
+                active.keep = keep;
+            } else {
+                active.reset = true;
+            }
+            return true;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not keep the video in the background", ex);
+            return false;
+        }
+    }
+
+    /** Instagram starts a video: there is never a second one in the background. */
+    static void onPlay(Object player) {
+        Session active = session;
+        if (active == null || Looper.myLooper() != Looper.getMainLooper()) return;
+        if (VideoPlayer.inner(player) == active.inner) {
+            active.end();
+        } else {
+            active.stop();
+        }
     }
 
     static boolean isActive() {
@@ -159,7 +210,12 @@ public final class BackgroundPlayback {
     }
 
     static int position() {
-        return session == null ? 0 : VideoPlayer.positionOf(session.player);
+        return session == null ? 0 : VideoPlayer.innerPositionOf(session.inner);
+    }
+
+    /** In milliseconds, 0 when it is not known. */
+    static int duration() {
+        return session == null ? 0 : session.duration;
     }
 
     // From the notification, the lock screen or a headset.
@@ -183,6 +239,9 @@ public final class BackgroundPlayback {
         final Object inner;
         final AudioManager audio;
         final AudioFocusRequest focus;
+        /** What Instagram may forget until the app is opened again. */
+        final String module;
+        final int duration;
         final long startedAt = SystemClock.uptimeMillis();
         /** The screen is not visible anymore. */
         boolean gone;
@@ -191,6 +250,10 @@ public final class BackgroundPlayback {
         boolean pausing;
         /** Something else plays for a moment, such as a call. */
         boolean interrupted;
+        /** What Instagram wanted to do with the inner player since then. */
+        boolean reset;
+        boolean released;
+        boolean keep;
         int position = -1;
         long changedAt = startedAt;
 
@@ -198,6 +261,9 @@ public final class BackgroundPlayback {
             this.screen = new WeakReference<>(screen);
             this.player = player;
             this.inner = inner;
+            module = VideoPlayer.module(player);
+            duration = VideoPlayer.durationOf(player);
+            gone = screen.isInPictureInPictureMode(); // It is not visible anymore, see canLeave.
             audio = context.getSystemService(AudioManager.class);
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(new AudioAttributes.Builder()
@@ -214,6 +280,8 @@ public final class BackgroundPlayback {
         }
 
         private void takeFocus() {
+            // The small window asks for the sound itself.
+            if (inSmallWindow()) return;
             if (session == this && playing
                     && audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) pause();
         }
@@ -230,19 +298,27 @@ public final class BackgroundPlayback {
             if (session == this) handler.postDelayed(this, CHECK_MS);
         }
 
+        private boolean inSmallWindow() {
+            Activity activity = screen.get();
+            return !gone && activity != null && activity.isInPictureInPictureMode();
+        }
+
         private void check() {
             long now = SystemClock.uptimeMillis();
-            Activity activity = screen.get();
-            if (!gone && activity != null && activity.isInPictureInPictureMode()) {
-                end(); // The small window goes on by itself.
+            if (inSmallWindow()) {
+                // Instagram shows the video there. Usually it has started it again before, which ends this.
+                if (!released && !reset) VideoPlayer.play(player, RESUME);
+                if (session == this) stop();
                 return;
             }
             if (!gone && now - startedAt >= VISIBLE_MS) {
                 stop();
                 return;
             }
-            int position = VideoPlayer.positionOf(player);
+            int position = VideoPlayer.innerPositionOf(inner);
             if (position != this.position) {
+                // From the start again, which the notification does not know.
+                if (position < this.position) PlaybackService.update();
                 this.position = position;
                 if (playing) changedAt = now;
             }
@@ -279,15 +355,28 @@ public final class BackgroundPlayback {
 
         /** As if the video had been paused when the screen was left. */
         void stop() {
+            if (session != this) return;
             try {
-                if (playing) pauseInner();
+                // Also when it should be paused already: nothing else would do it later.
+                pauseInner();
             } finally {
                 playing = false;
                 end();
+                if (reset) VideoPlayer.resetInner(inner);
+                if (released) VideoPlayer.releaseInner(inner, keep);
             }
         }
 
-        /** Instagram takes over again. */
+        /** The app is opened again: Instagram starts the video that it shows, from here on. */
+        void goBack() {
+            int position = VideoPlayer.innerPositionOf(inner);
+            stop();
+            if (position <= 0 || duration <= 0) return;
+            resume = new Resume(module, duration, position);
+            handler.postDelayed(resume, RESUME_CHECK_MS);
+        }
+
+        /** Instagram takes over the inner player as it is. */
         void end() {
             if (session != this) return;
             session = null;
@@ -317,31 +406,84 @@ public final class BackgroundPlayback {
         }
     }
 
+    /**
+     * Instagram remembers where it paused the video, but it went on in the background: the video continues from there.
+     */
+    private static final class Resume implements Runnable {
+        private final String module;
+        private final int duration;
+        private final int position;
+        private final long until = SystemClock.uptimeMillis() + RESUME_MS;
+
+        Resume(String module, int duration, int position) {
+            this.module = module;
+            this.duration = duration;
+            this.position = position;
+        }
+
+        @Override
+        public void run() {
+            if (resume != this) return;
+            try {
+                Object player = VideoPlayer.last();
+                if (player != null && VideoPlayer.isPlaying(player)) {
+                    int now = VideoPlayer.positionOf(player);
+                    if (now > 0) {
+                        resume = null;
+                        // The length is the only thing that is known about the video itself.
+                        if (VideoPlayer.durationOf(player) == duration && module.equals(VideoPlayer.module(player))
+                                && Math.abs(now - position) > RESUME_DIFFERENCE_MS) VideoPlayer.seek(player, position);
+                        return;
+                    }
+                }
+                if (SystemClock.uptimeMillis() < until) {
+                    handler.postDelayed(this, RESUME_CHECK_MS);
+                } else {
+                    resume = null;
+                }
+            } catch (Exception ex) {
+                resume = null;
+                Logger.printException(() -> "Could not continue the video", ex);
+            }
+        }
+    }
+
     private static final class Screens implements Application.ActivityLifecycleCallbacks {
         /** Before the fragments of the screen, which pause their videos. */
         @Override
         public void onActivityPaused(@NonNull Activity activity) {
             left = new WeakReference<>(activity);
             leftAt = SystemClock.uptimeMillis();
+            resume = null;
         }
 
         @Override
         public void onActivityStarted(@NonNull Activity activity) {
+            if (session == null) return;
             // Another screen of Instagram, or the one of the video before it is in front again.
-            if (session != null && session.screen.get() != activity) session.stop();
+            if (session.screen.get() != activity) session.stop();
+            // The small window does not get to the front.
+            else if (activity.isInPictureInPictureMode()) session.goBack();
         }
 
         @Override
         public void onActivityResumed(@NonNull Activity activity) {
             left = new WeakReference<>(null);
             if (session == null) return;
-            if (session.screen.get() == activity) session.end();
+            // Before the fragments of the screen, which start their videos.
+            if (session.screen.get() == activity) session.goBack();
             else session.stop();
         }
 
         @Override
         public void onActivityStopped(@NonNull Activity activity) {
-            if (session != null && session.screen.get() == activity) session.gone = true;
+            if (session != null) {
+                if (session.screen.get() == activity) session.gone = true;
+            } else if (activity.isInPictureInPictureMode() && !isScreenOn(activity)) {
+                // The small window was left some time ago. Its fragments pause their videos after this.
+                left = new WeakReference<>(activity);
+                leftAt = SystemClock.uptimeMillis();
+            }
         }
 
         @Override

@@ -36,14 +36,16 @@ import app.morphe.extension.shared.ResourceUtils;
  * The bar and the speed button over the video of a story. They are above all of the story viewer, whose gestures would
  * otherwise take the touches, at the lower end of the video or, where that is higher, above the reply box.
  * <p>
- * They follow the video a few times per second, and are only there while it plays: a story that is held, left or under
- * a sheet does not.
+ * They follow the video a few times per second, and are only there while it plays and does not move: a story that is
+ * held, left or under a sheet does not play.
  */
 final class StoryControls implements Runnable, VideoSeekBar.Listener {
 
     private static final int INTERVAL_MS = 100;
     /** Without a new position for this long, the video does not play. */
     private static final int STOPPED_MS = 700;
+    /** The page does not move anymore after this time: a slow finger can stay in place for a moment. */
+    private static final int STILL_MS = 150;
     /** Without a video for this long, the stories are closed. */
     private static final int GONE_MS = 4000;
 
@@ -55,9 +57,13 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
     private static final String SEEK = "seek";
     private static final String RESUME = "resume";
 
-    /** What is at the bottom of a story, over the video on a short screen. */
+    /**
+     * What is at the bottom of a story, over the video on a short screen. Some of them can be as large as the page: see
+     * {@link #bottom}.
+     */
     private static final String[] BOTTOM_IDS = {
-            "reel_viewer_message_composer_container", "reel_item_toolbar_container"};
+            "reel_viewer_message_composer", "reel_viewer_message_composer_container",
+            "reel_item_toolbar_inner_container", "reel_item_toolbar_container"};
 
     @Nullable
     private static StoryControls current;
@@ -73,6 +79,10 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
     private int position = -1;
     private long movedAt;
     private long seenAt;
+    /** Where the video was at the last check. */
+    private int videoX;
+    private int videoY;
+    private long pageMovedAt;
 
     private StoryControls(FrameLayout window, Object player) {
         this.window = new WeakReference<>(window);
@@ -200,7 +210,8 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
                 close();
                 return;
             }
-            boolean shown = seen && follow(player, now) && place(window, video);
+            boolean still = seen && isStill(video, now);
+            boolean shown = seen && follow(player, now) && still && place(window, video);
             int visibility = shown ? View.VISIBLE : View.INVISIBLE;
             if (row.getVisibility() != visibility) row.setVisibility(visibility);
         } catch (Exception ex) {
@@ -225,6 +236,16 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
         return bar.isScrubbing() || movedAt > 0 && now - movedAt < STOPPED_MS;
     }
 
+    /** The page turns to the next story, or is pulled down. */
+    private boolean isStill(View video, long now) {
+        int[] location = new int[2];
+        video.getLocationInWindow(location);
+        if (location[0] != videoX || location[1] != videoY) pageMovedAt = now;
+        videoX = location[0];
+        videoY = location[1];
+        return now - pageMovedAt >= STILL_MS;
+    }
+
     /** If the video is where a story is: not while it moves to another one. */
     private boolean place(FrameLayout window, View video) {
         int[] location = new int[2];
@@ -239,13 +260,8 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
         int right = Math.min(left + width, window.getWidth());
         left = Math.max(left, 0);
 
-        int bottom = Math.min(location[1] - windowY + video.getHeight(), window.getHeight());
-        for (String id : BOTTOM_IDS) {
-            View view = near(video, ResourceUtils.getIdentifier(ResourceType.ID, id));
-            if (view == null || !view.isShown() || view.getHeight() <= 0) continue;
-            view.getLocationInWindow(location);
-            bottom = Math.min(bottom, location[1] - windowY);
-        }
+        int top = location[1] - windowY;
+        int bottom = bottom(video, top, Math.min(top + video.getHeight(), window.getHeight()), windowY);
 
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row.getLayoutParams();
         int rowLeft = left + dp(SIDE_DP);
@@ -258,6 +274,21 @@ final class StoryControls implements Runnable, VideoSeekBar.Listener {
             row.setLayoutParams(params);
         }
         return rowTop > 0;
+    }
+
+    /** The lower end of the video, or the upper one of what is over it there. */
+    private static int bottom(View video, int top, int bottom, int windowY) {
+        int middle = (top + bottom) / 2;
+        int[] location = new int[2];
+        for (String id : BOTTOM_IDS) {
+            View view = near(video, ResourceUtils.getIdentifier(ResourceType.ID, id));
+            if (view == null || !view.isShown() || view.getHeight() <= 0) continue;
+            view.getLocationInWindow(location);
+            int viewTop = location[1] - windowY;
+            // One that begins further up is only the space for it.
+            if (viewTop > middle) bottom = Math.min(bottom, viewTop);
+        }
+        return bottom;
     }
 
     /** The view with this id on the page of the video: the pages before and after it have one too. */

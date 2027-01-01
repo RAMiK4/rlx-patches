@@ -134,11 +134,11 @@ public class StoryControlsTest {
         StoryVideo.onVideo(video);
         idle(300);
         assertEquals("not started yet", View.INVISIBLE, row().getVisibility());
-        play(300);
+        play(500);
         assertEquals(View.VISIBLE, row().getVisibility());
         idle(900);
         assertEquals("held", View.INVISIBLE, row().getVisibility());
-        play(300);
+        play(500);
         assertEquals(View.VISIBLE, row().getVisibility());
 
         video.duration = 0;
@@ -150,7 +150,7 @@ public class StoryControlsTest {
     public void isRemovedWithTheStories() {
         turnOn();
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         assertNotNull(row());
         page.removeView(video.view);
         idle(200);
@@ -163,7 +163,7 @@ public class StoryControlsTest {
     public void staysAboveTheReplyBox() {
         turnOn();
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         int bottom = page.getHeight();
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row().getLayoutParams();
         int height = VideoSeekBar.height(host);
@@ -176,6 +176,35 @@ public class StoryControlsTest {
         page.addView(composer, new FrameLayout.LayoutParams(-1, COMPOSER_HEIGHT, Gravity.BOTTOM));
         play(200);
         assertEquals(bottom - COMPOSER_HEIGHT - 4 - height, params.topMargin);
+    }
+
+    /** As on a phone: the reply box is a small part of a view that fills the page. */
+    @Test
+    public void aReplyBoxCanHaveTheSizeOfThePage() {
+        turnOn();
+        View composer = new View(host);
+        composer.setId(COMPOSER);
+        page.addView(composer);
+        StoryVideo.onVideo(video);
+        play(500);
+        assertEquals(View.VISIBLE, row().getVisibility());
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row().getLayoutParams();
+        assertEquals(page.getHeight() - 4 - VideoSeekBar.height(host), params.topMargin);
+    }
+
+    @Test
+    public void isNotThereWhileThePageMoves() {
+        turnOn();
+        StoryVideo.onVideo(video);
+        play(500);
+        for (int i = 1; i <= 5; i++) {
+            page.setPadding(0, i * 30, 0, 0);
+            play(100);
+
+        }
+        page.setPadding(0, 0, 0, 0);
+        play(400);
+        assertEquals(View.VISIBLE, row().getVisibility());
     }
 
     @Test
@@ -199,7 +228,7 @@ public class StoryControlsTest {
     public void draggingPausesTheVideoAndGoesOnFromThere() {
         turnOn();
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         VideoSeekBar bar = bar();
         float y = bar.getHeight() - 10;
         float right = bar.getWidth();
@@ -215,7 +244,7 @@ public class StoryControlsTest {
     public void theSpeedStaysForTheNextVideo() {
         turnOn();
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         assertEquals("1x", speed().getText());
         speed().performClick();
         assertEquals("1.5x", speed().getText());
@@ -227,7 +256,7 @@ public class StoryControlsTest {
         video = new TestVideo(host, "reel_feed_timeline", 5000);
         page.addView(video.view);
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         assertEquals(1.5f, video.speed, 0);
         assertEquals("1.5x", speed().getText());
 
@@ -242,14 +271,14 @@ public class StoryControlsTest {
     public void eachPartHasItsOwnSwitch() {
         SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, true);
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         assertEquals(View.VISIBLE, bar().getVisibility());
         assertEquals(View.GONE, speed().getVisibility());
 
         SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, false);
         SharedPref.setBooleanPref(StoryVideo.SPEED_BUTTON.key, true);
         StoryVideo.onVideo(video);
-        play(300);
+        play(500);
         assertEquals(View.INVISIBLE, bar().getVisibility());
         assertEquals(View.VISIBLE, speed().getVisibility());
     }

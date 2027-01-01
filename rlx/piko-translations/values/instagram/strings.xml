@@ -52,14 +52,15 @@
     <string name="piko_rlx_video_quality_desc">For videos that start from now on. If the connection is too slow, the next lower quality is played</string>
     <string name="piko_rlx_video_quality_auto">Automatic (Instagram)</string>
     <string name="piko_rlx_video_quality_highest">Highest</string>
+    <string name="piko_rlx_video_quality_last">Last video: %1$s (it has: %2$s)</string>
     <string name="piko_rlx_video_background">Play in the background</string>
-    <string name="piko_rlx_video_background_desc">Reels and feed videos with sound go on when you leave Instagram or turn the screen off. Stop them from the notification</string>
+    <string name="piko_rlx_video_background_desc">Reels and feed videos with sound go on when you leave Instagram or turn the screen off. Pause or stop them from the notification or the lock screen</string>
     <string name="piko_rlx_video_background_playing">Playing in the background</string>
     <string name="piko_rlx_video_background_play">Play</string>
     <string name="piko_rlx_video_background_pause">Pause</string>
     <string name="piko_rlx_video_background_stop">Stop</string>
     <string name="piko_rlx_reel_double_tap_skip">Double tap to skip</string>
-    <string name="piko_rlx_reel_double_tap_skip_desc">Double tap on the left side to go 10 seconds back, on the right side to go 10 seconds forward. In the middle it is a like</string>
+    <string name="piko_rlx_reel_double_tap_skip_desc">Double tap on the left side to go 10 seconds back, on the right side to go 10 seconds forward. In the middle it is a like. Also for videos opened from a profile</string>
     <string name="piko_rlx_reel_skip_back">−10 s</string>
     <string name="piko_rlx_reel_skip_forward">+10 s</string>
     <string name="piko_rlx_reel_swipe_brightness">Swipe for brightness</string>

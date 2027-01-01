@@ -13,6 +13,7 @@ import static app.morphe.extension.instagram.utils.IgStr.str;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.res.Resources;
 import android.media.AudioManager;
 import android.preference.PreferenceGroup;
 import android.provider.Settings;
@@ -28,6 +29,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
@@ -46,8 +48,12 @@ public final class ReelEdgeSwipes {
     public static final BooleanSetting VOLUME =
             new BooleanSetting("rlx_reel_swipe_volume", false, NOT_REQUIRED);
 
-    /** From the side of the screen. The thumb swipes to the next reel further inside. */
-    private static final float EDGE_DP = 40;
+    /**
+     * From the side of the screen. On the right it is the width of the buttons: the thumb swipes to the next reel
+     * further inside. On the left there are none, and the outermost part belongs to the back gesture of Android.
+     */
+    private static final float LEFT_DP = 72;
+    private static final float RIGHT_DP = 56;
     /** The tabs at the top, and the progress bar and the navigation bar at the bottom. */
     private static final float TOP_DP = 96;
     private static final float BOTTOM_DP = 112;
@@ -55,6 +61,8 @@ public final class ReelEdgeSwipes {
     private static final float RANGE = 0.6f;
     /** Android turns the screen off at 0 on some devices. */
     private static final float MIN_BRIGHTNESS = 0.01f;
+    /** The brightest setting of Android, and of the devices that have more steps. */
+    private static final int[] MAX_BRIGHTNESS = {255, 1023, 2047, 4095, 8191, 16383, 32767, 65535};
 
     /**
      * Set when the patches are included, from the settings initialization of Piko.
@@ -126,25 +134,34 @@ public final class ReelEdgeSwipes {
         float density = reels.getResources().getDisplayMetrics().density;
         float y = event.getY();
         if (y < TOP_DP * density || y > reels.getHeight() - BOTTOM_DP * density) return null;
-        boolean left = event.getX() < EDGE_DP * density;
-        boolean right = event.getX() > reels.getWidth() - EDGE_DP * density;
+        boolean left = event.getX() < LEFT_DP * density;
+        boolean right = event.getX() > reels.getWidth() - RIGHT_DP * density;
         if (left == right || !SharedPref.getBooleanPref(left ? BRIGHTNESS : VOLUME)) return null;
+        // The tabs around Reels would take it at the first move to the side.
+        keepTouch(reels, true);
         return new ReelEdgeSwipes(reels.getContext(), event, left);
+    }
+
+    private static void keepTouch(ViewGroup reels, boolean keep) {
+        ViewParent parent = reels.getParent();
+        if (parent != null) parent.requestDisallowInterceptTouchEvent(keep);
+    }
+
+    private static boolean giveUp(ViewGroup reels) {
+        swipe = null;
+        keepTouch(reels, false);
+        return false;
     }
 
     private boolean follow(ViewGroup reels, MotionEvent event, int action) {
         if (!claimed) {
-            if (action != MotionEvent.ACTION_MOVE) {
-                swipe = null; // Also with a second finger.
-                return false;
-            }
+            if (action != MotionEvent.ACTION_MOVE) return giveUp(reels); // Also with a second finger.
             float dx = Math.abs(event.getX() - downX);
             float dy = Math.abs(event.getY() - downY);
             if (dx <= slop && dy <= slop) return false;
             // A held finger plays the reel faster, and a swipe to the side belongs to the tabs.
             if (dy <= dx || event.getEventTime() - event.getDownTime() > ViewConfiguration.getLongPressTimeout()) {
-                swipe = null;
-                return false;
+                return giveUp(reels);
             }
             claim(reels, event);
             return true;
@@ -164,10 +181,7 @@ public final class ReelEdgeSwipes {
     private void claim(ViewGroup reels, MotionEvent event) {
         claimed = true;
         startY = event.getY();
-        startValue = isBrightness ? brightness(reels) : volume(reels);
-        ViewParent parent = reels.getParent();
-        if (parent != null) parent.requestDisallowInterceptTouchEvent(true);
-
+        startValue = isBrightness ? (float) Math.sqrt(brightness(reels)) : volume(reels);
         // The pages had the start of the touch.
         MotionEvent cancel = MotionEvent.obtain(event);
         cancel.setAction(MotionEvent.ACTION_CANCEL);
@@ -219,9 +233,23 @@ public final class ReelEdgeSwipes {
             float value = window.getAttributes().screenBrightness;
             if (value >= 0) return value;
         }
-        int system = Settings.System.getInt(
-                reels.getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
-        return Math.max(0, Math.min(1, system / 255f));
+        return fromSetting(Settings.System.getInt(
+                reels.getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128));
+    }
+
+    /** Some devices have thousands of steps, and do not say so to apps. */
+    @VisibleForTesting
+    static float fromSetting(int setting) {
+        int max = systemMax();
+        for (int i = 0; max < setting && i < MAX_BRIGHTNESS.length; i++) max = Math.max(max, MAX_BRIGHTNESS[i]);
+        return Math.max(0, Math.min(1, (float) setting / max));
+    }
+
+    private static int systemMax() {
+        Resources system = Resources.getSystem();
+        int id = system.getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android");
+        int max = id == 0 ? 0 : system.getInteger(id);
+        return max > 0 ? max : MAX_BRIGHTNESS[0];
     }
 
     private static void setBrightness(View reels, float value) {
@@ -231,7 +259,8 @@ public final class ReelEdgeSwipes {
             if (brightness != null) brightness.end();
             brightness = new Brightness(reels, window);
         }
-        brightness.change(Math.max(MIN_BRIGHTNESS, value));
+        // The eye sees a difference in the dark better: otherwise little would change in the upper half.
+        brightness.change(Math.max(MIN_BRIGHTNESS, value * value));
         show(reels, "piko_rlx_reel_brightness", value);
     }
 

@@ -21,6 +21,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal const val VIDEO_PACKAGE = "Lapp/rlx/extension/instagram/video"
 internal const val VIDEO_PLAYER_CLASS = "$VIDEO_PACKAGE/VideoPlayer;"
@@ -50,6 +51,10 @@ internal class PlayerTypes(
     val inner: FieldReference,
     val pauseInner: MethodReference,
     val playInner: Method,
+    /** Takes the video away from the inner player. */
+    val resetInner: MethodReference,
+    /** Gives the inner player back. */
+    val releaseInner: MethodReference,
     val position: Method,
     val duration: Method,
 )
@@ -98,12 +103,31 @@ internal val videoPlayerPatch = patch(
             filters = listOf(string("seek_force_pause")),
         ).originalMethod
 
+        fun innerCall(method: Method, what: String, vararg parameters: String) =
+            method.references<MethodReference>().filter {
+                it.definingClass == inner.type && it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == parameters.toList()
+            }.distinctBy { it.toString() }.only(what)
+        // The player forgets the inner one after that.
+        val release = methods.only("the release") { method ->
+            method.returnType == "V" && method.hasParameters(STRING) && method.implementation?.instructions?.any {
+                it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>() == inner
+            } == true
+        }
+        val stop = methods.only("the stop") { method ->
+            method.returnType == "V" && method.hasParameters(STRING, "Z") &&
+                method.references<StringReference>().any { it.string == SCREEN_LEFT }
+        }
+
         val position = Fingerprint(
             definingClass = type,
             returnType = "I",
             parameters = listOf(),
             filters = listOf(literal(MAX_LIVE_POSITION)),
         ).originalMethod
+        val innerPosition = position.references<MethodReference>().only("the position of the inner player") {
+            it.definingClass == inner.type && it.returnType == "I" && it.parameterTypes.isEmpty()
+        }
         // Of the other numbers, only the duration is kept in an object that changes.
         val duration = methods.only("the duration") { method ->
             method.returnType == "I" && method.parameterTypes.isEmpty() && method.name != position.name &&
@@ -125,7 +149,10 @@ internal val videoPlayerPatch = patch(
             it.type == STRING && it.accessFlags and (AccessFlags.FINAL.value or AccessFlags.VOLATILE.value) == 0
         }
 
-        types = PlayerTypes(type, inner, pauseInner, playInner, position, duration)
+        types = PlayerTypes(
+            type, inner, pauseInner, playInner, innerCall(stop, "the reset of the inner player"),
+            innerCall(release, "the release of the inner player", "Z"), position, duration,
+        )
 
         fun get(name: String, call: Method, result: String) = bridge(VIDEO_PLAYER_CLASS, name, 1, """
             check-cast p0, $type
@@ -151,6 +178,28 @@ internal val videoPlayerPatch = patch(
         read("volume", volume, "")
         read("module", module, "-object")
         read("inner", inner, "-object")
+        bridge(VIDEO_PLAYER_CLASS, "play", 3, """
+            check-cast p0, $type
+            const/4 v0, 0x0
+            invoke-virtual {p0, p1, v0}, ${PlayerPlayFingerprint.originalMethod}
+            return-void
+        """)
+        bridge(VIDEO_PLAYER_CLASS, "innerPosition", 1, """
+            check-cast p0, ${inner.type}
+            invoke-virtual {p0}, $innerPosition
+            move-result p0
+            return p0
+        """)
+        bridge(VIDEO_PLAYER_CLASS, "resetInner", 1, """
+            check-cast p0, ${inner.type}
+            invoke-virtual {p0}, ${playerTypes.resetInner}
+            return-void
+        """)
+        bridge(VIDEO_PLAYER_CLASS, "releaseInner", 2, """
+            check-cast p0, ${inner.type}
+            invoke-virtual {p0, p1}, ${playerTypes.releaseInner}
+            return-void
+        """)
         bridge(VIDEO_PLAYER_CLASS, "pauseInner", 2, """
             check-cast p0, ${inner.type}
             invoke-virtual {p0, p1}, $pauseInner

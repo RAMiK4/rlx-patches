@@ -17,6 +17,7 @@ import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 private const val EXTENSION_CLASS = "$VIDEO_PACKAGE/BackgroundPlayback;"
@@ -69,20 +70,31 @@ val backgroundPlaybackPatch = patch(
     execute {
         SettingsStatusLoadFingerprint.method.addInstruction(0, "invoke-static {}, $EXTENSION_CLASS->enable()V")
 
-        val pause = playerTypes.pauseInner
-        mutableClassDefBy(pause.definingClass).methods.single {
-            it.name == pause.name && it.returnType == "V" && it.hasParameters(STRING)
+        fun MethodReference.keep(call: String) = mutableClassDefBy(definingClass).methods.single {
+            it.name == name && it.returnType == "V" &&
+                it.hasParameters(*parameterTypes.map(CharSequence::toString).toTypedArray())
         }.apply {
             addInstructions(
                 0,
                 """
-                    invoke-static {p0, p1}, $EXTENSION_CLASS->keepPlaying($OBJECT$STRING)Z
+                    $call
                     move-result v0
-                    if-eqz v0, :pause
+                    if-eqz v0, :instagram
                     return-void
                 """.trimIndent(),
-                ExternalLabel("pause", getInstruction(0)),
+                ExternalLabel("instagram", getInstruction(0)),
             )
         }
+        playerTypes.pauseInner.keep("invoke-static {p0, p1}, $EXTENSION_CLASS->keepPlaying($OBJECT$STRING)Z")
+        playerTypes.resetInner.keep("""
+            const/4 v1, 0x0
+            invoke-static {p0, v1, v1}, $EXTENSION_CLASS->keepPlayer(${OBJECT}ZZ)Z
+        """.trimIndent())
+        playerTypes.releaseInner.keep("""
+            const/4 v1, 0x1
+            move-object/from16 v0, p0
+            move/from16 v2, p1
+            invoke-static {v0, v1, v2}, $EXTENSION_CLASS->keepPlayer(${OBJECT}ZZ)Z
+        """.trimIndent())
     }
 }

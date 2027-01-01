@@ -495,19 +495,27 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   stories share, and the one inside it, by what their methods do, and fills in `VideoPlayer` of the extension.
   - *Story video controls*: a progress bar and a speed button (`StoryControls`) above all of the story viewer, whose
     gestures would otherwise take the touches. They follow the video ten times per second and are only shown while
-    its position changes. Instagram's own gestures end with the normal speed, which becomes the chosen one.
+    its position changes and the page does not move. The reply box is in a container of the size of the page, which
+    does not count. Instagram's own gestures end with the normal speed, which becomes the chosen one.
   - *Progress bar for feed videos* (`FeedSeekBar`): the last view in the layout of the video.
-  - *Default video quality* (`VideoQuality`): takes all but the chosen and the next lower quality out of the list
-    (DASH manifest) that the player gets. Instagram's own choice by the speed of the connection is between these two.
+  - *Default video quality* (`VideoQuality`, 1080p from the start): the part of the player that chooses the quality
+    (`StitchAbrEvaluator`) can be told to use one of them. That is done before every part of the video is loaded, with
+    the speed of the connection that Instagram measures. Taking the other qualities out of the list (DASH manifest)
+    did not work: Instagram also keeps lists that were read before.
   - *Background playback* (`BackgroundPlayback`, `PlaybackService`): the pause for a screen that is left
     (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the app
     is left: another screen of Instagram pauses the video a moment later. The patch adds the service to the manifest.
+    The outer player does not pass a second pause on, and Reels start the video with another player after the app is
+    opened again. So the inner one is always paused at the end, and what Instagram does with it in the meantime (reset,
+    release) waits until then. When Instagram starts the same one, such as for the small window, it takes over.
   - *Picture-in-picture for Reels* (`ReelsPip`): Instagram's own small window, with the two flags of
     `ig_android_reels_pip` (one line in Piko's `HookFlags.java`) and without the setting and the permission of the
     server that go with them.
   - *Double tap to skip in Reels* (`ReelSkip`): at the start of the same method as Piko's option against the like, which
-    is why it is added last.
+    is why it is added last. Posts have a double tap of their own: it is only used for the ones opened from a grid
+    (`feed_contextual...`), such as the one of a profile. In the home feed it stays a like.
   - *Edge swipes in Reels* (`ReelEdgeSwipes`): in `ClipsSwipeRefreshLayout`, which gets the touches before the pages.
+    72 dp on the left, where the back gesture of Android has the outermost part, and 56 dp on the right.
 - X: *Glass menus*, an RLX patch (`apps/x/.../app/rlx/patches/newx/glassmenus`, `app.rlx.extension.newx.glassmenus`):
   the bottom sheets of X are Material 3 sheets in a window of their own. Their color is made translucent: the
   container color (`ModalBottomSheetContent`, found by `m3c_bottom_sheet_pane_title`) and the surface of X's tray

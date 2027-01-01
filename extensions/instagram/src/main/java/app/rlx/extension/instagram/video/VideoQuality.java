@@ -13,22 +13,20 @@ import static app.morphe.extension.instagram.utils.IgStr.str;
 import android.content.Context;
 import android.preference.PreferenceGroup;
 
-import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.TreeSet;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.StringSetting;
 import app.morphe.extension.shared.Logger;
 
 /**
- * Plays videos in the chosen quality. Instagram gets a list of the qualities of every video (a DASH manifest) and
- * moves between them with the speed of the connection. Here only the chosen one and the next lower one stay in the
- * list, so there still is one to fall back to.
+ * Plays videos in the chosen quality. Instagram has every video in several qualities and moves between them by its own
+ * rules, often far below what the connection allows. Its player can also be told to use one of them: that is done here
+ * before every part of the video is loaded, so a lower one can be taken when the connection is too slow.
  */
 @SuppressWarnings("unused")
 public final class VideoQuality {
@@ -36,31 +34,31 @@ public final class VideoQuality {
     static final String AUTOMATIC = "auto";
     private static final String HIGHEST = "highest";
 
-    /** The values that are saved. The other ones are the height of a video in landscape format. */
+    /** The values that are saved. The other ones are the shorter side of a video. */
     static final String[] VALUES = {AUTOMATIC, HIGHEST, "1080", "720", "540", "480", "360"};
 
     public static final StringSetting QUALITY =
-            new StringSetting("rlx_video_quality", AUTOMATIC, NOT_REQUIRED);
+            new StringSetting("rlx_video_quality", "1080", NOT_REQUIRED);
 
-    private static final String SET = "<AdaptationSet";
-    private static final String SET_END = "</AdaptationSet>";
-    private static final String REPRESENTATION = "<Representation";
-    private static final String REPRESENTATION_END = "</Representation>";
+    /** The names of the qualities: many videos are a few pixels smaller or larger. */
+    private static final int[] NAMES = {144, 240, 360, 480, 540, 720, 1080, 1440, 2160};
+    private static final float TOLERANCE = 0.03f;
 
-    /** Instagram reads the same list again for the preload, the start and the repetition of a video. */
-    private static final int CACHE_SIZE = 8;
-    private static final Map<String, String> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Entry<String, String> eldest) {
-            return size() > CACHE_SIZE;
-        }
-    };
-    private static String cachedQuality = AUTOMATIC;
+    /** How much faster than a video the connection has to be for it. */
+    private static final float RESERVE = 1.2f;
+    /** With this much of the video loaded, a slower connection is no reason to change the quality. */
+    private static final long LOADED_US = 6_000_000;
 
     /**
      * Set when the patch is included, from the settings initialization of Piko.
      */
     private static boolean included;
+
+    /** The quality of the last video, and the ones it has, for the settings. */
+    @Nullable
+    private static volatile String last;
+    @Nullable
+    private static volatile String available;
 
     private VideoQuality() {
     }
@@ -77,134 +75,125 @@ public final class VideoQuality {
     }
 
     /**
-     * Injection point.
+     * Injection point: the player decides which quality it loads next.
      *
-     * @param manifest The qualities of a video, or null when Instagram has no such list.
+     * @param chooser The part of the player that decides. It uses the quality that is set there, if there is one.
+     * @param formats The qualities of the video, or the ones of its sound.
+     * @param loaded  How much of the video is loaded and not played yet, in microseconds.
      */
-    public static String filter(String manifest) {
+    public static void choose(Object chooser, Object[] formats, long loaded) {
         try {
-            if (manifest == null) return null;
-            String quality = SharedPref.getStringPref(QUALITY);
-            if (quality == null || quality.equals(AUTOMATIC)) return manifest;
-            synchronized (cache) {
-                if (!quality.equals(cachedQuality)) {
-                    cache.clear();
-                    cachedQuality = quality;
-                }
-                String filtered = cache.get(manifest);
-                if (filtered == null) {
-                    filtered = filter(manifest, wanted(quality));
-                    cache.put(manifest, filtered);
-                }
-                return filtered;
+            int index = index(chooser, formats, loaded);
+            if (index < 0) return;
+            String id = id(formats[index]);
+            if (id == null) return;
+            pin(chooser, id);
+
+            TreeSet<Integer> qualities = new TreeSet<>();
+            for (Object format : formats) qualities.add(quality(width(format), height(format)));
+            StringBuilder names = new StringBuilder();
+            for (int quality : qualities.descendingSet()) {
+                if (names.length() > 0) names.append(", ");
+                names.append(quality).append('p');
             }
+            last = quality(width(formats[index]), height(formats[index])) + "p";
+            available = names.toString();
         } catch (Exception ex) {
             Logger.printException(() -> "Could not choose the quality of the video", ex);
-            return manifest;
-        }
-    }
-
-    private static int wanted(String quality) {
-        return quality.equals(HIGHEST) ? Integer.MAX_VALUE : Integer.parseInt(quality);
-    }
-
-    /** One quality of the video, from its first to its last character in the manifest. */
-    private static final class Entry {
-        final int start;
-        final int end;
-        final int quality;
-
-        Entry(int start, int end, int quality) {
-            this.start = start;
-            this.end = end;
-            this.quality = quality;
         }
     }
 
     /**
-     * @param wanted The highest quality to play, such as 720.
+     * Injection point: the first part of a video is loaded before it is shown.
+     *
+     * @return The same qualities, or only the one to load.
+     */
+    public static Object[] preload(Object chooser, Object[] formats) {
+        try {
+            int index = index(chooser, formats, 0);
+            return index < 0 ? formats : Arrays.copyOfRange(formats, index, index + 1);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not choose the quality to preload", ex);
+            return formats;
+        }
+    }
+
+    /** -1 when Instagram should decide. */
+    private static int index(Object chooser, Object[] formats, long loaded) {
+        if (!included || formats == null || formats.length == 0) return -1;
+        String setting = SharedPref.getStringPref(QUALITY);
+        if (setting == null || setting.equals(AUTOMATIC) || isOther(chooser)) return -1;
+
+        int[] qualities = new int[formats.length];
+        int[] bitrates = new int[formats.length];
+        String pinned = pinned(chooser);
+        int current = -1;
+        for (int i = 0; i < formats.length; i++) {
+            qualities[i] = quality(width(formats[i]), height(formats[i]));
+            if (qualities[i] <= 0) return -1; // The sound.
+            bitrates[i] = bitrate(formats[i]);
+            if (pinned != null && pinned.equals(id(formats[i]))) current = i;
+        }
+        int wanted = setting.equals(HIGHEST) ? Integer.MAX_VALUE : Integer.parseInt(setting);
+        return index(qualities, bitrates, wanted, bandwidth(chooser), current, loaded);
+    }
+
+    /**
+     * The highest quality that is not above the wanted one and that the connection is fast enough for.
+     *
+     * @param speed   Of the connection in bits per second, 0 or less when it is not known yet.
+     * @param current The one that is played, or -1.
+     * @param loaded  In microseconds.
      */
     @VisibleForTesting
-    static String filter(@NonNull String manifest, int wanted) {
-        StringBuilder result = new StringBuilder(manifest.length());
-        int copied = 0;
-        int set = manifest.indexOf(SET);
-        while (set >= 0) {
-            int end = manifest.indexOf(SET_END, set);
-            if (end < 0) break;
-            List<Entry> entries = entries(manifest, set, end);
-            int chosen = chosen(entries, wanted);
-            int lower = nextLower(entries, chosen);
-            for (Entry entry : entries) {
-                // Without a quality it is not a video.
-                if (chosen == 0 || entry.quality == chosen || entry.quality == lower) continue;
-                result.append(manifest, copied, entry.start);
-                copied = entry.end;
-            }
-            set = manifest.indexOf(SET, end);
-        }
-        return copied == 0 ? manifest : result.append(manifest, copied, manifest.length()).toString();
-    }
-
-    private static List<Entry> entries(String manifest, int from, int to) {
-        List<Entry> entries = new ArrayList<>();
-        int start = manifest.indexOf(REPRESENTATION, from);
-        while (start >= 0 && start < to) {
-            int tagEnd = manifest.indexOf('>', start);
-            if (tagEnd < 0 || tagEnd > to) break;
-            int end = tagEnd + 1;
-            // Not another element whose name starts like this.
-            if (Character.isWhitespace(manifest.charAt(start + REPRESENTATION.length()))) {
-                if (manifest.charAt(tagEnd - 1) != '/') {
-                    int close = manifest.indexOf(REPRESENTATION_END, tagEnd);
-                    if (close < 0 || close > to) break;
-                    end = close + REPRESENTATION_END.length();
-                }
-                entries.add(new Entry(start, end, quality(manifest.substring(start, tagEnd))));
-            }
-            start = manifest.indexOf(REPRESENTATION, end);
-        }
-        return entries;
-    }
-
-    /** From the name that Instagram gives it, such as <i>720p</i>, or else from the shorter side. 0 for the sound. */
-    private static int quality(String tag) {
-        int label = number(tag, " FBQualityLabel=\"");
-        if (label > 0) return label;
-        return Math.min(number(tag, " width=\""), number(tag, " height=\""));
-    }
-
-    private static int number(String tag, String attribute) {
-        int start = tag.indexOf(attribute);
-        if (start < 0) return 0;
-        int number = 0;
-        for (int i = start + attribute.length(); i < tag.length(); i++) {
-            int digit = tag.charAt(i) - '0';
-            if (digit < 0 || digit > 9 || number > 100_000) break;
-            number = number * 10 + digit;
-        }
-        return number;
-    }
-
-    /** The highest quality that is not above the wanted one. If there is none, the lowest. */
-    private static int chosen(List<Entry> entries, int wanted) {
-        int chosen = 0;
+    static int index(int[] qualities, int[] bitrates, int wanted, long speed, int current, long loaded) {
         int lowest = Integer.MAX_VALUE;
-        for (Entry entry : entries) {
-            if (entry.quality == 0) return 0;
-            lowest = Math.min(lowest, entry.quality);
-            if (entry.quality <= wanted) chosen = Math.max(chosen, entry.quality);
+        for (int quality : qualities) lowest = Math.min(lowest, quality);
+        int limit = Math.max(wanted, lowest); // When all are above it, the lowest.
+
+        int best = -1;
+        int smallest = -1;
+        for (int i = 0; i < qualities.length; i++) {
+            if (qualities[i] > limit) continue;
+            if (smallest < 0 || bitrates[i] < bitrates[smallest]) smallest = i;
+            boolean fits = speed <= 0 || (i == current
+                    ? loaded >= LOADED_US || bitrates[i] <= speed
+                    : bitrates[i] * RESERVE <= speed);
+            if (fits && (best < 0 || qualities[i] > qualities[best]
+                    || qualities[i] == qualities[best] && bitrates[i] > bitrates[best])) best = i;
         }
-        return chosen > 0 || entries.isEmpty() ? chosen : lowest;
+        return best >= 0 ? best : smallest;
     }
 
-    private static int nextLower(List<Entry> entries, int chosen) {
-        int lower = 0;
-        for (Entry entry : entries) {
-            if (entry.quality < chosen) lower = Math.max(lower, entry.quality);
+    /** Such as 720, 0 for the sound. */
+    @VisibleForTesting
+    static int quality(int width, int height) {
+        int side = Math.min(width, height);
+        for (int name : NAMES) {
+            if (Math.abs(side - name) <= name * TOLERANCE) return name;
         }
-        return lower;
+        return Math.max(0, side);
     }
+
+    /** The last video since Instagram was started, or null. */
+    @Nullable
+    static String lastVideo() {
+        String quality = last;
+        return quality == null ? null : str("piko_rlx_video_quality_last", quality, available);
+    }
+
+    // Filled in by the patch, which knows the types of Instagram.
+
+    /** A small preview or a live video. */
+    private static boolean isOther(Object chooser) { return false; }
+    /** In bits per second. */
+    private static long bandwidth(Object chooser) { return 0; }
+    private static String pinned(Object chooser) { return null; }
+    private static void pin(Object chooser, String id) {}
+    private static String id(Object format) { return null; }
+    private static int width(Object format) { return 0; }
+    private static int height(Object format) { return 0; }
+    private static int bitrate(Object format) { return 0; }
 
     /** The names of {@link #VALUES}. */
     static String[] names() {

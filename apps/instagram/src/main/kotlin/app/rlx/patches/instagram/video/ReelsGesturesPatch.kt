@@ -17,7 +17,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
+private const val MEDIA_LAYOUT = "Lcom/instagram/ui/widget/framelayout/MediaFrameLayout;"
 private const val SKIP_CLASS = "$VIDEO_PACKAGE/ReelSkip;"
 private const val EDGE_CLASS = "$VIDEO_PACKAGE/ReelEdgeSwipes;"
 private const val MOTION_EVENT = "Landroid/view/MotionEvent;"
@@ -32,11 +34,22 @@ internal object ReelsLayoutTouchFingerprint : Fingerprint(
     parameters = listOf(MOTION_EVENT),
 )
 
+/** A double tap on the photo or video of a post, which has its view in an object of its own. */
+internal object PostOnDoubleTapFingerprint : Fingerprint(
+    name = "onDoubleTap",
+    returnType = "Z",
+    parameters = listOf(MOTION_EVENT),
+    custom = { method, classDef ->
+        classDef.superclass == "Landroid/view/GestureDetector\$SimpleOnGestureListener;" &&
+            method.references<FieldReference>().any { it.type == MEDIA_LAYOUT }
+    },
+)
+
 @Suppress("unused")
 val reelsDoubleTapSkipPatch = patch(
     name = "Double tap to skip in Reels",
     description = "Adds an option to go 10 seconds back or forward with a double tap on the left or right side of a " +
-        "reel. In the middle it is still a like.",
+        "reel. In the middle it is still a like. Also for the videos of a profile.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -57,6 +70,25 @@ val reelsDoubleTapSkipPatch = patch(
                     iget-object v0, v0, $view
                     move-object/from16 v1, p1
                     invoke-static {v0, v1}, $SKIP_CLASS->onDoubleTap($VIEW$MOTION_EVENT)Z
+                    move-result v0
+                    if-eqz v0, :like
+                    return v0
+                """.trimIndent(),
+                ExternalLabel("like", getInstruction(0)),
+            )
+        }
+        PostOnDoubleTapFingerprint.method.apply {
+            val fields = references<FieldReference>()
+            val post = fields.first { it.definingClass == definingClass }
+            val media = fields.first { it.definingClass == post.type && it.type == MEDIA_LAYOUT }
+            addInstructions(
+                0,
+                """
+                    move-object/from16 v0, p0
+                    iget-object v0, v0, $post
+                    iget-object v0, v0, $media
+                    move-object/from16 v1, p1
+                    invoke-static {v0, v1}, $SKIP_CLASS->onPostDoubleTap($VIEW$MOTION_EVENT)Z
                     move-result v0
                     if-eqz v0, :like
                     return v0

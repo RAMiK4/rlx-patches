@@ -106,10 +106,6 @@ public final class PlaybackService extends Service {
                 if (STOP.equals(action)) BackgroundPlayback.stop();
             }
         });
-        session.setMetadata(new MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, appName())
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, str("piko_rlx_video_background_playing"))
-                .build());
 
         // Without a sound or a place at the top: it is only there to control the video.
         NotificationChannel channel = new NotificationChannel(
@@ -146,6 +142,12 @@ public final class PlaybackService extends Service {
         } else if (wakeLock.isHeld()) {
             wakeLock.release();
         }
+        MediaMetadata.Builder video = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, appName())
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, str("piko_rlx_video_background_playing"));
+        int duration = BackgroundPlayback.duration();
+        if (duration > 0) video.putLong(MediaMetadata.METADATA_KEY_DURATION, duration);
+        session.setMetadata(video.build());
         session.setActive(true);
         session.setPlaybackState(new PlaybackState.Builder()
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,

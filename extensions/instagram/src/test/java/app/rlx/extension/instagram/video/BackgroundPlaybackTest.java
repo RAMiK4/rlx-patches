@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.os.Looper;
+import android.os.PowerManager;
 
 import org.junit.After;
 import org.junit.Before;
@@ -164,7 +165,7 @@ public class BackgroundPlaybackTest {
         screen.restart().resume();
 
         video = video("clips_viewer_clips_tab");
-        video.state = "PAUSED";
+        video.pause("single_tap_paused");
         leave();
         assertFalse("paused before", video.innerPlaying);
     }
@@ -207,11 +208,110 @@ public class BackgroundPlaybackTest {
         leave();
         listen(5000);
         screen.restart().resume();
-        assertTrue("without a break", video.innerPlaying);
+        assertFalse("until Instagram starts it", video.innerPlaying);
         assertFalse(BackgroundPlayback.isActive());
         assertTrue(Shadows.shadowOf((Service) service.get()).isStoppedBySelf());
         video.play();
         video.pause("single_tap_paused");
+        assertFalse(video.innerPlaying);
+    }
+
+    private long sounds() {
+        return TestVideo.videos.stream().filter(video -> video.innerPlaying && !video.innerReleased).count();
+    }
+
+    /** Reels give their player back when they are not visible, and start the same video with another one. */
+    @Test
+    public void neverPlaysTwice() {
+        for (int i = 1; i <= 4; i++) {
+            TestVideo old = video;
+            screen.pause();
+            old.pause(LEFT);
+            startService();
+            screen.stop();
+            old.release(LEFT);
+            listen(40_000);
+            assertTrue("still in the background", BackgroundPlayback.isActive());
+            assertEquals(1, sounds());
+
+            screen.restart().resume();
+            assertTrue("given back now", old.innerReleased);
+            assertFalse(old.innerPlaying);
+            video = video("clips_viewer_clips_tab");
+            video.position = 1000;
+            assertEquals("time " + i, 1, sounds());
+            idle(1000);
+            assertEquals("goes on from there", "[seek " + old.position + "]", video.calls.toString());
+            video.position = old.position;
+        }
+    }
+
+    @Test
+    public void startsAnotherVideoWhereItIs() {
+        leave();
+        listen(10_000);
+        screen.restart().resume();
+        video = video("clips_viewer_clips_tab");
+        video.duration = 12_345;
+        video.position = 100;
+        idle(5000);
+        assertEquals("[]", video.calls.toString());
+    }
+
+    @Test
+    public void anotherVideoEndsIt() {
+        leave();
+        TestVideo old = video;
+        video("feed_timeline");
+        assertFalse(old.innerPlaying);
+        assertFalse(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void waitsToTakeTheVideoAway() {
+        leave();
+        assertTrue(BackgroundPlayback.keepPlayer(video.inner, false, false));
+        assertFalse("another player", BackgroundPlayback.keepPlayer(new Object(), false, false));
+        assertEquals("[]", video.calls.toString());
+        screen.restart().resume();
+        assertEquals("[reset]", video.calls.toString());
+        assertFalse(BackgroundPlayback.keepPlayer(video.inner, false, false));
+    }
+
+    /** Instagram has to know that the video plays in the small window, or it can not pause it anymore. */
+    @Test
+    public void leavesTheSmallWindowToInstagram() {
+        screen.pause();
+        video.pause(LEFT);
+        startService();
+        screen.get().enterPictureInPictureMode();
+        listen(2000);
+        assertEquals("PLAYING", video.state);
+        assertTrue(video.innerPlaying);
+        assertFalse(BackgroundPlayback.isActive());
+
+        screen.stop();
+        video.pause(LEFT);
+        assertFalse("closed", video.innerPlaying);
+    }
+
+    @Test
+    public void goesOnWhenTheScreenIsTurnedOffOverTheSmallWindow() {
+        screen.pause();
+        screen.get().enterPictureInPictureMode();
+        listen(5000);
+        PowerManager power = RuntimeEnvironment.getApplication().getSystemService(PowerManager.class);
+        Shadows.shadowOf(power).setIsInteractive(false);
+        screen.stop();
+        video.pause(LEFT);
+        startService();
+        listen(10_000);
+        assertTrue(video.innerPlaying);
+        assertNotNull(notification());
+
+        Shadows.shadowOf(power).setIsInteractive(true);
+        screen.restart();
+        assertFalse(BackgroundPlayback.isActive());
         assertFalse(video.innerPlaying);
     }
 

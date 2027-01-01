@@ -42,7 +42,9 @@ final class VideoQualityPreference extends ListPref {
     public CharSequence getSummary() {
         CharSequence chosen = getEntry();
         String description = str("piko_rlx_video_quality_desc");
-        return chosen == null ? description : chosen + "\n" + description;
+        if (chosen != null) description = chosen + "\n" + description;
+        String last = VideoQuality.lastVideo();
+        return last == null ? description : description + "\n" + last;
     }
 
     @Override

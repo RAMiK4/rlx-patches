@@ -126,14 +126,15 @@
     <string name="piko_rlx_video_quality_desc">Bundan sonra başlayan videolar için. Bağlantı yetmezse bir alt kalite oynatılır</string>
     <string name="piko_rlx_video_quality_auto">Otomatik (Instagram)</string>
     <string name="piko_rlx_video_quality_highest">En yüksek</string>
+    <string name="piko_rlx_video_quality_last">Son video: %1$s (bulunanlar: %2$s)</string>
     <string name="piko_rlx_video_background">Arka planda oynat</string>
-    <string name="piko_rlx_video_background_desc">Instagram\'dan çıkınca veya ekran kapanınca sesli Reels ve akış videoları devam eder. Bildirimden durdurabilirsin</string>
+    <string name="piko_rlx_video_background_desc">Instagram\'dan çıkınca veya ekran kapanınca sesli Reels ve akış videoları devam eder. Bildirimden veya kilit ekranından duraklatabilirsin</string>
     <string name="piko_rlx_video_background_playing">Arka planda oynatılıyor</string>
     <string name="piko_rlx_video_background_play">Oynat</string>
     <string name="piko_rlx_video_background_pause">Duraklat</string>
     <string name="piko_rlx_video_background_stop">Durdur</string>
     <string name="piko_rlx_reel_double_tap_skip">Çift dokunarak atla</string>
-    <string name="piko_rlx_reel_double_tap_skip_desc">Sol tarafa çift dokununca 10 saniye geri, sağ tarafa çift dokununca 10 saniye ileri gider. Ortada beğenir</string>
+    <string name="piko_rlx_reel_double_tap_skip_desc">Sol tarafa çift dokununca 10 saniye geri, sağ tarafa çift dokununca 10 saniye ileri gider. Ortada beğenir. Profilden açılan videolarda da çalışır</string>
     <string name="piko_rlx_reel_skip_back">−10 sn</string>
     <string name="piko_rlx_reel_skip_forward">+10 sn</string>
     <string name="piko_rlx_reel_swipe_brightness">Kaydırarak parlaklık</string>

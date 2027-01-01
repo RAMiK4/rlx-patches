@@ -28,7 +28,7 @@ import app.morphe.extension.shared.Logger;
 
 /**
  * A double tap on the left or right side of a reel goes 10 seconds back or forward. In the middle it is a like, as
- * always.
+ * always. The same for the videos of a profile and of other grids, but not in the home feed.
  */
 @SuppressWarnings("unused")
 public final class ReelSkip {
@@ -38,7 +38,7 @@ public final class ReelSkip {
 
     private static final int SKIP_MS = 10_000;
     /** Of the width of the screen, on each side. */
-    private static final float SIDE = 0.3f;
+    private static final float SIDE = 0.36f;
     /** So that a skip over the end does not start the video again at once. */
     private static final int END_MS = 500;
     /** The player needs a moment until it is at the new position. */
@@ -76,6 +76,20 @@ public final class ReelSkip {
      * @return If the double tap was used here.
      */
     public static boolean onDoubleTap(View view, MotionEvent event) {
+        return skip(view, event, false);
+    }
+
+    /**
+     * Injection point.
+     *
+     * @param view The photo or video of the post that was tapped.
+     * @return If the double tap was used here.
+     */
+    public static boolean onPostDoubleTap(View view, MotionEvent event) {
+        return skip(view, event, true);
+    }
+
+    private static boolean skip(View view, MotionEvent event, boolean post) {
         try {
             if (view == null || event == null || !SharedPref.getBooleanPref(DOUBLE_TAP_SKIP)) return false;
             View root = view.getRootView();
@@ -85,7 +99,7 @@ public final class ReelSkip {
             if (side == 0) return false;
 
             Object player = VideoPlayer.at(view, event.getRawX(), event.getRawY());
-            if (player == null || !VideoPlayer.isReel(player)) return false;
+            if (player == null || !(post ? VideoPlayer.isFromGrid(player) : VideoPlayer.isReel(player))) return false;
             int duration = VideoPlayer.durationOf(player);
             if (duration <= 0) return false;
 

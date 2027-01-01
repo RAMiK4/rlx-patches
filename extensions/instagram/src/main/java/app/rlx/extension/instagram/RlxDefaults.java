@@ -31,7 +31,7 @@ import app.rlx.extension.piko.RlxDefaultSettings;
 public final class RlxDefaults {
 
     /** Raise when the defaults change: settings that are not saved yet get the new ones once. */
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
 
     private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
 
@@ -90,6 +90,8 @@ public final class RlxDefaults {
         // Downloads
         DEFAULTS.put("enable_direct_download", true);
         DEFAULTS.put("embed_download_metadata", true);
+        // Most players have no sound with the format of the DASH files of Instagram (xHE-AAC).
+        DEFAULTS.put("dash_audio_aac_lc", true);
 
         // Developer options: a long press on Home opens the options, not the MetaConfig overrides.
         DEFAULTS.put("directly_open_metaconfig", false);

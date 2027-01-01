@@ -104,7 +104,7 @@ public class VideoScreenTest {
             if (key.equals(VideoQuality.QUALITY.key)) continue;
             assertFalse(key, ((android.preference.SwitchPreference) open(VideoScreen.FRAGMENT).findPreference(key)).isChecked());
         }
-        assertEquals("auto", ((ListPreference) open(VideoScreen.FRAGMENT).findPreference(VideoQuality.QUALITY.key)).getValue());
+        assertEquals("1080", ((ListPreference) open(VideoScreen.FRAGMENT).findPreference(VideoQuality.QUALITY.key)).getValue());
     }
 
     @Test

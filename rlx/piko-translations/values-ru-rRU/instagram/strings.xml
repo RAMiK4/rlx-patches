@@ -493,14 +493,15 @@
     <string name="piko_rlx_video_quality_desc">Для видео, которые начнутся после этого. Если соединение слишком медленное, включается качество на ступень ниже</string>
     <string name="piko_rlx_video_quality_auto">Автоматически (Instagram)</string>
     <string name="piko_rlx_video_quality_highest">Наивысшее</string>
+    <string name="piko_rlx_video_quality_last">Последнее видео: %1$s (есть: %2$s)</string>
     <string name="piko_rlx_video_background">Воспроизведение в фоне</string>
-    <string name="piko_rlx_video_background_desc">Reels и видео в ленте со звуком продолжают играть, когда вы выходите из Instagram или выключаете экран. Остановить их можно в уведомлении</string>
+    <string name="piko_rlx_video_background_desc">Reels и видео в ленте со звуком продолжают играть, когда вы выходите из Instagram или выключаете экран. Поставить на паузу или остановить их можно в уведомлении или на экране блокировки</string>
     <string name="piko_rlx_video_background_playing">Воспроизводится в фоне</string>
     <string name="piko_rlx_video_background_play">Воспроизвести</string>
     <string name="piko_rlx_video_background_pause">Пауза</string>
     <string name="piko_rlx_video_background_stop">Остановить</string>
     <string name="piko_rlx_reel_double_tap_skip">Перемотка двойным касанием</string>
-    <string name="piko_rlx_reel_double_tap_skip_desc">Двойное касание слева перематывает на 10 секунд назад, справа — на 10 секунд вперёд. Посередине ставится лайк</string>
+    <string name="piko_rlx_reel_double_tap_skip_desc">Двойное касание слева перематывает на 10 секунд назад, справа — на 10 секунд вперёд. Посередине ставится лайк. Работает и для видео, открытых из профиля</string>
     <string name="piko_rlx_reel_skip_back">−10 с</string>
     <string name="piko_rlx_reel_skip_forward">+10 с</string>
     <string name="piko_rlx_reel_swipe_brightness">Яркость свайпом</string>

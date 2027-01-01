@@ -50,6 +50,19 @@ public final class VideoPlayer {
             started.add(0, new WeakReference<>(player));
             while (started.size() > MAX_PLAYERS) started.remove(started.size() - 1);
         }
+        try {
+            BackgroundPlayback.onPlay(player);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not end the background playback", ex);
+        }
+    }
+
+    /** The player that was started last, or null. */
+    @Nullable
+    static Object last() {
+        synchronized (started) {
+            return started.isEmpty() ? null : started.get(0).get();
+        }
     }
 
     /** The player with the video at this point of the screen, in the window of a view, or null. */
@@ -95,6 +108,12 @@ public final class VideoPlayer {
         return module != null && (module.startsWith("feed_") || module.equals("single_media_feed"));
     }
 
+    /** A post that was opened from a grid, such as the one of a profile. */
+    static boolean isFromGrid(@NonNull Object player) {
+        String module = module(player);
+        return module != null && module.startsWith("feed_contextual");
+    }
+
     static boolean isPlaying(@NonNull Object player) {
         return PLAYING.equals(String.valueOf(state(player)));
     }
@@ -103,6 +122,16 @@ public final class VideoPlayer {
     static int positionOf(@NonNull Object player) {
         try {
             return Math.max(0, position(player));
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "No position", ex);
+            return 0;
+        }
+    }
+
+    /** The same of an inner player, also when its outer one is gone. */
+    static int innerPositionOf(@NonNull Object inner) {
+        try {
+            return Math.max(0, innerPosition(inner));
         } catch (Exception ex) {
             Logger.printDebug(() -> "No position", ex);
             return 0;
@@ -140,6 +169,10 @@ public final class VideoPlayer {
     /** The screen the player was made for, such as <i>clips_viewer_clips_tab</i>. */
     static String module(Object player) { return null; }
     static Object inner(Object player) { return null; }
+    static void play(Object player, String reason) {}
+    static int innerPosition(Object inner) { return 0; }
+    static void resetInner(Object inner) {}
+    static void releaseInner(Object inner, boolean keep) {}
     static void pauseInner(Object inner, String reason) {}
     static void playInner(Object inner, String reason) {}
 }

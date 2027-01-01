@@ -62,6 +62,7 @@ public class RlxDefaultsTest {
         RlxDefaults.apply(context);
 
         assertTrue(settings.getBoolean("hide_reels_comment_bar", false));
+        assertTrue("downloads with sound", settings.getBoolean("dash_audio_aac_lc", false));
         assertFalse(settings.contains("rlx_feed_start_with_sound"));
         assertFalse(settings.contains("loop_story"));
         assertFalse(settings.contains("mark_story_seen_after_interaction"));

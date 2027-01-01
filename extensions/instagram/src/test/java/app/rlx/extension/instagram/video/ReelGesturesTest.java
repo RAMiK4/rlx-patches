@@ -16,6 +16,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -145,6 +146,19 @@ public class ReelGesturesTest {
     }
 
     @Test
+    public void skipsInTheVideosOfAProfileButNotInTheHomeFeed() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
+        MotionEvent tap = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 140, 300, 0);
+        for (String module : List.of("feed_timeline", "single_media_feed", "clips_viewer_clips_tab")) {
+            video.module = module;
+            assertFalse(module, ReelSkip.onPostDoubleTap(video.view, tap));
+        }
+        video.module = "feed_contextual_profile";
+        assertTrue(ReelSkip.onPostDoubleTap(video.view, tap));
+        assertEquals(List.of("seek 20000"), video.calls);
+    }
+
+    @Test
     public void addsUpFastSkips() {
         SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
         doubleTap(350);
@@ -204,6 +218,28 @@ public class ReelGesturesTest {
         host.setContentView(new View(host));
         idle();
         assertEquals("closed", -1, brightness(), 0);
+    }
+
+    @Test
+    public void leftEdgeIsWiderThanTheBackGesture() {
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        swipe(70, 600, 80);
+        assertEquals(1, brightness(), 0.1f);
+        swipe(100, 200, 680);
+        assertEquals("further inside", 1, brightness(), 0.1f);
+    }
+
+    @Test
+    public void startsWithTheBrightnessOfTheSystem() {
+        assertEquals(0.5f, ReelEdgeSwipes.fromSetting(128), 0.01f);
+        assertEquals(1, ReelEdgeSwipes.fromSetting(255), 0);
+        assertEquals("a device with more steps", 0.5f, ReelEdgeSwipes.fromSetting(1024), 0.01f);
+        assertEquals(1, ReelEdgeSwipes.fromSetting(100_000), 0);
+
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        Settings.System.putInt(host.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+        swipe(5, 400, 400 - reels.getHeight() * 0.06f);
+        assertEquals("a bit more", 0.64f, brightness(), 0.05f);
     }
 
     @Test

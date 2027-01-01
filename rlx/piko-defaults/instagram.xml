@@ -16,7 +16,7 @@
     <string name="custom_sharing_domain" />
     <string name="customise_story_ring_size">80</string>
     <string name="customise_story_timestamp">timeleft</string>
-    <boolean name="dash_audio_aac_lc" value="false" />
+    <boolean name="dash_audio_aac_lc" value="true" />
     <boolean name="directly_open_metaconfig" value="false" />
     <boolean name="disable_ads" value="true" />
     <boolean name="disable_analytics" value="false" />

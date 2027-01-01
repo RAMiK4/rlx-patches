@@ -27,6 +27,9 @@ final class TestVideo {
     float volume = 1;
     float speed = 1;
     boolean innerPlaying = true;
+    boolean innerReleased;
+    /** Instagram has given the inner player back. */
+    boolean released;
     final List<String> calls = new ArrayList<>();
 
     TestVideo(Context context, String module, int duration) {
@@ -35,10 +38,18 @@ final class TestVideo {
         this.duration = duration;
     }
 
-    /** As the patched player does it. */
+    /** As the patched player does it: it does not pass a pause on when it is paused. */
     void pause(String reason) {
+        if (!state.equals("PLAYING")) return;
         if (!BackgroundPlayback.keepPlaying(inner, reason)) innerPlaying = false;
         state = "PAUSED";
+    }
+
+    /** As Reels do it when they are not visible anymore. */
+    void release(String reason) {
+        pause(reason);
+        if (!BackgroundPlayback.keepPlayer(inner, true, true)) innerReleased = true;
+        released = true;
     }
 
     void play() {
@@ -57,7 +68,22 @@ final class TestVideo {
     @Implements(VideoPlayer.class)
     public static class Players {
         @Implementation
-        protected static int position(Object player) { return ((TestVideo) player).position; }
+        protected static int position(Object player) {
+            TestVideo video = (TestVideo) player;
+            return video.released ? 0 : video.position;
+        }
+
+        @Implementation
+        protected static int innerPosition(Object inner) { return withInner(inner).position; }
+
+        @Implementation
+        protected static void play(Object player, String reason) { ((TestVideo) player).play(); }
+
+        @Implementation
+        protected static void resetInner(Object inner) { withInner(inner).calls.add("reset"); }
+
+        @Implementation
+        protected static void releaseInner(Object inner, boolean keep) { withInner(inner).innerReleased = true; }
 
         @Implementation
         protected static int duration(Object player) {
@@ -82,7 +108,10 @@ final class TestVideo {
         protected static String module(Object player) { return ((TestVideo) player).module; }
 
         @Implementation
-        protected static Object inner(Object player) { return ((TestVideo) player).inner; }
+        protected static Object inner(Object player) {
+            TestVideo video = (TestVideo) player;
+            return video.released ? null : video.inner;
+        }
 
         /** The pause of the inner player has the hook of the background playback. */
         @Implementation
