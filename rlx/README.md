@@ -513,8 +513,8 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     left (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the
     app is left: another screen of Instagram pauses the video a moment later. The outer player does not pass a second
     pause on, and Reels start the video with another player after the app is opened again. So the inner one is always
-    paused at the end, and what Instagram does with it in the meantime (reset, release) waits until then. Its volume
-    stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
+    paused at the end, and what Instagram does with it in the meantime (reset, release) waits until then. While the
+    screen is not visible, Instagram can not start any other video. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
     controls are a media session with a notification. The service only keeps the app alive: the patch adds it to the
     manifest, and the controls also work when Android does not let it start.
   - *Picture-in-picture for Reels* (`ReelsPip`): Instagram's own small window, with the two flags of

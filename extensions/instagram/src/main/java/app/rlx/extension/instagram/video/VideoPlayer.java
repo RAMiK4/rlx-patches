@@ -46,9 +46,9 @@ public final class VideoPlayer {
      */
     public static boolean onPlay(Object player) {
         try {
-            if (SmallWindow.refuses(player)) return true;
+            if (SmallWindow.refuses(player) || BackgroundPlayback.refuses(player)) return true;
         } catch (Exception ex) {
-            Logger.printException(() -> "Could not check the small window", ex);
+            Logger.printException(() -> "Could not check what plays", ex);
         }
         synchronized (started) {
             Iterator<WeakReference<Object>> players = started.iterator();

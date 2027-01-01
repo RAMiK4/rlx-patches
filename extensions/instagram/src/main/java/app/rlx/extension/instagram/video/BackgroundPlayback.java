@@ -197,6 +197,18 @@ public final class BackgroundPlayback {
         }
     }
 
+    /**
+     * If this video has to wait, because the screen with it is not visible. Instagram starts it again when the app is
+     * opened.
+     */
+    static boolean refuses(Object player) {
+        Session active = session;
+        if (active == null || Looper.myLooper() != Looper.getMainLooper() || !active.isGone()
+                || VideoPlayer.isSmallWindow(player)) return false;
+        PlaybackLog.add("not in the background: " + VideoPlayer.module(player));
+        return true;
+    }
+
     /** Instagram starts a video: there is never a second one in the background. */
     static void onPlay(Object player) {
         Session active = session;
@@ -228,8 +240,10 @@ public final class BackgroundPlayback {
     }
 
     static void onStarted(Activity activity) {
+        if (session == null) return;
         // Another screen of Instagram: the one before it will not be seen.
-        if (session != null && session.screen.get() != activity) session.stop();
+        if (session.screen.get() != activity) session.stop();
+        else session.gone = false;
     }
 
     static void onResumed(Activity activity) {
@@ -298,6 +312,11 @@ public final class BackgroundPlayback {
             PlaybackControls.show(context, this);
             handler.postDelayed(this::takeSound, AUDIO_FOCUS_DELAY_MS);
             handler.postDelayed(this, CHECK_MS);
+        }
+
+        boolean isGone() {
+            Activity activity = screen.get();
+            return (gone || !isScreenOn()) && (activity == null || !activity.isInPictureInPictureMode());
         }
 
         private boolean isScreenOn() {

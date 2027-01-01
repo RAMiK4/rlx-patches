@@ -261,10 +261,54 @@ public class BackgroundPlaybackTest {
 
     @Test
     public void anotherVideoEndsIt() {
-        leave();
+        screen.pause();
+        video.pause(LEFT);
+        startService();
         TestVideo old = video;
         video("feed_timeline");
         assertFalse(old.innerPlaying);
+        assertFalse(BackgroundPlayback.isActive());
+    }
+
+    /** Instagram can also start a video that nobody sees, such as the one it has just paused. */
+    @Test
+    public void nothingElseStartsInTheBackground() {
+        leave();
+        TestVideo next = new TestVideo(screen.get(), "clips_viewer_clips_tab", 30_000);
+        next.state = TestVideo.State.PAUSED;
+        next.innerPlaying = false;
+        TestVideo.videos.add(next);
+        next.play();
+        video.play();
+        listen(5000);
+        assertFalse(next.innerPlaying);
+        assertEquals(TestVideo.State.PAUSED, video.state);
+        assertTrue(video.isHeard());
+        assertNotNull(notification());
+
+        screen.restart().resume();
+        next.play();
+        assertTrue(next.innerPlaying);
+        assertFalse(video.innerPlaying);
+    }
+
+    /** On some phones a screen that is turned off is only paused, never stopped. */
+    @Test
+    public void goesOnWhenTheScreenIsTurnedOff() {
+        screen.pause();
+        video.pause(LEFT);
+        startService();
+        Shadows.shadowOf(RuntimeEnvironment.getApplication().getSystemService(PowerManager.class)).turnScreenOn(false);
+        listen(20_000);
+        assertTrue(video.isHeard());
+        video.play();
+        assertTrue("Instagram does not take it back yet", BackgroundPlayback.isActive());
+
+        Shadows.shadowOf(RuntimeEnvironment.getApplication().getSystemService(PowerManager.class)).turnScreenOn(true);
+        screen.resume();
+        video.play();
+        assertTrue(video.isHeard());
+        assertEquals(TestVideo.State.PLAYING, video.state);
         assertFalse(BackgroundPlayback.isActive());
     }
 
