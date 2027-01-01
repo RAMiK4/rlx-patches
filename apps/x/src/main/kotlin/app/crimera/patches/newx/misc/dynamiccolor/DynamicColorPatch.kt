@@ -1,5 +1,10 @@
 package app.crimera.patches.newx.misc.dynamiccolor
 
+import app.crimera.patches.common.parameterDescriptors
+import app.crimera.patches.common.isObjectDescriptor
+import app.crimera.patches.newx.misc.inlineactions.reachableIndicesFrom
+import app.crimera.patches.newx.misc.inlineactions.controlFlowSuccessors
+import app.crimera.patches.newx.misc.inlineactions.findLiveParameterRegister
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -63,7 +68,6 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderSwitchElement
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
@@ -265,7 +269,7 @@ val dynamicColorPatch =
             val provider =
                 requireExactlyOne(
                     "NewX Horizon theme palette provider",
-                    providerMatches,
+                    providerMatches.filter { match -> paletteConstructors(match.originalMethod.returnType).isNotEmpty() },
                 ).method
             val paletteDescriptor = provider.returnType
             if (!paletteDescriptor.startsWith("L")) {
@@ -322,13 +326,16 @@ val dynamicColorPatch =
         }
     }
 
-private fun resolvePaletteConstructorReference(paletteDescriptor: String): PaletteConstructorContract {
-    val paletteClass = mutableClassDefBy(paletteDescriptor)
-    val constructors = paletteClass.methods.filter { method ->
+private fun paletteConstructors(paletteDescriptor: String): List<Method> =
+    classDefByOrNull(paletteDescriptor)?.methods?.filter { method ->
         method.name == "<init>" && method.returnType == "V" &&
             method.parameterTypes.joinToString("") in
             setOf(PALETTE_CONSTRUCTOR_PARAMETERS, PALETTE_CONSTRUCTOR_PARAMETERS_WITHOUT_IS_LIGHT)
-    }
+    }.orEmpty()
+
+private fun resolvePaletteConstructorReference(paletteDescriptor: String): PaletteConstructorContract {
+    val paletteClass = mutableClassDefBy(paletteDescriptor)
+    val constructors = paletteConstructors(paletteDescriptor)
     val primary = requireExactlyOne("NewX Horizon palette constructor", constructors)
     val primaryReference = primary.toString()
     val hasIsLight = primary.parameterTypes.firstOrNull()?.toString() == "Z"
@@ -1029,11 +1036,27 @@ private fun MutableMethod.resolvePaletteConstructor(
     )
 }
 
+/** Implementations of the returned color-scale interface, one cast per theme variant. */
+private fun Method.colorScaleCasts(): List<String> =
+    implementation?.instructions?.toList().orEmpty()
+        .filter { instruction -> instruction.opcode == Opcode.CHECK_CAST }
+        .mapNotNull { instruction -> instruction.getReference<TypeReference>()?.type }
+        .filter { descriptor -> classDefByOrNull(descriptor)?.interfaces?.contains(returnType) == true }
+
 private fun patchDynamicAccentPalettes() {
     val providerMatches =
         NewXDynamicColorPaletteProviderFingerprint.scopedMatchAll()
     val provider =
-        requireExactlyOne("NewX dynamic color-scale provider", providerMatches).method
+        requireExactlyOne(
+            "NewX dynamic color-scale provider",
+            // Grok's provider merges variants or reuses one scale; the app maps every variant to the light or dark one.
+            providerMatches.filter { match ->
+                val scales = match.originalMethod.colorScaleCasts()
+                val variant = match.originalMethod.parameterTypes.first().toString()
+                scales.distinct().size == 2 &&
+                    scales.size == classDefByOrNull(variant)?.staticFields?.count { it.type == variant }
+            },
+        ).method
     val paletteInterfaceDescriptor = provider.returnType
     if (!paletteInterfaceDescriptor.startsWith("L")) {
         throw PatchException(
@@ -1041,13 +1064,7 @@ private fun patchDynamicAccentPalettes() {
         )
     }
 
-    val implementationCasts =
-        provider.instructions
-            .filter { instruction -> instruction.opcode == Opcode.CHECK_CAST }
-            .mapNotNull { instruction -> instruction.getReference<TypeReference>()?.type }
-            .filter { descriptor ->
-                paletteInterfaceDescriptor in mutableClassDefBy(descriptor).interfaces
-            }
+    val implementationCasts = provider.colorScaleCasts()
     val (standardDescriptor, darkDescriptor) =
         if (implementationCasts.size == 2) {
             // 12.52+ (no DIM): one cast per remaining variant, told apart by the variant branches.
@@ -1208,7 +1225,6 @@ private val ACCENT_COLOR_NAMES =
 private fun resolveAccentGetterNames(paletteInterfaceDescriptor: String): List<String> {
     val namedColorGetters = mutableMapOf<String, MutableSet<String>>()
     classDefForEach { classDef ->
-        if (!classDef.type.startsWith("Lcom/x/")) return@classDefForEach
         classDef.methods.forEach { method ->
             if (method.returnType != "J" || method.parameterTypes.firstOrNull() != "Ljava/lang/String;") {
                 return@forEach
@@ -1296,30 +1312,38 @@ private fun app.morphe.patcher.util.proxy.mutableTypes.MutableClass.constantColo
             method.name == name && method.parameterTypes.isEmpty() && method.returnType == "J"
         } ?: throw PatchException("NewX palette $type has no single color getter $name()J")
     val instructions = getter.instructions.toList()
-    val literal = instructions.getOrNull(0)
-    val value = literal?.wideColorLiteralOrNull()
-    val returned = instructions.getOrNull(1)
-    if (instructions.size != 2 ||
-        value == null ||
-        returned?.opcode != Opcode.RETURN_WIDE ||
-        (returned as OneRegisterInstruction).registerA != (literal as OneRegisterInstruction).registerA
-    ) {
-        throw PatchException("NewX palette getter $getter does not return a constant color")
+    val returnIndex = getter.singleWideReturnIndex()
+    val returnRegister = (instructions[returnIndex] as OneRegisterInstruction).registerA
+    val values = instructions.mapIndexedNotNull { index, instruction ->
+        instruction.wideColorLiteralOrNull()?.takeIf {
+            getter.provesValueFromInstruction(
+                index, (instruction as OneRegisterInstruction).registerA, returnIndex, returnRegister,
+            )
+        }
     }
+    val value = values.singleOrNull()
+        ?: throw PatchException("NewX palette getter $getter does not return a constant color")
     return getter to value
 }
+
+private fun MutableMethod.singleWideReturnIndex(): Int =
+    requireExactlyOne(
+        "NewX palette getter return in $this",
+        instructions.indices.filter { index -> instructions[index].opcode == Opcode.RETURN_WIDE },
+    )
 
 private fun MutableMethod.injectConstantAccentTone(tone: Int) {
     if (tone !in 0 until ACCENT_TONE_COUNT) {
         throw PatchException("NewX accent tone $tone is out of range for $this")
     }
-    val colorRegister = (instructions.first() as OneRegisterInstruction).registerA
+    val returnIndex = singleWideReturnIndex()
+    val colorRegister = (instructions[returnIndex] as OneRegisterInstruction).registerA
     // The getter only returns the literal, so the receiver register is free for the settings flag.
     val enabledRegister = p0Register
     if (colorRegister !in 0..14 || enabledRegister > 15 || enabledRegister in colorRegister..colorRegister + 1) {
         throw PatchException("NewX accent getter $this has unexpected registers")
     }
-    insertHook(index = 1, relocateBranchTargets = false) {
+    insertHook(index = returnIndex, relocateBranchTargets = false) {
         invokeStatic(methodReference(PALETTE_IS_ENABLED_METHOD))
         moveResult(enabledRegister, "Z")
         invokeStatic(
@@ -1478,7 +1502,7 @@ private fun MutableMethod.unifiedLikeButtonRendererCalls(): List<IndexedValue<In
 private const val TAB_TINT_METHOD = "$DYNAMIC_COLOR_PALETTE_DESCRIPTOR->tabTint(J)J"
 private const val TAB_SECONDARY_TINT_METHOD =
     "$DYNAMIC_COLOR_PALETTE_DESCRIPTOR->tabSecondaryTint(J)J"
-private const val NEWX_CLASS_PREFIX = "Lcom/x/"
+private const val ANDROIDX_CLASS_PREFIX = "Landroidx/"
 private const val INDICATOR_COLOR_LABEL = "indicatorColor"
 private const val COMPOSE_MODIFIER_DESCRIPTOR = "Landroidx/compose/ui/Modifier;"
 private const val COMPOSE_RUNTIME_COMPOSER_DESCRIPTOR = "Landroidx/compose/runtime/Composer;"
@@ -1571,7 +1595,7 @@ private fun resolveTabSlotRenderer(
                 return@forEach
             }
             val reference = instruction.getReference<MethodReference>() ?: return@forEach
-            if (reference.definingClass.startsWith(NEWX_CLASS_PREFIX) && reference.returnType == "V") {
+            if (!reference.definingClass.startsWith(ANDROIDX_CLASS_PREFIX) && reference.returnType == "V") {
                 candidateClasses += reference.definingClass
             }
         }
@@ -1829,11 +1853,9 @@ private fun patchXdsForegroundColors(constructor: MutableMethod, chromeBackgroun
             },
         ).index
     // Field accesses need a 4-bit instance register, so the receiver is copied out of its
-    // parameter slot; that is only sound while the constructor never rewrites the slot.
-    val selfRegister = constructor.p0Register
-    if (constructorInstructions.any { instruction -> instruction.writesRegister(selfRegister) }) {
-        throw PatchException("NewX XDS scheme constructor rewrites its receiver: $constructor")
-    }
+    // parameter slot, or from the local that still holds it when the constructor reuses the slot.
+    val selfRegister = constructor.findLiveParameterRegister(returnIndex, constructor.p0Register)
+        ?: throw PatchException("NewX XDS scheme constructor rewrites its receiver: $constructor")
 
     constructor.insertHook(
         index = returnIndex,
@@ -1936,7 +1958,7 @@ private fun patchMediaViewerTextColors() {
         mutableClassDefBy(descriptor).methods.sumOf { method ->
             method.hookWideCallArg(
                 predicate = Instruction::isMaterialTextCall,
-                colorParameter = { 2 },
+                colorParameter = ::materialTextColorParameter,
                 targetMethod = MEDIA_TEXT_COLOR_METHOD,
                 label = "NewX media viewer Text color",
             )
@@ -2048,14 +2070,14 @@ private fun patchMediaViewerUserNameColors() {
     val method = requireExactlyOne(
         "NewX media viewer author name",
         findMethodsInPackage(USER_ROW_PACKAGE) { candidate ->
-            candidate.parameterTypes.take(2).map(CharSequence::toString) ==
+            candidate.parameterDescriptors().filter(String::isObjectDescriptor).take(2) ==
                 listOf("Ljava/lang/String;", "Ljava/lang/String;") &&
                 candidate.implementation?.instructions?.any { it.isMaterialTextCall() } == true
         },
     )
     val hookCount = method.hookWideCallArg(
         predicate = Instruction::isMaterialTextCall,
-        colorParameter = { 2 },
+        colorParameter = ::materialTextColorParameter,
         targetMethod = MEDIA_TEXT_COLOR_METHOD,
         label = "NewX media viewer Text color",
     )
@@ -2192,7 +2214,7 @@ private fun patchMediaViewerRichTextColors() {
 /**
  * Matches the shared rich-text composable by its signature: a static call on the text package
  * (the owner class and method name are renamed per build: `text/i` in 12.33, `text/h` in 12.29)
- * with a String text, whose single color long directly follows a TextStyle. The parameter count
+ * with a String text, whose single color long comes after a TextStyle. The parameter count
  * and position drift between releases (12.31 has one fewer boolean than 12.33), and R8 renames the
  * TextStyle class, so the color is located by that neighbor rather than by index.
  */
@@ -2206,18 +2228,27 @@ private fun Instruction.isRichTextColorCall(): Boolean {
 
 /**
  * The index of the color long in the rich-text composable, or null when the shape is absent.
- * The String text is parameter 0 and the color is the only long placed after a TextStyle.
+ * The String text is the first object parameter. The color directly follows the TextStyle, or is the
+ * only long after it when parameters were reordered.
  */
 private fun richTextColorParameter(reference: MethodReference): Int? {
     val parameters = reference.parameterTypes.map(CharSequence::toString)
-    if (parameters.getOrNull(0) != "Ljava/lang/String;") return null
-    return parameters.indices
-        .filter { index ->
-            index > 0 &&
-                parameters[index] == "J" &&
-                parameters[index - 1].startsWith(TEXT_STYLE_PACKAGE)
-        }
-        .singleOrNull()
+    if (parameters.firstOrNull(String::isObjectDescriptor) != "Ljava/lang/String;") return null
+    val colors = parameters.indices.filter { parameters[it] == "J" }
+    colors.singleOrNull { it > 0 && parameters[it - 1].startsWith(TEXT_STYLE_PACKAGE) }?.let { return it }
+    val firstTextStyle = parameters.indexOfFirst { it.startsWith(TEXT_STYLE_PACKAGE) }
+    return colors.singleOrNull { firstTextStyle in 0 until it }
+}
+
+/** The color is the first long, directly after the text and the modifier. */
+private fun materialTextColorParameter(reference: MethodReference): Int? {
+    val parameters = reference.parameterTypes.map(CharSequence::toString)
+    val color = parameters.indexOf("J")
+    if (color < 1 || parameters[color - 1] != "Landroidx/compose/ui/Modifier;") return null
+    return color.takeIf {
+        parameters.take(color).filter(String::isObjectDescriptor) ==
+            listOf("Ljava/lang/String;", "Landroidx/compose/ui/Modifier;")
+    }
 }
 
 /**
@@ -2227,12 +2258,9 @@ private fun richTextColorParameter(reference: MethodReference): Int? {
 private fun Instruction.isMaterialTextCall(): Boolean {
     if (opcode != Opcode.INVOKE_STATIC && opcode != Opcode.INVOKE_STATIC_RANGE) return false
     val reference = getReference<MethodReference>() ?: return false
-    val parameters = reference.parameterTypes.map(CharSequence::toString)
     return reference.definingClass.startsWith(MATERIAL3_PACKAGE) &&
         reference.returnType == "V" &&
-        parameters.getOrNull(0) == "Ljava/lang/String;" &&
-        parameters.getOrNull(1) == "Landroidx/compose/ui/Modifier;" &&
-        parameters.getOrNull(2) == "J"
+        materialTextColorParameter(reference) != null
 }
 
 private data class XdsDarkConstruction(
@@ -2824,7 +2852,7 @@ private fun Instruction.isComposeRendererCall(): Boolean {
     val reference = getReference<MethodReference>() ?: return false
     val parameters = reference.parameterTypes.map(CharSequence::toString)
     return reference.returnType == "V" &&
-        reference.definingClass.startsWith("Lcom/") &&
+        !reference.definingClass.startsWith(ANDROIDX_CLASS_PREFIX) &&
         "Ljava/lang/String;" in parameters &&
         COMPOSE_MODIFIER_DESCRIPTOR in parameters &&
         "J" in parameters
@@ -2849,6 +2877,18 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
         indexed.index to targetIndex
     }
 
+    // 12.58 tests the money-like override between the liked Boolean's join and its branch, so the
+    // Boolean is followed over the control flow. Money likes keep their own success color.
+    val successors = controlFlowSuccessors()
+        ?: throw PatchException("NewX activated-like tint control flow cannot be decoded: $this")
+    val reachableByAvoidedIndex = mutableMapOf<Int, Set<Int>>()
+    fun reachableAvoiding(index: Int): Set<Int> = reachableByAvoidedIndex.getOrPut(index) {
+        if (index == 0) return@getOrPut emptySet()
+        successors.mapIndexed { source, targets -> if (source == index) emptyList() else targets - index }
+            .reachableIndicesFrom(0)
+            ?: throw PatchException("NewX activated-like tint control flow leaves the method: $this")
+    }
+
     val colorCandidates = comparisons.flatMap { (comparisonIndex, comparisonTarget) ->
         methodInstructions.withIndex().flatMap { unary ->
             if (unary.index <= comparisonTarget || unary.value.opcode != Opcode.IF_EQZ) {
@@ -2868,9 +2908,8 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
                 val join = (indexed.value as? BuilderOffsetInstruction)?.target?.location?.index
                     ?: return@filter false
                 join in (comparisonTarget + 1)..unary.index &&
-                    methodInstructions.subList(join, unary.index).none {
-                        it is OffsetInstruction || !it.opcode.canContinue() || it.writesRegister(booleanRegister)
-                    }
+                    unary.index !in reachableAvoiding(join) &&
+                    methodInstructions.keepsRegisterBetween(successors, join, unary.index, booleanRegister)
             }
             if (mergeGotos.size != 1) return@flatMap emptyList()
             val mergeGotoIndex = mergeGotos.single().index
@@ -2906,7 +2945,8 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
 
             methodInstructions.withIndex().filter { indexed ->
                 indexed.index in (unary.index + 1) until activeEnd &&
-                    indexed.value.isActiveLikeColorLoad()
+                    indexed.value.isActiveLikeColorLoad() &&
+                    indexed.index !in reachableAvoiding(unary.index)
             }.filter { indexed ->
                 val colorRegister = (indexed.value as? OneRegisterInstruction)?.registerA
                     ?: return@filter false
@@ -2932,6 +2972,31 @@ private fun MutableMethod.injectActivatedLikeTint(unfavoriteIndex: Int): Resolve
         relocateBranchTargets = false,
     )
     return ResolvedActivatedLikeTint(activeLikeField, activeLikeLiteral, rendererCallIndex)
+}
+
+/** True when [end] is reachable from [start] and no path between them writes [register]. */
+private fun List<Instruction>.keepsRegisterBetween(
+    successors: List<List<Int>>,
+    start: Int,
+    end: Int,
+    register: Int,
+): Boolean {
+    val visited = mutableSetOf<Pair<Int, Boolean>>()
+    val pending = ArrayDeque(listOf(start to false))
+    var reached = false
+    while (pending.isNotEmpty()) {
+        val state = pending.removeFirst()
+        if (!visited.add(state)) continue
+        val (index, written) = state
+        if (index == end) {
+            if (written) return false
+            reached = true
+            continue
+        }
+        val writtenAfter = written || this[index].writesRegister(register)
+        successors[index].forEach { successor -> pending.addLast(successor to writtenAfter) }
+    }
+    return reached
 }
 
 private fun List<Instruction>.resolveBooleanNormalizationValue(

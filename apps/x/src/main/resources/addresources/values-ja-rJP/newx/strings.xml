@@ -43,15 +43,10 @@
     <string name="piko_newx_hide_post_detail_author_actions_summary">ポスト詳細で、作成者の「フォロー」と「メッセージ」ボタンを非表示にします</string>
     <string name="piko_newx_native_text_selection_menu_title">ネイティブテキスト選択メニュー</string>
     <string name="piko_newx_native_text_selection_menu_summary">Androidのネイティブフローティングテキスト選択メニューを、システムとサードパーティのテキストアクションで使用します</string>
-    <string name="piko_newx_hide_ai_generated_posts_title">AI生成ポストを非表示</string>
-    <string name="piko_newx_hide_ai_generated_posts_summary">選択した種類のAI生成ポストをNewXのタイムラインで非表示にします</string>
     <string name="piko_newx_hide_grok_title">Grokボタンを非表示</string>
     <string name="piko_newx_hide_grok_summary">ポスト、ポスト詳細、プロフィールのヘッダーでGrokボタンを非表示にします</string>
     <string name="piko_newx_hide_profile_grok_button_title">プロフィールのGrokボタンを非表示</string>
     <string name="piko_newx_hide_profile_grok_button_summary">プロフィールヘッダーからGrokボタンを削除します</string>
-    <string name="piko_newx_hide_ai_generated_posts_user_marked">ユーザーが指定</string>
-    <string name="piko_newx_hide_ai_generated_posts_auto_detected">自動検出</string>
-    <string name="piko_newx_hide_ai_generated_posts_source_not_identified">ユーザーによる申告か自動検出か不明</string>
     <string name="piko_newx_show_sensitive_media_title">センシティブなメディアを表示</string>
     <string name="piko_newx_show_sensitive_media_summary">センシティブなメディアや年齢制限のあるメディアを確認なしで表示します</string>
     <string name="piko_newx_show_poll_results_title">投票せずに結果を表示</string>
@@ -500,8 +495,6 @@
     <string name="piko_newx_group_bookmark_folders_summary">Premiumなしでローカルブックマークフォルダにポストを整理</string>
     <string name="piko_newx_bookmark_folders_title">ブックマークフォルダ</string>
     <string name="piko_newx_bookmark_folders_summary">任意の投稿上のブックマークアイコンを長押しすると、ローカルフォルダに整理できます。</string>
-    <string name="piko_newx_bookmark_folders_auto_bookmark_title">投稿を自動でブックマーク</string>
-    <string name="piko_newx_bookmark_folders_auto_bookmark_summary">また、ローカルフォルダに追加すると、投稿をブックマークします。</string>
     <string name="piko_newx_bookmark_folders_auto_download_title">保存したメディアを自動ダウンロード</string>
     <string name="piko_newx_bookmark_folders_auto_download_summary">投稿をフォルダに保存すると、メディアを自動的にダウンロードします。複数のアイテムがある場合は、メディアピッカーを開きます。</string>
     <string name="piko_newx_bookmark_folders_show_in_drawer_title">ナビゲーションドロワーに表示</string>

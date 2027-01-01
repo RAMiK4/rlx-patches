@@ -605,4 +605,8 @@
     <string name="piko_newx_export_bookmark_folders_title">Экспорт папок закладок</string>
     <string name="piko_newx_import_bookmark_folders_title">Импорт папок закладок</string>
     <string name="piko_newx_import_bookmark_folders_summary">Объединяет папки и посты из экспортированного файла базы данных с вашими</string>
+    <string name="piko_newx_glass_navigation_bar_title">Стеклянная панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_summary">Использует компактную полупрозрачную стеклянную нижнюю панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_title">Не сворачивать стеклянную панель навигации</string>
+    <string name="piko_newx_glass_navigation_bar_keep_expanded_summary">Не даёт стеклянной панели навигации сворачиваться до кнопки «Главная» при прокрутке</string>
 </resources>
