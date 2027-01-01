@@ -13,7 +13,10 @@ import static app.morphe.extension.instagram.utils.IgStr.str;
 import android.preference.PreferenceGroup;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
@@ -41,8 +44,11 @@ public final class StoryVideo {
      */
     private static boolean included;
 
-    /** Kept for the next videos, until the app is closed. */
+    /** Only for the video it was chosen for. */
     private static int speedIndex;
+    /** The story with the last video. */
+    @NonNull
+    private static WeakReference<Object> story = new WeakReference<>(null);
 
     private StoryVideo() {
     }
@@ -69,16 +75,17 @@ public final class StoryVideo {
     /**
      * Injection point.
      *
-     * @param stories The story viewer, in which a video is ready.
+     * @param stories The story viewer, in which a video is ready or goes on.
+     * @param story   The story with this video.
      */
-    public static void onVideo(Object stories) {
+    public static void onVideo(Object stories, Object story) {
         try {
             if (!hasSeekBar() && !hasSpeedButton()) return;
             Object player = player(stories);
             if (player == null) return;
             Utils.runOnMainThread(() -> {
                 try {
-                    applySpeed(player);
+                    useSpeed(player, story);
                     StoryControls.show(player);
                 } catch (Exception ex) {
                     Logger.printException(() -> "Could not show the story controls", ex);
@@ -112,9 +119,12 @@ public final class StoryVideo {
         setSpeed(player, chosenSpeed());
     }
 
-    private static void applySpeed(Object player) {
-        // The players start at the normal speed.
-        if (hasSpeedButton() && chosenSpeed() != NORMAL_SPEED) setSpeed(player, chosenSpeed());
+    private static void useSpeed(Object player, Object video) {
+        boolean wasChanged = chosenSpeed() != NORMAL_SPEED;
+        if (video == null || !video.equals(story.get())) speedIndex = 0;
+        story = new WeakReference<>(video);
+        // The same player can have the next video, and a new one starts at the normal speed.
+        if (wasChanged) setSpeed(player, chosenSpeed());
     }
 
     // Filled in by the patch, which knows the types of Instagram.

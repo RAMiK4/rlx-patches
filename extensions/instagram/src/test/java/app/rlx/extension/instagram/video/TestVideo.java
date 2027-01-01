@@ -16,13 +16,16 @@ import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** A video with its player, and what the patch fills in to use it. */
 final class TestVideo {
     final View view;
     final Object inner = new Object();
     String module;
-    String state = "PLAYING";
+    /** What the player was made for. */
+    String tag = "ig_video_player";
+    State state = State.PLAYING;
     int position;
     int duration;
     float volume = 1;
@@ -34,6 +37,16 @@ final class TestVideo {
     boolean released;
     final List<String> calls = new ArrayList<>();
 
+    /** As in Instagram, where the text of a state is not its name. */
+    enum State {
+        PLAYING, PAUSED;
+
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     TestVideo(Context context, String module, int duration) {
         view = new View(context);
         this.module = module;
@@ -42,9 +55,9 @@ final class TestVideo {
 
     /** As the patched player does it: it does not pass a pause on when it is paused. */
     void pause(String reason) {
-        if (!state.equals("PLAYING")) return;
+        if (state != State.PLAYING) return;
         if (!BackgroundPlayback.keepPlaying(inner, reason)) innerPlaying = false;
-        state = "PAUSED";
+        state = State.PAUSED;
     }
 
     /** As Reels do it when they are not visible anymore. */
@@ -56,7 +69,7 @@ final class TestVideo {
 
     void play() {
         if (VideoPlayer.onPlay(this)) return;
-        state = "PLAYING";
+        state = State.PLAYING;
         innerPlaying = true;
     }
 
@@ -121,7 +134,7 @@ final class TestVideo {
         protected static View view(Object player) { return ((TestVideo) player).view; }
 
         @Implementation
-        protected static Object state(Object player) { return ((TestVideo) player).state; }
+        protected static Enum<?> state(Object player) { return ((TestVideo) player).state; }
 
         @Implementation
         protected static void seek(Object player, int position) { ((TestVideo) player).calls.add("seek " + position); }
@@ -131,6 +144,9 @@ final class TestVideo {
 
         @Implementation
         protected static String module(Object player) { return ((TestVideo) player).module; }
+
+        @Implementation
+        protected static String tag(Object player) { return ((TestVideo) player).tag; }
 
         @Implementation
         protected static Object inner(Object player) {

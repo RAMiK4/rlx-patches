@@ -137,7 +137,7 @@ public final class BackgroundPlayback {
             if (player == null || !VideoPlayer.isReel(player) && !VideoPlayer.isFeed(player)) return false;
             // Videos in the feed are muted most of the time: there is nothing to listen to.
             if (!VideoPlayer.isPlaying(player) || VideoPlayer.volume(player) <= 0) {
-                PlaybackLog.add("paused, nothing to listen to: " + VideoPlayer.state(player)
+                PlaybackLog.add("paused, nothing to listen to: " + VideoPlayer.stateName(player)
                         + ", volume " + VideoPlayer.volume(player));
                 return false;
             }

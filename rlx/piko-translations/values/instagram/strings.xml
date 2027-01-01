@@ -76,7 +76,7 @@
     <string name="piko_rlx_story_seek_bar">Progress bar for videos</string>
     <string name="piko_rlx_story_seek_bar_desc">Drag it to go to any point of a video story</string>
     <string name="piko_rlx_story_speed">Speed button</string>
-    <string name="piko_rlx_story_speed_desc">Plays video stories at 1x, 1.5x or 2x speed. The chosen speed is kept until the app is closed</string>
+    <string name="piko_rlx_story_speed_desc">Plays video stories at 1x, 1.5x or 2x speed. The chosen speed applies only to the current video</string>
     <string name="piko_rlx_feed_seek_bar">Progress bar for feed videos</string>
     <string name="piko_rlx_feed_seek_bar_desc">Drag it at the bottom of a video to go to any point</string>
     <string name="piko_rlx_feed_tap_pause">Tap to pause feed videos</string>

@@ -30,7 +30,7 @@ import app.morphe.extension.shared.Utils;
 public final class ReelHold {
 
     public static final BooleanSetting RIGHT_SIDE =
-            new BooleanSetting("rlx_reel_hold_right", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_reel_hold_right", true, NOT_REQUIRED);
 
     /** The width of the buttons. */
     private static final float BUTTONS_DP = 56;

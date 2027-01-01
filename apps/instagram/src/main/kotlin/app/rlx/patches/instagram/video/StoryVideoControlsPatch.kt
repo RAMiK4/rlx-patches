@@ -126,7 +126,7 @@ val storyVideoControlsPatch = patch(
             val parameters = it.parameterTypes.map(CharSequence::toString)
             it.returnType == "V" && parameters.size == 4 && parameters[0] == STORY_CLASS &&
                 parameters.drop(2) == listOf("Z", "Z")
-        }.addInstruction(0, "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS->onVideo($OBJECT)V")
+        }.addInstruction(0, "invoke-static/range {p0 .. p1}, $EXTENSION_CLASS->onVideo($OBJECT$OBJECT)V")
 
         // Instagram's own gestures end with the normal speed.
         implementations.forEach { classDef ->

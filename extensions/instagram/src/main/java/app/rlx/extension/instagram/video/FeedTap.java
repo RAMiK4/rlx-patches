@@ -33,7 +33,7 @@ import app.morphe.extension.shared.Logger;
 public final class FeedTap {
 
     public static final BooleanSetting TAP_TO_PAUSE =
-            new BooleanSetting("rlx_feed_tap_pause", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_feed_tap_pause", true, NOT_REQUIRED);
 
     /** Of the width and the height, on each side of the middle. */
     private static final float MARGIN = 0.25f;
@@ -44,7 +44,7 @@ public final class FeedTap {
      */
     private static boolean included;
 
-    /** The part of a feed that plays its videos, by the player it uses. */
+    /** The part of a feed that plays its videos, by the player it uses. Other videos are not in here. */
     private static final Map<Object, WeakReference<Object>> controllers = new WeakHashMap<>();
 
     private FeedTap() {
@@ -81,23 +81,29 @@ public final class FeedTap {
         try {
             if (media == null || event == null || !SharedPref.getBooleanPref(TAP_TO_PAUSE)) return false;
             Object player = VideoPlayer.at(media, event.getRawX(), event.getRawY());
-            if (player == null || !VideoPlayer.isFeed(player)) return false;
-            View video = VideoPlayer.videoView(player);
-            if (video == null || !isMiddle(video, event.getRawX(), event.getRawY())) return false;
+            if (player == null) return ignore("no video here");
             WeakReference<Object> reference = controllers.get(player);
             Object controller = reference == null ? null : reference.get();
-            if (controller == null) return false;
+            if (controller == null) return ignore("not of a feed: " + VideoPlayer.module(player));
+            View video = VideoPlayer.videoView(player);
+            if (video == null || !isMiddle(video, event.getRawX(), event.getRawY())) return ignore("near an edge");
 
             // Instagram does the same for a tap when a screen reader is on. It shows the icon for the play itself.
             boolean play = !VideoPlayer.isPlaying(player);
             setPlaying(controller, play);
             setPaused(state, !play);
+            PlaybackLog.add("feed tap: " + (play ? "play" : "pause") + ", now " + VideoPlayer.stateName(player));
             if (!play) GestureHint.showIcon(video, PAUSE_ICON);
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "Could not pause the video of the feed", ex);
             return false;
         }
+    }
+
+    private static boolean ignore(String reason) {
+        PlaybackLog.add("feed tap: " + reason);
+        return false;
     }
 
     private static boolean isMiddle(@NonNull View video, float screenX, float screenY) {

@@ -63,6 +63,7 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     public void onActivityStarted(@NonNull Activity activity) {
         front = new WeakReference<>(activity);
         log("started", activity);
+        SmallWindow.onChanged(activity);
         BackgroundPlayback.onStarted(activity);
     }
 
@@ -77,12 +78,14 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     @Override
     public void onActivityPaused(@NonNull Activity activity) {
         log("paused", activity);
+        SmallWindow.onChanged(activity);
         BackgroundPlayback.onPaused(activity);
     }
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
         log("stopped", activity);
+        SmallWindow.onChanged(activity);
         BackgroundPlayback.onStopped(activity);
     }
 

@@ -256,6 +256,7 @@ public class ReelGesturesTest {
 
     @Test
     public void holdingAtTheRightEdgeIsLikeAtTheLeftOne() {
+        SharedPref.setBooleanPref(ReelHold.RIGHT_SIDE.key, false);
         assertEquals("off", 390, ReelHold.edge(390), 0);
         SharedPref.setBooleanPref(ReelHold.RIGHT_SIDE.key, true);
         assertEquals(20, ReelHold.edge(20), 0);

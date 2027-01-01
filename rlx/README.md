@@ -493,11 +493,14 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
 - Instagram: the page *Video* of the settings (`VideoScreen`, one entry in Piko's `SettingsCategory.java` and one branch
   in `ScreenBuilder.java`) with the RLX patches in `apps/instagram/.../app/rlx/patches/instagram/video`
   (`app.rlx.extension.instagram.video`). `VideoPlayerPatch.kt` finds the player that the feed, Reels and a part of the
-  stories share, and the one inside it, by what their methods do, and fills in `VideoPlayer` of the extension.
+  stories share, and the one inside it, by what their methods do, and fills in `VideoPlayer` of the extension. The
+  videos of the feed are prepared to start by themselves, which does not go through the method that plays a video: both
+  are followed. The text of a state (`playing`) is not its name (`PLAYING`).
   - *Story video controls*: a progress bar and a speed button (`StoryControls`) above all of the story viewer, whose
     gestures would otherwise take the touches. They follow the video ten times per second and are only shown while
     its position changes and the page does not move. The reply box is in a container of the size of the page, which
-    does not count. Instagram's own gestures end with the normal speed, which becomes the chosen one.
+    does not count. Instagram's own gestures end with the normal speed, which becomes the chosen one. That is only for
+    the story it was chosen for (`ReelItem`, compared by its id).
   - *Progress bar for feed videos* (`FeedSeekBar`): the last view in the layout of the video.
   - *Default video quality* (`VideoQuality`, 1080p from the start): the part of the player that chooses the quality
     (`StitchAbrEvaluator`) can be told to use one of them. That is done before every part of the video is loaded, with
@@ -516,9 +519,10 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     manifest, and the controls also work when Android does not let it start.
   - *Picture-in-picture for Reels* (`ReelsPip`): Instagram's own small window, with the two flags of
     `ig_android_reels_pip` (one line in Piko's `HookFlags.java`) and without the setting and the permission of the
-    server that go with them. It has a player of its own (`clips_pip_fragment`). `SmallWindow` gives it the controls of
-    the background playback, and lets the page below it neither start its video nor take the sound: Android resumes
-    that page for a moment when the phone is unlocked. Back in the app, the videos get their size again.
+    server that go with them. It has a player of its own, known by what it was made for (`CLIPS_PIP`). `SmallWindow`
+    gives it the controls of the background playback, and lets the page below it neither start its video nor take the
+    sound: Android resumes that page for a moment when the phone is unlocked. Back in the app, the videos get their
+    size again.
   - *Double tap to skip in Reels* (`ReelSkip`): at the start of the same method as Piko's option against the like, which
     is why it is added last. Posts have a double tap of their own: it is only used for the ones opened from a grid
     (`feed_contextual...`), such as the one of a profile. In the home feed it stays a like.

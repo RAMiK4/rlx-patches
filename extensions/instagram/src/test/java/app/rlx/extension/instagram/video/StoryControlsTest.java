@@ -33,6 +33,7 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
 
+import java.lang.ref.WeakReference;
 import java.time.Duration;
 import java.util.List;
 
@@ -68,6 +69,7 @@ public class StoryControlsTest {
         Utils.setContext(host.getApplicationContext());
         resetStore();
         ReflectionHelpers.setStaticField(StoryVideo.class, "speedIndex", 0);
+        ReflectionHelpers.setStaticField(StoryVideo.class, "story", new WeakReference<>(null));
         video = new TestVideo(host, "reel_feed_timeline", 10_000);
         page = new FrameLayout(host);
         page.addView(video.view);
@@ -121,7 +123,7 @@ public class StoryControlsTest {
 
     @Test
     public void nothingChangesWhenItIsOff() {
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         assertNull(row());
         assertEquals(1, StoryVideo.speed(1), 0);
@@ -131,7 +133,7 @@ public class StoryControlsTest {
     @Test
     public void isOnlyThereWhileAVideoPlays() {
         turnOn();
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         idle(300);
         assertEquals("not started yet", View.INVISIBLE, row().getVisibility());
         play(500);
@@ -149,7 +151,7 @@ public class StoryControlsTest {
     @Test
     public void isRemovedWithTheStories() {
         turnOn();
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         assertNotNull(row());
         page.removeView(video.view);
@@ -162,7 +164,7 @@ public class StoryControlsTest {
     @Test
     public void staysAboveTheReplyBox() {
         turnOn();
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         int bottom = page.getHeight();
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row().getLayoutParams();
@@ -185,7 +187,7 @@ public class StoryControlsTest {
         View composer = new View(host);
         composer.setId(COMPOSER);
         page.addView(composer);
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         assertEquals(View.VISIBLE, row().getVisibility());
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row().getLayoutParams();
@@ -195,7 +197,7 @@ public class StoryControlsTest {
     @Test
     public void isNotThereWhileThePageMoves() {
         turnOn();
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         for (int i = 1; i <= 5; i++) {
             page.setPadding(0, i * 30, 0, 0);
@@ -227,7 +229,7 @@ public class StoryControlsTest {
     @Test
     public void draggingPausesTheVideoAndGoesOnFromThere() {
         turnOn();
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         VideoSeekBar bar = bar();
         float y = bar.getHeight() - 10;
@@ -241,9 +243,10 @@ public class StoryControlsTest {
     }
 
     @Test
-    public void theSpeedStaysForTheNextVideo() {
+    public void theSpeedIsOnlyForOneVideo() {
         turnOn();
-        StoryVideo.onVideo(video);
+        String story = "1";
+        StoryVideo.onVideo(video, story);
         play(500);
         assertEquals("1x", speed().getText());
         speed().performClick();
@@ -252,32 +255,42 @@ public class StoryControlsTest {
         assertEquals("after the gesture of Instagram", 1.5f, StoryVideo.speed(1), 0);
         assertEquals("the gesture itself", 2, StoryVideo.speed(2), 0);
 
+        StoryVideo.onVideo(video, new String(story));
+        play(500);
+        assertEquals("the same video goes on", 1.5f, video.speed, 0);
+        speed().performClick();
+        assertEquals(2, video.speed, 0);
+
+        StoryVideo.onVideo(video, "2");
+        play(500);
+        assertEquals("the next one with the same player", 1, video.speed, 0);
+        assertEquals("1x", speed().getText());
+        assertEquals(1, StoryVideo.speed(1), 0);
+        speed().performClick();
+        assertEquals(1.5f, video.speed, 0);
+
         page.removeView(video.view);
         video = new TestVideo(host, "reel_feed_timeline", 5000);
         page.addView(video.view);
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "3");
         play(500);
-        assertEquals(1.5f, video.speed, 0);
-        assertEquals("1.5x", speed().getText());
-
-        speed().performClick();
-        assertEquals(2, video.speed, 0);
-        speed().performClick();
         assertEquals(1, video.speed, 0);
         assertEquals("1x", speed().getText());
+        for (int i = 0; i < 3; i++) speed().performClick();
+        assertEquals("from 2x to 1x", 1, video.speed, 0);
     }
 
     @Test
     public void eachPartHasItsOwnSwitch() {
         SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, true);
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         assertEquals(View.VISIBLE, bar().getVisibility());
         assertEquals(View.GONE, speed().getVisibility());
 
         SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, false);
         SharedPref.setBooleanPref(StoryVideo.SPEED_BUTTON.key, true);
-        StoryVideo.onVideo(video);
+        StoryVideo.onVideo(video, "story");
         play(500);
         assertEquals(View.INVISIBLE, bar().getVisibility());
         assertEquals(View.VISIBLE, speed().getVisibility());

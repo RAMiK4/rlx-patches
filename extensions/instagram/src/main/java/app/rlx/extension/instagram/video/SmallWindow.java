@@ -11,6 +11,8 @@ import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewParent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,7 +34,6 @@ import app.morphe.extension.shared.Utils;
 @SuppressWarnings("unused")
 public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
-    private static final String MODULE = "clips_pip_fragment";
     private static final String PAUSE = "pip_stashed";
     private static final String PLAY = "pip_unstashed";
 
@@ -41,12 +42,16 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     /** A closed window is not one anymore, but it is also not one for a moment when it opens. */
     private static final int CLOSED_CHECKS = 3;
     /** The page of Reels gets its size back step by step, and its picture does not always follow. */
-    private static final int[] RESIZE_MS = {0, 150, 400, 800, 1500};
+    private static final int[] RESIZE_MS = {0, 150, 400, 800, 1500, 3000};
+    private static final float MIN_SIZE = 0.9f;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
     @Nullable
     private static volatile SmallWindow current;
+    /** The screen that is the small window, until it has its full size again. */
+    @NonNull
+    private static WeakReference<Activity> small = new WeakReference<>(null);
 
     private final Object player;
     /** The screen that became the small window. */
@@ -65,7 +70,7 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** Instagram starts a video. */
     static void onPlay(@NonNull Object player) {
-        if (!MODULE.equals(VideoPlayer.module(player))) return;
+        if (!VideoPlayer.isSmallWindow(player)) return;
         SmallWindow window = current;
         if (window == null || window.player != player) {
             if (window != null) window.end();
@@ -113,12 +118,23 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         return activity != null && activity.isInPictureInPictureMode() && VideoPlayer.inner(player) != null;
     }
 
+    /** A screen was opened, resumed, paused or left. */
+    static void onChanged(Activity activity) {
+        if (activity.isInPictureInPictureMode()) small = new WeakReference<>(activity);
+    }
+
     static void onResumed(Activity activity) {
+        onChanged(activity);
+        if (activity.isInPictureInPictureMode()) return;
+        boolean wasSmall = small.get() == activity;
         SmallWindow window = current;
-        if (window == null || activity.isInPictureInPictureMode()) return;
-        Activity screen = window.screen.get();
-        if (screen != null && screen != activity) return;
-        window.end();
+        if (window != null) {
+            Activity screen = window.screen.get();
+            if (screen == null || screen == activity) window.end();
+            wasSmall |= screen == activity;
+        }
+        if (!wasSmall) return;
+        small.clear();
         for (int delay : RESIZE_MS) handler.postDelayed(SmallWindow::resize, delay);
     }
 
@@ -128,12 +144,50 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         try {
             for (Object player : VideoPlayer.players()) {
                 Object inner = VideoPlayer.isReel(player) ? VideoPlayer.inner(player) : null;
-                if (inner != null) VideoPlayer.resizeInner(inner);
+                View video = inner == null ? null : VideoPlayer.videoView(player);
+                if (video == null || !video.isShown()) continue;
+                String before = sizes(video);
+                // The place of the picture can be the one that is too small: it is measured again then.
+                if (isInCorner(video)) layOutAgain(video);
+                VideoPlayer.resizeInner(inner);
+                PlaybackLog.add("size " + before + (isInCorner(video) ? ", still in the corner" : ""));
             }
         } catch (Exception ex) {
             PlaybackLog.add("no new size", ex);
             Logger.printException(() -> "Could not change the size of the video", ex);
         }
+    }
+
+    /** A reel has the full width or the full height of its page. */
+    private static boolean isInCorner(@NonNull View video) {
+        ViewParent parent = video.getParent();
+        View root = video.getRootView();
+        return parent instanceof View && ((View) parent).getWidth() < root.getWidth() * MIN_SIZE
+                && ((View) parent).getHeight() < root.getHeight() * MIN_SIZE;
+    }
+
+    private static void layOutAgain(@NonNull View video) {
+        ViewParent parent = video.getParent();
+        while (parent instanceof View) {
+            ((View) parent).forceLayout();
+            parent = parent.getParent();
+        }
+        video.getRootView().requestLayout();
+    }
+
+    /** Of the picture and of what is around it, up to the first view with the full width. */
+    private static String sizes(@NonNull View video) {
+        StringBuilder sizes = new StringBuilder();
+        View root = video.getRootView();
+        View view = video;
+        while (true) {
+            sizes.append(view.getWidth()).append('x').append(view.getHeight())
+                    .append(" at ").append(view.getLeft()).append(',').append(view.getTop());
+            if (view != video && view.getWidth() >= root.getWidth() || !(view.getParent() instanceof View)) break;
+            view = (View) view.getParent();
+            sizes.append(" in ");
+        }
+        return sizes.toString();
     }
 
     private void end() {
@@ -220,5 +274,6 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     @VisibleForTesting
     static void reset() {
         if (current != null) current.end();
+        small.clear();
     }
 }

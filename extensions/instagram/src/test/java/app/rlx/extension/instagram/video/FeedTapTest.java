@@ -89,31 +89,33 @@ public class FeedTapTest {
 
     @Test
     public void nothingChangesWhenItIsOff() {
+        SharedPref.setBooleanPref(FeedTap.TAP_TO_PAUSE.key, false);
         assertFalse(tap(200, 400));
-        assertEquals("PLAYING", video.state);
+        assertEquals(TestVideo.State.PLAYING, video.state);
     }
 
     @Test
     public void theMiddlePausesAndPlays() {
-        SharedPref.setBooleanPref(FeedTap.TAP_TO_PAUSE.key, true);
         assertTrue(tap(200, 400));
-        assertEquals("PAUSED", video.state);
+        assertEquals(TestVideo.State.PAUSED, video.state);
         assertTrue("the feed does not start it again", paused[0]);
         assertTrue(tap(260, 300));
-        assertEquals("PLAYING", video.state);
+        assertEquals(TestVideo.State.PLAYING, video.state);
         assertFalse(paused[0]);
     }
 
     @Test
     public void otherTapsAreForInstagram() {
-        SharedPref.setBooleanPref(FeedTap.TAP_TO_PAUSE.key, true);
         for (float[] point : List.of(new float[] {60, 400}, new float[] {340, 400}, new float[] {200, 120},
                 new float[] {200, 700}, new float[] {390, 790})) assertFalse(tap(point[0], point[1]));
-        video.module = "clips_viewer_clips_tab";
+        TestVideo reel = new TestVideo(media.getContext(), "clips_viewer_clips_tab", 30_000);
+        media.addView(reel.view);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        reel.play();
         assertFalse("reels have their own", tap(200, 400));
-        video.module = "feed_timeline";
+        media.removeView(reel.view);
         TestVideo.clear();
         assertFalse("a photo", tap(200, 400));
-        assertEquals("PLAYING", video.state);
+        assertEquals(TestVideo.State.PLAYING, video.state);
     }
 }

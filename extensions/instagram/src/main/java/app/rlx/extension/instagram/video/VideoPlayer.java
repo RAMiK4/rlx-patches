@@ -26,8 +26,10 @@ import app.morphe.extension.shared.Logger;
 @SuppressWarnings("unused")
 public final class VideoPlayer {
 
-    /** The name of the state of a player that plays, as Instagram calls it. */
+    /** The name of the state of a player that plays. Its text is not the same: <i>playing</i>. */
     private static final String PLAYING = "PLAYING";
+    /** What the player of the small window is made for. */
+    private static final String SMALL_WINDOW = "CLIPS_PIP";
     /** Instagram keeps a few players ready at most, for the next videos. */
     private static final int MAX_PLAYERS = 12;
 
@@ -38,7 +40,7 @@ public final class VideoPlayer {
     }
 
     /**
-     * Injection point: a player starts or goes on.
+     * Injection point: a player starts or goes on. Some calls come here twice.
      *
      * @return If it must not, because its video is not visible.
      */
@@ -108,9 +110,14 @@ public final class VideoPlayer {
         return null;
     }
 
+    /** On a page of Reels, not in the small window. */
     static boolean isReel(@NonNull Object player) {
         String module = module(player);
-        return module != null && module.startsWith("clips_viewer");
+        return module != null && module.startsWith("clips_viewer") && !isSmallWindow(player);
+    }
+
+    static boolean isSmallWindow(@NonNull Object player) {
+        return SMALL_WINDOW.equals(tag(player));
     }
 
     /** Also the posts of a profile or of a search, which are shown in a feed of their own. */
@@ -126,7 +133,13 @@ public final class VideoPlayer {
     }
 
     static boolean isPlaying(@NonNull Object player) {
-        return PLAYING.equals(String.valueOf(state(player)));
+        return PLAYING.equals(stateName(player));
+    }
+
+    @Nullable
+    static String stateName(@NonNull Object player) {
+        Enum<?> state = state(player);
+        return state == null ? null : state.name();
     }
 
     /** In milliseconds, 0 when it is not known. */
@@ -174,11 +187,13 @@ public final class VideoPlayer {
     static int position(Object player) { return 0; }
     static int duration(Object player) { return 0; }
     static View view(Object player) { return null; }
-    static Object state(Object player) { return null; }
+    static Enum<?> state(Object player) { return null; }
     static void seek(Object player, int position) {}
     static float volume(Object player) { return 0; }
     /** The screen the player was made for, such as <i>clips_viewer_clips_tab</i>. */
     static String module(Object player) { return null; }
+    /** What the player was made for. It stays the same, unlike the screen. */
+    static String tag(Object player) { return null; }
     static Object inner(Object player) { return null; }
     static void play(Object player, String reason) {}
     static void pause(Object player, String reason) {}

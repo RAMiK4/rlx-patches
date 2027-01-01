@@ -100,10 +100,11 @@ public class VideoScreenTest {
     }
 
     @Test
-    public void everythingIsOffAtFirst() {
+    public void whatIsOnAtFirst() {
         for (String key : KEYS) {
             if (key.equals(VideoQuality.QUALITY.key)) continue;
-            assertFalse(key, ((android.preference.SwitchPreference) open(VideoScreen.FRAGMENT).findPreference(key)).isChecked());
+            assertEquals(key, key.equals(ReelHold.RIGHT_SIDE.key) || key.equals(FeedTap.TAP_TO_PAUSE.key),
+                    ((android.preference.SwitchPreference) open(VideoScreen.FRAGMENT).findPreference(key)).isChecked());
         }
         assertEquals("1080", ((ListPreference) open(VideoScreen.FRAGMENT).findPreference(VideoQuality.QUALITY.key)).getValue());
     }

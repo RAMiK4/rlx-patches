@@ -18,6 +18,7 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.os.Looper;
+import android.widget.FrameLayout;
 
 import org.junit.After;
 import org.junit.Before;
@@ -85,7 +86,9 @@ public class SmallWindowTest {
         screen.pause();
         reel.pause("fragment_paused");
         screen.get().enterPictureInPictureMode();
-        small = video("clips_pip_fragment");
+        // Instagram gives it the screen of the video it plays.
+        small = video("clips_pip");
+        small.tag = "CLIPS_PIP";
         small.play();
         idle(2500);
     }
@@ -122,7 +125,7 @@ public class SmallWindowTest {
         assertTrue("the sound is not taken", SmallWindow.keepsSound());
         reel.play();
         assertFalse(reel.isHeard());
-        assertEquals("PAUSED", reel.state);
+        assertEquals(TestVideo.State.PAUSED, reel.state);
         screen.pause();
         idle(5000);
         assertTrue(small.isHeard());
@@ -133,7 +136,7 @@ public class SmallWindowTest {
     public void hasButtons() {
         open();
         tap(0);
-        assertEquals("PAUSED", small.state);
+        assertEquals(TestVideo.State.PAUSED, small.state);
         assertFalse(small.isHeard());
         idle(60_000);
         tap(0);
@@ -162,6 +165,9 @@ public class SmallWindowTest {
 
     @Test
     public void pageGoesOnInFullSize() {
+        FrameLayout page = new FrameLayout(screen.get());
+        page.addView(reel.view);
+        screen.get().setContentView(page);
         open();
         screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
         assertFalse(screen.get().isInPictureInPictureMode());
@@ -169,10 +175,35 @@ public class SmallWindowTest {
         assertFalse(SmallWindow.keepsSound());
         assertNull(buttons());
         reel.play();
-        assertEquals("PLAYING", reel.state);
+        assertEquals(TestVideo.State.PLAYING, reel.state);
         idle(2000);
         assertTrue(reel.calls.toString(), reel.calls.contains("resize"));
         assertFalse(small.calls.contains("resize"));
+    }
+
+    /** The picture is too small also when nothing was known about the small window. */
+    @Test
+    public void pageGetsItsSizeBackWithoutTheVideoOfTheWindow() {
+        FrameLayout page = new FrameLayout(screen.get());
+        page.addView(reel.view);
+        screen.get().setContentView(page);
+        idle(100);
+        screen.pause();
+        reel.pause("fragment_paused");
+        screen.get().enterPictureInPictureMode();
+        screen.stop();
+        idle(1000);
+        screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
+        screen.restart().resume();
+        reel.play();
+        assertTrue(reel.isHeard());
+        idle(4000);
+        assertTrue(reel.calls.toString(), reel.calls.contains("resize"));
+
+        reel.calls.clear();
+        screen.pause().resume();
+        idle(4000);
+        assertTrue("only after the small window", reel.calls.isEmpty());
     }
 
     @Test

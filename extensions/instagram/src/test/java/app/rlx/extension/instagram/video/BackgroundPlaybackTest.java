@@ -130,7 +130,7 @@ public class BackgroundPlaybackTest {
     @Test
     public void goesOnInTheBackground() {
         leave();
-        assertEquals("what Instagram sees", "PAUSED", video.state);
+        assertEquals("what Instagram sees", TestVideo.State.PAUSED, video.state);
         assertTrue(video.innerPlaying);
         listen(60_000);
         assertTrue(video.innerPlaying);
@@ -287,7 +287,7 @@ public class BackgroundPlaybackTest {
         startService();
         screen.get().enterPictureInPictureMode();
         listen(2000);
-        assertEquals("PLAYING", video.state);
+        assertEquals(TestVideo.State.PLAYING, video.state);
         assertTrue(video.innerPlaying);
         assertFalse(BackgroundPlayback.isActive());
 

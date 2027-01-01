@@ -150,7 +150,7 @@
     <string name="piko_rlx_story_seek_bar">Videolar için ilerletme çubuğu</string>
     <string name="piko_rlx_story_seek_bar_desc">Videolu hikâyede istediğiniz ana gitmek için çubuğu sürükleyin</string>
     <string name="piko_rlx_story_speed">Hız düğmesi</string>
-    <string name="piko_rlx_story_speed_desc">Videolu hikâyeleri 1x, 1.5x veya 2x hızda oynatır. Seçilen hız, uygulama kapatılana kadar geçerli kalır</string>
+    <string name="piko_rlx_story_speed_desc">Videolu hikâyeleri 1x, 1.5x veya 2x hızda oynatır. Seçilen hız yalnızca o video için geçerlidir</string>
     <string name="piko_rlx_feed_seek_bar">Akış videoları için ilerletme çubuğu</string>
     <string name="piko_rlx_feed_seek_bar_desc">Videoda istediğiniz ana gitmek için alttaki çubuğu sürükleyin</string>
     <string name="piko_rlx_feed_tap_pause">Akış videolarını dokunarak duraklatma</string>

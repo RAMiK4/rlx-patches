@@ -517,7 +517,7 @@
     <string name="piko_rlx_story_seek_bar">Полоса прокрутки видео</string>
     <string name="piko_rlx_story_seek_bar_desc">Перетащите её, чтобы перейти к любому моменту видео в истории</string>
     <string name="piko_rlx_story_speed">Кнопка скорости</string>
-    <string name="piko_rlx_story_speed_desc">Воспроизводит видео в историях со скоростью 1x, 1.5x или 2x. Выбранная скорость действует, пока приложение не закрыто</string>
+    <string name="piko_rlx_story_speed_desc">Воспроизводит видео в историях со скоростью 1x, 1.5x или 2x. Выбранная скорость действует только для текущего видео</string>
     <string name="piko_rlx_feed_seek_bar">Полоса прокрутки видео в ленте</string>
     <string name="piko_rlx_feed_seek_bar_desc">Перетащите её внизу видео, чтобы перейти к любому моменту</string>
     <string name="piko_rlx_feed_tap_pause">Пауза видео в ленте касанием</string>

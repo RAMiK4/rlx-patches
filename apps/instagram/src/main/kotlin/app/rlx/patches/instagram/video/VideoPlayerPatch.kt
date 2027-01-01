@@ -47,6 +47,13 @@ internal object PlayerPlayFingerprint : Fingerprint(
     filters = listOf(string("play_with_null_video")),
 )
 
+/** Starts it after that, and also a video that was prepared to start by itself, as in the feed. */
+internal object PlayerStartFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(string("IgVideoPlayerImpl.playInternal playAfterSeek: ")),
+    custom = { method, classDef -> method.isStatic && method.hasParameters(classDef.type, STRING, "Z", "Z") },
+)
+
 /** The types and members of the player, see {@code VideoPlayer} of the extension. */
 internal class PlayerTypes(
     val player: String,
@@ -160,6 +167,11 @@ internal val videoPlayerPatch = patch(
             it.type == STRING && it.accessFlags and (AccessFlags.FINAL.value or AccessFlags.VOLATILE.value) == 0
         }
 
+        // What the player was made for, which never changes.
+        val tag = player.instanceFields.only("the tag of the player") {
+            it.type == STRING && AccessFlags.FINAL.isSet(it.accessFlags)
+        }
+
         types = PlayerTypes(
             type, inner, pauseInner, playInner, innerCall(stop, "the reset of the inner player"),
             innerCall(release, "the release of the inner player", "Z"),
@@ -189,6 +201,7 @@ internal val videoPlayerPatch = patch(
         """)
         read("volume", volume, "")
         read("module", module, "-object")
+        read("tag", tag, "-object")
         read("inner", inner, "-object")
         bridge(VIDEO_PLAYER_CLASS, "play", 3, """
             check-cast p0, $type
@@ -241,9 +254,9 @@ internal val videoPlayerPatch = patch(
             return-void
         """)
 
-        PlayerPlayFingerprint.method.returnEarlyIf(
-            "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onPlay($OBJECT)Z",
-        )
+        listOf(PlayerPlayFingerprint, PlayerStartFingerprint).forEach {
+            it.method.returnEarlyIf("invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onPlay($OBJECT)Z")
+        }
     }
 }
 
