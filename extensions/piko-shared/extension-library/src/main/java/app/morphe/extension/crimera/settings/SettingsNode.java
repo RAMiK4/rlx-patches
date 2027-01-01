@@ -108,6 +108,7 @@ public abstract class SettingsNode {
     public enum InputKind {
         TEXT,
         MULTILINE,
+        URI,
     }
 
     public static final class TextInput extends ValueItem<String> {

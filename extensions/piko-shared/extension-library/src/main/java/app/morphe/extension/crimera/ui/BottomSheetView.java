@@ -504,8 +504,7 @@ public class BottomSheetView {
     }
 
     /**
-     * Custom Dialog that intercepts hardware/gesture back, escape, and backspace keys,
-     * ensuring all exit paths trigger the smooth Compose animation.
+     * Route Back and Escape through the sheet dismissal animation.
      */
     private class BottomSheetDialog extends Dialog {
         private boolean isSuperDismissing = false;
@@ -521,7 +520,7 @@ public class BottomSheetView {
 
         @Override
         public boolean onKeyDown(int keyCode, KeyEvent event) {
-            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_DEL) {
+            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
                 event.startTracking();
                 return true;
             }
@@ -530,8 +529,8 @@ public class BottomSheetView {
 
         @Override
         public boolean onKeyUp(int keyCode, KeyEvent event) {
-            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_DEL) {
-                if (!event.isCanceled()) {
+            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.isTracking() && !event.isCanceled()) {
                     BottomSheetView.this.dismiss();
                     return true;
                 }

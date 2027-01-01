@@ -19,14 +19,14 @@
       "license": "GPL-3.0",
       "kind": "library",
       "usedBy": "piko",
-      "ref": "v0.11.0",
+      "ref": "v0.12.1",
       "replaceText": "rlx/sources/replace-piko.txt",
-      "commit": "c487f2882307e1df4d610476393eb6584817cf2d",
-      "version": "0.11.0",
+      "commit": "17077ac7e49f0c6b1069050912cb96f2eeabe4f9",
+      "version": "0.12.1",
       "morphePatcher": "2.4.0",
       "morphePatchesLibrary": "2.2.0-dev.4",
-      "imported": "cb87baddef7ea412d05f94ea4f4b36ab8ade1d8e",
-      "importedAt": "2026-12-31"
+      "imported": "51aaa7de01d7b0f6a2cb6e76154f3a242de1216a",
+      "importedAt": "2027-01-01"
     },
     "piko": {
       "repository": "https://github.com/crimera/piko",
