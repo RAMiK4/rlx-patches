@@ -103,7 +103,8 @@ public class VideoScreenTest {
     public void whatIsOnAtFirst() {
         for (String key : KEYS) {
             if (key.equals(VideoQuality.QUALITY.key)) continue;
-            assertEquals(key, key.equals(ReelHold.RIGHT_SIDE.key) || key.equals(FeedTap.TAP_TO_PAUSE.key),
+            assertEquals(key, key.equals(ReelHold.RIGHT_SIDE.key) || key.equals(FeedTap.TAP_TO_PAUSE.key)
+                            || key.equals(ReelsPip.PIP.key),
                     ((android.preference.SwitchPreference) open(VideoScreen.FRAGMENT).findPreference(key)).isChecked());
         }
         assertEquals("1080", ((ListPreference) open(VideoScreen.FRAGMENT).findPreference(VideoQuality.QUALITY.key)).getValue());
@@ -123,6 +124,7 @@ public class VideoScreenTest {
     @Test
     public void pictureInPictureNeedsAndroid12AndTheSwitch() {
         Map<String, Boolean> flags = new HashMap<>();
+        SharedPref.setBooleanPref(ReelsPip.PIP.key, false);
         ReelsPip.addFlags(flags);
         assertTrue(flags.isEmpty());
         assertFalse(ReelsPip.isOn());

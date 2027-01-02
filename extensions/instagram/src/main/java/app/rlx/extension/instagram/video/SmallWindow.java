@@ -23,6 +23,7 @@ import androidx.annotation.VisibleForTesting;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -66,6 +67,9 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** The players of windows that are closed. Instagram does not always stop them, and never needs them again. */
     private static final Set<Object> closed = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** The inner player of each window, as long as Instagram has it somewhere. */
+    private static final Map<Object, Object> inners = new WeakHashMap<>();
 
     private final Object player;
     /** The screen that became the small window. */
@@ -198,6 +202,27 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         }
     }
 
+    /**
+     * The video of a closed window. Its state says that it is paused before its sound is over, and Instagram can have
+     * taken its inner player away without a pause.
+     */
+    private static void silenceClosed() {
+        for (Object player : closed) {
+            Object inner = VideoPlayer.inner(player);
+            if (inner == null) inner = inners.get(player);
+            if (inner == null) continue;
+            Object owner = VideoPlayer.withInner(inner);
+            // The page may have got it.
+            if (owner != null && owner != player) continue;
+            try {
+                if (VideoPlayer.inner(player) != null) VideoPlayer.setVolume(player, 0);
+                VideoPlayer.pauseInner(inner, PAUSE);
+            } catch (Exception ex) {
+                PlaybackLog.add("closed window", ex);
+            }
+        }
+    }
+
     private static void silence(Object player) {
         if (VideoPlayer.inner(player) == null || !VideoPlayer.isPlaying(player)) return;
         PlaybackLog.add("second sound: " + VideoPlayer.module(player));
@@ -219,8 +244,11 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         for (Object player : VideoPlayer.players()) {
             if (!VideoPlayer.isSmallWindow(player)) continue;
             closed.add(player);
+            PlaybackLog.add("closed window: " + VideoPlayer.stateName(player)
+                    + (VideoPlayer.inner(player) == null ? ", no inner player" : ""));
             silence(player);
         }
+        silenceClosed();
         for (int delay : RESIZE_MS) handler.postDelayed(SmallWindow::resize, delay);
     }
 
@@ -228,6 +256,7 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     private static void resize() {
         if (Screens.isSmallWindow()) return;
         try {
+            silenceClosed();
             for (Object player : VideoPlayer.players()) {
                 Object inner = VideoPlayer.isReel(player) ? VideoPlayer.inner(player) : null;
                 View video = inner == null ? null : VideoPlayer.videoView(player);
@@ -318,6 +347,8 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         int lastPosition = position;
         playing = VideoPlayer.isPlaying(player);
         position = VideoPlayer.positionOf(player);
+        Object inner = VideoPlayer.inner(player);
+        if (inner != null) inners.put(player, inner);
         long now = SystemClock.uptimeMillis();
         seenAt = now;
         if (position > 0) duration = VideoPlayer.durationOf(player);
@@ -375,5 +406,6 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         if (current != null) current.end();
         small.clear();
         closed.clear();
+        inners.clear();
     }
 }

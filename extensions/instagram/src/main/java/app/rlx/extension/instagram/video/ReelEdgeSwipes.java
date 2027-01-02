@@ -35,6 +35,7 @@ import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
 import app.morphe.extension.shared.Logger;
+import app.rlx.extension.instagram.reels.ReelFill;
 
 /**
  * A swipe up or down at the left edge of Reels changes the brightness, at the right edge the volume. The layout around
@@ -50,6 +51,8 @@ public final class ReelEdgeSwipes {
 
     /** From both sides of the screen, the width of the buttons: the thumb swipes to the next reel further inside. */
     private static final float EDGE_DP = 56;
+    /** There are no buttons on a video that is turned to the side, and the camera can be there. */
+    private static final float TURNED_EDGE_DP = 140;
     /** A thumb that reaches over the screen moves in a curve. Only a clear swipe to the side is not up or down. */
     private static final float MIN_SLOPE = 0.6f;
     private static final int SIDE_SLOPS = 3;
@@ -77,6 +80,8 @@ public final class ReelEdgeSwipes {
     private static Brightness brightness;
 
     private final boolean isBrightness;
+    /** How far the video is turned: the swipe goes up and down on the video. */
+    private final int turned;
     private final float downX;
     private final float downY;
     private final int slop;
@@ -84,11 +89,12 @@ public final class ReelEdgeSwipes {
     private float startY;
     private float startValue;
 
-    private ReelEdgeSwipes(Context context, MotionEvent event, boolean isBrightness) {
+    private ReelEdgeSwipes(View reels, MotionEvent event, int turned, boolean isBrightness) {
         this.isBrightness = isBrightness;
-        downX = event.getX();
-        downY = event.getY();
-        slop = ViewConfiguration.get(context).getScaledTouchSlop();
+        downX = x(reels, event, turned);
+        downY = y(reels, event, turned);
+        this.turned = turned;
+        slop = ViewConfiguration.get(reels.getContext()).getScaledTouchSlop();
     }
 
     /**
@@ -132,14 +138,27 @@ public final class ReelEdgeSwipes {
     @Nullable
     private static ReelEdgeSwipes start(ViewGroup reels, MotionEvent event) {
         float density = reels.getResources().getDisplayMetrics().density;
-        float y = event.getY();
-        if (y < TOP_DP * density || y > reels.getHeight() - BOTTOM_DP * density) return null;
-        boolean left = event.getX() < EDGE_DP * density;
-        boolean right = event.getX() > reels.getWidth() - EDGE_DP * density;
+        int turned = ReelFill.turned();
+        float x = x(reels, event, turned);
+        float y = y(reels, event, turned);
+        float edge = (turned == 0 ? EDGE_DP : TURNED_EDGE_DP) * density;
+        if (turned == 0 && (y < TOP_DP * density || y > reels.getHeight() - BOTTOM_DP * density)) return null;
+        boolean left = x < edge;
+        boolean right = x > (turned == 0 ? reels.getWidth() : reels.getHeight()) - edge;
         if (left == right || !SharedPref.getBooleanPref(left ? BRIGHTNESS : VOLUME)) return null;
         // The tabs around Reels would take it at the first move to the side.
         keepTouch(reels, true);
-        return new ReelEdgeSwipes(reels.getContext(), event, left);
+        return new ReelEdgeSwipes(reels, event, turned, left);
+    }
+
+    /** From the left of the video, as it is held. */
+    private static float x(View reels, MotionEvent event, int turned) {
+        return turned == 0 ? event.getX() : turned > 0 ? event.getY() : reels.getHeight() - event.getY();
+    }
+
+    /** From the top of the video, as it is held. */
+    private static float y(View reels, MotionEvent event, int turned) {
+        return turned == 0 ? event.getY() : turned > 0 ? reels.getWidth() - event.getX() : event.getX();
     }
 
     private static void keepTouch(ViewGroup reels, boolean keep) {
@@ -156,8 +175,8 @@ public final class ReelEdgeSwipes {
     private boolean follow(ViewGroup reels, MotionEvent event, int action) {
         if (!claimed) {
             if (action != MotionEvent.ACTION_MOVE) return giveUp(reels); // Also with a second finger.
-            float dx = Math.abs(event.getX() - downX);
-            float dy = Math.abs(event.getY() - downY);
+            float dx = Math.abs(x(reels, event, turned) - downX);
+            float dy = Math.abs(y(reels, event, turned) - downY);
             if (dx <= slop && dy <= slop) return false;
             // A held finger plays the reel faster, and a swipe to the side belongs to the tabs.
             if (event.getEventTime() - event.getDownTime() > ViewConfiguration.getLongPressTimeout()) {
@@ -168,7 +187,8 @@ public final class ReelEdgeSwipes {
             return true;
         }
         if (action == MotionEvent.ACTION_MOVE) {
-            float change = (startY - event.getY()) / (reels.getHeight() * RANGE);
+            float change = (startY - y(reels, event, turned))
+                    / ((turned == 0 ? reels.getHeight() : reels.getWidth()) * RANGE);
             float value = Math.max(0, Math.min(1, startValue + change));
             if (isBrightness) {
                 setBrightness(reels, value);
@@ -182,7 +202,7 @@ public final class ReelEdgeSwipes {
     private void claim(ViewGroup reels, MotionEvent event) {
         claimed = true;
         PlaybackLog.add(isBrightness ? "brightness swipe" : "volume swipe");
-        startY = event.getY();
+        startY = y(reels, event, turned);
         startValue = isBrightness ? (float) Math.sqrt(brightness(reels)) : volume(reels);
         // The pages had the start of the touch.
         MotionEvent cancel = MotionEvent.obtain(event);

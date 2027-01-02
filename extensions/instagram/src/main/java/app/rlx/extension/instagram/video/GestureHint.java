@@ -21,6 +21,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import app.rlx.extension.instagram.reels.ReelFill;
+
 /**
  * A short text over the video for what a gesture did, such as <i>+10 s</i>. It goes away by itself.
  */
@@ -78,6 +80,7 @@ final class GestureHint implements Runnable {
             view.setLayoutParams(params);
         }
         view.setText(text);
+        view.setRotation(ReelFill.turned());
         view.animate().cancel();
         view.setAlpha(1);
         view.removeCallbacks(hint);

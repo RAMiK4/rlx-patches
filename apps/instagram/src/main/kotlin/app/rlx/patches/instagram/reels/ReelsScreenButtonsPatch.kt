@@ -77,7 +77,7 @@ internal object SimpleVideoLayoutConstructorFingerprint : Fingerprint(
 val reelsScreenButtonsPatch = patch(
     name = "Reels screen buttons",
     description = "Adds two buttons to Reels, each with its own option: one enlarges the video until it covers the " +
-        "whole screen and back, the other one hides everything except the video.",
+        "whole screen and back, or turns a wide one to the side, the other one hides everything except the video.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -97,6 +97,12 @@ val reelsScreenButtonsPatch = patch(
         addButtons(columnType)
         keepCleanScreen(bridgeCleanScreen(columnType, componentType))
 
+        bridge(FILL_CLASS, "useTexture", 2, """
+            check-cast p0, $VIDEO_LAYOUT_CLASS
+            const/4 v0, 1
+            invoke-virtual {p0, v0}, $VIDEO_LAYOUT_CLASS->setEnforceTextureView(Z)V
+            return-void
+        """)
         // The other constructors call this one.
         SimpleVideoLayoutConstructorFingerprint.method.apply {
             implementation!!.instructions.withIndex()

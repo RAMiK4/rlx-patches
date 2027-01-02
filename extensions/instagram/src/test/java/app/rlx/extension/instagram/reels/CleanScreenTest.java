@@ -199,6 +199,22 @@ public class CleanScreenTest {
         assertEquals(new HashSet<>(Arrays.asList(reels)), viewer.clean);
     }
 
+    /** A wide video that is turned to the side has the clean screen only for itself. */
+    @Test
+    public void canBeForOneReelOnly() {
+        CleanScreen.once();
+        viewer.enter(Source.OVERFLOW_MENU);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(java.util.Collections.singleton("0"), viewer.clean);
+        viewer.index = 1;
+        viewer.leave("0", Source.REELS_VIEWER_SWIPE_OR_EXIT);
+        assertFalse(viewer.hidden);
+
+        viewer.enter(Source.OVERFLOW_MENU);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue("the next one is kept again", viewer.clean.contains("2"));
+    }
+
     @Test
     public void staysUntilTheXIsTapped() {
         enter();

@@ -9,12 +9,15 @@ package app.rlx.extension.instagram.reels;
 
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
+import android.content.Context;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.view.OrientationEventListener;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewPropertyAnimator;
 import android.view.ViewTreeObserver;
 import android.view.animation.DecelerateInterpolator;
 
@@ -42,6 +45,9 @@ import app.morphe.extension.shared.Utils;
  * The button turns it on for the reel on the screen and, unless the setting is off, for the next ones until the app is
  * closed. The next ones are filled only if they are upright: of a wide video nearly nothing would be left.
  * <p>
+ * A wide video is turned to the side instead, so that it is seen as a whole with the phone held sideways, and turns
+ * around with the phone ({@link Turn}). Instagram itself stays upright, as its pages are not made for anything else.
+ * <p>
  * Everything here runs on the main thread, except {@link #onVideoLayout(View)}.
  */
 @SuppressWarnings("unused")
@@ -49,6 +55,8 @@ public final class ReelFill {
 
     /** Width by height of the widest video that is filled without a tap on its own button (9:16 is 0.56). */
     private static final float UPRIGHT_MAX_ASPECT = 0.7f;
+    /** Width by height from which a video is turned to the side (4:3 is 1.33). */
+    private static final float WIDE_MIN_ASPECT = 1.2f;
     /** Below this the video covers the screen already. */
     private static final float MIN_SCALE = 1.01f;
     /** How much smaller than its page the area of the video can be, for bars at the top or the bottom of the page. */
@@ -80,19 +88,97 @@ public final class ReelFill {
      * @param layout The new layout around the video of a post or a reel.
      */
     public static void onVideoLayout(View layout) {
+        // The other kind of view can not be turned.
+        if (SharedPref.getBooleanPref(ReelButtons.FILL_BUTTON)) useTexture(layout);
         Video video = new Video(layout);
         layout.addOnAttachStateChangeListener(video);
         layout.addOnLayoutChangeListener(video);
     }
 
+    // Filled in by the patch, which knows the type of the layout.
+    private static void useTexture(View layout) {}
+
+    /** How far the video on the screen is turned, in degrees: 0, 90 or -90. */
+    public static int turned() {
+        for (Video video : VIDEOS) {
+            if (video.isTurned()) return Turn.degrees;
+        }
+        return 0;
+    }
+
+    /** Everything else is on the screen again, so the video is upright too. */
+    static void endTurned() {
+        for (Video video : new ArrayList<>(VIDEOS)) {
+            if (!video.isTurned()) continue;
+            video.setTapped(false);
+            video.update(true);
+        }
+    }
+
+    /**
+     * Which way a wide video is turned: its top is where the top of the phone is held sideways. Also when the rotation
+     * of the screen is locked, as the button was tapped for it.
+     */
+    private static final class Turn extends OrientationEventListener {
+        /** To the right, for a phone that is held with its upper end to the left. */
+        static int degrees = 90;
+        /** Set while a video is turned. */
+        @Nullable
+        private static Turn current;
+
+        private static final int TOLERANCE = 50;
+
+        private Turn(Context context) {
+            super(context);
+        }
+
+        static void follow(View view) {
+            boolean needed = turned() != 0;
+            if (needed == (current != null)) return;
+            if (needed) {
+                current = new Turn(view.getContext().getApplicationContext());
+                current.enable();
+            } else {
+                current.disable();
+                current = null;
+            }
+        }
+
+        static int degrees(int orientation, int before) {
+            if (orientation == ORIENTATION_UNKNOWN) return before;
+            if (Math.abs(orientation - 270) <= TOLERANCE) return 90;
+            if (Math.abs(orientation - 90) <= TOLERANCE) return -90;
+            return before;
+        }
+
+        @Override
+        public void onOrientationChanged(int orientation) {
+            int now = degrees(orientation, degrees);
+            if (now == degrees) return;
+            degrees = now;
+            for (Video video : new ArrayList<>(VIDEOS)) {
+                if (video.isTurned()) video.update(true);
+            }
+        }
+    }
+
     /**
      * The tap on the button.
+     *
+     * @return If the video is turned to the side now.
      */
-    static void toggle(@Nullable View button) {
+    static boolean toggle(@Nullable View button) {
         Video video = find(button);
         if (video == null) {
             Utils.showToastShort(str("piko_rlx_reel_fill_none"));
-            return;
+            return false;
+        }
+
+        if (video.isWide()) {
+            // The other reels stay as they are.
+            video.setTapped(!video.isTurned());
+            video.update(true);
+            return video.isTurned();
         }
 
         if (video.isFilled()) {
@@ -111,6 +197,7 @@ public final class ReelFill {
             video.setTapped(false);
             Utils.showToastShort(str("piko_rlx_reel_fill_done"));
         }
+        return false;
     }
 
     /**
@@ -186,11 +273,28 @@ public final class ReelFill {
         final float scale;
         final float pivotX;
         final float pivotY;
+        /** Only for a video that is turned to the side. */
+        int degrees;
+        float moveX;
+        float moveY;
 
         private Fit(float scale, float pivotX, float pivotY) {
             this.scale = scale;
             this.pivotX = pivotX;
             this.pivotY = pivotY;
+        }
+
+        /** The whole video, turned to the side in the middle of the screen. */
+        @Nullable
+        static Fit turned(Rect video, int width, int height, int degrees) {
+            if (video.isEmpty() || width <= 0 || height <= 0) return null;
+            // Around its own center, so that it can turn around there.
+            Fit fit = new Fit(Math.min((float) height / video.width(), (float) width / video.height()),
+                    video.exactCenterX(), video.exactCenterY());
+            fit.degrees = degrees;
+            fit.moveX = width / 2f - video.exactCenterX();
+            fit.moveY = height / 2f - video.exactCenterY();
+            return fit;
         }
 
         /**
@@ -221,6 +325,10 @@ public final class ReelFill {
         @Nullable
         private View target;
         private float scale;
+        private float moveX;
+        private float moveY;
+        /** How the target is turned, 0 if it is only enlarged. */
+        private int degrees;
         /** The layouts between the target and the page that would cut the video at its old size. */
         private final List<ViewGroup> unclipped = new ArrayList<>();
         /** The screen around the page, null while the video does not leave the page. */
@@ -235,6 +343,14 @@ public final class ReelFill {
 
         boolean isFilled() {
             return target != null;
+        }
+
+        boolean isWide() {
+            return layout.getWidth() >= layout.getHeight() * WIDE_MIN_ASPECT;
+        }
+
+        boolean isTurned() {
+            return target != null && degrees != 0;
         }
 
         void setTapped(boolean tapped) {
@@ -347,7 +463,9 @@ public final class ReelFill {
 
             ReelScreen around = ReelScreen.around(page);
             video.offset(0, around.above());
-            Fit fit = Fit.of(video, page.getWidth(), around.above() + page.getHeight() + around.below());
+            int height = around.above() + page.getHeight() + around.below();
+            Fit fit = tapped && isWide() ? Fit.turned(video, page.getWidth(), height, Turn.degrees)
+                    : Fit.of(video, page.getWidth(), height);
             if (fit == null) return false;
             apply(path, targetIndex, fit, fit.pivotX - targetLeft, fit.pivotY - around.above() - targetTop, animate);
             if (screen != around) {
@@ -364,8 +482,9 @@ public final class ReelFill {
                 clear(false);
                 target = view;
                 refreshIcons();
-            } else if (scale == fit.scale && view.getPivotX() == pivotX && view.getPivotY() == pivotY
-                    && view.getScaleX() > 1) {
+            } else if (scale == fit.scale && degrees == fit.degrees && view.getPivotX() == pivotX
+                    && view.getPivotY() == pivotY && view.getScaleX() != 1
+                    && (degrees == 0 || moveX == fit.moveX && moveY == fit.moveY)) {
                 return;
             }
 
@@ -382,32 +501,49 @@ public final class ReelFill {
             view.animate().cancel();
             view.setPivotX(pivotX);
             view.setPivotY(pivotY);
-            if (animate) {
-                view.animate().scaleX(scale).scaleY(scale).setDuration(ANIMATION_MS)
-                        .setInterpolator(new DecelerateInterpolator());
+            boolean turn = degrees != 0 || fit.degrees != 0;
+            degrees = fit.degrees;
+            moveX = fit.moveX;
+            moveY = fit.moveY;
+            // The page grows while everything else goes away.
+            if (animate || turn) {
+                ViewPropertyAnimator animator = view.animate().scaleX(scale).scaleY(scale)
+                        .setDuration(ANIMATION_MS).setInterpolator(new DecelerateInterpolator());
+                if (turn) animator.rotation(degrees).translationX(moveX).translationY(moveY);
             } else {
                 view.setScaleX(scale);
                 view.setScaleY(scale);
             }
+            Turn.follow(view);
         }
 
         private void clear(boolean animate) {
             View view = target;
             if (view == null) return;
             target = null;
+            boolean turned = degrees != 0;
+            degrees = 0;
             refreshIcons();
+            Turn.follow(view);
 
             view.animate().cancel();
             if (animate) {
-                view.animate().scaleX(1).scaleY(1).setDuration(ANIMATION_MS)
+                ViewPropertyAnimator animator = view.animate().scaleX(1).scaleY(1).setDuration(ANIMATION_MS)
                         .setInterpolator(new DecelerateInterpolator()).withEndAction(() -> {
                             resetPivot(view);
                             // Not before, as the video is still larger than its page.
                             if (target == null) release();
                         });
+                if (turned) animator.rotation(0).translationX(0).translationY(0);
             } else {
                 view.setScaleX(1);
                 view.setScaleY(1);
+                // An animation back may have been stopped here.
+                view.setRotation(0);
+                if (turned) {
+                    view.setTranslationX(0);
+                    view.setTranslationY(0);
+                }
                 resetPivot(view);
                 release();
             }

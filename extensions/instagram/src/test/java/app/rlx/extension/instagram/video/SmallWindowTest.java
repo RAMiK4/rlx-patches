@@ -198,6 +198,30 @@ public class SmallWindowTest {
         assertTrue(reel.calls.toString(), reel.calls.contains("seek 12000"));
     }
 
+    /** Its state says that it is paused, or Instagram has taken the inner player away. */
+    @Test
+    public void closedWindowIsSilentWhateverItsStateSays() {
+        open();
+        idle(1000);
+        small.state = TestVideo.State.PAUSED;
+        assertTrue(small.isHeard());
+        back();
+        assertFalse(small.isHeard());
+    }
+
+    @Test
+    public void closedWindowIsSilentWithoutItsInnerPlayer() {
+        open();
+        idle(1000);
+        small.released = true;
+        assertTrue(small.isHeard());
+        back();
+        assertFalse(small.isHeard());
+        reel.play();
+        idle(5000);
+        assertTrue(reel.isHeard());
+    }
+
     @Test
     public void anotherReelStartsWhereItIs() {
         open();

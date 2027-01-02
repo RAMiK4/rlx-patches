@@ -25,6 +25,7 @@ import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
 import app.morphe.extension.shared.Logger;
+import app.rlx.extension.instagram.reels.ReelFill;
 
 /**
  * A double tap on the left or right side of a reel goes 10 seconds back or forward. In the middle it is a like, as
@@ -95,7 +96,10 @@ public final class ReelSkip {
             View root = view.getRootView();
             int[] location = new int[2];
             root.getLocationOnScreen(location);
-            int side = side((event.getRawX() - location[0]) / root.getWidth());
+            int turned = post ? 0 : ReelFill.turned();
+            float down = (event.getRawY() - location[1]) / root.getHeight();
+            int side = side(turned == 0 ? (event.getRawX() - location[0]) / root.getWidth()
+                    : turned > 0 ? down : 1 - down);
             if (side == 0) return false;
 
             Object player = VideoPlayer.at(view, event.getRawX(), event.getRawY());
@@ -111,7 +115,8 @@ public final class ReelSkip {
             lastTime = now;
             VideoPlayer.seek(player, target);
             GestureHint.show(view, str(side < 0 ? "piko_rlx_reel_skip_back" : "piko_rlx_reel_skip_forward"),
-                    Gravity.CENTER_VERTICAL | (side < 0 ? Gravity.LEFT : Gravity.RIGHT));
+                    turned == 0 ? Gravity.CENTER_VERTICAL | (side < 0 ? Gravity.LEFT : Gravity.RIGHT)
+                            : Gravity.CENTER_HORIZONTAL | (side < 0 == turned > 0 ? Gravity.TOP : Gravity.BOTTOM));
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "Could not skip in the reel", ex);

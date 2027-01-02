@@ -162,6 +162,7 @@ public class ReelButtonsTest {
         ReelButtons.enable();
         assertTrue(ReelButtons.isAnyEnabled());
         SharedPref.setBooleanPref(ReelButtons.CLEAN_SCREEN_BUTTON.key, false);
+        SharedPref.setBooleanPref(ReelButtons.FILL_BUTTON.key, false);
         assertFalse(ReelButtons.isAnyEnabled());
         SharedPref.setBooleanPref(ReelButtons.FILL_BUTTON.key, true);
         assertTrue(ReelButtons.isAnyEnabled());
@@ -179,8 +180,8 @@ public class ReelButtonsTest {
         assertNotNull(screen.findPreference(ReelButtons.FILL_NEXT_REELS.key));
         assertNotNull(screen.findPreference(ReelButtons.CLEAN_SCREEN_BUTTON.key));
         assertNotNull(screen.findPreference(ReelButtons.CLEAN_NEXT_REELS.key));
-        // Only the clean screen is on by default.
-        assertFalse(ReelButtons.isFillEnabled());
+        // Both are on by default.
+        assertTrue(ReelButtons.isFillEnabled());
         assertTrue(ReelButtons.isCleanEnabled());
 
         assertNull(screen.findPreference(ReelProgressBar.RAISE.key));

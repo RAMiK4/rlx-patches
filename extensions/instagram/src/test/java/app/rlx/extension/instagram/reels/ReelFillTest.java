@@ -208,11 +208,77 @@ public class ReelFillTest {
     }
 
     @Test
-    public void wideVideoIsFilledOnlyByItsOwnTap() {
+    public void wideVideoIsTurnedOnlyByItsOwnTap() {
+        Reel upright = new Reel(0, WIDTH, 1920).show();
+        ReelFill.toggle(upright.button);
+        finishAnimations();
         Reel wide = new Reel(700, WIDTH, 608).show();
+        assertEquals(0, ReelFill.turned());
+
+        assertTrue(ReelFill.toggle(wide.button));
+        finishAnimations();
+        assertEquals(90, ReelFill.turned());
+        assertEquals(90, wide.videoHost.getRotation(), 0);
+        // All of it, as large as possible.
+        RectF drawn = wide.drawn(wide.videoHost);
+        assertEquals(WIDTH, drawn.width(), 1);
+        assertEquals(1918, drawn.height(), 3);
+        assertEquals(WIDTH / 2f, drawn.centerX(), 0.5f);
+        assertEquals(HEIGHT / 2f, drawn.centerY(), 0.5f);
+
+        assertFalse(ReelFill.toggle(wide.button));
+        finishAnimations();
+        assertEquals(0, ReelFill.turned());
+        assertEquals(new RectF(0, 700, WIDTH, 1308), wide.drawn(wide.videoHost));
+        assertTrue("the others stay filled", upright.videoHost.getScaleX() > 1.1f);
+    }
+
+    @Test
+    public void turnedVideoFollowsThePhone() {
+        Reel wide = new Reel(700, WIDTH, 810).show(); // 4:3
         ReelFill.toggle(wide.button);
         finishAnimations();
-        assertCovers(wide.drawn(wide.videoHost), WIDTH, HEIGHT);
+        android.view.OrientationEventListener turn = ReflectionHelpers.getStaticField(
+                ReflectionHelpers.loadClass(getClass().getClassLoader(), ReelFill.class.getName() + "$Turn"),
+                "current");
+        int[][] held = {{0, 90}, {80, -90}, {180, -90}, {-1, -90}, {265, 90}, {350, 90}, {95, -90}, {270, 90}};
+        for (int[] step : held) {
+            turn.onOrientationChanged(step[0]);
+            finishAnimations();
+            assertEquals("held at " + step[0], step[1], wide.videoHost.getRotation(), 0);
+            assertEquals(HEIGHT / 2f, wide.drawn(wide.videoHost).centerY(), 0.5f);
+        }
+        // The comment box goes away for the clean screen.
+        layout(2400);
+        finishAnimations();
+        assertEquals(1200, wide.drawn(wide.videoHost).centerY(), 0.5f);
+
+        ReelFill.endTurned();
+        finishAnimations();
+        assertEquals(0, wide.videoHost.getRotation(), 0);
+        assertEquals(0, wide.videoHost.getTranslationY(), 0);
+        assertEquals(1, wide.videoHost.getScaleX(), 0);
+        assertNull(ReflectionHelpers.getStaticField(turn.getClass(), "current"));
+    }
+
+    @Test
+    public void turnedVideoIsGivenBackAsItWas() {
+        Reel wide = new Reel(700, WIDTH, 608).show();
+        ReelFill.toggle(wide.button);
+        list.removeView(wide.page);
+        finishAnimations();
+        assertEquals(0, ReelFill.turned());
+        assertEquals(0, wide.videoHost.getRotation(), 0);
+        assertEquals(0, wide.videoHost.getTranslationY(), 0);
+        assertEquals(1, wide.videoHost.getScaleX(), 0);
+    }
+
+    @Test
+    public void squareVideoIsFilled() {
+        Reel square = new Reel(560, WIDTH, WIDTH).show();
+        assertFalse(ReelFill.toggle(square.button));
+        finishAnimations();
+        assertCovers(square.drawn(square.videoHost), WIDTH, HEIGHT);
     }
 
     @Test

@@ -478,6 +478,9 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   `ReelScreen` lets the video out of them up to the edges of the window while one is filled, cuts each page where
   the next one begins, makes the bars translucent and hides the shade behind the titles (the background of
   `clips_viewer_action_bar`); everything is put back with the last filled video.
+  A wide video is turned by 90 degrees instead, with the clean screen for that reel only, and its gestures turn with
+  it. The view is turned, not the activity: the pages of Instagram are only made for upright phones. A `SurfaceView`,
+  which some accounts get, can not be turned, so the layouts ask for the other kind (`setEnforceTextureView`).
   *Clean screen* opens Instagram's own fullscreen view of a reel, the one of its three dots menu, in which Instagram
   blocks screenshots. Instagram leaves it with the reel: `CleanScreen` skips that on a swipe and marks the reels
   around the one on the screen as clean before they are shown, until the X or the menu leaves it. The progress bars

@@ -44,7 +44,7 @@ import kotlin.jvm.functions.Function1;
 public final class ReelButtons {
 
     public static final BooleanSetting FILL_BUTTON =
-            new BooleanSetting("rlx_reel_fill_button", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_reel_fill_button", true, NOT_REQUIRED);
     /** Fill the next reels too, until the app is closed. Otherwise only the reel the button was tapped on. */
     public static final BooleanSetting FILL_NEXT_REELS =
             new BooleanSetting("rlx_reel_fill_next", true, NOT_REQUIRED);
@@ -235,7 +235,12 @@ public final class ReelButtons {
     private static void onClick(Rendering button, Object event) {
         try {
             if (button.kind == CornersDrawable.Kind.FILL) {
-                ReelFill.toggle(ReelDownload.eventView(event));
+                // A wide video turned to the side has the screen for itself.
+                if (ReelFill.toggle(ReelDownload.eventView(event))) {
+                    Object viewer = button.column == null ? null : cleanScreen(button.column);
+                    CleanScreen.once();
+                    if (viewer != null && !isCleanScreen(button.component)) enterCleanScreen(viewer);
+                }
                 return;
             }
 

@@ -106,7 +106,7 @@
     <string name="piko_rlx_feed_sound_desc">Akıştaki videolar sesli başlar; ses açıkken köşedeki ses simgesi gizlenir. Sessiz veya titreşim modunda sessiz başlarlar; bir videonun sesini kapatırsanız sonrakiler de sessiz kalır</string>
     <string name="piko_rlx_reel_fill">Ekranı doldur</string>
     <string name="piko_rlx_reel_fill_button">Ekranı doldur düğmesi</string>
-    <string name="piko_rlx_reel_fill_button_desc">Reels yanında, videoyu durum çubuğunun ve yorum kutusunun arkası dahil bütün ekranı kaplayana kadar büyüten düğme. Geri dönmek için tekrar dokunun</string>
+    <string name="piko_rlx_reel_fill_button_desc">Reels yanında, videoyu durum çubuğunun ve yorum kutusunun arkası dahil bütün ekranı kaplayana kadar büyüten düğme. Yatay videolar yan çevrilerek tam ekran açılır ve telefonun yönünü takip eder. Geri dönmek için tekrar dokunun, yatay videoda X simgesini kullanın</string>
     <string name="piko_rlx_reel_fill_next">Sonraki Reels videolarını da doldur</string>
     <string name="piko_rlx_reel_fill_next_desc">Dikey videolar uygulama kapatılana kadar dolu kalır. Kapalıyken yalnızca dokunduğunuz video doldurulur</string>
     <string name="piko_rlx_reel_fill_none">Burada doldurulacak video yok</string>

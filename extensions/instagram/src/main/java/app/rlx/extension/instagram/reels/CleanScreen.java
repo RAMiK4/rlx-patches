@@ -51,9 +51,12 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
     private static final long CHECK_MS = 500;
     /** Instagram shows everything again when the app is opened again, which takes a moment. */
     private static final long RESUME_MS = 400;
+    private static final long ENTER_MS = 1000;
 
     /** If a reel is shown on a clean screen, also without the ones after it. */
     private static boolean on;
+    /** Until then, the clean screen begins for one reel only. */
+    private static long onceUntil;
     /** Set while the clean screen is kept. */
     @Nullable
     private static CleanScreen kept;
@@ -76,6 +79,11 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
         this.list = list;
     }
 
+    /** The clean screen that begins now ends with its reel, also with the setting. */
+    static void once() {
+        onceUntil = SystemClock.uptimeMillis() + ENTER_MS;
+    }
+
     /** If only the video is on the screen. */
     static boolean isOn() {
         return on;
@@ -89,6 +97,10 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
         // Once Instagram is done with it.
         Utils.runOnMainThread(() -> ProgressBars.hide(handler));
         if (kept != null && kept.handler == handler) return;
+        if (SystemClock.uptimeMillis() < onceUntil) {
+            onceUntil = 0;
+            return;
+        }
         if (!SOURCE_MENU.equals(name(source)) || !SharedPref.getBooleanPref(ReelButtons.CLEAN_NEXT_REELS)) return;
         Utils.runOnMainThread(() -> keep(handler));
     }
@@ -109,6 +121,7 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
             }
         }
         on = false;
+        Utils.runOnMainThread(ReelFill::endTurned);
         return false;
     }
 

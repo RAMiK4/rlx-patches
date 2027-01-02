@@ -29,6 +29,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.time.Duration;
@@ -37,11 +39,22 @@ import java.util.List;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.shared.Utils;
+import app.rlx.extension.instagram.reels.ReelFill;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, manifest = Config.NONE, qualifiers = "w400dp-h800dp-mdpi",
-        shadows = TestVideo.Players.class, instrumentedPackages = "app.rlx.extension.instagram.video")
+        shadows = {TestVideo.Players.class, ReelGesturesTest.Fill.class},
+        instrumentedPackages = {"app.rlx.extension.instagram.video", "app.rlx.extension.instagram.reels"})
 public class ReelGesturesTest {
+    /** How far the reel is turned to the side. */
+    private static int turned;
+
+    @Implements(ReelFill.class)
+    public static class Fill {
+        @Implementation
+        protected static int turned() { return turned; }
+    }
+
     private Activity host;
     private Reels reels;
     private TestVideo video;
@@ -78,6 +91,7 @@ public class ReelGesturesTest {
 
     @After
     public void tearDown() {
+        turned = 0;
         ReflectionHelpers.setStaticField(ReelEdgeSwipes.class, "brightness", null);
         ReflectionHelpers.setStaticField(ReelEdgeSwipes.class, "included", false);
         resetStore();
@@ -119,6 +133,15 @@ public class ReelGesturesTest {
         return host.getSystemService(AudioManager.class);
     }
 
+    /** Across the screen, which is up and down on a turned video. */
+    private void swipeAcross(float y, float fromX, float toX) {
+        touch(MotionEvent.ACTION_DOWN, fromX, y);
+        float step = toX > fromX ? 30 : -30;
+        touch(MotionEvent.ACTION_MOVE, fromX + step, y);
+        touch(MotionEvent.ACTION_MOVE, toX + step, y);
+        touch(MotionEvent.ACTION_UP, toX + step, y);
+    }
+
     private float brightness() {
         return host.getWindow().getAttributes().screenBrightness;
     }
@@ -157,6 +180,29 @@ public class ReelGesturesTest {
         video.module = "feed_contextual_profile";
         assertTrue(ReelSkip.onPostDoubleTap(video.view, tap));
         assertEquals(List.of("seek 20000"), video.calls);
+    }
+
+    @Test
+    public void gesturesTurnWithTheVideo() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, true);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, true);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.VOLUME.key, true);
+        MotionEvent top = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 200, 60, 0);
+        turned = 90; // The left of the video is at the top of the screen, and up is to the right.
+        assertTrue(ReelSkip.onDoubleTap(video.view, top));
+        swipeAcross(60, 60, 330);
+        assertEquals(1, brightness(), 0.1f);
+        swipeAcross(60, 330, 10);
+        assertEquals(0.01f, brightness(), 0.01f);
+        wait(2000);
+
+        turned = -90;
+        assertTrue(ReelSkip.onDoubleTap(video.view, top));
+        assertEquals(List.of("seek 20000", "seek 40000"), video.calls);
+        audio().setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
+        swipeAcross(60, 330, 10);
+        assertEquals(audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                audio().getStreamVolume(AudioManager.STREAM_MUSIC));
     }
 
     @Test

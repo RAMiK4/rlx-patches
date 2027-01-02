@@ -31,7 +31,7 @@ import app.morphe.extension.shared.Logger;
 @SuppressWarnings("unused")
 public final class ReelsPip {
 
-    public static final BooleanSetting PIP = new BooleanSetting("rlx_reel_pip", false, REQUIRED);
+    public static final BooleanSetting PIP = new BooleanSetting("rlx_reel_pip", true, REQUIRED);
 
     /** <i>ig_android_reels_pip</i>: if there is a small window, and if it opens when the app is left. */
     private static final String[] FLAGS = {"87480::0", "87480::1"};

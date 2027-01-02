@@ -32,7 +32,7 @@
     <string name="piko_rlx_feed_sound_desc">Videos in the feed start with the sound on, and the sound icon is hidden while it is on. In silent or vibrate mode they start muted, and after you mute a video the next ones stay muted too</string>
     <string name="piko_rlx_reel_fill">Fill the screen</string>
     <string name="piko_rlx_reel_fill_button">Fill screen button</string>
-    <string name="piko_rlx_reel_fill_button_desc">A button next to Reels that enlarges the video until it covers the whole screen, also behind the status bar and the comment box. Tap it again to go back</string>
+    <string name="piko_rlx_reel_fill_button_desc">A button next to Reels that enlarges the video until it covers the whole screen, also behind the status bar and the comment box. Wide videos are turned to landscape and follow the direction of the phone. Tap it again, or the X on a wide video, to go back</string>
     <string name="piko_rlx_reel_fill_next">Fill the next Reels too</string>
     <string name="piko_rlx_reel_fill_next_desc">Vertical videos stay filled until the app is closed. Turned off, only the reel you tapped is filled</string>
     <string name="piko_rlx_reel_fill_none">There is no video to fill here</string>
