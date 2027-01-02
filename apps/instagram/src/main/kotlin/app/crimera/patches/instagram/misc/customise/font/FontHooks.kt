@@ -27,6 +27,7 @@ import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -206,6 +207,11 @@ internal fun MutableMethod.hookPaintTypefaceCalls() {
         .forEach { callIndex ->
             // The paint is the first register of the call, the typeface the second.
             val register = getInstruction(callIndex).registersUsed[1]
+            // A null can also be the null of something else after the call, which a typeface can not stand in for.
+            val next = getInstruction(callIndex + 1)
+            if (isNullAt(callIndex, register) && !next.opcode.name.startsWith("move-result")) {
+                addInstructions(callIndex + 1, "const/16 v$register, 0x0")
+            }
             addInstructions(
                 callIndex,
                 """
@@ -215,6 +221,20 @@ internal fun MutableMethod.hookPaintTypefaceCalls() {
             )
         }
 }
+
+/** If the register always holds null there: nothing jumps in between, and nothing else writes to it. */
+private fun MutableMethod.isNullAt(index: Int, register: Int): Boolean {
+    val instructions = implementation!!.instructions
+    for (i in index downTo 1) {
+        if (instructions[i].location.labels.isNotEmpty()) return false
+        val before = instructions[i - 1]
+        if (!before.opcode.setsRegister() || before.registersUsed.first() != register) continue
+        return before.opcode in NULL_OPCODES && (before as NarrowLiteralInstruction).narrowLiteral == 0
+    }
+    return false
+}
+
+private val NULL_OPCODES = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST)
 
 internal val FONT_EXTENSION_PACKAGE = CUSTOM_FONT_DESCRIPTOR.removeSuffix("CustomFont;")
 
