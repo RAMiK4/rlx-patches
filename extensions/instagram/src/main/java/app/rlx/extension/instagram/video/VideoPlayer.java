@@ -42,11 +42,13 @@ public final class VideoPlayer {
     /**
      * Injection point: a player starts or goes on. Some calls come here twice.
      *
-     * @return If it must not, because its video is not visible.
+     * @return If it must not, because its video is not visible or was paused by the user.
      */
     public static boolean onPlay(Object player) {
         try {
-            if (SmallWindow.refuses(player) || BackgroundPlayback.refuses(player)) return true;
+            if (SmallWindow.refuses(player) || BackgroundPlayback.refuses(player) || FeedTap.refuses(player)) {
+                return true;
+            }
         } catch (Exception ex) {
             Logger.printException(() -> "Could not check what plays", ex);
         }

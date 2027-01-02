@@ -508,14 +508,17 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     did not work: Instagram also keeps lists that were read before.
   - *Tap to pause feed videos* (`FeedTap`): a tap in the middle half of the video, before Instagram's own
     (`onSingleTapConfirmed`). It calls what Instagram itself does for a tap with a screen reader: the part of the feed
-    that plays its videos pauses or plays, and the post remembers that it is paused, so the feed does not start it.
+    that plays its videos pauses or plays, and the post remembers that it is paused. The feed
+    starts a paused video again as soon as it moves a bit, so that is refused until the user plays it or the feed plays
+    another video.
   - *Background playback* (`BackgroundPlayback`, `PlaybackControls`, `PlaybackService`): the pause for a screen that is
     left (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the
     app is left: another screen of Instagram pauses the video a moment later. The outer player does not pass a second
     pause on, and Reels start the video with another player after the app is opened again. So the inner one is always
     paused at the end, and what Instagram does with it in the meantime (reset, release) waits until then. While the
     screen is not visible, Instagram can not start any other video. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
-    controls are a media session with a notification. The service only keeps the app alive: the patch adds it to the
+    controls are a media session with a notification, whose icon has to be a picture: Android can not open the icons that
+    are drawn by a class of Instagram, and closes the app for them. The service only keeps the app alive: the patch adds it to the
     manifest, and the controls also work when Android does not let it start.
   - *Picture-in-picture for Reels* (`ReelsPip`): Instagram's own small window, with the two flags of
     `ig_android_reels_pip` (one line in Piko's `HookFlags.java`) and without the setting and the permission of the

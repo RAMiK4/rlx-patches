@@ -14,6 +14,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
@@ -60,6 +61,23 @@ val feedTapPatch = patch(
             invoke-virtual {p0, v0, p1}, $playOrPause
             return-void
         """)
+
+        val video = controller.methods.filter { it.parameterTypes.isEmpty() && it.returnType.startsWith("L") }
+            .only("the video of the feed") { method ->
+                classDefByOrNull(method.returnType)?.methods?.any { it.name == "getTypeName" } == true
+            }
+        bridge(EXTENSION_CLASS, "video", 1, """
+            check-cast p0, ${controller.type}
+            invoke-virtual {p0}, $video
+            move-result-object p0
+            return-object p0
+        """)
+
+        // Also when the feed has only moved.
+        controller.methods.only("the start of the feed") {
+            it.isStatic && it.returnType == "V" &&
+                it.hasParameters(controller.type, STRING, "Z", "Z", "Z", "Z")
+        }.returnEarlyIf("invoke-static/range {p0 .. p0}, $EXTENSION_CLASS->staysPaused($OBJECT)Z")
 
         // Every time the feed gets a player.
         val player = controller.instanceFields.only("the player of the feed") { it.type == playerTypes.player }

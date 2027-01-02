@@ -15,6 +15,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
@@ -46,6 +47,10 @@ public final class FeedTap {
 
     /** The part of a feed that plays its videos, by the player it uses. Other videos are not in here. */
     private static final Map<Object, WeakReference<Object>> controllers = new WeakHashMap<>();
+
+    /** The video the user has paused, until the user plays it or the feed plays another one. */
+    @Nullable
+    private static Object pausedVideo;
 
     private FeedTap() {
     }
@@ -90,6 +95,7 @@ public final class FeedTap {
 
             // Instagram does the same for a tap when a screen reader is on. It shows the icon for the play itself.
             boolean play = !VideoPlayer.isPlaying(player);
+            pausedVideo = play ? null : video(controller);
             setPlaying(controller, play);
             setPaused(state, !play);
             PlaybackLog.add("feed tap: " + (play ? "play" : "pause") + ", now " + VideoPlayer.stateName(player));
@@ -99,6 +105,31 @@ public final class FeedTap {
             Logger.printException(() -> "Could not pause the video of the feed", ex);
             return false;
         }
+    }
+
+    /**
+     * Injection point: a feed starts its video. It does so for a paused one as soon as the feed moves a bit.
+     *
+     * @return If the video stays paused.
+     */
+    public static boolean staysPaused(Object controller) {
+        try {
+            if (pausedVideo == null) return false;
+            Object video = video(controller);
+            if (video == null) return false;
+            if (video.equals(pausedVideo) && SharedPref.getBooleanPref(TAP_TO_PAUSE)) return true;
+            pausedVideo = null;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not keep the video of the feed paused", ex);
+        }
+        return false;
+    }
+
+    /** The same for a video that starts by itself when it is ready. */
+    static boolean refuses(Object player) {
+        WeakReference<Object> reference = pausedVideo == null ? null : controllers.get(player);
+        Object controller = reference == null ? null : reference.get();
+        return controller != null && staysPaused(controller);
     }
 
     private static boolean ignore(String reason) {
@@ -116,6 +147,8 @@ public final class FeedTap {
 
     // Filled in by the patch, which knows the types of Instagram.
 
+    /** The one the feed plays now, in a post with more than one the visible one. Equal when the id is the same. */
+    static Object video(Object controller) { return null; }
     static void setPlaying(Object controller, boolean play) {}
     /** So that the feed does not start the video again. */
     static void setPaused(Object state, boolean paused) {}

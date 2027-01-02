@@ -57,7 +57,11 @@ final class PlaybackControls extends MediaSession.Callback {
     private static final String PLAY = "app.rlx.instagram.PLAY";
     private static final String PAUSE = "app.rlx.instagram.PAUSE";
     private static final String STOP = "app.rlx.instagram.STOP";
-    private static final String ICON = "instagram_reels_outline_24";
+    /**
+     * The one of Instagram's own notifications, a picture. Most icons of Instagram are drawn by a class of the app,
+     * which Android does not have: it closes the app for such an icon.
+     */
+    private static final String ICON = "notification_icon";
     /** Only so that a mistake can not drain the battery. */
     private static final long MAX_AWAKE_MS = 3 * 60 * 60_000;
 
@@ -196,8 +200,9 @@ final class PlaybackControls extends MediaSession.Callback {
 
     private Notification build() {
         boolean playing = video.isPlaying();
+        int icon = ResourceUtils.getIdentifier(ResourceType.DRAWABLE, ICON);
         Notification.Builder builder = new Notification.Builder(context, CHANNEL)
-                .setSmallIcon(ResourceUtils.getIdentifier(ResourceType.DRAWABLE, ICON))
+                .setSmallIcon(icon == 0 ? android.R.drawable.ic_media_play : icon)
                 .setContentTitle(appName())
                 .setContentText(str("piko_rlx_video_background_playing"))
                 .setContentIntent(openApp())

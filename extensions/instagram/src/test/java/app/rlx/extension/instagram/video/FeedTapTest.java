@@ -50,6 +50,9 @@ public class FeedTapTest {
         }
 
         @Implementation
+        protected static Object video(Object controller) { return ((Object[]) controller)[1]; }
+
+        @Implementation
         protected static void setPaused(Object state, boolean paused) { ((boolean[]) state)[0] = paused; }
     }
 
@@ -67,10 +70,56 @@ public class FeedTapTest {
         host.setContentView(media);
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         video.play();
-        controller = new Object[] {video};
+        controller = new Object[] {video, "1"};
         FeedTap.onController(controller, video);
         FeedTap.onController(controller, null);
         paused = new boolean[1];
+        ReflectionHelpers.setStaticField(FeedTap.class, "pausedVideo", null);
+    }
+
+    /** As Instagram does when the feed has moved. */
+    private void feedStarts() {
+        if (!FeedTap.staysPaused(controller)) video.play();
+    }
+
+    @Test
+    public void staysPausedUntilTheUserPlaysIt() {
+        tap(200, 400);
+        feedStarts();
+        video.play(); // Ready again, such as after another screen.
+        assertEquals(TestVideo.State.PAUSED, video.state);
+
+        controller[1] = null;
+        assertFalse("there is nothing to start", FeedTap.staysPaused(controller));
+        controller[1] = new String("1");
+        feedStarts();
+        assertEquals("no video in between", TestVideo.State.PAUSED, video.state);
+
+        tap(200, 400);
+        assertEquals(TestVideo.State.PLAYING, video.state);
+        video.pause("scroll");
+        feedStarts();
+        assertEquals(TestVideo.State.PLAYING, video.state);
+    }
+
+    @Test
+    public void theNextVideoStartsByItself() {
+        tap(200, 400);
+        controller[1] = "2";
+        feedStarts();
+        assertEquals(TestVideo.State.PLAYING, video.state);
+        controller[1] = "1";
+        video.pause("scroll");
+        feedStarts();
+        assertEquals("also when the user comes back", TestVideo.State.PLAYING, video.state);
+    }
+
+    @Test
+    public void nothingStaysPausedWhenItIsOff() {
+        tap(200, 400);
+        SharedPref.setBooleanPref(FeedTap.TAP_TO_PAUSE.key, false);
+        feedStarts();
+        assertEquals(TestVideo.State.PLAYING, video.state);
     }
 
     @After
