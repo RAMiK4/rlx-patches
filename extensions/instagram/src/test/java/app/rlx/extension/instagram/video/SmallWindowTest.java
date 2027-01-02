@@ -18,6 +18,7 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.widget.FrameLayout;
 
 import org.junit.After;
@@ -300,5 +301,86 @@ public class SmallWindowTest {
         idle(5000);
         assertNotNull("still open", buttons());
         next.pause();
+    }
+
+    private void turnScreen(boolean on) {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication().getSystemService(PowerManager.class)).turnScreenOn(on);
+    }
+
+    @Test
+    public void waitsWithTheScreenOffWithoutTheSetting() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        open();
+        turnScreen(false);
+        screen.stop();
+        assertFalse(small.isHeard());
+        idle(60_000);
+        assertFalse(small.isHeard());
+        turnScreen(true);
+        screen.restart();
+        assertTrue("goes on", small.isHeard());
+
+        // Some phones do not stop the screen.
+        turnScreen(false);
+        idle(2000);
+        assertFalse(small.isHeard());
+        turnScreen(true);
+        idle(2000);
+        assertTrue(small.isHeard());
+
+        // Paused by the user.
+        small.pause("pip_stashed");
+        small.innerPlaying = false;
+        turnScreen(false);
+        idle(2000);
+        turnScreen(true);
+        idle(2000);
+        assertFalse(small.isHeard());
+    }
+
+    /** Instagram takes the video away when the window closes, also while nobody sees the app. */
+    private void closeAndComeBack(int after) {
+        open();
+        small.position = 12_000;
+        idle(1500);
+        screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
+        small.released = true;
+        screen.stop();
+        idle(after);
+        screen.restart().resume();
+        reel.position = 40;
+        reel.play();
+        idle(1000);
+        assertTrue(reel.calls.toString(), reel.calls.toString().contains("seek 12"));
+    }
+
+    @Test
+    public void pageGoesOnWhereAClosedWindowWas() {
+        closeAndComeBack(500);
+    }
+
+    @Test
+    public void pageGoesOnWhereAWindowWasThatIsClosedForLong() {
+        closeAndComeBack(60_000);
+    }
+
+    /** Reels have a screen of their own sometimes, and the main one is shown behind the small window then. */
+    @Test
+    public void staysOpenWhenAnotherScreenComesBack() {
+        ActivityController<Activity> main = screen;
+        main.pause();
+        screen = Robolectric.buildActivity(Activity.class).setup();
+        main.stop();
+        screen.get().enterPictureInPictureMode();
+        screen.pause();
+        reel.pause("fragment_paused");
+        small = video("clips_pip");
+        small.tag = "CLIPS_PIP";
+        small.play();
+        main.restart().resume();
+        main.pause().stop();
+        idle(10_000);
+        assertNotNull("still open", buttons());
+        assertTrue(small.isHeard());
     }
 }

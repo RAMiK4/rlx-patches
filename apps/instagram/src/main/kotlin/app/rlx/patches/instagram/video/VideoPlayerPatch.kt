@@ -9,6 +9,7 @@ package app.rlx.patches.instagram.video
 
 import app.crimera.patches.instagram.misc.settings.settingsPatch
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.literal
@@ -271,6 +272,13 @@ internal val videoPlayerPatch = patch(
                         "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onInnerPlayer($OBJECT)V",
                     )
                 }
+        }
+
+        // Before Instagram changes anything, as the state of the player is the first thing that changes.
+        listOf(pause, stop, release).forEach { end ->
+            mutableClassDefBy(type).methods.single {
+                it.name == end.name && it.returnType == end.returnType && it.parameterTypes == end.parameterTypes
+            }.addInstruction(0, "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onEnd($OBJECT)V")
         }
 
         listOf(PlayerPlayFingerprint, PlayerStartFingerprint).forEach {

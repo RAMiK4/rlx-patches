@@ -103,6 +103,9 @@ public final class ReelSkip {
             if (side == 0) return false;
 
             Object player = VideoPlayer.at(view, event.getRawX(), event.getRawY());
+            if (!post && (player == null || !VideoPlayer.isReel(player))) {
+                PlaybackLog.add("double tap: " + (player == null ? "no video here" : VideoPlayer.module(player)));
+            }
             if (player == null || !(post ? VideoPlayer.isFromGrid(player) : VideoPlayer.isReel(player))) return false;
             int duration = VideoPlayer.durationOf(player);
             if (duration <= 0) return false;

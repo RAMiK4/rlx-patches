@@ -527,7 +527,8 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     still plays shortly after the app was left is paused: Instagram does not pause a video that is still loading, which
     would start later. With the setting on, that video is the one to listen to. A video of the feed that is opened in
     Reels goes on with the same inner player in another outer one, without a start, so the change of the inner player is
-    followed too. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
+    followed too. Such a reel is not always ended with `fragment_paused`, or is given back without a pause: right after
+    the app was left, any end of the video that played counts. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
     controls are a media session with a notification, whose icon has to be a picture: Android can not open the icons that
     are drawn by a class of Instagram, and closes the app for them. The service only keeps the app alive: the patch adds it to the
     manifest, and the controls also work when Android does not let it start.
@@ -536,7 +537,8 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     server that go with them. It has a player of its own, known by what it was made for (`CLIPS_PIP`). `SmallWindow`
     gives it the controls of the background playback, and lets the page below it neither start its video nor take the
     sound: Android resumes that page for a moment when the phone is unlocked. Back in the app, the videos get their
-    size again, the reel goes on where the window was, and the player of the window never plays again. Instagram adds
+    size again, the reel goes on where the window was, also when it was closed meanwhile, and the player of the
+    window never plays again. With the background playback off, the window waits while the screen is off. Instagram adds
     that player when Android reports that the window opens (`onPictureInPictureUiStateChanged`): without the report the
     window shows a corner of the page, so it is given again. A change of the window also has the theme of the device,
     which Instagram takes for its colors: it gets the theme that is chosen in Instagram.

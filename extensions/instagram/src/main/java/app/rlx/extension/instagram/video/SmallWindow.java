@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcel;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewParent;
@@ -71,6 +72,10 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     /** The inner player of each window, as long as Instagram has it somewhere. */
     private static final Map<Object, Object> inners = new WeakHashMap<>();
 
+    /** The last window that was closed while nobody saw it, until the app is opened again. */
+    @Nullable
+    private static SmallWindow before;
+
     private final Object player;
     /** The screen that became the small window. */
     @NonNull
@@ -81,6 +86,8 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     private long seenAt;
     private int closedChecks;
     private long pausedAt;
+    /** Paused here, because the screen was turned off. */
+    private boolean waits;
     /** Stopped with the button: without buttons until it plays again. */
     private boolean stopped;
 
@@ -100,6 +107,7 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
             PlaybackLog.add("small window opened");
             window = new SmallWindow(player);
             current = window;
+            before = null;
         }
         window.stopped = false;
         handler.removeCallbacks(window);
@@ -137,9 +145,53 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** Also when another screen of Instagram is in front. */
     private boolean isOpen() {
-        if (screen.get() == null && Screens.isSmallWindow()) screen = new WeakReference<>(Screens.front());
-        Activity activity = screen.get();
+        Activity activity = screen();
         return activity != null && activity.isInPictureInPictureMode() && VideoPlayer.inner(player) != null;
+    }
+
+    /** Another screen can already be in front of it: Reels are in a screen of their own sometimes. */
+    @Nullable
+    private Activity screen() {
+        if (screen.get() == null) {
+            Activity activity = small.get();
+            if (activity == null || !activity.isInPictureInPictureMode()) activity = Screens.front();
+            if (activity != null && activity.isInPictureInPictureMode()) screen = new WeakReference<>(activity);
+        }
+        return screen.get();
+    }
+
+    /**
+     * Without the playback in the background, the window is silent while the screen is off. Instagram does the same with
+     * some accounts.
+     */
+    private void followScreen() {
+        boolean isOff = Screens.areHidden()
+                || !Utils.getContext().getSystemService(PowerManager.class).isInteractive();
+        if (!isOff) {
+            if (!waits) return;
+            waits = false;
+            PlaybackLog.add("small window goes on");
+            VideoPlayer.play(player, PLAY);
+        } else if (!waits && VideoPlayer.inner(player) != null && VideoPlayer.isPlaying(player) && !goesOnHidden()) {
+            waits = true;
+            PlaybackLog.add("small window waits");
+            VideoPlayer.pause(player, PAUSE);
+        }
+    }
+
+    private static boolean goesOnHidden() {
+        return BackgroundPlayback.isIncluded() && SharedPref.getBooleanPref(BackgroundPlayback.BACKGROUND);
+    }
+
+    private static void followScreen(Activity activity) {
+        SmallWindow window = current;
+        if (window == null || !activity.isInPictureInPictureMode() || window.screen() != activity) return;
+        try {
+            window.followScreen();
+        } catch (Exception ex) {
+            PlaybackLog.add("screen off", ex);
+            Logger.printException(() -> "Could not pause the small window", ex);
+        }
     }
 
     /** A screen was opened, resumed, paused or left. */
@@ -149,8 +201,14 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         handler.postDelayed(() -> openVideo(activity), OPEN_MS);
     }
 
+    static void onStarted(Activity activity) {
+        onChanged(activity);
+        followScreen(activity);
+    }
+
     static void onStopped(Activity activity) {
         onChanged(activity);
+        followScreen(activity);
         if (activity.isInPictureInPictureMode()) stoppedAt = SystemClock.uptimeMillis();
     }
 
@@ -235,10 +293,13 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         boolean wasSmall = small.get() == activity;
         SmallWindow window = current;
         if (window != null) {
-            Activity screen = window.screen.get();
+            Activity screen = window.screen();
             if (screen == null || screen == activity) window.goBack();
             wasSmall |= screen == activity;
+        } else if (before != null && before.screen.get() == activity) {
+            before.goOnInPage();
         }
+        before = null;
         if (!wasSmall) return;
         small.clear();
         for (Object player : VideoPlayer.players()) {
@@ -307,13 +368,17 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** The page goes on where the small window was. */
     private void goBack() {
+        goOnInPage();
+        end();
+    }
+
+    private void goOnInPage() {
         int position = VideoPlayer.inner(player) == null ? 0 : VideoPlayer.positionOf(player);
         // Instagram may have taken the video away already.
         if (position <= 0 && this.position > 0) {
             position = this.position + (playing ? (int) (SystemClock.uptimeMillis() - seenAt) : 0);
         }
         if (duration > 0 && position > 0) BackgroundPlayback.continueFrom(null, duration, position % duration);
-        end();
     }
 
     private void end() {
@@ -340,25 +405,33 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     private void check() {
         closedChecks = isOpen() ? 0 : closedChecks + 1;
         if (closedChecks >= CLOSED_CHECKS) {
+            // The reel can still go on from there.
+            playing = false;
+            if (Screens.areHidden()) before = this;
             end();
             return;
         }
         boolean wasPlaying = playing;
         int lastPosition = position;
-        playing = VideoPlayer.isPlaying(player);
-        position = VideoPlayer.positionOf(player);
+        followScreen();
         Object inner = VideoPlayer.inner(player);
+        playing = inner != null && VideoPlayer.isPlaying(player);
         if (inner != null) inners.put(player, inner);
         long now = SystemClock.uptimeMillis();
         seenAt = now;
-        if (position > 0) duration = VideoPlayer.durationOf(player);
+        int seen = inner == null ? 0 : VideoPlayer.positionOf(player);
+        // Instagram takes the video away when the window closes, but the page goes on from there.
+        if (seen > 0) {
+            position = seen;
+            duration = VideoPlayer.durationOf(player);
+        }
         if (playing) pausedAt = 0;
         else if (pausedAt == 0) pausedAt = now;
         if (playing != wasPlaying) PlaybackLog.add("small window " + (playing ? "plays" : "paused") + " at " + position);
 
         if (!PlaybackControls.isShown(this)) {
             if (playing && !stopped && VideoPlayer.volume(player) > 0
-                    && BackgroundPlayback.isIncluded() && SharedPref.getBooleanPref(BackgroundPlayback.BACKGROUND)) {
+                    && goesOnHidden()) {
                 PlaybackControls.show(Utils.getContext(), this);
             }
         } else if (!playing && now - pausedAt > BackgroundPlayback.PAUSED_MS) {
@@ -404,6 +477,7 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     @VisibleForTesting
     static void reset() {
         if (current != null) current.end();
+        before = null;
         small.clear();
         closed.clear();
         inners.clear();

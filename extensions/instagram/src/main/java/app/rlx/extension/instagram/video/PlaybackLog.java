@@ -27,7 +27,7 @@ import java.util.Locale;
  * TEST BUILD ONLY: what happened to the videos in the background, to copy from the settings.
  */
 final class PlaybackLog {
-    private static final int LINES = 400;
+    private static final int LINES = 1500;
     private static final Deque<String> lines = new ArrayDeque<>();
 
     private PlaybackLog() {

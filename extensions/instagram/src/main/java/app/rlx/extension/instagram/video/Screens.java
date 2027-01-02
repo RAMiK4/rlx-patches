@@ -83,7 +83,7 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     public void onActivityStarted(@NonNull Activity activity) {
         show(activity);
         log("started", activity);
-        SmallWindow.onChanged(activity);
+        SmallWindow.onStarted(activity);
         BackgroundPlayback.onStarted(activity);
     }
 

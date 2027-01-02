@@ -55,6 +55,7 @@ final class TestVideo {
 
     /** As the patched player does it: it does not pass a pause on when it is paused. */
     void pause(String reason) {
+        VideoPlayer.onEnd(this);
         if (state != State.PLAYING) return;
         if (!BackgroundPlayback.keepPlaying(inner, reason)) innerPlaying = false;
         state = State.PAUSED;
@@ -63,6 +64,14 @@ final class TestVideo {
     /** As Reels do it when they are not visible anymore. */
     void release(String reason) {
         pause(reason);
+        if (!BackgroundPlayback.keepPlayer(inner, true, true)) innerReleased = true;
+        released = true;
+    }
+
+    /** As the one of a reel that was opened a moment ago: its state changes first, and nothing pauses it. */
+    void releaseWithoutPause() {
+        VideoPlayer.onEnd(this);
+        state = State.PAUSED;
         if (!BackgroundPlayback.keepPlayer(inner, true, true)) innerReleased = true;
         released = true;
     }
@@ -86,6 +95,11 @@ final class TestVideo {
 
     static void clear() {
         videos.clear();
+        ReflectionHelpers.<List<?>>getStaticField(VideoPlayer.class, "started").clear();
+    }
+
+    /** Started in a way the patch does not see. */
+    static void forget() {
         ReflectionHelpers.<List<?>>getStaticField(VideoPlayer.class, "started").clear();
     }
 

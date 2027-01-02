@@ -7,6 +7,7 @@
 
 package app.rlx.extension.instagram.video;
 
+import android.graphics.RectF;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -76,6 +77,20 @@ public final class VideoPlayer {
         }
     }
 
+    /** Injection point: a player pauses, stops or gives its inner player back. */
+    public static void onEnd(Object player) {
+        try {
+            if (!isPlaying(player)) return;
+            if (!players().contains(player)) {
+                PlaybackLog.add("not known before: " + module(player));
+                remember(player);
+            }
+            BackgroundPlayback.onEnd(player);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not follow the end of the video", ex);
+        }
+    }
+
     private static void remember(Object player) {
         synchronized (started) {
             Iterator<WeakReference<Object>> players = started.iterator();
@@ -113,14 +128,28 @@ public final class VideoPlayer {
     static Object at(@NonNull View source, float screenX, float screenY) {
         View window = source.getRootView();
         int[] location = new int[2];
+        window.getLocationOnScreen(location);
+        float x = screenX - location[0];
+        float y = screenY - location[1];
         for (Object player : players()) {
             View view = videoView(player);
             if (view == null || !view.isShown() || view.getRootView() != window) continue;
-            view.getLocationOnScreen(location);
-            if (screenX >= location[0] && screenX < location[0] + view.getWidth()
-                    && screenY >= location[1] && screenY < location[1] + view.getHeight()) return player;
+            RectF bounds = boundsInWindow(view);
+            if (x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom) return player;
         }
         return null;
+    }
+
+    /** What the view covers, also when it or a view around it is enlarged or turned to the side. */
+    private static RectF boundsInWindow(View view) {
+        RectF bounds = new RectF(0, 0, view.getWidth(), view.getHeight());
+        while (true) {
+            view.getMatrix().mapRect(bounds);
+            if (!(view.getParent() instanceof View)) return bounds;
+            View parent = (View) view.getParent();
+            bounds.offset(view.getLeft() - parent.getScrollX(), view.getTop() - parent.getScrollY());
+            view = parent;
+        }
     }
 
     /** The player with this inner player, or null. */

@@ -597,4 +597,77 @@ public class BackgroundPlaybackTest {
         listen(5000);
         assertTrue("under a question of Android", video.innerPlaying);
     }
+
+    /** As reels that were opened a moment ago. */
+    @Test
+    public void goesOnWhateverTheReasonForThePauseIs() {
+        screen.pause();
+        video.pause("context_switch");
+        startService();
+        screen.stop();
+        listen(5000);
+        assertTrue(video.isHeard());
+        assertTrue(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void goesOnWithoutAPause() {
+        for (boolean known : new boolean[]{true, false}) {
+            if (!known) TestVideo.forget();
+            screen.pause();
+            video.releaseWithoutPause();
+            startService();
+            screen.stop();
+            listen(5000);
+            assertTrue(video.isHeard());
+            screen.restart().resume();
+            assertTrue("given back now", video.innerReleased);
+            assertFalse(BackgroundPlayback.isActive());
+
+            TestVideo old = video;
+            video = video("clips_viewer_clips_tab");
+            video.position = 50;
+            idle(1000);
+            assertEquals("[seek " + old.position + "]", video.calls.toString());
+        }
+    }
+
+    @Test
+    public void onlyTheVideoThatPlayedGoesOn() {
+        TestVideo old = video;
+        video = video("clips_viewer_clips_tab");
+        screen.pause();
+        old.pause("scroll");
+        assertFalse("another one", old.innerPlaying);
+        video.pause("single_tap_paused");
+        video.innerPlaying = false;
+        BackgroundPlayback.stop();
+        screen.resume();
+
+        screen.pause();
+        video.releaseWithoutPause();
+        assertTrue("paused before", video.innerReleased);
+        assertFalse(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void anotherScreenOfInstagramEndsItForGood() {
+        screen.pause();
+        video.releaseWithoutPause();
+        assertTrue(BackgroundPlayback.isActive());
+        ActivityController<Activity> next = Robolectric.buildActivity(Activity.class).create().start();
+        assertFalse(BackgroundPlayback.isActive());
+        assertTrue(video.innerReleased);
+        assertFalse(video.innerPlaying);
+        next.resume();
+    }
+
+    @Test
+    public void pausesForAnyReasonWhenItIsOff() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        screen.pause();
+        video.releaseWithoutPause();
+        assertTrue(video.innerReleased);
+        assertFalse(BackgroundPlayback.isActive());
+    }
 }

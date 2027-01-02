@@ -9,6 +9,7 @@ package app.rlx.extension.instagram.video;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -29,6 +30,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
@@ -353,5 +355,40 @@ public class ReelGesturesTest {
         assertFalse(reels.touches.contains("CANCEL"));
         assertEquals(4 * 4 + 3 + 2, reels.touches.size());
         assertEquals(-1, brightness(), 0);
+    }
+
+    /** The view around the video is enlarged or turned, not the video itself. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void findsAVideoThatIsTurnedOrEnlarged() {
+        reels.removeAllViews();
+        FrameLayout target = new FrameLayout(host);
+        target.addView(video.view);
+        int width = reels.getWidth();
+        int height = reels.getHeight();
+        reels.addView(target);
+        int[] place = new int[2];
+        reels.getLocationOnScreen(place);
+        target.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(width * 9 / 16, View.MeasureSpec.EXACTLY));
+        int top = (height - width * 9 / 16) / 2;
+        target.layout(0, top, width, top + width * 9 / 16);
+        assertNull(VideoPlayer.at(video.view, width / 2f, place[1] + 20));
+
+        float scale = (float) height / width;
+        target.setScaleX(scale);
+        target.setScaleY(scale);
+        for (int degrees : new int[]{90, -90}) {
+            target.setRotation(degrees);
+            turned = degrees;
+            for (float y : new float[]{20, height / 2f, height - 20}) {
+                assertEquals(degrees + " at " + y, video, VideoPlayer.at(video.view, width / 2f, place[1] + y));
+            }
+            video.calls.clear();
+            wait(2000);
+            assertTrue(ReelSkip.onDoubleTap(video.view,
+                    MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, width / 2f, place[1] + height * 0.1f, 0)));
+            assertEquals(degrees > 0 ? "[seek 20000]" : "[seek 40000]", video.calls.toString());
+        }
     }
 }
