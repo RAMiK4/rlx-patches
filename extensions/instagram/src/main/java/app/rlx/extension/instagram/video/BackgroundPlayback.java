@@ -26,6 +26,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import java.lang.ref.WeakReference;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.instagram.settings.BooleanSetting;
@@ -42,6 +47,9 @@ import app.morphe.extension.shared.Logger;
  * <p>
  * Instagram believes that the inner player is paused and does not pause it again, and it may use another one when the
  * app is opened again. So the inner player is always paused here at the end, unless Instagram has started the same one.
+ * <p>
+ * Instagram does not pause a video that is still loading, which then starts in the background. So nothing starts while
+ * no screen of Instagram is visible, and what still plays then is paused, unless it is the video to listen to.
  */
 @SuppressWarnings("unused")
 public final class BackgroundPlayback {
@@ -52,6 +60,8 @@ public final class BackgroundPlayback {
     /** Why Instagram pauses a video when its screen is left. */
     private static final String SCREEN_LEFT = "fragment_paused";
     private static final String RESUME = "resume";
+    /** The states of a player before its video is ready. */
+    private static final Set<String> LOADING = new HashSet<>(Arrays.asList("PREPARING", "PREPARED"));
 
     private static final int CHECK_MS = 1000;
     /** Instagram pauses the video at once or shortly after the screen is left. */
@@ -77,6 +87,12 @@ public final class BackgroundPlayback {
     private static final int SOUND_MS = 800;
     /** A smaller difference to the position in the background is not worth a jump. */
     private static final int RESUME_DIFFERENCE_MS = 300;
+    /** When to look for videos that still play after the last screen was left. */
+    @VisibleForTesting
+    static final int[] HIDDEN_CHECKS_MS = {300, 1500};
+    /** A video that was loading when the app was left may take this long to start. */
+    @VisibleForTesting
+    static final int LOADING_MS = 8000;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -89,6 +105,9 @@ public final class BackgroundPlayback {
     @NonNull
     private static WeakReference<Activity> left = new WeakReference<>(null);
     private static long leftAt;
+    /** The last video, if it was still loading when the screen was left. */
+    @NonNull
+    private static WeakReference<Object> loading = new WeakReference<>(null);
 
     @Nullable
     private static Session session;
@@ -134,7 +153,10 @@ public final class BackgroundPlayback {
                 return false;
             }
             Object player = VideoPlayer.withInner(inner);
-            if (player == null || !VideoPlayer.isReel(player) && !VideoPlayer.isFeed(player)) return false;
+            if (player == null || !isFollowed(player)) {
+                PlaybackLog.add("paused, " + (player == null ? "unknown" : VideoPlayer.module(player)));
+                return false;
+            }
             // Videos in the feed are muted most of the time: there is nothing to listen to.
             if (!VideoPlayer.isPlaying(player) || VideoPlayer.volume(player) <= 0) {
                 PlaybackLog.add("paused, nothing to listen to: " + VideoPlayer.stateName(player)
@@ -152,6 +174,10 @@ public final class BackgroundPlayback {
             if (session != null) session.end();
             return false;
         }
+    }
+
+    private static boolean isFollowed(Object player) {
+        return VideoPlayer.isReel(player) || VideoPlayer.isFeed(player);
     }
 
     private static boolean canLeave(Activity screen) {
@@ -202,11 +228,59 @@ public final class BackgroundPlayback {
      * opened.
      */
     static boolean refuses(Object player) {
+        if (Looper.myLooper() != Looper.getMainLooper() || VideoPlayer.isSmallWindow(player)) return false;
         Session active = session;
-        if (active == null || Looper.myLooper() != Looper.getMainLooper() || !active.isGone()
-                || VideoPlayer.isSmallWindow(player)) return false;
+        if (active != null) {
+            if (!active.isGone() || active.isStarting(player)) return false;
+        } else if (!included || !Screens.areHidden() || !isFollowed(player) || startLate(player)) {
+            return false;
+        }
         PlaybackLog.add("not in the background: " + VideoPlayer.module(player));
         return true;
+    }
+
+    /** The app was left while its video was still loading: it starts in the background. */
+    private static boolean startLate(Object player) {
+        Activity screen = left.get();
+        Object inner = VideoPlayer.inner(player);
+        if (loading.get() != player || inner == null || screen == null || !canLeave(screen)
+                || SystemClock.uptimeMillis() - leftAt > LOADING_MS || VideoPlayer.volume(player) <= 0
+                || !SharedPref.getBooleanPref(BACKGROUND)) return false;
+        PlaybackLog.add("starts in the background");
+        session = new Session(screen.getApplicationContext(), screen, player, inner);
+        session.starting = true;
+        session.start();
+        return true;
+    }
+
+    /**
+     * What still plays after the last screen was left. Its pause got lost on the way, or it has started meanwhile.
+     *
+     * @param before Where the videos were the last time.
+     */
+    private static void checkHidden(Map<Object, Integer> before) {
+        if (!Screens.areHidden()) return;
+        for (Object player : VideoPlayer.players()) {
+            try {
+                Object inner = VideoPlayer.inner(player);
+                if (inner == null || VideoPlayer.isSmallWindow(player) || !isFollowed(player)
+                        || session != null && session.inner == inner) continue;
+                int position = VideoPlayer.innerPositionOf(inner);
+                Integer last = before.put(inner, position);
+                if (VideoPlayer.isPlaying(player)) {
+                    PlaybackLog.add("still plays: " + VideoPlayer.module(player));
+                    // This can be the video to listen to.
+                    VideoPlayer.pause(player, SCREEN_LEFT);
+                } else if (last != null && last != position) {
+                    PlaybackLog.add("still plays inside: " + VideoPlayer.module(player)
+                            + ", " + VideoPlayer.stateName(player));
+                    VideoPlayer.pauseInner(inner, SCREEN_LEFT);
+                }
+            } catch (Exception ex) {
+                PlaybackLog.add("still plays", ex);
+                Logger.printException(() -> "Could not pause a video in the background", ex);
+            }
+        }
     }
 
     /**
@@ -222,7 +296,8 @@ public final class BackgroundPlayback {
     /** Instagram starts a video: there is never a second one in the background. */
     static void onPlay(Object player) {
         Session active = session;
-        if (active == null || Looper.myLooper() != Looper.getMainLooper()) return;
+        if (active == null || Looper.myLooper() != Looper.getMainLooper()
+                || active.isStarting(player) && active.isGone()) return;
         PlaybackLog.add("Instagram plays " + VideoPlayer.module(player));
         if (VideoPlayer.inner(player) == active.inner) {
             active.end();
@@ -247,6 +322,9 @@ public final class BackgroundPlayback {
         left = new WeakReference<>(activity);
         leftAt = SystemClock.uptimeMillis();
         resume = null;
+        Object last = VideoPlayer.last();
+        String state = last == null ? null : VideoPlayer.stateName(last);
+        loading = new WeakReference<>(LOADING.contains(state) ? last : null);
     }
 
     static void onStarted(Activity activity) {
@@ -265,6 +343,9 @@ public final class BackgroundPlayback {
 
     static void onStopped(Activity activity) {
         if (session != null && session.screen.get() == activity) session.gone = true;
+        if (!included || !Screens.areHidden()) return;
+        Map<Object, Integer> positions = new WeakHashMap<>();
+        for (int delay : HIDDEN_CHECKS_MS) handler.postDelayed(() -> checkHidden(positions), delay);
     }
 
     static void onDestroyed(Activity activity) {
@@ -282,10 +363,12 @@ public final class BackgroundPlayback {
         final AudioFocusRequest focus;
         /** What Instagram may forget until the app is opened again. */
         final String module;
-        final int duration;
+        int duration;
         final long startedAt = SystemClock.uptimeMillis();
         /** The screen is not visible anymore. */
-        boolean gone;
+        boolean gone = Screens.areHidden();
+        /** The video was still loading when the screen was left, and has not started yet. */
+        boolean starting;
         boolean playing = true;
         /** The inner player is told to pause from here. */
         boolean pausing;
@@ -322,6 +405,10 @@ public final class BackgroundPlayback {
             PlaybackControls.show(context, this);
             handler.postDelayed(this::takeSound, AUDIO_FOCUS_DELAY_MS);
             handler.postDelayed(this, CHECK_MS);
+        }
+
+        boolean isStarting(Object player) {
+            return starting && VideoPlayer.inner(player) == inner;
         }
 
         boolean isGone() {
@@ -376,6 +463,8 @@ public final class BackgroundPlayback {
 
             int position = VideoPlayer.innerPositionOf(inner);
             if (position != this.position) {
+                if (position > 0 && this.position >= 0) starting = false;
+                if (duration == 0) duration = VideoPlayer.durationOf(player);
                 // From the start again, which the buttons do not know.
                 if (position < this.position) PlaybackControls.update();
                 this.position = position;

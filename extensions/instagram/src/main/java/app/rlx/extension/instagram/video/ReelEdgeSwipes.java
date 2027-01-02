@@ -45,9 +45,9 @@ import app.rlx.extension.instagram.reels.ReelFill;
 public final class ReelEdgeSwipes {
 
     public static final BooleanSetting BRIGHTNESS =
-            new BooleanSetting("rlx_reel_swipe_brightness", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_reel_swipe_brightness", true, NOT_REQUIRED);
     public static final BooleanSetting VOLUME =
-            new BooleanSetting("rlx_reel_swipe_volume", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_reel_swipe_volume", true, NOT_REQUIRED);
 
     /** From both sides of the screen, the width of the buttons: the thumb swipes to the next reel further inside. */
     private static final float EDGE_DP = 56;

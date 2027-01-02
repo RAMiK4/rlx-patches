@@ -89,6 +89,7 @@ public class FeedSeekBarTest {
 
     @Test
     public void nothingChangesWhenItIsOff() {
+        SharedPref.setBooleanPref(FeedSeekBar.SEEK_BAR.key, false);
         progress(video, 1000);
         assertNull(bar(post));
     }

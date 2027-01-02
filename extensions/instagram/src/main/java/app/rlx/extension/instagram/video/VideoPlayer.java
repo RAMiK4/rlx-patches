@@ -52,6 +52,31 @@ public final class VideoPlayer {
         } catch (Exception ex) {
             Logger.printException(() -> "Could not check what plays", ex);
         }
+        remember(player);
+        try {
+            BackgroundPlayback.onPlay(player);
+            SmallWindow.onPlay(player);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not follow the video", ex);
+        }
+        return false;
+    }
+
+    /**
+     * Injection point: a player has got an inner player. When a video of the feed is opened in Reels, it is the one of
+     * the feed, which plays already: nothing starts the video again.
+     */
+    public static void onInnerPlayer(Object player) {
+        try {
+            if (!isPlaying(player)) return;
+            PlaybackLog.add("goes on in " + module(player));
+            remember(player);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not follow the video", ex);
+        }
+    }
+
+    private static void remember(Object player) {
         synchronized (started) {
             Iterator<WeakReference<Object>> players = started.iterator();
             while (players.hasNext()) {
@@ -61,13 +86,6 @@ public final class VideoPlayer {
             started.add(0, new WeakReference<>(player));
             while (started.size() > MAX_PLAYERS) started.remove(started.size() - 1);
         }
-        try {
-            BackgroundPlayback.onPlay(player);
-            SmallWindow.onPlay(player);
-        } catch (Exception ex) {
-            Logger.printException(() -> "Could not follow the video", ex);
-        }
-        return false;
     }
 
     /** The players that were started, the last one first. */

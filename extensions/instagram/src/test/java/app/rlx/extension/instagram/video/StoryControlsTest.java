@@ -123,6 +123,8 @@ public class StoryControlsTest {
 
     @Test
     public void nothingChangesWhenItIsOff() {
+        SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, false);
+        SharedPref.setBooleanPref(StoryVideo.SPEED_BUTTON.key, false);
         StoryVideo.onVideo(video, "story");
         play(500);
         assertNull(row());
@@ -283,6 +285,7 @@ public class StoryControlsTest {
     @Test
     public void eachPartHasItsOwnSwitch() {
         SharedPref.setBooleanPref(StoryVideo.SEEK_BAR.key, true);
+        SharedPref.setBooleanPref(StoryVideo.SPEED_BUTTON.key, false);
         StoryVideo.onVideo(video, "story");
         play(500);
         assertEquals(View.VISIBLE, bar().getVisibility());

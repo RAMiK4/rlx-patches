@@ -15,6 +15,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -30,6 +33,10 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     @NonNull
     private static WeakReference<Activity> front = new WeakReference<>(null);
 
+    /** The screens that are visible, also behind another window or as the small one. */
+    private static final Set<Activity> visible = Collections.newSetFromMap(new WeakHashMap<>());
+    private static boolean hidden;
+
     private Screens() {
     }
 
@@ -40,6 +47,8 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
             if (followed.get() == app) return;
             followed = new WeakReference<>(app);
             front.clear();
+            visible.clear();
+            hidden = false;
             app.registerActivityLifecycleCallbacks(new Screens());
         } catch (Exception ex) {
             Logger.printException(() -> "Could not follow the screens", ex);
@@ -52,6 +61,17 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
         return front.get();
     }
 
+    /** If no screen of Instagram is visible: another app is in front, or the screen of the phone is off. */
+    static boolean areHidden() {
+        return hidden;
+    }
+
+    private static void show(Activity activity) {
+        front = new WeakReference<>(activity);
+        visible.add(activity);
+        hidden = false;
+    }
+
     static boolean isSmallWindow() {
         Activity activity = front.get();
         return activity != null && activity.isInPictureInPictureMode();
@@ -61,7 +81,7 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
 
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
-        front = new WeakReference<>(activity);
+        show(activity);
         log("started", activity);
         SmallWindow.onChanged(activity);
         BackgroundPlayback.onStarted(activity);
@@ -69,7 +89,7 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
 
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
-        front = new WeakReference<>(activity);
+        show(activity);
         log("resumed", activity);
         SmallWindow.onResumed(activity);
         BackgroundPlayback.onResumed(activity);
@@ -85,6 +105,8 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
         log("stopped", activity);
+        visible.remove(activity);
+        hidden = visible.isEmpty();
         SmallWindow.onStopped(activity);
         BackgroundPlayback.onStopped(activity);
     }

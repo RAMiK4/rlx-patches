@@ -39,7 +39,7 @@ final class TestVideo {
 
     /** As in Instagram, where the text of a state is not its name. */
     enum State {
-        PLAYING, PAUSED;
+        PREPARING, PLAYING, PAUSED;
 
         @Override
         public String toString() {

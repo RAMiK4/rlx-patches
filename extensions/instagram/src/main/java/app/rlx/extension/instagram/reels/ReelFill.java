@@ -9,19 +9,24 @@ package app.rlx.extension.instagram.reels;
 
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.OrientationEventListener;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewPropertyAnimator;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -75,6 +80,10 @@ public final class ReelFill {
 
     /** Fill every upright reel. Not saved, so it ends with the app. */
     private static boolean fillReels;
+    /** If the videos get a view that can be turned, once that was asked. */
+    @Nullable
+    @VisibleForTesting
+    static volatile Boolean canTurn;
 
     private static int pagerId;
     private static int videoAreaId;
@@ -88,15 +97,56 @@ public final class ReelFill {
      * @param layout The new layout around the video of a post or a reel.
      */
     public static void onVideoLayout(View layout) {
-        // The other kind of view can not be turned.
-        if (SharedPref.getBooleanPref(ReelButtons.FILL_BUTTON)) useTexture(layout);
         Video video = new Video(layout);
         layout.addOnAttachStateChangeListener(video);
         layout.addOnLayoutChangeListener(video);
     }
 
-    // Filled in by the patch, which knows the type of the layout.
-    private static void useTexture(View layout) {}
+    /**
+     * Injection point: Instagram shows a video with a SurfaceView or with a TextureView. Only the second kind can be
+     * turned to the side: the picture of the other one is squeezed into its upright bounds instead. A video of the feed
+     * goes on in Reels with the view it has, so this is also for the feed.
+     *
+     * @param module  The screen the video was made for, such as <i>clips_viewer_clips_tab</i>.
+     * @param surface What Instagram wants.
+     */
+    public static boolean useSurface(boolean surface, String module) {
+        if (!surface || module == null
+                || !module.startsWith("clips_viewer") && !module.startsWith("feed_")
+                && !module.equals("single_media_feed")) return surface;
+        try {
+            // Instagram asks more than once for the same video, and the answer has to stay the same.
+            if (canTurn == null) canTurn = SharedPref.getBooleanPref(ReelButtons.FILL_BUTTON);
+            return !canTurn;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not choose the view of the video", ex);
+            return surface;
+        }
+    }
+
+    private static boolean hasSurface(View view) {
+        if (view instanceof SurfaceView) return true;
+        if (!(view instanceof ViewGroup)) return false;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0, count = group.getChildCount(); i < count; i++) {
+            if (hasSurface(group.getChildAt(i))) return true;
+        }
+        return false;
+    }
+
+    /** The window of the video that is turned to the side, or null. */
+    @Nullable
+    static Window turnedWindow() {
+        for (Video video : VIDEOS) {
+            if (!video.isTurned()) continue;
+            Context context = video.layout.getContext();
+            while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+                context = ((ContextWrapper) context).getBaseContext();
+            }
+            if (context instanceof Activity) return ((Activity) context).getWindow();
+        }
+        return null;
+    }
 
     /** How far the video on the screen is turned, in degrees: 0, 90 or -90. */
     public static int turned() {
@@ -175,6 +225,10 @@ public final class ReelFill {
         }
 
         if (video.isWide()) {
+            if (!video.isTurned() && hasSurface(video.layout)) {
+                Utils.showToastShort(str("piko_rlx_reel_fill_restart"));
+                return false;
+            }
             // The other reels stay as they are.
             video.setTapped(!video.isTurned());
             video.update(true);

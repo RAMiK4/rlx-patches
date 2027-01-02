@@ -37,7 +37,7 @@ import app.morphe.extension.shared.Utils;
 public final class FeedSeekBar implements VideoSeekBar.Listener, View.OnAttachStateChangeListener {
 
     public static final BooleanSetting SEEK_BAR =
-            new BooleanSetting("rlx_feed_seek_bar", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_feed_seek_bar", true, NOT_REQUIRED);
 
     /** There is nothing to look for in shorter ones. */
     @VisibleForTesting

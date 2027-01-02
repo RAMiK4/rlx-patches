@@ -30,6 +30,7 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.registersUsed
@@ -62,6 +63,16 @@ internal object SimpleVideoLayoutConstructorFingerprint : Fingerprint(
     definingClass = VIDEO_LAYOUT_CLASS,
     name = "<init>",
     parameters = listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;", "I"),
+)
+
+/** If a video gets a SurfaceView and not a TextureView. */
+internal object UseSurfaceViewFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, name = "getEnforceTextureView"),
+        methodCall(opcode = Opcode.INVOKE_STATIC, returnType = "Z"),
+    ),
 )
 
 /**
@@ -97,12 +108,7 @@ val reelsScreenButtonsPatch = patch(
         addButtons(columnType)
         keepCleanScreen(bridgeCleanScreen(columnType, componentType))
 
-        bridge(FILL_CLASS, "useTexture", 2, """
-            check-cast p0, $VIDEO_LAYOUT_CLASS
-            const/4 v0, 1
-            invoke-virtual {p0, v0}, $VIDEO_LAYOUT_CLASS->setEnforceTextureView(Z)V
-            return-void
-        """)
+        chooseVideoView()
         // The other constructors call this one.
         SimpleVideoLayoutConstructorFingerprint.method.apply {
             implementation!!.instructions.withIndex()
@@ -116,6 +122,30 @@ val reelsScreenButtonsPatch = patch(
                     )
                 }
         }
+    }
+}
+
+/** Only some videos have a view that can be turned to the side, so the extension has the last word on that. */
+private fun chooseVideoView() {
+    val method = UseSurfaceViewFingerprint.method
+    val instructions = method.implementation!!.instructions.toList()
+    val module = requireOne(
+        "screen of the video in $method",
+        instructions.filter { it.opcode == Opcode.IGET_OBJECT }.mapNotNull { it.getReference<FieldReference>() }
+            .filter { it.type == "Ljava/lang/String;" }.distinctBy { it.toString() },
+    )
+    instructions.withIndex().filter { it.value.opcode == Opcode.RETURN }.reversed().forEach { (index, instruction) ->
+        val result = instruction.registersUsed.single()
+        // Nothing else is needed anymore at the end.
+        val free = if (result == 0) 1 else 0
+        method.addInstructionsAtControlFlowLabel(
+            index,
+            """
+                iget-object v$free, p0, $module
+                invoke-static {v$result, v$free}, $FILL_CLASS->useSurface(ZLjava/lang/String;)Z
+                move-result v$result
+            """.trimIndent(),
+        )
     }
 }
 

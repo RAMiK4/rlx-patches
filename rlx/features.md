@@ -11,15 +11,15 @@ features of the next release under its version.
 
 ### Features
 
-* **Instagram - Story video controls:** A progress bar to drag and a speed button (1x, 1.5x, 2x, for one video at a time) for video stories
-* **Instagram - Progress bar for feed videos:** Drag it to go to any point of a video in the feed
+* **Instagram - Story video controls:** A progress bar to drag and a speed button (1x, 1.5x, 2x, for one video at a time) for video stories (on by default)
+* **Instagram - Progress bar for feed videos:** Drag it to go to any point of a video in the feed (on by default)
 * **Instagram - Tap to pause feed videos:** A tap in the middle of a video in the feed pauses and plays it (on by default)
 * **Instagram - Default video quality:** Videos play in 1080p or the quality you choose, with the next lower one for slow connections
-* **Instagram - Background playback:** Reels and feed videos go on when you leave Instagram or turn the screen off, with controls in the notification and on the lock screen
+* **Instagram - Background playback:** Reels and feed videos go on when you leave Instagram or turn the screen off, with controls in the notification and on the lock screen (off by default)
 * **Instagram - Picture-in-picture for Reels:** Reels go on in a small window when you leave Instagram (Android 12 or newer, on by default)
 * **Instagram - Fill screen button in Reels:** Now on by default, and it turns wide videos to landscape, in the direction you hold the phone
-* **Instagram - Double tap to skip in Reels:** 10 seconds back on the left side, 10 seconds forward on the right side, a like in the middle
-* **Instagram - Edge swipes in Reels:** Swipe at the left edge for the brightness, at the right edge for the volume
+* **Instagram - Double tap to skip in Reels:** 10 seconds back on the left side, 10 seconds forward on the right side, a like in the middle (on by default)
+* **Instagram - Edge swipes in Reels:** Swipe at the left edge for the brightness, at the right edge for the volume (on by default)
 * **Instagram - Hold for 2x speed in Reels:** Also next to the buttons at the right edge (on by default)
 * **Instagram - Start feed videos with sound:** On by default, and without the sound icon while the sound is on
 

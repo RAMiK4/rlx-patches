@@ -465,4 +465,136 @@ public class BackgroundPlaybackTest {
         assertFalse(video.innerPlaying);
         assertFalse(BackgroundPlayback.isActive());
     }
+
+    /** A video of the feed that is opened in Reels goes on there: nothing starts it again. */
+    @Test
+    public void goesOnWithTheVideoOfTheFeedInReels() {
+        video = new TestVideo(screen.get(), "clips_viewer_feed_timeline", 30_000);
+        TestVideo.videos.add(video);
+        VideoPlayer.onInnerPlayer(video);
+        assertEquals(video, VideoPlayer.last());
+        leave();
+        listen(5000);
+        assertTrue(video.isHeard());
+        assertTrue(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void aPausedVideoIsNotTheLastOne() {
+        TestVideo next = new TestVideo(screen.get(), "clips_viewer_feed_timeline", 30_000);
+        next.state = TestVideo.State.PAUSED;
+        VideoPlayer.onInnerPlayer(next);
+        assertEquals(video, VideoPlayer.last());
+    }
+
+    private TestVideo loading(String module) {
+        video.pause("scroll");
+        TestVideo next = video(module);
+        next.state = TestVideo.State.PREPARING;
+        next.innerPlaying = false;
+        return next;
+    }
+
+    @Test
+    public void aLoadingVideoDoesNotStartInTheBackgroundWhenItIsOff() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        for (String module : new String[]{"feed_timeline", "clips_viewer_clips_tab"}) {
+            video = loading(module);
+            leave();
+            video.play();
+            assertFalse(module, video.innerPlaying);
+            idle(5000);
+            video.play();
+            assertFalse(module, video.innerPlaying);
+            screen.restart().resume();
+            video.play();
+            assertTrue(module, video.innerPlaying);
+        }
+    }
+
+    @Test
+    public void aLoadingVideoStartsInTheBackground() {
+        video = loading("clips_viewer_clips_tab");
+        leave();
+        idle(500);
+        video.play();
+        video.play(); // Some calls come twice.
+        assertTrue(BackgroundPlayback.isActive());
+        listen(10_000);
+        assertTrue(video.isHeard());
+        video.play();
+        assertTrue("only once", BackgroundPlayback.isActive());
+
+        screen.restart().resume();
+        assertFalse(video.innerPlaying);
+        assertFalse(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void aLoadingVideoIsGivenUp() {
+        video = loading("clips_viewer_clips_tab");
+        leave();
+        idle(BackgroundPlayback.LOADING_MS + 1000);
+        video.play();
+        assertFalse("too late", video.innerPlaying);
+        screen.restart().resume();
+
+        TestVideo other = loading("clips_viewer_clips_tab");
+        video = loading("clips_viewer_clips_tab");
+        leave();
+        other.play();
+        assertFalse("not the last one", other.innerPlaying);
+        screen.restart().resume();
+
+        video = loading("feed_timeline");
+        video.volume = 0;
+        leave();
+        video.play();
+        assertFalse("muted", video.innerPlaying);
+    }
+
+    /** The pause of Instagram does not always get to the video. */
+    @Test
+    public void pausesWhatStillPlaysWhenItIsOff() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        video = video("feed_timeline");
+        screen.pause().stop();
+        listen(2000);
+        assertFalse("without any pause", video.innerPlaying);
+        assertEquals("what Instagram sees", TestVideo.State.PAUSED, video.state);
+        screen.restart().resume();
+
+        video = video("feed_timeline");
+        video.state = TestVideo.State.PAUSED;
+        screen.pause().stop();
+        for (int i = 0; i < 20; i++) {
+            if (video.innerPlaying) video.position += 100;
+            idle(100);
+        }
+        assertFalse("only inside", video.innerPlaying);
+    }
+
+    @Test
+    public void takesOverWhatStillPlays() {
+        screen.pause().stop();
+        listen(5000);
+        assertTrue(video.isHeard());
+        assertTrue(BackgroundPlayback.isActive());
+    }
+
+    @Test
+    public void leavesVideosAloneWhileAScreenIsVisible() {
+        SharedPref.setBooleanPref(BackgroundPlayback.BACKGROUND.key, false);
+        ActivityController<Activity> next = Robolectric.buildActivity(Activity.class).create();
+        screen.pause();
+        next.start().resume();
+        screen.stop();
+        video = video("feed_contextual_profile");
+        listen(5000);
+        assertTrue(video.innerPlaying);
+
+        next.pause();
+        listen(5000);
+        assertTrue("under a question of Android", video.innerPlaying);
+    }
 }

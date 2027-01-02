@@ -111,6 +111,7 @@
     <string name="piko_rlx_reel_fill_next_desc">Dikey videolar uygulama kapatılana kadar dolu kalır. Kapalıyken yalnızca dokunduğunuz video doldurulur</string>
     <string name="piko_rlx_reel_fill_none">Burada doldurulacak video yok</string>
     <string name="piko_rlx_reel_fill_done">Bu video zaten ekranı dolduruyor</string>
+    <string name="piko_rlx_reel_fill_restart">Bu videoyu yatay açmak için Instagram\'ı yeniden başlatın</string>
     <string name="piko_rlx_reel_clean_screen">Temiz ekran</string>
     <string name="piko_rlx_reel_clean_screen_button">Temiz ekran düğmesi</string>
     <string name="piko_rlx_reel_clean_screen_button_desc">Reels yanında, video dışında her şeyi gizleyen düğme. Geri dönmek için X düğmesine dokunun</string>

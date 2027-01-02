@@ -13,8 +13,10 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -253,6 +255,23 @@ internal val videoPlayerPatch = patch(
             invoke-virtual {p0}, $resizeInner
             return-void
         """)
+
+        // A video of the feed goes on in Reels: the inner player can play already when the player gets it.
+        mutableClassDefBy(type).methods.only("the change of the inner player") { method ->
+            !method.isStatic && method.returnType == "V" && method.parameterTypes.size > 1 &&
+                method.parameterTypes.any { it.toString() == inner.type } &&
+                method.implementation?.instructions?.any {
+                    it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>() == inner
+                } == true
+        }.apply {
+            implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
+                .map { it.index }.reversed().forEach { index ->
+                    addInstructionsAtControlFlowLabel(
+                        index,
+                        "invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onInnerPlayer($OBJECT)V",
+                    )
+                }
+        }
 
         listOf(PlayerPlayFingerprint, PlayerStartFingerprint).forEach {
             it.method.returnEarlyIf("invoke-static/range {p0 .. p0}, $VIDEO_PLAYER_CLASS->onPlay($OBJECT)Z")

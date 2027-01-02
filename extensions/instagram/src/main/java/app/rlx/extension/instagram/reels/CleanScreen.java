@@ -7,11 +7,14 @@
 
 package app.rlx.extension.instagram.reels;
 
+import static android.view.WindowManager.LayoutParams.FLAG_SECURE;
+
 import android.graphics.Rect;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -96,6 +99,7 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
         on = true;
         // Once Instagram is done with it.
         Utils.runOnMainThread(() -> ProgressBars.hide(handler));
+        allowScreenshots();
         if (kept != null && kept.handler == handler) return;
         if (SystemClock.uptimeMillis() < onceUntil) {
             onceUntil = 0;
@@ -103,6 +107,20 @@ public final class CleanScreen implements ViewTreeObserver.OnPreDrawListener,
         }
         if (!SOURCE_MENU.equals(name(source)) || !SharedPref.getBooleanPref(ReelButtons.CLEAN_NEXT_REELS)) return;
         Utils.runOnMainThread(() -> keep(handler));
+    }
+
+    /**
+     * Instagram does not allow screenshots of its clean screen. A video that is turned to the side only uses it to have
+     * the screen for itself, so there everything stays as it was.
+     */
+    private static void allowScreenshots() {
+        try {
+            Window window = ReelFill.turnedWindow();
+            if (window == null || (window.getAttributes().flags & FLAG_SECURE) != 0) return;
+            window.getDecorView().post(() -> window.clearFlags(FLAG_SECURE));
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not allow screenshots", ex);
+        }
     }
 
     /**

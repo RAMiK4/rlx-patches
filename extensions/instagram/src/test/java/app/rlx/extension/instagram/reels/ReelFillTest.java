@@ -20,7 +20,9 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Looper;
+import android.view.SurfaceView;
 import android.view.View;
+import android.view.Window;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -116,6 +118,7 @@ public class ReelFillTest {
     }
 
     private static void reset() {
+        ReelFill.canTurn = null;
         ReflectionHelpers.setStaticField(ReelFill.class, "fillReels", false);
         ReflectionHelpers.<Collection<?>>getStaticField(ReelFill.class, "VIDEOS").clear();
         ReflectionHelpers.<Map<?, ?>>getStaticField(ReelScreen.class, "OPEN").clear();
@@ -231,6 +234,63 @@ public class ReelFillTest {
         assertEquals(0, ReelFill.turned());
         assertEquals(new RectF(0, 700, WIDTH, 1308), wide.drawn(wide.videoHost));
         assertTrue("the others stay filled", upright.videoHost.getScaleX() > 1.1f);
+    }
+
+    /** Its picture would be squeezed into the bounds of the page. */
+    @Test
+    public void videoThatCanNotBeTurnedStaysAsItIs() {
+        Reel wide = new Reel(700, WIDTH, 608);
+        wide.videoHost.removeView(wide.video);
+        FrameLayout video = new FrameLayout(host);
+        video.addView(new SurfaceView(host));
+        ReelFill.onVideoLayout(video);
+        wide.videoHost.addView(video, new FrameLayout.LayoutParams(-1, -1));
+        wide.show();
+        assertFalse(ReelFill.toggle(wide.button));
+        finishAnimations();
+        assertEquals(0, ReelFill.turned());
+        assertEquals(1, wide.videoHost.getScaleX(), 0);
+        assertEquals(1, ShadowToast.shownToastCount());
+    }
+
+    @Test
+    public void videosGetAViewThatCanBeTurned() {
+        for (String module : new String[]{"clips_viewer_clips_tab", "feed_timeline", "single_media_feed"}) {
+            assertFalse(module, ReelFill.useSurface(true, module));
+            assertFalse(module, ReelFill.useSurface(false, module));
+        }
+        for (String module : new String[]{"reel_feed_timeline", "live", null}) {
+            assertTrue(ReelFill.useSurface(true, module));
+        }
+
+        SharedPref.setBooleanPref(ReelButtons.FILL_BUTTON.key, false);
+        assertFalse("the same until the app is closed", ReelFill.useSurface(true, "feed_timeline"));
+        ReelFill.canTurn = null;
+        assertTrue(ReelFill.useSurface(true, "feed_timeline"));
+        assertFalse(ReelFill.useSurface(false, "feed_timeline"));
+    }
+
+    @Test
+    public void screenshotsStayAllowedForATurnedVideo() {
+        int secure = WindowManager.LayoutParams.FLAG_SECURE;
+        Window window = host.getWindow();
+        Reel wide = new Reel(700, WIDTH, 608).show();
+        CleanScreen.onEnter("", new Object());
+        window.addFlags(secure);
+        finishAnimations();
+        assertEquals("as in Instagram", secure, window.getAttributes().flags & secure);
+        window.clearFlags(secure);
+
+        ReelFill.toggle(wide.button);
+        CleanScreen.onEnter("", new Object());
+        window.addFlags(secure);
+        finishAnimations();
+        assertEquals(0, window.getAttributes().flags & secure);
+
+        window.addFlags(secure);
+        CleanScreen.onEnter("", new Object());
+        finishAnimations();
+        assertEquals("was there before", secure, window.getAttributes().flags & secure);
     }
 
     @Test

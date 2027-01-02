@@ -35,7 +35,7 @@ import app.rlx.extension.instagram.reels.ReelFill;
 public final class ReelSkip {
 
     public static final BooleanSetting DOUBLE_TAP_SKIP =
-            new BooleanSetting("rlx_reel_double_tap_skip", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_reel_double_tap_skip", true, NOT_REQUIRED);
 
     private static final int SKIP_MS = 10_000;
     /** Of the width of the screen, on each side. */

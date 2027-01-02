@@ -32,9 +32,9 @@ import app.morphe.extension.shared.Utils;
 public final class StoryVideo {
 
     public static final BooleanSetting SEEK_BAR =
-            new BooleanSetting("rlx_story_seek_bar", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_story_seek_bar", true, NOT_REQUIRED);
     public static final BooleanSetting SPEED_BUTTON =
-            new BooleanSetting("rlx_story_speed_button", false, NOT_REQUIRED);
+            new BooleanSetting("rlx_story_speed_button", true, NOT_REQUIRED);
 
     private static final float NORMAL_SPEED = 1;
     private static final float[] SPEEDS = {NORMAL_SPEED, 1.5f, 2};

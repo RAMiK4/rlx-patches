@@ -411,6 +411,8 @@ them and adds the libraries of the imported extensions to the version catalog, a
 
 RLX changes to the imported sources, kept small so syncs do not conflict:
 
+- *Custom font* (Instagram, `FontHooks.kt`): where Instagram uses one register for a null typeface and for another null
+  after it, the null comes back after the typeface. Morphe Patcher 2.10.0 rejects the app otherwise (`REGISTER_TYPE`).
 - The one patch left out of the bundle, *NewX: Restore Twitter branding*: excluded with its resources
   in [`apps/x/build.gradle.kts`](../apps/x/build.gradle.kts), its files stay as imported. All other patches are bundled with Piko's default selection.
 - *NewX: Hide post dividers* is selected by default (Piko leaves it unselected), in its patch file.
@@ -479,8 +481,10 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
   the next one begins, makes the bars translucent and hides the shade behind the titles (the background of
   `clips_viewer_action_bar`); everything is put back with the last filled video.
   A wide video is turned by 90 degrees instead, with the clean screen for that reel only, and its gestures turn with
-  it. The view is turned, not the activity: the pages of Instagram are only made for upright phones. A `SurfaceView`,
-  which some accounts get, can not be turned, so the layouts ask for the other kind (`setEnforceTextureView`).
+  it. The view is turned, not the activity: the pages of Instagram are only made for upright phones. The picture of a
+  `SurfaceView` is squeezed into its upright bounds instead, and Instagram often chooses the kind of view before the
+  video has its layout, so the inner player itself is told to take a `TextureView` (`useSurface`). The feed too, as
+  its player goes on in Reels. Instagram blocks screenshots in its clean screen: not for a turned video.
   *Clean screen* opens Instagram's own fullscreen view of a reel, the one of its three dots menu, in which Instagram
   blocks screenshots. Instagram leaves it with the reel: `CleanScreen` skips that on a swipe and marks the reels
   around the one on the screen as clean before they are shown, until the X or the menu leaves it. The progress bars
@@ -519,7 +523,11 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     app is left: another screen of Instagram pauses the video a moment later. The outer player does not pass a second
     pause on, and Reels start the video with another player after the app is opened again. So the inner one is always
     paused at the end, and what Instagram does with it in the meantime (reset, release) waits until then. While the
-    screen is not visible, Instagram can not start any other video. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
+    screen is not visible, Instagram can not start any other video. That also counts with the setting off, and what
+    still plays shortly after the app was left is paused: Instagram does not pause a video that is still loading, which
+    would start later. With the setting on, that video is the one to listen to. A video of the feed that is opened in
+    Reels goes on with the same inner player in another outer one, without a start, so the change of the inner player is
+    followed too. Its volume stays too: Reels keep the audio focus when the screen is turned off and mute themselves when it is taken. The
     controls are a media session with a notification, whose icon has to be a picture: Android can not open the icons that
     are drawn by a class of Instagram, and closes the app for them. The service only keeps the app alive: the patch adds it to the
     manifest, and the controls also work when Android does not let it start.

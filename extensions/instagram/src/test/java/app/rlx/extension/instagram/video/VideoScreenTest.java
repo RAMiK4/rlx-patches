@@ -103,8 +103,7 @@ public class VideoScreenTest {
     public void whatIsOnAtFirst() {
         for (String key : KEYS) {
             if (key.equals(VideoQuality.QUALITY.key)) continue;
-            assertEquals(key, key.equals(ReelHold.RIGHT_SIDE.key) || key.equals(FeedTap.TAP_TO_PAUSE.key)
-                            || key.equals(ReelsPip.PIP.key),
+            assertEquals(key, !key.equals(BackgroundPlayback.BACKGROUND.key),
                     ((android.preference.SwitchPreference) open(VideoScreen.FRAGMENT).findPreference(key)).isChecked());
         }
         assertEquals("1080", ((ListPreference) open(VideoScreen.FRAGMENT).findPreference(VideoQuality.QUALITY.key)).getValue());

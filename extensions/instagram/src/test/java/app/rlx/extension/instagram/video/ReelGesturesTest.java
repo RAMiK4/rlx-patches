@@ -148,6 +148,9 @@ public class ReelGesturesTest {
 
     @Test
     public void nothingChangesWhenItIsOff() {
+        SharedPref.setBooleanPref(ReelSkip.DOUBLE_TAP_SKIP.key, false);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, false);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.VOLUME.key, false);
         assertFalse(doubleTap(10));
         assertFalse(doubleTap(390));
         int volume = audio().getStreamVolume(AudioManager.STREAM_MUSIC);
@@ -238,6 +241,7 @@ public class ReelGesturesTest {
     @Test
     public void rightEdgeChangesTheVolume() {
         SharedPref.setBooleanPref(ReelEdgeSwipes.VOLUME.key, true);
+        SharedPref.setBooleanPref(ReelEdgeSwipes.BRIGHTNESS.key, false);
         int max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         audio().setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
         swipe(395, 600, 600 - reels.getHeight() * 0.3f);
@@ -245,6 +249,7 @@ public class ReelGesturesTest {
         assertEquals("the page does not move", List.of("DOWN", "CANCEL"), reels.touches);
         swipe(395, 200, 680);
         assertEquals(0, audio().getStreamVolume(AudioManager.STREAM_MUSIC));
+        swipe(5, 600, 80);
         assertEquals("the left one has its own switch", -1, brightness(), 0);
     }
 

@@ -37,6 +37,7 @@
     <string name="piko_rlx_reel_fill_next_desc">Vertical videos stay filled until the app is closed. Turned off, only the reel you tapped is filled</string>
     <string name="piko_rlx_reel_fill_none">There is no video to fill here</string>
     <string name="piko_rlx_reel_fill_done">This video already fills the screen</string>
+    <string name="piko_rlx_reel_fill_restart">Restart Instagram to turn this video to landscape</string>
     <string name="piko_rlx_reel_clean_screen">Clean screen</string>
     <string name="piko_rlx_reel_clean_screen_button">Clean screen button</string>
     <string name="piko_rlx_reel_clean_screen_button_desc">A button next to Reels that hides everything except the video. To go back, tap the X</string>
