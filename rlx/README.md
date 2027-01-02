@@ -510,7 +510,7 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     (`onSingleTapConfirmed`). It calls what Instagram itself does for a tap with a screen reader: the part of the feed
     that plays its videos pauses or plays, and the post remembers that it is paused. The feed
     starts a paused video again as soon as it moves a bit, so that is refused until the user plays it or the feed plays
-    another video.
+    another video. The play icon (`PausedIcon`) is shown until then.
   - *Background playback* (`BackgroundPlayback`, `PlaybackControls`, `PlaybackService`): the pause for a screen that is
     left (`fragment_paused`) does not reach the inner player. Only for Reels and the feed, with sound, and only when the
     app is left: another screen of Instagram pauses the video a moment later. The outer player does not pass a second
@@ -525,7 +525,10 @@ RLX changes to the imported sources, kept small so syncs do not conflict:
     server that go with them. It has a player of its own, known by what it was made for (`CLIPS_PIP`). `SmallWindow`
     gives it the controls of the background playback, and lets the page below it neither start its video nor take the
     sound: Android resumes that page for a moment when the phone is unlocked. Back in the app, the videos get their
-    size again.
+    size again, the reel goes on where the window was, and the player of the window never plays again. Instagram adds
+    that player when Android reports that the window opens (`onPictureInPictureUiStateChanged`): without the report the
+    window shows a corner of the page, so it is given again. A change of the window also has the theme of the device,
+    which Instagram takes for its colors: it gets the theme that is chosen in Instagram.
   - *Double tap to skip in Reels* (`ReelSkip`): at the start of the same method as Piko's option against the like, which
     is why it is added last. Posts have a double tap of their own: it is only used for the ones opened from a grid
     (`feed_contextual...`), such as the one of a profile. In the home feed it stays a like.

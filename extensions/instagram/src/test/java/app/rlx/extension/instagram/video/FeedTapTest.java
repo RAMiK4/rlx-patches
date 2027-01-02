@@ -33,8 +33,8 @@ import app.morphe.extension.shared.Utils;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, manifest = Config.NONE, qualifiers = "w400dp-h800dp-mdpi",
-        shadows = {TestVideo.Players.class, FeedTapTest.Feed.class},
-        instrumentedPackages = "app.rlx.extension.instagram.video")
+        shadows = {TestVideo.Players.class, FeedTapTest.Feed.class, BackgroundPlaybackTest.Icons.class},
+        instrumentedPackages = {"app.rlx.extension.instagram.video", "app.morphe.extension.shared"})
 public class FeedTapTest {
     private FrameLayout media;
     private TestVideo video;
@@ -100,6 +100,23 @@ public class FeedTapTest {
         video.pause("scroll");
         feedStarts();
         assertEquals(TestVideo.State.PLAYING, video.state);
+    }
+
+    @Test
+    public void showsThatItIsPaused() {
+        int views = media.getChildCount();
+        tap(200, 400);
+        assertEquals(views + 1, media.getChildCount());
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMinutes(1));
+        feedStarts();
+        assertEquals("it stays", views + 1, media.getChildCount());
+        tap(200, 400);
+        assertEquals(views, media.getChildCount());
+
+        tap(200, 400);
+        controller[1] = "2";
+        feedStarts();
+        assertEquals("another video", views, media.getChildCount());
     }
 
     @Test

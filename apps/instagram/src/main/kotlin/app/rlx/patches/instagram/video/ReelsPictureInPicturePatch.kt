@@ -20,10 +20,13 @@ import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.rlx.patches.instagram.bridge
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS = "$VIDEO_PACKAGE/ReelsPip;"
@@ -47,6 +50,25 @@ internal object RequestSoundFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Landroid/media/AudioManager\$OnAudioFocusChangeListener;"),
     filters = listOf(methodCall(definingClass = "Landroid/media/AudioManager;", name = "requestAudioFocus")),
+)
+
+private const val CONFIGURATION = "Landroid/content/res/Configuration;"
+private const val BASE_ACTIVITY = "Lcom/instagram/base/activity/IgFragmentActivity;"
+
+/** Passes the change of a window on, and uses it for the colors of Instagram as it is. */
+internal object WindowChangeFingerprint : Fingerprint(
+    definingClass = BASE_ACTIVITY,
+    returnType = "V",
+    parameters = listOf(CONFIGURATION, "L"),
+    filters = listOf(string("IgFragmentActivity.onConfigurationChanged")),
+)
+
+/** Puts the chosen theme into the colors of the app. */
+internal object AppThemeFingerprint : Fingerprint(
+    definingClass = BASE_ACTIVITY,
+    returnType = "V",
+    parameters = listOf("I"),
+    filters = listOf(methodCall(name = "updateConfiguration")),
 )
 
 @Suppress("unused")
@@ -79,6 +101,25 @@ val reelsPictureInPicturePatch = patch(
                 ExternalLabel("instagram", getInstruction(0)),
             )
         }
+
+        // The theme that is chosen in Instagram, when the window changes.
+        val theme = AppThemeFingerprint.originalMethod
+        val mode = theme.implementation!!.instructions.filter { it.opcode == Opcode.SGET }
+            .mapNotNull { it.getReference<FieldReference>() }.filter { it.type == "I" }
+            .distinctBy { it.toString() }.only("the theme of Instagram")
+        bridge(EXTENSION_CLASS, "applyTheme", 2, """
+            check-cast p0, $BASE_ACTIVITY
+            invoke-virtual {p0, p1}, $theme
+            return-void
+        """)
+        WindowChangeFingerprint.method.addInstructions(
+            0,
+            """
+                sget v0, $mode
+                invoke-static {p0, p1, v0}, $EXTENSION_CLASS->keepTheme(Landroid/app/Activity;${CONFIGURATION}I)$CONFIGURATION
+                move-result-object p1
+            """.trimIndent(),
+        )
 
         // The page below the small window must not take the sound from it.
         RequestSoundFingerprint.method.returnEarlyIf("invoke-static {}, $SMALL_WINDOW_CLASS->keepsSound()Z")

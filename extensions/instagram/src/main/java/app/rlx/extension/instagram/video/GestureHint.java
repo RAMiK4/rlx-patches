@@ -10,7 +10,6 @@ package app.rlx.extension.instagram.video;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -22,17 +21,14 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import app.morphe.extension.shared.ResourceUtils;
-
 /**
- * A short text or an icon over the video for what a gesture did, such as <i>+10 s</i>. It goes away by itself.
+ * A short text over the video for what a gesture did, such as <i>+10 s</i>. It goes away by itself.
  */
 final class GestureHint implements Runnable {
 
     private static final int SHOWN_MS = 700;
     private static final int FADE_MS = 200;
     private static final float SIDE_DP = 40;
-    private static final float ICON_DP = 24;
 
     @Nullable
     private static GestureHint current;
@@ -66,30 +62,6 @@ final class GestureHint implements Runnable {
      * @param gravity Where in the window.
      */
     static void show(@NonNull View source, String text, int gravity) {
-        show(source, text, null, gravity, 0);
-    }
-
-    /**
-     * @param video The icon is shown in the middle of it.
-     * @param name  One of the icons of Instagram.
-     */
-    static void showIcon(@NonNull View video, String name) {
-        View content = video.getRootView().findViewById(android.R.id.content);
-        Drawable icon = ResourceUtils.getDrawable(name);
-        if (content == null || icon == null) return;
-        icon = icon.mutate();
-        icon.setTint(Color.WHITE);
-        int size = Math.round(ICON_DP * content.getResources().getDisplayMetrics().density);
-        icon.setBounds(0, 0, size, size);
-
-        int[] place = new int[2];
-        content.getLocationOnScreen(place);
-        int middle = -place[1] + video.getHeight() / 2 - content.getHeight() / 2;
-        video.getLocationOnScreen(place);
-        show(video, "", icon, Gravity.CENTER, middle + place[1]);
-    }
-
-    private static void show(View source, String text, @Nullable Drawable icon, int gravity, int down) {
         View content = source.getRootView().findViewById(android.R.id.content);
         if (!(content instanceof FrameLayout)) return;
 
@@ -105,8 +77,6 @@ final class GestureHint implements Runnable {
             params.gravity = gravity;
             view.setLayoutParams(params);
         }
-        view.setTranslationY(down);
-        view.setCompoundDrawables(icon, null, null, null);
         view.setText(text);
         view.animate().cancel();
         view.setAlpha(1);

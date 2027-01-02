@@ -85,7 +85,7 @@ final class Screens implements Application.ActivityLifecycleCallbacks {
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
         log("stopped", activity);
-        SmallWindow.onChanged(activity);
+        SmallWindow.onStopped(activity);
         BackgroundPlayback.onStopped(activity);
     }
 

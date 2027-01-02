@@ -181,6 +181,54 @@ public class SmallWindowTest {
         assertFalse(small.calls.contains("resize"));
     }
 
+    private void back() {
+        screen.get().moveTaskToBack(true); // Robolectric closes the small window with that.
+        screen.resume();
+    }
+
+    @Test
+    public void pageGoesOnWhereTheWindowWas() {
+        open();
+        small.position = 12_000;
+        idle(1000);
+        back();
+        reel.position = 40;
+        reel.play();
+        idle(1000);
+        assertTrue(reel.calls.toString(), reel.calls.contains("seek 12000"));
+    }
+
+    @Test
+    public void anotherReelStartsWhereItIs() {
+        open();
+        small.position = 12_000;
+        idle(1000);
+        back();
+        reel.duration = 9000;
+        reel.position = 40;
+        reel.play();
+        idle(5000);
+        assertFalse(reel.calls.toString(), reel.calls.toString().contains("seek"));
+    }
+
+    /** Instagram does not always stop the video of a window that was closed. */
+    @Test
+    public void nothingIsLeftOfAClosedWindow() {
+        open();
+        back();
+        assertFalse(small.isHeard());
+        small.play();
+        assertFalse("not again", small.isHeard());
+        reel.play();
+        assertTrue(reel.isHeard());
+
+        TestVideo next = video("clips_viewer_clips_tab");
+        next.play();
+        idle(2000);
+        assertFalse("the reel before it", reel.isHeard());
+        assertTrue(next.isHeard());
+    }
+
     /** The picture is too small also when nothing was known about the small window. */
     @Test
     public void pageGetsItsSizeBackWithoutTheVideoOfTheWindow() {

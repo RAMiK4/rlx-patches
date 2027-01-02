@@ -8,8 +8,11 @@
 package app.rlx.extension.instagram.video;
 
 import android.app.Activity;
+import android.app.PictureInPictureUiState;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Parcel;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewParent;
@@ -19,6 +22,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
 import app.morphe.extension.shared.Logger;
@@ -44,6 +50,10 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     /** The page of Reels gets its size back step by step, and its picture does not always follow. */
     private static final int[] RESIZE_MS = {0, 150, 400, 800, 1500, 3000};
     private static final float MIN_SIZE = 0.9f;
+    /** Instagram has opened the video long before that. */
+    @VisibleForTesting
+    static final int OPEN_MS = 400;
+    private static final int SECOND_SOUND_MS = 1500;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -52,6 +62,10 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     /** The screen that is the small window, until it has its full size again. */
     @NonNull
     private static WeakReference<Activity> small = new WeakReference<>(null);
+    private static long stoppedAt = -OPEN_MS * 10;
+
+    /** The players of windows that are closed. Instagram does not always stop them, and never needs them again. */
+    private static final Set<Object> closed = Collections.newSetFromMap(new WeakHashMap<>());
 
     private final Object player;
     /** The screen that became the small window. */
@@ -59,6 +73,8 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     private WeakReference<Activity> screen = new WeakReference<>(null);
     private boolean playing;
     private int position = -1;
+    private int duration;
+    private long seenAt;
     private int closedChecks;
     private long pausedAt;
     /** Stopped with the button: without buttons until it plays again. */
@@ -70,7 +86,10 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** Instagram starts a video. */
     static void onPlay(@NonNull Object player) {
-        if (!VideoPlayer.isSmallWindow(player)) return;
+        if (!VideoPlayer.isSmallWindow(player)) {
+            if (VideoPlayer.isReel(player)) handler.postDelayed(SmallWindow::keepOneSound, SECOND_SOUND_MS);
+            return;
+        }
         SmallWindow window = current;
         if (window == null || window.player != player) {
             if (window != null) window.end();
@@ -85,6 +104,7 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** If this video has to wait, because it is covered by the small window. */
     static boolean refuses(@NonNull Object player) {
+        if (closed.contains(player)) return true;
         SmallWindow window = current;
         if (window == null || window.player == player || !window.isInFront()) return false;
         if (!VideoPlayer.isReel(player) && !VideoPlayer.isFeed(player)) return false;
@@ -120,7 +140,68 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
 
     /** A screen was opened, resumed, paused or left. */
     static void onChanged(Activity activity) {
-        if (activity.isInPictureInPictureMode()) small = new WeakReference<>(activity);
+        if (!activity.isInPictureInPictureMode() || small.get() == activity) return;
+        small = new WeakReference<>(activity);
+        handler.postDelayed(() -> openVideo(activity), OPEN_MS);
+    }
+
+    static void onStopped(Activity activity) {
+        onChanged(activity);
+        if (activity.isInPictureInPictureMode()) stoppedAt = SystemClock.uptimeMillis();
+    }
+
+    /**
+     * Instagram shows the video in the window when Android reports that it opens. Without that report, the window shows
+     * a corner of the page. So Instagram gets the report here.
+     */
+    private static void openVideo(Activity activity) {
+        try {
+            if (small.get() != activity || !activity.isInPictureInPictureMode() || current != null
+                    || SystemClock.uptimeMillis() - stoppedAt <= OPEN_MS) return;
+            Object player = VideoPlayer.last();
+            if (player == null || !VideoPlayer.isReel(player)) return;
+            PlaybackLog.add("small window without a video");
+            reportOpening(activity);
+        } catch (Exception ex) {
+            PlaybackLog.add("no video for the small window", ex);
+            Logger.printException(() -> "Could not open the video of the small window", ex);
+        }
+    }
+
+    private static void reportOpening(Activity activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
+        // Android has no other way to make one.
+        Parcel parcel = Parcel.obtain();
+        try {
+            parcel.writeBoolean(false);
+            parcel.writeBoolean(true);
+            parcel.setDataPosition(0);
+            PictureInPictureUiState state = PictureInPictureUiState.CREATOR.createFromParcel(parcel);
+            if (state.isTransitioningToPip() && !state.isStashed()) activity.onPictureInPictureUiStateChanged(state);
+            else PlaybackLog.add("unknown state of the small window");
+        } finally {
+            parcel.recycle();
+        }
+    }
+
+    /** One reel plays at a time. Instagram sometimes forgets the one before it after the small window. */
+    private static void keepOneSound() {
+        try {
+            Object last = VideoPlayer.last();
+            if (last == null || !VideoPlayer.isPlaying(last)) return;
+            for (Object player : VideoPlayer.players()) {
+                if (player == last || !VideoPlayer.isReel(player) && !closed.contains(player)) continue;
+                silence(player);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not pause the video before this one", ex);
+        }
+    }
+
+    private static void silence(Object player) {
+        if (VideoPlayer.inner(player) == null || !VideoPlayer.isPlaying(player)) return;
+        PlaybackLog.add("second sound: " + VideoPlayer.module(player));
+        VideoPlayer.pause(player, PAUSE);
     }
 
     static void onResumed(Activity activity) {
@@ -130,11 +211,16 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         SmallWindow window = current;
         if (window != null) {
             Activity screen = window.screen.get();
-            if (screen == null || screen == activity) window.end();
+            if (screen == null || screen == activity) window.goBack();
             wasSmall |= screen == activity;
         }
         if (!wasSmall) return;
         small.clear();
+        for (Object player : VideoPlayer.players()) {
+            if (!VideoPlayer.isSmallWindow(player)) continue;
+            closed.add(player);
+            silence(player);
+        }
         for (int delay : RESIZE_MS) handler.postDelayed(SmallWindow::resize, delay);
     }
 
@@ -190,6 +276,17 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         return sizes.toString();
     }
 
+    /** The page goes on where the small window was. */
+    private void goBack() {
+        int position = VideoPlayer.inner(player) == null ? 0 : VideoPlayer.positionOf(player);
+        // Instagram may have taken the video away already.
+        if (position <= 0 && this.position > 0) {
+            position = this.position + (playing ? (int) (SystemClock.uptimeMillis() - seenAt) : 0);
+        }
+        if (duration > 0 && position > 0) BackgroundPlayback.continueFrom(null, duration, position % duration);
+        end();
+    }
+
     private void end() {
         if (current != this) return;
         PlaybackLog.add("small window closed");
@@ -222,6 +319,8 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
         playing = VideoPlayer.isPlaying(player);
         position = VideoPlayer.positionOf(player);
         long now = SystemClock.uptimeMillis();
+        seenAt = now;
+        if (position > 0) duration = VideoPlayer.durationOf(player);
         if (playing) pausedAt = 0;
         else if (pausedAt == 0) pausedAt = now;
         if (playing != wasPlaying) PlaybackLog.add("small window " + (playing ? "plays" : "paused") + " at " + position);
@@ -275,5 +374,6 @@ public final class SmallWindow implements PlaybackControls.Video, Runnable {
     static void reset() {
         if (current != null) current.end();
         small.clear();
+        closed.clear();
     }
 }

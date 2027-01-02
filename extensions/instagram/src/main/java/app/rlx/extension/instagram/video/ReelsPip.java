@@ -10,7 +10,12 @@ package app.rlx.extension.instagram.video;
 import static app.morphe.extension.instagram.settings.RestartPolicy.REQUIRED;
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
+import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.res.Configuration;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.preference.PreferenceGroup;
 
 import java.util.Map;
@@ -73,6 +78,41 @@ public final class ReelsPip {
             return false;
         }
     }
+
+    /**
+     * Injection point: the window of a screen has changed, such as into the small one. Android tells its own theme with
+     * that, and Instagram uses its colors from then on, also when the theme of Instagram is another one.
+     *
+     * @param mode The theme that is chosen in Instagram, as Android calls it (<i>UiModeManager</i>).
+     * @return The change with the theme of Instagram.
+     */
+    public static Configuration keepTheme(Activity activity, Configuration change, int mode) {
+        try {
+            if (change == null || !isOn()
+                    || mode != UiModeManager.MODE_NIGHT_NO && mode != UiModeManager.MODE_NIGHT_YES) return change;
+            // The colors of the whole app, after everything else has got the change.
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    applyTheme(activity, mode);
+                } catch (Exception ex) {
+                    Logger.printException(() -> "Could not keep the theme of the app", ex);
+                }
+            });
+            int night = mode == UiModeManager.MODE_NIGHT_YES
+                    ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO;
+            if ((change.uiMode & Configuration.UI_MODE_NIGHT_MASK) == night) return change;
+            PlaybackLog.add("theme stays");
+            Configuration own = new Configuration(change);
+            own.uiMode = change.uiMode & ~Configuration.UI_MODE_NIGHT_MASK | night;
+            return own;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not keep the theme", ex);
+            return change;
+        }
+    }
+
+    // Filled in by the patch, which knows the types of Instagram.
+    static void applyTheme(Activity activity, int mode) {}
 
     /** The settings, in the RLX page of the videos. */
     public static void addSettings(PreferenceGroup group, PreferenceHelper helper) {

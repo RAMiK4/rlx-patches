@@ -38,7 +38,6 @@ public final class FeedTap {
 
     /** Of the width and the height, on each side of the middle. */
     private static final float MARGIN = 0.25f;
-    private static final String PAUSE_ICON = "instagram_pause_filled_24";
 
     /**
      * Set when the patch is included, from the settings initialization of Piko.
@@ -99,7 +98,8 @@ public final class FeedTap {
             setPlaying(controller, play);
             setPaused(state, !play);
             PlaybackLog.add("feed tap: " + (play ? "play" : "pause") + ", now " + VideoPlayer.stateName(player));
-            if (!play) GestureHint.showIcon(video, PAUSE_ICON);
+            if (play) PausedIcon.hide();
+            else PausedIcon.show(video);
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "Could not pause the video of the feed", ex);
@@ -117,8 +117,15 @@ public final class FeedTap {
             if (pausedVideo == null) return false;
             Object video = video(controller);
             if (video == null) return false;
-            if (video.equals(pausedVideo) && SharedPref.getBooleanPref(TAP_TO_PAUSE)) return true;
+            if (video.equals(pausedVideo) && SharedPref.getBooleanPref(TAP_TO_PAUSE)) {
+                for (Map.Entry<Object, WeakReference<Object>> entry : controllers.entrySet()) {
+                    // The view can be a new one.
+                    if (entry.getValue().get() == controller) PausedIcon.show(VideoPlayer.videoView(entry.getKey()));
+                }
+                return true;
+            }
             pausedVideo = null;
+            PausedIcon.hide();
         } catch (Exception ex) {
             Logger.printException(() -> "Could not keep the video of the feed paused", ex);
         }

@@ -72,11 +72,11 @@ public final class BackgroundPlayback {
     private static final int AUDIO_FOCUS_DELAY_MS = 500;
     /** How long a video may take to start again after the app was opened, and how often that is checked. */
     private static final int RESUME_MS = 4000;
-    private static final int RESUME_CHECK_MS = 200;
+    private static final int RESUME_CHECK_MS = 50;
     /** Instagram turns the sound on by itself until then. */
     private static final int SOUND_MS = 800;
     /** A smaller difference to the position in the background is not worth a jump. */
-    private static final int RESUME_DIFFERENCE_MS = 1500;
+    private static final int RESUME_DIFFERENCE_MS = 300;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -207,6 +207,16 @@ public final class BackgroundPlayback {
                 || VideoPlayer.isSmallWindow(player)) return false;
         PlaybackLog.add("not in the background: " + VideoPlayer.module(player));
         return true;
+    }
+
+    /**
+     * The next video that plays goes on from here, if it is the same one.
+     *
+     * @param module The screen of the video, or null for any page of Reels.
+     */
+    static void continueFrom(@Nullable String module, int duration, int position) {
+        resume = new Resume(module, duration, position);
+        handler.postDelayed(resume, RESUME_CHECK_MS);
     }
 
     /** Instagram starts a video: there is never a second one in the background. */
@@ -453,8 +463,7 @@ public final class BackgroundPlayback {
         void goBack() {
             int position = VideoPlayer.innerPositionOf(inner);
             stop();
-            resume = new Resume(module, duration, position);
-            handler.postDelayed(resume, RESUME_CHECK_MS);
+            continueFrom(module, duration, position);
         }
 
         /** Instagram takes over the inner player as it is. */
@@ -494,6 +503,7 @@ public final class BackgroundPlayback {
      * Instagram remembers where it paused the video, but it went on in the background: the video continues from there.
      */
     private static final class Resume implements Runnable {
+        @Nullable
         private final String module;
         private final int duration;
         private final int position;
@@ -502,7 +512,7 @@ public final class BackgroundPlayback {
         @Nullable
         private Object player;
 
-        Resume(String module, int duration, int position) {
+        Resume(@Nullable String module, int duration, int position) {
             this.module = module;
             this.duration = duration;
             this.position = position;
@@ -538,14 +548,19 @@ public final class BackgroundPlayback {
             if (player == null || !VideoPlayer.isPlaying(player)) return false;
             int now = VideoPlayer.positionOf(player);
             if (now <= 0) return false;
-            if (!module.equals(VideoPlayer.module(player))) {
+            if (module == null ? !VideoPlayer.isReel(player) : !module.equals(VideoPlayer.module(player))) {
+                // The player of the small window can still be the last one for a moment.
+                if (VideoPlayer.isSmallWindow(player)) return false;
                 resume = null;
                 return true;
             }
             this.player = player;
             // The length is the only thing that is known about the video itself.
-            if (position > 0 && duration > 0 && VideoPlayer.durationOf(player) == duration
-                    && Math.abs(now - position) > RESUME_DIFFERENCE_MS) VideoPlayer.seek(player, position);
+            boolean same = duration > 0 && VideoPlayer.durationOf(player) == duration;
+            PlaybackLog.add("continues at " + now + ", was at " + position + (same ? "" : " of another video"));
+            if (same && position > 0 && Math.abs(now - position) > RESUME_DIFFERENCE_MS) {
+                VideoPlayer.seek(player, position);
+            }
             return true;
         }
     }
